@@ -59,10 +59,17 @@ Refresh it after every push; never combine results from different heads.
   pre-existing. Missing tools or a skipped runtime are not a passing runtime
   test; obtain evidence from that backend's CI and disclose local limitations.
 - Push fixes and update the PR description to the actual diff. Undraft when the
-  initial review pass is complete so Pullfrog can run asynchronously. Undrafting
+  initial review pass is complete so Pullfrog can run asynchronously (where GraphQL
+  is refused, `gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`
+  does it; the plain update endpoint has no draft transition). Undrafting
   is a trigger, not the final completion gate; do not mention the human yet.
 
 ## Own the CI and Pullfrog loop
+
+**Called from the implement-issues loop:** do not wait here. Do every action that
+is possible on the current head, make sure `subscribe_pr_activity` covers the PR,
+and return "pending CI" or "pending review"; the next event or tick re-evaluates
+the new head. The rest of this section is for an interactive session.
 
 Use the host's event/wait mechanism when available; otherwise poll with backoff.
 Keep waits bounded and give concise progress updates without narrating unchanged
@@ -125,8 +132,12 @@ Before notifying the human, establish ALL of the following on the current SHA:
   substitute. Use the local generator procedure in `AGENTS.md` if needed.
 - For a `main`-based PR, `heavy-ci-ran` succeeds. A stacked PR's light CI is not
   evidence that it is ready to merge into `main` after retargeting.
-- There is no merge conflict. Inspect `mergeStateStatus` as well as `mergeable`.
-  If `UNSTABLE` remains despite green latest checks, inspect every rollup entry:
+- There is no merge conflict. Inspect `mergeStateStatus` as well as `mergeable`
+  (GraphQL). Where only REST is available, read `mergeable` and `mergeable_state`
+  from `GET /pulls/{n}` instead: `mergeStateStatus` is null there, `mergeable: null`
+  or `mergeable_state: unknown` means GitHub is still computing (fetch once more;
+  still unknown is "not established", not a pass), and `dirty` is a conflict.
+  If `UNSTABLE` (REST: `unstable`) remains despite green latest checks, inspect every rollup entry:
   duplicate cancelled runs may survive concurrency. Verify a successful run at
   the same SHA/workflow; rerun the affected cancelled gate if appropriate, then
   recheck. Never assume the aggregate means either success or a code defect.

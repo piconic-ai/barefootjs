@@ -46,8 +46,14 @@ gone. Read root `AGENTS.md` first.
   decision queue, there is nowhere to put a question: stop and say so rather than
   guessing a location.
 - Read new answers in the decision queue and mark them applied.
-- List the loop's open PRs: head branch prefix `claude/`, authored through this
-  checkout's git user (`gh api -X GET repos/{owner}/{repo}/pulls -f state=open`).
+- List the loop's open PRs: those that carry the **`loop` label**
+  (`gh api -X GET repos/{owner}/{repo}/issues -f labels=loop -f state=open`, then keep
+  the entries with a `pull_request` key). The label is the enrollment record; nothing
+  else makes a PR the loop's. A `claude/` branch or this checkout's git identity
+  proves nothing: a person's own Claude PR for a routine fix stays out of the resume
+  and merge paths unless the maintainer adds the label. The loop adds the label when
+  it opens a PR (step 7); if the label does not exist yet, create it first
+  (`gh api repos/{owner}/{repo}/labels -f name=loop -f color=0e8a16 -f description='Enrolled in the unattended issue-to-merge loop'`).
 
 ### 2. Advance existing PRs first
 
@@ -181,7 +187,8 @@ finding caught after the PR opens costs a full round.
 3. Do not act on style, wording or cleanup-only findings in this pass.
 4. Commit using `AGENTS.md`'s author and trailer rules. Push, then open a **draft**
    PR through `gh api repos/{owner}/{repo}/pulls -F draft=true` (GraphQL is
-   refused). Write the title and body in English. Check for a PR template. Open the
+   refused), and enroll it: `gh api repos/{owner}/{repo}/issues/{n}/labels -f 'labels[]=loop'`.
+   Write the title and body in English. Check for a PR template. Open the
    body with what a person has to judge: the risk tier and why; any change to the
    Hono reference output or to a contract; remaining limitations. Then the
    contract, the production-path evidence and the validation. `Closes #N` only for
@@ -203,16 +210,33 @@ A review finding, from this session, `code-review` or Pullfrog, is a hypothesis.
 
 ### 8. Polish
 
-Read and follow [polish-pr](../polish-pr/SKILL.md) for each PR until its final
-gate holds on the current head. polish-pr owns undrafting, CI, Pullfrog (including
-a loop that does not converge) and the single notification. Do not stop at PR
-creation.
+Read and follow [polish-pr](../polish-pr/SKILL.md) for each PR. polish-pr owns
+undrafting, CI, Pullfrog (including a loop that does not converge) and the single
+notification. Do not stop at PR creation.
+
+Undraft through the REST route the host provides,
+`gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review` (the plain
+update endpoint has no draft transition, and the GraphQL mutation is refused). If
+that route is refused, queue the exact message and leave the PR a draft.
+
+Run it as a **bounded pass**, not a wait: do every action that is possible on the
+current head now (fix a confirmed finding, push, undraft), make sure
+`subscribe_pr_activity` covers the PR, then return with the PR's state as
+"pending CI" or "pending review" and go on to the next independent item. The event
+that arrives, or the next tick, re-evaluates the new head through the "Advance
+existing PRs" table. The loop never sleeps, polls or backs off inside a tick;
+polish-pr's wait and poll wording is for a person's interactive session.
+"Final gate holds" is judged by that later evaluation, not by waiting here.
 
 ### 9. Merge
 
-Standing authorization from the maintainer, given 2026-12-21: once polish-pr's
-final gate holds on the current head, this loop merges the work PR itself. The
-maintainer merges these instead, and the loop only polishes them:
+Standing authorization from the maintainer, given 2026-12-21, for a **scheduled
+loop tick** and for a PR that carries the `loop` label: once polish-pr's final gate
+holds on the current head, the loop merges that PR itself. It does not extend to a
+PR without the label, or to an ordinary invocation where a person asked for an
+issue to be implemented (that run stops at a polished PR and merges only if the
+person said so). The maintainer merges these instead, and the loop only polishes
+them:
 
 - an improvement-cycle PR (changes only to skills, prompts, `AGENTS.md` rules or
   loop scripts);
@@ -236,9 +260,17 @@ established.
   the pinned `sha` makes the merge fail if a push landed after the gate. This call
   has not been exercised in a loop yet: if it is refused, queue the exact message
   and stop merging.
-- **Before:** re-fetch the head, confirm `update-expected-html` succeeded by name
-  on it, `heavy-ci-ran` for a `main`-based PR, `mergeStateStatus` not blocking,
-  and that the PR description matches the diff.
+- **Before:** re-fetch the head and confirm, on that SHA: `update-expected-html`
+  succeeded by name **when the diff touches that workflow's `paths`** (a
+  skills-only or docs-only diff has no such job, and its absence there is not a
+  failure; a change that does match its paths and lacks the job is a failure, as in
+  polish-pr's gate); `heavy-ci-ran` for a `main`-based PR; the REST fields
+  `mergeable` is `true` and `mergeable_state` is `clean` (`mergeStateStatus` is a
+  GraphQL field and REST returns it as null). `mergeable: null` or
+  `mergeable_state: unknown` means GitHub is still computing: fetch once more after
+  a short pause, and if it is still unknown, do not merge; the next tick decides.
+  `unstable` is handled as polish-pr's gate says (inspect every check entry). Also
+  confirm the PR description matches the diff.
 - **After:** if a stack, push the next layer so heavy CI runs against `main`. Update
   the tracker per "Findings outside this PR's scope". Check `main`: if it went red,
   revert first, as `AGENTS.md` "When `main` Breaks" says.
