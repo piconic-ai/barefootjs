@@ -98,6 +98,11 @@ porcelain are refused in the loop's cloud sessions. Skip:
   comes first);
 - items waiting in the decision queue;
 - items that already have an open loop PR (those are resumed in step 2);
+- items whose latest `loop-claim-released` names `pr=<n>` while that PR is still
+  open, **labelled or not**: someone owns the work. The label decides only whether
+  the loop polishes and merges the PR; it never decides who owns the tracker, so a
+  PR that was never enrolled (an ordinary run's) or that the maintainer withdrew
+  keeps its tracker out of dispatch until the PR closes;
 - items with a live claim: a `loop-claim` comment (step 5) that no later
   `loop-claim-released` comment closes. Step 2 reconciles claims before this step
   runs, so a claim still open here belongs to a child that is working;
@@ -146,8 +151,10 @@ implementer uses the same model as this session, with effort `medium` for Low,
 it as `inline`.
 
 **Record a claim before the dispatch**, so that an overlapping or fresh tick can
-see the work: choose the branch name first (`claude/loop-<tracker number>`), and
-append one comment to the tracker,
+see the work: choose the branch name first (`claude/loop-<tracker number>`). If
+that branch already exists on the remote, or an open PR has it as its head, the
+tracker is taken: skip it and do not reuse the branch. Then append one comment to
+the tracker,
 `loop-claim: branch=<branch> enroll=<yes|no> model=<model> effort=<effort> at=<UTC time>`
 (`enroll=yes` only in scheduled mode; an ordinary invocation writes `enroll=no`,
 so a later scheduled tick can see that the work is taken without adopting its PR)
@@ -218,9 +225,13 @@ finding caught after the PR opens costs a full round.
 4. Commit using `AGENTS.md`'s author and trailer rules. Push, then check whether a
    PR already exists for the branch
    (`gh api -X GET repos/{owner}/{repo}/pulls -f head={owner}:{branch} -f state=open`):
-   a child that opened its own draft leaves nothing to open here. Otherwise open a
-   **draft** PR through `gh api repos/{owner}/{repo}/pulls -F draft=true` (GraphQL
-   is refused). **In scheduled mode only**, enroll the PR (new or the child's) with
+   a child that opened its own draft leaves nothing to open here. That reuse holds
+   only for a PR that **this run's own dispatch** produced: its branch is the one
+   named in a live claim this run wrote. A PR found by branch name alone belongs to
+   someone else; never reuse it, label it or release anything for it. Otherwise
+   open a **draft** PR through `gh api repos/{owner}/{repo}/pulls -F draft=true`
+   (GraphQL is refused). **In scheduled mode only**, enroll the PR (new or the
+   child's) with
    `gh api repos/{owner}/{repo}/issues/{n}/labels -f 'labels[]=loop'` and release
    the claim as step 2's hand-off says; in an ordinary invocation do neither.
    Write the title and body in English. Check for a PR template. Open the
