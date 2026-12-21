@@ -51,8 +51,13 @@ gone. Read root `AGENTS.md` first.
   the entries with a `pull_request` key). The label is the enrollment record; nothing
   else makes a PR the loop's. A `claude/` branch or this checkout's git identity
   proves nothing: a person's own Claude PR for a routine fix stays out of the resume
-  and merge paths unless the maintainer adds the label. The loop adds the label when
-  it opens a PR (step 7); if the label does not exist yet, create it first
+  and merge paths unless the maintainer adds the label. The loop adds the label
+  only in **scheduled mode**: the task prompt says this is a scheduled tick (see
+  "Task prompt for a scheduled tick"). An ordinary invocation, where a person asked
+  for an issue to be implemented, never enrolls its PR: it takes its requested issue
+  through polish and leaves enrollment to the maintainer. Whoever removes the label
+  has withdrawn the PR from the loop, and the loop never adds it back. If the label
+  does not exist yet, create it first
   (`gh api repos/{owner}/{repo}/labels -f name=loop -f color=0e8a16 -f description='Enrolled in the unattended issue-to-merge loop'`).
 
 ### 2. Advance existing PRs first
@@ -75,7 +80,7 @@ read the claim's session with `get_session`, then:
 | Child session | Action |
 | --- | --- |
 | Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
-| Finished, and a PR exists on the claim's branch | Enroll that PR (`loop` label) if the child did not, and treat it as an open loop PR from here; do not open a second PR |
+| A PR exists on the claim's branch (any state, whatever the child is doing) | Hand off, **once**: if the claim says `enroll=yes` and the PR is open, add the `loop` label if the child did not, and treat it as an open loop PR from here; if it says `enroll=no`, leave the label alone (a person owns it). Either way, then post `loop-claim-released reason=handed-off pr=<n>` so the claim is closed and never revisited; from then on the label alone is the record, and a maintainer who removes it stays removed. A merged or closed PR is released the same way, without enrolling. Do not open a second PR |
 | Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once (a failed turn is often transient); on the second release for the same tracker, queue a decision instead |
 
 A stack goes bottom-up: propagate a lower-layer fix into the layers above before
@@ -143,7 +148,9 @@ it as `inline`.
 **Record a claim before the dispatch**, so that an overlapping or fresh tick can
 see the work: choose the branch name first (`claude/loop-<tracker number>`), and
 append one comment to the tracker,
-`loop-claim: branch=<branch> model=<model> effort=<effort> at=<UTC time>`
+`loop-claim: branch=<branch> enroll=<yes|no> model=<model> effort=<effort> at=<UTC time>`
+(`enroll=yes` only in scheduled mode; an ordinary invocation writes `enroll=no`,
+so a later scheduled tick can see that the work is taken without adopting its PR)
 (append only, never an edit, like every tracker comment here). Right after
 `create_session` returns, append `loop-claim-session: <session id>` so step 2 can
 look the child up. If the dispatch itself fails, append `loop-claim-released` with
@@ -211,9 +218,11 @@ finding caught after the PR opens costs a full round.
 4. Commit using `AGENTS.md`'s author and trailer rules. Push, then check whether a
    PR already exists for the branch
    (`gh api -X GET repos/{owner}/{repo}/pulls -f head={owner}:{branch} -f state=open`):
-   a child that opened its own draft leaves nothing to open here, so only enroll
-   it. Otherwise open a **draft** PR through `gh api repos/{owner}/{repo}/pulls -F draft=true` (GraphQL is
-   refused), and enroll it: `gh api repos/{owner}/{repo}/issues/{n}/labels -f 'labels[]=loop'`.
+   a child that opened its own draft leaves nothing to open here. Otherwise open a
+   **draft** PR through `gh api repos/{owner}/{repo}/pulls -F draft=true` (GraphQL
+   is refused). **In scheduled mode only**, enroll the PR (new or the child's) with
+   `gh api repos/{owner}/{repo}/issues/{n}/labels -f 'labels[]=loop'` and release
+   the claim as step 2's hand-off says; in an ordinary invocation do neither.
    Write the title and body in English. Check for a PR template. Open the
    body with what a person has to judge: the risk tier and why; any change to the
    Hono reference output or to a contract; remaining limitations. Then the
@@ -370,7 +379,8 @@ is reproduced as a fixture, and is folded into a tracker the same way.
 
 ## Task prompt for a scheduled tick
 
-> Follow the implement-issues skill: run one tick. Decision queue: <location>.
+> Follow the implement-issues skill in scheduled mode: run one tick (this is what
+> allows enrolling PRs with the `loop` label and merging them). Decision queue: <location>.
 > Report destination: <location>. Scope: <omit for "next ready tracker", or issue
 > numbers>. Do not wait for me; queue what needs a decision and continue with
 > other items. Merge only as the skill's "Merge" section allows.
