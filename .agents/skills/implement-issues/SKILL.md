@@ -13,7 +13,7 @@ This skill was rebuilt for an unattended loop and is Claude-only. The earlier
 host-neutral version, its Codex branch prefix, and its "do not merge" prompt are
 gone. Read root `AGENTS.md` first.
 
-## Rules of the loop
+## Rules of the loop (scheduled mode)
 
 1. **Never wait for a person.** A question for a person goes to the decision
    queue (see "Decisions that need a person"), and the tick moves to the next
@@ -35,79 +35,65 @@ gone. Read root `AGENTS.md` first.
 5. **Report every tick.** A tick that produced no report is a tick the
    improvement cycle cannot learn from.
 
+## Two modes
+
+Every rule below names the mode it applies to. The differences are all here.
+
+| | Scheduled tick | Ordinary run |
+| --- | --- | --- |
+| Started by | a task prompt that says "scheduled mode" | a person asking for named issues or a PR |
+| Scope | open loop PRs, claims, then the next ready tracker | only what the person named |
+| Waiting | never: subscribe, return "pending", go to the next item | owns its PR to the end: waits for its child and runs polish-pr in full, interactive waits included, until the final gate holds and the single notification is sent (`AGENTS.md` completion rule) |
+| Enrolls a PR (`loop` label, `enroll=yes`) | yes | never (`enroll=no`) |
+| Merges | as "Merge" says | never, unless the person says so |
+
 ## The tick
 
 ### 1. Orient
 
 - `git fetch origin`. Work from the remote default branch unless the task asks
   for another base. Never start from the last task's feature branch.
-- Read the task prompt for: the decision-queue location, the report destination,
-  and any explicit scope (issue numbers, URLs, limitation ids). If it names no
-  decision queue, there is nowhere to put a question: stop and say so rather than
-  guessing a location.
+- Read the task prompt for: the mode, the decision-queue location, the report
+  destination, the `Human co-author`, and any explicit scope (issue numbers, URLs,
+  limitation ids). If a scheduled tick has no decision queue, there is nowhere to
+  put a question: stop and say so rather than guessing a location.
 - Read new answers in the decision queue and mark them applied.
 - Settle **attribution** before any work that can commit, a dispatched child
-  included (step 7.4 has the trailer rule). If the configured git author is an AI
-  and the task prompt names no `Human co-author`, an unattended run queues that
+  included (step 7, item 4 has the trailer rule). If the configured git author is an
+  AI and the task prompt names no `Human co-author`, an unattended run queues that
   question and starts no commit-capable work: no claim, no dispatch.
-- Decide the **mode**. *Scheduled mode* is when the task prompt says so, and the
-  whole tick below applies. An *ordinary invocation* is a person asking for named
-  issues (or a PR): it is scoped to those and nothing else. It takes the named
-  issues through steps 3 to 8, resumes only the PRs of those issues in step 2, does
-  not reconcile other claims, does not pick unnamed work, never enrolls a PR with
-  the `loop` label, and never merges (see "Merge"). It **owns its PR to the end**:
-  nobody else will finish it, so the "do not wait" rules below (after a dispatch,
-  and in polish) belong to scheduled mode only. An ordinary invocation implements
-  inline or waits for its child (`get_session`, `list_events`), and runs polish-pr
-  in full, interactive waits and polling included, until the final gate holds and
-  the single notification is sent, as `AGENTS.md`'s completion rule requires.
-- List the loop's open PRs (scheduled mode): those that carry the **`loop` label**
-  (`gh api -X GET repos/{owner}/{repo}/issues -f labels=loop -f state=open`, then keep
-  the entries with a `pull_request` key). The label is the enrollment record; nothing
-  else makes a PR the loop's. A `claude/` branch or this checkout's git identity
-  proves nothing: a person's own Claude PR for a routine fix stays out of the resume
-  and merge paths unless the maintainer adds the label. The loop adds the label
-  only in **scheduled mode**: the task prompt says this is a scheduled tick (see
-  "Task prompt for a scheduled tick"). An ordinary invocation, where a person asked
-  for an issue to be implemented, never enrolls its PR: it takes its requested issue
-  through polish and leaves enrollment to the maintainer. Whoever removes the label
-  has withdrawn the PR from the loop, and the loop never adds it back. If the label
-  does not exist yet, create it first
+- Scheduled tick: list the loop's open PRs, those that carry the **`loop` label**
+  (`gh api -X GET repos/{owner}/{repo}/issues -f labels=loop -f state=open`, then
+  keep the entries with a `pull_request` key). The label is the only enrollment
+  record: a `claude/` branch or this checkout's git identity proves nothing, so a
+  person's own Claude PR stays out of the resume and merge paths unless the
+  maintainer adds the label. Only a scheduled tick adds it, and whoever removes it
+  has withdrawn the PR for good: the loop never adds it back. If the label does not
+  exist, create it first
   (`gh api repos/{owner}/{repo}/labels -f name=loop -f color=0e8a16 -f description='Enrolled in the unattended issue-to-merge loop'`).
+- Ordinary run: take the named issues or PR through steps 3 to 8 and nothing else.
 
 ### 2. Advance existing PRs first
 
-Resume before starting anything new. For each open loop PR, read its state on its
+Resume before starting anything new: the open loop PRs in a scheduled tick, only
+the PRs of the named issues in an ordinary run. Read each PR's state on its
 current head SHA and take the first row that matches:
 
 | State | Action |
 | --- | --- |
-| An unanswered decision is queued for this PR (whatever its other state) | Nothing; the queue owns it. Resume from the matching row below once the answer is applied |
+| An unanswered decision is queued for this PR (whatever its other state) | Nothing, in both modes; the queue owns it. Resume from the matching row below once the answer is applied |
 | Draft whose description has no `Cold review: done <sha>` line, or whose `<sha>` is not the current head | Cold review of this head, by the PR's number (step 7, items 1 to 3). If it confirms a fix, make and push it, then cold-review the new head; repeat until a review of the current head confirms nothing. Only then write the line with that head's SHA by editing the description (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -F body=@file`). The PR already exists: open no PR and look for no claim. Do not call polish-pr or undraft here: evaluate the table again, and the next row undrafts the head the line names |
 | Draft whose description has the line for the current head | Undraft (step 8) and make sure a subscription exists; the undraft is what starts Pullfrog |
 | CI red, or an unaddressed review finding | polish-pr |
 | Final gate of polish-pr holds on this head | "Merge" |
 | Waiting for checks or a review | Nothing; make sure a subscription exists |
 
-The two rows that wait on something outside (the undrafted PR whose review has
-not started, and "Waiting for checks or a review") end a **scheduled** tick only.
-An ordinary invocation owns the PR the person named, enrolled or not, so it goes
-on to polish-pr in full for that PR until its final gate holds. The
-unanswered-decision row holds in both modes: neither changes the PR until the
-answer is applied.
+The last two "waiting" rows end a scheduled tick; an ordinary run goes on to
+polish-pr in full (see "Two modes").
 
-Then **reconcile claims**, before picking new work: for each open tracker whose latest
-`loop-claim` comment has no later `loop-claim-released` (step 5 writes them),
-read the claim's session with `get_session`, then:
-
-| Child session | Action |
-| --- | --- |
-| Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
-| A PR exists on the claim's branch (any state, whatever the child is doing) | Hand off, **once**: if the claim says `enroll=yes` and the PR is open, add the `loop` label if the child did not, and treat it as an open loop PR from here; if it says `enroll=no`, leave the label alone (a person owns it). Either way, then post `loop-claim-released reason=handed-off pr=<n>` so the claim is closed and never revisited; from then on the label alone is the record, and a maintainer who removes it stays removed. A merged or closed PR is released the same way, without enrolling. Do not open a second PR |
-| Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once on the next numbered branch (a failed turn is often transient; step 5 says why the old branch is not reused); on the second release for the same tracker, queue a decision instead |
-
-A stack goes bottom-up: propagate a lower-layer fix into the layers above before
-looking at them, because a changed head invalidates their evidence.
+In a scheduled tick, then **reconcile claims** (see "Claims") before picking new
+work. A stack goes bottom-up: propagate a lower-layer fix into the layers above
+before looking at them, because a changed head invalidates their evidence.
 
 ### 3. Pick new work
 
@@ -121,14 +107,8 @@ porcelain are refused in the loop's cloud sessions. Skip:
   comes first);
 - items waiting in the decision queue;
 - items that already have an open loop PR (those are resumed in step 2);
-- items whose latest `loop-claim-released` names `pr=<n>` while that PR is still
-  open, **labelled or not**: someone owns the work. The label decides only whether
-  the loop polishes and merges the PR; it never decides who owns the tracker, so a
-  PR that was never enrolled (an ordinary run's) or that the maintainer withdrew
-  keeps its tracker out of dispatch until the PR closes;
-- items with a live claim: a `loop-claim` comment (step 5) that no later
-  `loop-claim-released` comment closes. Step 2 reconciles claims before this step
-  runs, so a claim still open here belongs to a child that is working;
+- items that are owned: a live claim, or a released claim naming a PR that is still
+  open (see "Claims");
 - items that depend on an unmerged PR, unless you stack the dependent change.
 
 If nothing is left, record the tick as idle and stop. Do not invent work: backlog
@@ -175,27 +155,10 @@ implementer uses the same model as this session, with effort `medium` for Low,
 `high` for Medium and High. A Low change of a few lines may be made inline; record
 it as `inline`.
 
-**Record a claim before the dispatch**, so that an overlapping or fresh tick can
-see the work: choose the branch name first, `claude/loop-<tracker number>` for the
-first attempt and `claude/loop-<tracker number>-<n>` for the n-th. A branch that
-exists on the remote, or that an open PR has as its head, means the tracker is
-taken: skip it and do not reuse the branch. The one exception is the leftover of a
-failed attempt: a branch named by a **released** claim of this same tracker that no
-open PR has as its head (its child has ended, or the claim would still be live).
-The retry then uses the next numbered branch and leaves the leftover alone for a
-person to delete. Then append one comment to the tracker,
-`loop-claim: branch=<branch> enroll=<yes|no> model=<model> effort=<effort> at=<UTC time>`
-(`enroll=yes` only in scheduled mode; an ordinary invocation writes `enroll=no`,
-so a later scheduled tick can see that the work is taken without adopting its PR)
-(append only, never an edit, like every tracker comment here). Right after
-`create_session` returns, append `loop-claim-session: <session id>` so step 2 can
-look the child up. If the dispatch itself fails, append `loop-claim-released` with
-the reason at once. These comments are the loop's durable state for work that has
-no PR yet; nothing else records it.
-
-In scheduled mode, after the dispatch do not wait (an ordinary invocation waits for
-its child, see step 1): continue with other items. The child's PR, or its
-failure, brings the item back through the claim reconciliation in step 2.
+Record a claim before the dispatch (see "Claims"). In a scheduled tick, do not
+wait after the dispatch: continue with other items, and the child's PR, or its
+failure, comes back through the claim reconciliation in step 2. An ordinary run
+waits for its child (`get_session`, `list_events`).
 
 ### 6. Verify
 
@@ -260,29 +223,26 @@ finding caught after the PR opens costs a full round.
    co-author"), not from this file; where the prompt names the git author
    themselves, add nothing for them. The trailers are the final lines of every
    commit message, with nothing after them. Check the last line of each commit
-   before pushing (`git log -1 --format=%B`). The missing-attribution case is
-   settled in step 1, before anything can commit. Push, then check whether a
-   PR already exists for the branch
-   (`gh api -X GET repos/{owner}/{repo}/pulls -f head={owner}:{branch} -f state=open`):
-   a child that opened its own draft leaves nothing to open here. That reuse holds
-   only for a PR that **this run's own dispatch** produced: its branch is the one
-   named in a live claim this run wrote. A PR found by branch name alone belongs to
-   someone else; never reuse it, label it or release anything for it. Otherwise
-   open a **draft** PR through `gh api repos/{owner}/{repo}/pulls -F draft=true`
-   (GraphQL is refused). **In scheduled mode only**, enroll the PR (new or the
-   child's) with
-   `gh api repos/{owner}/{repo}/issues/{n}/labels -f 'labels[]=loop'` and release
-   the claim as step 2's hand-off says; in an ordinary invocation do neither.
-   Write the title and body in English. End the description with the line
-   `Cold review: done <sha>`, where `<sha>` is the PR's head the cold review of
-   this step covered (a child's own draft gets the line when the parent has
-   reviewed it). Step 2 reads it to tell a reviewed draft that still needs
-   undrafting from one still to review, and a later push makes the line stale until
-   the new head is reviewed. Check for a PR template. Open the
-   body with what a person has to judge: the risk tier and why; any change to the
-   Hono reference output or to a contract; remaining limitations. Then the
-   contract, the production-path evidence and the validation. `Closes #N` only for
-   fully resolved cases.
+   before pushing (`git log -1 --format=%B`).
+
+   Push, then check whether a PR already exists for the branch
+   (`gh api -X GET repos/{owner}/{repo}/pulls -f head={owner}:{branch} -f state=open`).
+   Reuse only a PR that **this run's own dispatch** produced (its branch is the one
+   in a live claim this run wrote), for example a child's own draft. A PR found by
+   branch name alone belongs to someone else: never reuse, label or release it.
+   Otherwise open a **draft** PR through `gh api repos/{owner}/{repo}/pulls -F draft=true`
+   (GraphQL is refused). In a scheduled tick, enroll the PR (new or the child's)
+   with `gh api repos/{owner}/{repo}/issues/{n}/labels -f 'labels[]=loop'` and
+   release the claim as "Claims" says; an ordinary run does neither.
+
+   Write the title and body in English, and check for a PR template. End the
+   description with the line `Cold review: done <sha>`, where `<sha>` is the head the
+   cold review of this step covered (a child's own draft gets the line when the
+   parent has reviewed it); step 2 reads it, and a later push makes it stale until
+   the new head is reviewed. Open the body with what a person has to judge: the risk
+   tier and why; any change to the Hono reference output or to a contract; remaining
+   limitations. Then the contract, the production-path evidence and the validation.
+   `Closes #N` only for fully resolved cases.
 5. Call `subscribe_pr_activity` for the PR.
 
 ### Confirm findings before changing code
@@ -309,25 +269,22 @@ Undraft through the REST route the host provides,
 update endpoint has no draft transition, and the GraphQL mutation is refused). If
 that route is refused, queue the exact message and leave the PR a draft.
 
-**In scheduled mode** run it as a **bounded pass**, not a wait (an ordinary
-invocation runs polish-pr in full, as step 1 says): do every action that is possible on the
-current head now (fix a confirmed finding, push, undraft), make sure
-`subscribe_pr_activity` covers the PR, then return with the PR's state as
-"pending CI" or "pending review" and go on to the next independent item. The event
-that arrives, or the next tick, re-evaluates the new head through the "Advance
-existing PRs" table. The loop never sleeps, polls or backs off inside a tick;
-polish-pr's wait and poll wording is for a person's interactive session.
-"Final gate holds" is judged by that later evaluation, not by waiting here.
+In a scheduled tick polish is a **bounded pass**, not a wait: do every action that
+is possible on the current head now (fix a confirmed finding, push, undraft), make
+sure `subscribe_pr_activity` covers the PR, then return "pending CI" or "pending
+review" and go on to the next independent item. The event that arrives, or the
+next tick, re-evaluates the new head through step 2. The loop never sleeps, polls
+or backs off inside a tick, and "final gate holds" is judged by that later
+evaluation. An ordinary run runs polish-pr in full (see "Two modes").
 
 ### 9. Merge
 
 Standing authorization from the maintainer, given 2026-12-21, for a **scheduled
-loop tick** and for a PR that carries the `loop` label: once polish-pr's final gate
-holds on the current head, the loop merges that PR itself. It does not extend to a
-PR without the label, or to an ordinary invocation where a person asked for an
-issue to be implemented (that run stops at a polished PR and merges only if the
-person said so). The maintainer merges these instead, and the loop only polishes
-them:
+tick** and a PR that carries the `loop` label: once polish-pr's final gate holds on
+the current head, the loop merges that PR itself. It does not extend to a PR
+without the label, or to an ordinary run (which stops at a polished PR and merges
+only if the person said so). The maintainer merges these instead, and the loop only
+polishes them:
 
 - an improvement-cycle PR (changes only to skills, prompts, `AGENTS.md` rules or
   loop scripts);
@@ -372,6 +329,40 @@ Before ending, every open loop PR must have a subscription or be covered by the
 next scheduled tick. If neither holds you are about to stall: fix that first. Then
 write the cycle report (`cycle-report.md`) to the destination in the task prompt,
 including the skill version (`git rev-parse origin/main`) this tick ran.
+
+## Claims
+
+Between a dispatch and the child's first PR nothing else records the work, so each
+dispatched tracker gets a claim: append-only comments on the tracker issue (never
+an edit, like every tracker comment here).
+
+- **Branch.** `claude/loop-<tracker number>` for the first attempt,
+  `claude/loop-<tracker number>-<n>` for the n-th. A branch that exists on the
+  remote, or that an open PR has as its head, means the tracker is taken: skip it
+  and do not reuse the branch. The one exception is the leftover of a failed
+  attempt (named by a released claim of this tracker, with no open PR as its head):
+  the retry uses the next numbered branch and leaves the leftover for a person to
+  delete.
+- **Comments.** Before the dispatch:
+  `loop-claim: branch=<branch> enroll=<yes|no> model=<model> effort=<effort> at=<UTC time>`
+  (`enroll=yes` only in a scheduled tick). Right after `create_session` returns:
+  `loop-claim-session: <session id>`. When the claim ends:
+  `loop-claim-released reason=<reason>` and, for a hand-off, `pr=<n>`. A dispatch
+  that fails is released at once. A claim is **live** from its `loop-claim` until a
+  later `loop-claim-released`.
+- **Ownership.** A tracker is owned, and step 3 skips it, while it has a live claim
+  or its latest released claim names a PR that is still open, enrolled or not. The
+  `loop` label decides only whether the loop polishes and merges that PR, never who
+  owns the tracker, so a PR that was never enrolled (an ordinary run's) or that the
+  maintainer withdrew keeps its tracker out of dispatch until the PR closes.
+- **Reconciliation.** In a scheduled tick, before picking work, read each live
+  claim's session with `get_session` and take the first row that matches:
+
+| Child session | Action |
+| --- | --- |
+| A PR exists on the claim's branch (any state, whatever the child is doing) | Hand off **once**: if the claim says `enroll=yes` and the PR is open, add the `loop` label if the child did not, and treat it as an open loop PR from here; if it says `enroll=no`, leave the label alone (a person owns it). Then post `loop-claim-released reason=handed-off pr=<n>`, so the claim is never revisited and a maintainer who later removes the label stays removed. A merged or closed PR is released the same way, without enrolling. Do not open a second PR |
+| Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
+| Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once on the next numbered branch (a failed turn is often transient); on the second release for the same tracker, queue a decision instead |
 
 ## Decisions that need a person
 
