@@ -633,7 +633,11 @@ export const conformancePins: ConformancePins = {
   // type with an index signature has no Go value that carries every key.
   'spread-open-object-prop-bag': [{ code: 'BF101', severity: 'error', limitation: 'open-object-prop-bag-spread', unescapable: true }],
   // #3981 / #4050 / #3985 / #4016 / #4018: refused at the declaration the server render reads.
-  'memo-typeof-method-call-prop': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }, { code: 'BF101', severity: 'error', limitation: 'unlowered-method-call' }],
+  // Two refusals share a code: each pin names its own diagnostic by a message fragment, so the fixture fails if either goes.
+  'memo-typeof-method-call-prop': [
+    { code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', messageIncludes: "Memo 'kind'" },
+    { code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', messageIncludes: "memo 'after'" },
+  ],
   'memo-method-call-prop': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call' }],
   'memo-literal-const-method-length': [{ code: 'BF101', severity: 'error', limitation: 'memo-literal-const-method-call' }],
   'signal-seed-array-const-over-prop-length': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-const-reading-prop' }],

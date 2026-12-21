@@ -3407,6 +3407,14 @@ export interface ConformancePin {
    * author" work list — derived, never tracked elsewhere.
    */
   unescapable?: true
+  /**
+   * A fragment the diagnostic's message must contain. The conformance
+   * runner matches a pin on code and severity alone, so a fixture that
+   * is refused for two reasons with the same code needs this on each pin:
+   * without it one diagnostic satisfies both, and removing either refusal
+   * goes unnoticed.
+   */
+  messageIncludes?: string
 }
 /** Keyed by shared-fixture id (`JSXFixture.id`). */
 export type ConformancePins = Record<string, ReadonlyArray<ConformancePin>>

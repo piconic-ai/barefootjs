@@ -130,8 +130,8 @@ function collectFixtureDiagnostics(args: {
 }
 
 /**
- * Assert that every expected `{ code, severity }` appears at least once
- * in the actual diagnostics. The match is subset — incidental extra
+ * Assert that every expected `{ code, severity, messageIncludes? }` appears
+ * at least once in the actual diagnostics. The match is subset — incidental extra
  * diagnostics don't fail the assertion, but every declared expectation
  * must be present.
  */
@@ -141,13 +141,17 @@ function assertExpectedDiagnostics(
   actual: CompilerError[],
 ): void {
   for (const want of expected) {
-    const hit = actual.some(e => e.code === want.code && e.severity === want.severity)
+    const hit = actual.some(e =>
+      e.code === want.code &&
+      e.severity === want.severity &&
+      (want.messageIncludes === undefined || e.message.includes(want.messageIncludes)))
     if (!hit) {
       const seen = actual
         .map(e => `${e.severity}/${e.code}: ${e.message}`)
         .join('\n  ')
       throw new Error(
-        `[${fixtureId}] expected diagnostic ${want.severity}/${want.code} was not emitted.\n` +
+        `[${fixtureId}] expected diagnostic ${want.severity}/${want.code}` +
+          `${want.messageIncludes === undefined ? '' : ` containing ${JSON.stringify(want.messageIncludes)}`} was not emitted.\n` +
           `Diagnostics seen:\n  ${seen || '(none)'}`,
       )
     }

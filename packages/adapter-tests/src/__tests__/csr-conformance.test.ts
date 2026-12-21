@@ -39,6 +39,11 @@ const mountFixtures = new Set([
   'server-value-component-const-dynamic-date-field',
   'server-value-component-const-imported-helper',
   'server-value-component-const-imported-helper-fallback',
+  // A value the component's init computes (a module call, a const read through a
+  // prop, a literal const's method): the template-only evaluator omits init.
+  'component-const-children-fallback-module-call-server',
+  'memo-array-const-mapped-join-length',
+  'memo-literal-const-method-length',
 ])
 
 describe('CSR Conformance Tests', () => {

@@ -14,6 +14,8 @@ export interface ExpectedDiagnostic {
   code: string
   /** Severity to match against `CompilerError.severity`. */
   severity: 'error' | 'warning'
+  /** A fragment the diagnostic's message must contain (see `ConformancePin.messageIncludes`). */
+  messageIncludes?: string
 }
 
 /**

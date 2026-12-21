@@ -36040,12 +36040,11 @@
       "kind": "silent",
       "given": "a component const initialized `props.children ?? fallback()`, where `fallback` is a module function returning a string, read in text with the children absent",
       "expected": "the fallback's string renders, escaped (`&lt;s&gt;missing&lt;/s&gt;`)",
-      "actual": "renders the const empty with no diagnostic, or fails the render, and the client-only render is empty too",
+      "actual": "renders the const empty with no diagnostic, or fails the render",
       "fixtures": [
         "component-const-children-fallback-module-call-server"
       ],
       "adapters": [
-        "hono",
         "blade",
         "erb",
         "go-template",
@@ -36413,28 +36412,6 @@
         "context-provider-component-children"
       ],
       "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
-    "csr-memo-array-const-computed-element": {
-      "title": "A memo reading the length of an array const with a computed element, in the client-only render",
-      "kind": "silent",
-      "given": "a memo reading the length of a component-scope array const whose first element is a `.map().join('')` of a defaulted prop (`const pair = [b.map(s => s).join(''), 'z']`, `createMemo(() => pair.length)`)",
-      "expected": "the memo renders the number of elements of the const (`2`)",
-      "actual": "renders the memo slot empty in the client-only render",
-      "fixtures": [
-        "memo-array-const-mapped-join-length"
-      ],
-      "adapters": [
-        "hono",
         "blade",
         "erb",
         "go-template",
