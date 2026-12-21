@@ -45,7 +45,11 @@ conversation. Write every report and question so it can be read cold.
   document cleanup, a merge that does not reach production, a local setting. Share
   what was done afterwards. **Ask first** only for production or anything public,
   deleting data, permissions or cost, anything hard to undo, and decisions that are
-  the maintainer's, such as product direction.
+  the maintainer's, such as product direction. This rule only decides whether to
+  *report before or after* an action the run is already allowed to take; it grants no
+  authority. Whether a run may merge is settled by the merge authorization above and
+  by `.agents/skills/implement-issues/SKILL.md` ("Merge"): an ordinary run merges only
+  when the person said so, and a PR the maintainer merges stays theirs.
 
 ## Project Setup / Tech Stack
 
