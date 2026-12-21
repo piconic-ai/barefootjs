@@ -13253,7 +13253,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -13586,6 +13586,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -14356,7 +14362,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -14653,6 +14659,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -15465,7 +15477,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -15840,6 +15852,12 @@
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -16754,7 +16772,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -17087,6 +17105,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -17857,7 +17881,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -18190,6 +18214,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -18960,7 +18990,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -19257,6 +19287,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -20027,7 +20063,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -20354,6 +20390,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -21112,7 +21154,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -21445,6 +21487,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -22215,7 +22263,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -22524,6 +22572,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -25108,7 +25162,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -25519,6 +25573,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -26673,7 +26733,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -27042,6 +27102,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -28226,7 +28292,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -28799,6 +28865,12 @@
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -30271,7 +30343,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -30682,6 +30754,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -31836,7 +31914,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -32247,6 +32325,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -33407,7 +33491,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -33782,6 +33866,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -34948,7 +35038,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -35347,6 +35437,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -36471,7 +36567,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -36882,6 +36978,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -38042,7 +38144,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -38423,6 +38525,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -40260,7 +40368,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -41495,7 +41603,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -42754,7 +42862,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -44343,7 +44451,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -45584,7 +45692,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -46831,7 +46939,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -48060,7 +48168,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -49271,7 +49379,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -50512,7 +50620,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -51712,7 +51820,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -51956,7 +52064,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -52230,7 +52338,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -52558,7 +52666,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -52808,7 +52916,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -53058,7 +53166,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -53290,7 +53398,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -53522,7 +53630,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -53772,7 +53880,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -54286,7 +54394,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -54667,6 +54775,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -55485,7 +55599,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -55824,6 +55938,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -56666,7 +56786,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -57179,6 +57299,12 @@
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -58213,7 +58339,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -58594,6 +58720,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -59412,7 +59544,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -59793,6 +59925,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -60617,7 +60755,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -60956,6 +61094,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -61786,7 +61930,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -62161,6 +62305,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -62967,7 +63117,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -63348,6 +63498,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -64172,7 +64328,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -64523,6 +64679,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -65456,6 +65618,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -66093,6 +66261,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -66763,6 +66937,12 @@
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -67460,6 +67640,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -68118,6 +68304,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -68755,6 +68947,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -69428,6 +69626,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -70074,6 +70278,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -70711,6 +70921,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -89019,7 +89235,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -89942,7 +90158,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -90883,7 +91099,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -92124,7 +92340,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -93047,7 +93263,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -93970,7 +94186,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -94881,7 +95097,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -95780,7 +95996,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -96703,7 +96919,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -97895,7 +98111,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -98121,7 +98337,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -98377,7 +98593,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -98687,7 +98903,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -98919,7 +99135,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -99151,7 +99367,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -99359,7 +99575,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -99573,7 +99789,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]
@@ -99805,7 +100021,7 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
               ]

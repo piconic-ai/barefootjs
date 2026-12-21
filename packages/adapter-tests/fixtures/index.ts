@@ -2220,7 +2220,6 @@ import { fixture as signalSeedArrayConstOverPropLength } from './signal-seed-arr
 import { fixture as memoStringConstLength } from './memo-string-const-length'
 import { fixture as memoArrayConstMappedJoinLength } from './memo-array-const-mapped-join-length'
 import { fixture as signalSeedModuleHelperConstMember } from './signal-seed-module-helper-const-member'
-import { fixture as componentConstChildrenFallbackModuleCall } from './component-const-children-fallback-module-call'
 import { fixture as signalSeedModuleConstNamedLikePropNullish } from './signal-seed-module-const-named-like-prop-nullish'
 import { fixture as memoObjectLiteralModuleConstMember } from './memo-object-literal-module-const-member'
 import { fixture as memoObjectLiteralSpreadCall } from './memo-object-literal-spread-call'
@@ -2230,6 +2229,9 @@ import { fixture as memoLiteralConstMethodLengthClient } from './memo-literal-co
 import { fixture as signalSeedArrayConstOverPropLengthClient } from './signal-seed-array-const-over-prop-length-client'
 import { fixture as signalSeedModuleHelperConstMemberClient } from './signal-seed-module-helper-const-member-client'
 import { fixture as signalSeedHelperTofixedClient } from './signal-seed-helper-tofixed-client'
+import { fixture as memoObjectLiteralSpreadUnresolvedCall } from './memo-object-literal-spread-unresolved-call'
+import { fixture as componentConstChildrenFallbackModuleCallServer } from './component-const-children-fallback-module-call-server'
+import { fixture as memoObjectLiteralSpreadUnresolvedCallClient } from './memo-object-literal-spread-unresolved-call-client'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4091,7 +4093,6 @@ export const jsxFixtures: JSXFixture[] = [
   memoStringConstLength,
   memoArrayConstMappedJoinLength,
   signalSeedModuleHelperConstMember,
-  componentConstChildrenFallbackModuleCall,
   signalSeedModuleConstNamedLikePropNullish,
   memoObjectLiteralModuleConstMember,
   memoObjectLiteralSpreadCall,
@@ -4101,4 +4102,7 @@ export const jsxFixtures: JSXFixture[] = [
   signalSeedArrayConstOverPropLengthClient,
   signalSeedModuleHelperConstMemberClient,
   signalSeedHelperTofixedClient,
+  memoObjectLiteralSpreadUnresolvedCall,
+  componentConstChildrenFallbackModuleCallServer,
+  memoObjectLiteralSpreadUnresolvedCallClient,
 ]

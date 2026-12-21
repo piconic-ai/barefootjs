@@ -3515,7 +3515,7 @@
         "attribute"
       ]
     },
-    "component-const-children-fallback-module-call": {
+    "component-const-children-fallback-module-call-server": {
       "kinds": [
         "call",
         "identifier",
@@ -14787,6 +14787,30 @@
       "axes": [
         "literal:number"
       ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-spread-unresolved-call": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-spread-unresolved-call-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "object-literal"
+      ],
+      "axes": [],
       "contexts": [
         "text"
       ]

@@ -638,6 +638,8 @@ export const conformancePins: ConformancePins = {
   'memo-literal-const-method-length': [{ code: 'BF101', severity: 'error', limitation: 'memo-literal-const-method-call' }],
   'signal-seed-array-const-over-prop-length': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-const-reading-prop' }],
   'signal-seed-module-helper-const-member': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // #4077: a memo spreading a call the static seed evaluator cannot resolve reads a name no template binds.
+  'memo-object-literal-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   // #4007: a number format call through a local helper has no constructor lowering.
   'signal-seed-helper-tofixed': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-helper-number-format' }],
 }

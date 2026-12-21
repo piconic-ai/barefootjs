@@ -6563,7 +6563,7 @@
           }
         }
       },
-      "component-const-children-fallback-module-call": {
+      "component-const-children-fallback-module-call-server": {
         "blade": {
           "kind": "render",
           "limitations": [
@@ -14192,6 +14192,125 @@
           "limitations": [
             "object-memo-spread-call-unseeded"
           ]
+        }
+      },
+      "memo-object-literal-spread-unresolved-call": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
         }
       },
       "memo-typeof-block-return": {
@@ -33461,9 +33580,9 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
-      "component-const-children-fallback-module-call": {
-        "description": "A component const whose fallback calls a module function renders the fallback when children are…",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-children-fallback-module-call.ts"
+      "component-const-children-fallback-module-call-server": {
+        "description": "A server component const whose fallback calls a module function renders the fallback when children…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-children-fallback-module-call-server.ts"
       },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
@@ -33858,8 +33977,12 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const.ts"
       },
       "memo-object-literal-spread-call": {
-        "description": "A memo returning an object literal that spreads a call renders the spread entries (#4077)",
+        "description": "A memo returning an object literal that spreads a resolvable call renders the spread entries",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-call.ts"
+      },
+      "memo-object-literal-spread-unresolved-call": {
+        "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call.ts"
       },
       "memo-typeof-block-return": {
         "description": "A block memo returning typeof of a prop renders the type name (#3981)",
@@ -35005,6 +35128,10 @@
         "description": "The client-directive escape of memo-object-body-reads-typeof-const",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const-client.ts"
       },
+      "memo-object-literal-spread-unresolved-call-client": {
+        "description": "The client-directive escape of a memo spreading a call the static evaluator cannot resolve",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call-client.ts"
+      },
       "memo-typeof-block-return-client": {
         "description": "The client-directive escape of a block memo returning typeof of a prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-block-return-client.ts"
@@ -35913,9 +36040,9 @@
       "kind": "silent",
       "given": "a component const initialized `props.children ?? fallback()`, where `fallback` is a module function returning a string, read in text with the children absent",
       "expected": "the fallback's string renders, escaped (`&lt;s&gt;missing&lt;/s&gt;`)",
-      "actual": "renders the const empty with no diagnostic (the render fails on go-template and Mojolicious, and the client-only render is empty too)",
+      "actual": "renders the const empty with no diagnostic, or fails the render, and the client-only render is empty too",
       "fixtures": [
-        "component-const-children-fallback-module-call"
+        "component-const-children-fallback-module-call-server"
       ],
       "adapters": [
         "hono",
@@ -38179,6 +38306,7 @@
       "expected": "the initial value computed using the JavaScript binding",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
+        "memo-object-literal-spread-unresolved-call",
         "module-const-array-spread-unresolved",
         "server-value-extra-module-loose-array-equality",
         "server-value-extra-module-object-getter-alias",

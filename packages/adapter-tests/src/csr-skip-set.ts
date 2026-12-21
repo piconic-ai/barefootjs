@@ -419,7 +419,7 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
   // A component const whose fallback calls a module function renders empty.
-  'component-const-children-fallback-module-call': { limitation: 'children-fallback-module-helper-call' },
+  'component-const-children-fallback-module-call-server': { limitation: 'children-fallback-module-helper-call' },
   // A memo over an array const with a computed element leaves its slot empty.
   'memo-array-const-mapped-join-length': { limitation: 'csr-memo-array-const-computed-element' },
   // The CSR template has no value for a module binding written during initialization.

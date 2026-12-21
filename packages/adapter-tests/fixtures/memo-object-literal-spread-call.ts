@@ -1,16 +1,17 @@
 import { createFixture } from '../src/types'
 
 /**
- * The shape of #4077: `createMemo(() => ({ ...mk() }))` where the static
- * seed evaluator cannot resolve the spread of a call. The DSL adapters
- * rendered the memo empty with no diagnostic where Hono renders the
- * computed value; go-template refuses it with BF101
- * (`refuseUnseededObjectMemo`). The report names the shape but gives no
- * source: `mk` is a module function returning `{ a: 1 }`, read as `m().a`.
+ * A memo returning an object literal that spreads a call the static seed
+ * evaluator resolves: `createMemo(() => ({ ...mk() }))` with a module
+ * `mk = () => ({ a: 1 })`, read as `m().a`. Hono renders `1`; the DSL
+ * adapters render it too; go-template renders the slot empty with no
+ * diagnostic (registry entry `object-memo-spread-call-unseeded`). The
+ * variant whose helper the evaluator cannot fold is
+ * `memo-object-literal-spread-unresolved-call`.
  */
 export const fixture = createFixture({
   id: 'memo-object-literal-spread-call',
-  description: 'A memo returning an object literal that spreads a call renders the spread entries (#4077)',
+  description: 'A memo returning an object literal that spreads a resolvable call renders the spread entries',
   source: `
 'use client'
 import { createMemo } from '@barefootjs/client'
