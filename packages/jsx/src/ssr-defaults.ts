@@ -261,7 +261,10 @@ function bindComponentConst(
 ): void {
   if (c.isModule || c.value === undefined || !hasStableRenderValue(c)) return
   if (propsLike.has(c.name) || c.isFunctionValue) return
-  if (renderValues && mayNeedRenderValue(c, scope) && evaluateRenderConst(c, c.value, scope, renderValues)) return
+  if (renderValues) {
+    const candidate = renderConstCandidate(c, scope)
+    if (candidate && evaluateRenderConst(c, c.value, scope, renderValues, candidate)) return
+  }
   if (c.renderValue) {
     const literal = evaluateRenderLiteral(c.renderValue)
     if (literal) scope.bindings[c.name] = literal.value
@@ -283,17 +286,11 @@ function needsRenderValue(node: ts.Node, scope: EvalContext): boolean {
   return false
 }
 
-function unavailableTemplateCall(node: ts.Node, scope: EvalContext): boolean {
-  if (!scope.templateIntrinsics || !ts.isCallExpression(node)) return false
-  const callee = unwrapJsxTransparent(node.expression)
-  return (ts.isIdentifier(callee) && scope.unboundImports?.has(callee.text) === true) || !!constructedDateCall(node)
-}
-
 function renderConstRequirement(node: ts.Expression, scope: EvalContext): 'evaluate' | 'unavailable' | undefined {
   let needsEvaluation = false
   const visit = (child: ts.Node): true | undefined => {
     if (ts.isFunctionLike(child)) return
-    if (unavailableTemplateCall(child, scope)) return true
+    if (scope.templateIntrinsics && ts.isCallExpression(child) && constructedDateCall(child)) return true
     needsEvaluation ||= needsRenderValue(child, scope)
     return ts.forEachChild(child, visit)
   }
@@ -301,10 +298,13 @@ function renderConstRequirement(node: ts.Expression, scope: EvalContext): 'evalu
   if (needsEvaluation) return 'evaluate'
 }
 
-function evaluateRenderConst(c: ConstantInfo, source: JsSourceText, scope: EvalContext, values: Map<ConstantInfo, ParsedExpr>): boolean {
+function evaluateRenderConst(
+  c: ConstantInfo, source: JsSourceText, scope: EvalContext, values: Map<ConstantInfo, ParsedExpr>,
+  candidate: 'inspect' | 'unavailable',
+): boolean {
   const node = parseExpression(source)
   if (!node) return false
-  const requirement = renderConstRequirement(node, scope)
+  const requirement = candidate === 'unavailable' ? candidate : renderConstRequirement(node, scope)
   if (!requirement) return false
   const unsafeRenderReference = scope.unsafeRenderConsts?.get(c)
   if (unsafeRenderReference) {
@@ -330,7 +330,7 @@ export function withComponentConstRenderValues(
 ): ConstantInfo[] {
   const resolve = localBindings(metadata)
   const vocabulary = seedVocabulary(metadata, resolve, true, emitsTemplates)
-  if (!metadata.localConstants.some(c => mayNeedRenderValue(c, vocabulary.component))) return metadata.localConstants
+  if (!metadata.localConstants.some(c => renderConstCandidate(c, vocabulary.component))) return metadata.localConstants
   const bindings = moduleSeedBindings(metadata, true, vocabulary)
   let renderValues = new Map<ConstantInfo, ParsedExpr>()
   componentEvalScope(metadata, bindings, true, vocabulary, resolve, renderValues)
@@ -348,12 +348,20 @@ export function withComponentConstRenderValues(
   })
 }
 
-function mayNeedRenderValue(c: ConstantInfo, scope: Pick<EvalContext, 'templateIntrinsics' | 'unboundImports'>): boolean {
-  if (c.isModule || !c.value || c.isFunctionValue || c.isJsx || c.isJsxFunction || c.systemConstructKind) return false
-  if (c.containsArrow || !c.parsed) return true
+function renderConstCandidate(
+  c: ConstantInfo, scope: Pick<EvalContext, 'templateIntrinsics' | 'unboundImports'>,
+): 'inspect' | 'unavailable' | undefined {
+  if (c.isModule || !c.value || c.isFunctionValue || c.isJsx || c.isJsxFunction || c.systemConstructKind) return
+  // The analyzer records lexical reads even when a callee has a builtin spelling.
+  if (scope.templateIntrinsics && c.valueUses && scope.unboundImports) {
+    for (const name of scope.unboundImports) {
+      const uses = c.valueUses.get(name)
+      if (uses && (uses.size > 1 || !uses.has('deferred'))) return 'unavailable'
+    }
+  }
+  if (c.containsArrow || !c.parsed) return 'inspect'
   const names = freeIdentifiers(c.parsed)
-  return names === null || (scope.templateIntrinsics === true &&
-    [...names].some(name => name === 'Date' || name === 'Object' || scope.unboundImports?.has(name)))
+  if (names === null || (scope.templateIntrinsics && (names.has('Date') || names.has('Object')))) return 'inspect'
 }
 
 /**

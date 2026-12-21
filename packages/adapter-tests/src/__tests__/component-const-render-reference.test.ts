@@ -77,6 +77,8 @@ test('production CSR keeps unresolved date fields in single- and multi-component
   }
 })
 
+const templateAdapters = [...DSL_ADAPTERS, { name: 'go-template', make: () => new GoTemplateAdapter() }]
+
 test.each([
   { placement: 'nullish fallback', expression: 'initialValue() ?? 3', value: '9' },
   { placement: 'or fallback', expression: 'initialValue() || 3', value: '9' },
@@ -87,13 +89,26 @@ test.each([
   { placement: 'call argument', expression: 'String(initialValue())', value: '9' },
   { placement: 'array literal', expression: '[initialValue()][0]', value: '9' },
   { placement: 'object literal', expression: '({ value: initialValue() }).value', value: '9' },
-])('reports unavailable calls only for template SSR ($placement)', async ({ expression, value, initialValue = '9' }) => {
-  const source = importedHelperFixture.source.replace('const v = initialValue()', `const v = ${expression}`)
-  const components = Object.fromEntries(Object.entries(importedHelperFixture.components ?? {}).map(
-    ([filename, content]) => [filename, content.replace('() => 9', `() => ${initialValue}`)],
-  ))
+  { placement: 'shadowed builtin call', expression: 'Number()', value: '9', alias: 'Number' },
+  { placement: 'shadowed builtin value', expression: 'Number', value: '0', alias: 'Number', valuesSource: 'export const initialValue = 0' },
+  { placement: 'shadowed builtin receiver', expression: 'Object.keys({ a: 1 }).length', value: '2', alias: 'Object', valuesSource: "export const initialValue = { keys: () => ['a', 'b'] }" },
+  { placement: 'shadowed builtin constructor', expression: 'new Number().value', value: '9', alias: 'Number', valuesSource: 'export const initialValue = class { value = 9 }' },
+  { placement: 'shadowed builtin fallback', expression: 'Number() ?? 3', value: '9', alias: 'Number' },
+  { placement: 'shadowed builtin method', expression: 'Math.max(1, 2)', value: '9', alias: 'Math', valuesSource: 'export const initialValue = { max: () => 9 }' },
+])('reports unavailable imports only for template SSR ($placement)', async ({
+  expression, value, initialValue = '9', alias, valuesSource,
+}) => {
+  const importName = alias ? `initialValue as ${alias}` : 'initialValue'
+  const source = importedHelperFixture.source
+    .replace('import { initialValue }', `import { ${importName} }`)
+    .replace('const v = initialValue()', `const v = ${expression}`)
+  const components = valuesSource
+    ? { './values.tsx': `${valuesSource}\nexport function Value() { return <p /> }` }
+    : Object.fromEntries(Object.entries(importedHelperFixture.components ?? {}).map(
+      ([filename, content]) => [filename, content.replace('() => 9', `() => ${initialValue}`)],
+    ))
   const escaped = source.replace('{v}', '{/* @client */ v}')
-  for (const { name, make } of [...DSL_ADAPTERS, { name: 'go-template', make: () => new GoTemplateAdapter() }]) {
+  for (const { name, make } of templateAdapters) {
     const result = compileFixtureJSX(source, 'C.tsx', { adapter: make() })
     expect(result.errors, name).toContainEqual(expect.objectContaining({
       code: 'BF101',
@@ -106,6 +121,26 @@ test.each([
   expect(await renderHonoComponent({
     source, components, adapter: new HonoAdapter(),
   })).toContain(`>${value}</p>`)
+})
+
+test.each([
+  { expression: "Number('7')", helper: 'to_number', value: '7' },
+  { expression: "Number('7') ?? 3", helper: 'to_number', value: '7' },
+  { expression: 'Math.max(1, 2)', helper: 'max', value: '2' },
+])('preserves the unshadowed builtin in $expression', async ({ expression, helper, value }) => {
+  const source = `'use client'
+    export function C() {
+      const v = ${expression}
+      return <p>{v}</p>
+    }
+  `
+  for (const { name, make } of templateAdapters) {
+    const result = compileFixtureJSX(source, 'C.tsx', { adapter: make() })
+    expect(result.errors, name).toEqual([])
+    expect(result.files.find(file => file.type === 'markedTemplate')?.content, name).toContain(helper)
+  }
+  expect(await renderMountedCsrComponent({ source })).toContain(`>${value}</p>`)
+  expect(await renderHonoComponent({ source, adapter: new HonoAdapter() })).toContain(`>${value}</p>`)
 })
 
 test('Hono child registration preserves a render comparison or refuses with BF101', async () => {
