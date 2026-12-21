@@ -9,7 +9,7 @@
 import { describe, test, expect } from 'bun:test'
 import { jsxFixtures } from '../../fixtures'
 import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from '../jsx-runner'
-import { renderCsrComponent } from '../csr-render'
+import { renderCsrComponent, renderMountedCsrComponent } from '../csr-render'
 import { CSR_REFERENCE_REFUSALS, CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { findLimitation } from '../../limitations'
 import { limitationDiagnostics } from '../limitations'
@@ -32,6 +32,14 @@ const clientLoopTwinRows: Record<string, string | undefined> = {
     '<ul bf-s="test" bf="s1"><li data-key="1"><!--bf:s0-->a@example.com<!--/--></li>' +
     '<li data-key="2"><!--bf:s0-->b@example.com<!--/--></li></ul>',
 }
+
+// These fixtures exercise value imports or init-phase DOM writes. The
+// template evaluator stubs both, so use the real module and runtime here.
+const mountFixtures = new Set([
+  'server-value-component-const-dynamic-date-field',
+  'server-value-component-const-imported-helper',
+  'server-value-component-const-imported-helper-fallback',
+])
 
 describe('CSR Conformance Tests', () => {
   test.each([
@@ -161,7 +169,8 @@ describe('CSR Conformance Tests', () => {
     }
 
     test(`[${fixture.id}] ${fixture.description}`, async () => {
-      const html = await renderCsrComponent({
+      const render = mountFixtures.has(fixture.id) ? renderMountedCsrComponent : renderCsrComponent
+      const html = await render({
         source: fixture.source,
         // Clone props per render so a mutating method in the fixture
         // source (`.reverse()`, `.sort()`) doesn't poison the shared

@@ -436,10 +436,6 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'module-let-reassigned-array-loop': { limitation: 'csr-module-initialization-write' },
   'combobox-form-demo': { limitation: 'block-memo-local-mutation' },
   'select-form-demo': { limitation: 'block-memo-local-mutation' },
-  'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
-  'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
-  'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   // A `"use client"` child of a no-directive parent: the reference renders
   // it as its own root (`Avatar_*`); a client-only render builds the parent
   // in the browser too, so the child stays a slot of it (`test_s0`).

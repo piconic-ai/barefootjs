@@ -4,6 +4,7 @@ import { createFixture } from '../../src/types'
 export const fixture = createFixture({
   id: 'server-value-component-const-imported-helper',
   description: 'Read imported-helper from component-const during server rendering',
+  escapes: [{ kind: 'client-directive', fixture: 'server-value-component-const-imported-helper-client' }],
   source: `
 'use client'
 import { initialValue } from './values'

@@ -258,7 +258,7 @@ function compileMultipleComponents(
 
     const componentIR: ComponentIR = {
       version: '0.1',
-      metadata: buildMetadata(ctx),
+      metadata: buildMetadata(ctx, !skipTemplateAssembly),
       root: ir,
       errors: [],
     }
@@ -728,6 +728,7 @@ function componentTypeParametersText(
 
 export function buildMetadata(
   ctx: ReturnType<typeof analyzeComponent>,
+  emitsTemplates = true,
 ): IRMetadata {
   const metadata: IRMetadata = {
     componentName: ctx.componentName || 'Unknown',
@@ -766,7 +767,7 @@ export function buildMetadata(
     sourceFacts: ctx.sourceFacts,
   }
   metadata.localConstants = markShadowedModuleConsts(metadata)
-  metadata.localConstants = withComponentConstRenderValues(metadata, ctx.sourceFile, ctx.componentNode?.body)
+  metadata.localConstants = withComponentConstRenderValues(metadata, ctx.sourceFile, ctx.componentNode?.body, emitsTemplates)
   // Computed from the assembled metadata (not `ctx`): the plan reads the
   // exact fields adapters see, so the two can never disagree.
   metadata.ssrSeedPlan = computeSsrSeedPlan(metadata)
@@ -902,7 +903,7 @@ export function compileJSX(
 
   const componentIR: ComponentIR = {
     version: '0.1',
-    metadata: buildMetadata(ctx),
+    metadata: buildMetadata(ctx, options.adapter.emitsTemplates !== false),
     root: ir,
     errors: [],
   }

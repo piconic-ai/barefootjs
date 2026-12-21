@@ -171,7 +171,7 @@ export type ParsedExpr =
   // `callable` marks an arrow function or function expression the template cannot lower: it is a function,
   // whatever the refusal reason says. A type-only wrapper carries its operand
   // for value classification while leaving template lowering unsupported.
-  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true; dataLiteral?: true; wrappedValue?: ParsedExpr; unsafeRenderReference?: 'reference' | 'mutation' }
+  | { kind: 'unsupported'; raw: string; reason: string; operator?: 'typeof'; callable?: true; dataLiteral?: true; wrappedValue?: ParsedExpr; unsafeRenderReference?: 'reference' | 'mutation' | 'unavailable' }
 
 /**
  * Runtime registry of every `ParsedExpr` kind — the denominator for

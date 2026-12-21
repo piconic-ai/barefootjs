@@ -23990,6 +23990,36 @@
       "kinds": [
         "call",
         "identifier",
+        "literal",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-date-month": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-dynamic-date-field": {
+      "kinds": [
+        "call",
+        "identifier",
         "member",
         "unsupported"
       ],
@@ -23998,7 +24028,7 @@
         "text"
       ]
     },
-    "server-value-component-const-date-month": {
+    "server-value-component-const-dynamic-date-field-client": {
       "kinds": [
         "call",
         "identifier",
@@ -24083,10 +24113,60 @@
         "arrow",
         "call",
         "identifier",
-        "literal"
+        "literal",
+        "unsupported"
       ],
       "axes": [
         "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-imported-helper-client": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-imported-helper-fallback": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-imported-helper-fallback-client": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:number",
+        "logical:??"
       ],
       "contexts": [
         "text"

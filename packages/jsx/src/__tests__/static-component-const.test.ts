@@ -11,6 +11,38 @@ function component(source: string): ComponentIR {
   return JSON.parse(result.files.find(file => file.type === 'ir')!.content) as ComponentIR
 }
 
+test('settles date fields and record reductions before emitting render reads', () => {
+  const { metadata } = component(`
+    const COUNTS = { a: 2, b: 5 }
+    export function C() {
+      const day = new Date(2020, 1, 15).getDate()
+      const month = new Date(2020, 0, 15).getMonth()
+      const total = Object.values(COUNTS).reduce((sum, n) => sum + n, 0)
+      return <p title={day}>{month}{total}</p>
+    }
+  `)
+  expect(metadata.localConstants.filter(c => !c.isModule).map(c => c.renderValue)).toEqual(
+    [15, 0, 7].map(value => expect.objectContaining({ kind: 'literal', value })),
+  )
+})
+
+test('records unresolved date fields and imported helpers on server reads', () => {
+  const { metadata } = component(`
+    'use client'
+    import { initialValue } from './values'
+    export function C(props: { day: number }) {
+      const dynamic = new Date(2020, 1, props.day).getDate()
+      const now = new Date().getMonth()
+      const imported = initialValue()
+      const deferred = initialValue()
+      return <p>{dynamic}{now}{imported}{/* @client */ deferred}</p>
+    }
+  `)
+  expect(metadata.ssrSeedPlan?.refusals?.map(({ error }) => [error.code, error.message])).toEqual(
+    ['dynamic', 'now', 'imported'].map(name => ['BF101', expect.stringContaining(`'${name}'`)]),
+  )
+})
+
 test('inlines proven component const values into server reads', () => {
   const { metadata } = component(`
 'use client'

@@ -7,9 +7,6 @@ export default defineLimitation({
   expected: 'the initial value computed by evaluating the expression',
   diagnostic: 'BF101',
   fixtures: [
-    'server-value-memo-body-date-day',
-    'server-value-memo-body-date-month',
-    'server-value-signal-seed-date-day',
-    'server-value-signal-seed-date-month',
+    'server-value-component-const-dynamic-date-field',
   ],
 })

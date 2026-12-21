@@ -21,10 +21,13 @@ import {
   refuseUnsafeRenderReferences,
   type ComponentIR,
 } from '@barefootjs/jsx'
-import { mkdir, rm } from 'node:fs/promises'
+import { CSRAdapter } from '@barefootjs/client/csr-adapter'
+import { createComponent } from '@barefootjs/client/runtime'
+import { GlobalRegistrator } from '@happy-dom/global-registrator'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import ts from 'typescript'
-import { harnessProgramFor } from './harness-program'
+import { compileFixtureJSX, harnessProgramFor } from './harness-program'
 
 // The CSR runtime is a JS engine, so — like Hono / any `JsxAdapter` — it runs
 // an off-subset callback body (`filter`/`sort` predicate the compiler can't
@@ -79,7 +82,6 @@ function throwIfProductionRefusals(
   const errors: Parameters<typeof checkStatementWrites>[1] = []
   checkRichTypeMethodCalls(componentIR.root, componentIR.metadata, errors)
   checkStatementWrites(componentIR, errors, timing, readsChildInput)
-  // The harness evaluates templates without running the registered init.
   refuseUnsafeRenderReferences(componentIR, errors)
   throwIfErrors({ errors }, filePath)
 }
@@ -187,6 +189,40 @@ export async function renderCsrComponent(options: CsrRenderOptions): Promise<str
     return mod.default ?? ''
   } finally {
     await rm(tempFile, { force: true }).catch(() => {})
+  }
+}
+
+/** Mount the emitted module with its fixture-local imports and the DOM runtime. */
+export async function renderMountedCsrComponent(options: CsrRenderOptions): Promise<string> {
+  const { source, props = {}, components, componentName } = options
+  const result = compileFixtureJSX(source, 'component.tsx', { adapter: new CSRAdapter() })
+  throwIfErrors(result, 'component.tsx')
+  const clientJs = result.files.find(file => file.type === 'clientJs')
+  const name = componentName ?? listComponentFunctions(source, 'component.tsx').at(-1)
+  if (!clientJs || !name) throw new Error('CSR mount requires a compiled component')
+
+  await mkdir(CSR_TEMP_DIR, { recursive: true })
+  const dir = await mkdtemp(resolve(CSR_TEMP_DIR, 'mount-'))
+  const registerDom = typeof document === 'undefined'
+  if (registerDom) GlobalRegistrator.register()
+  const host = document.createElement('div')
+  const placeholder = host.appendChild(document.createElement('div'))
+  document.body.append(host)
+  try {
+    for (const [filename, content] of Object.entries(components ?? {})) {
+      await Bun.write(resolve(dir, filename), content)
+    }
+    const entry = resolve(dir, 'entry.mjs')
+    await Bun.write(entry, clientJs.content)
+    await import(entry)
+    const { __instanceId, ...componentProps } = props
+    const root = createComponent(name, componentProps, undefined, undefined, placeholder)
+    if (root.hasAttribute('bf-s')) root.setAttribute('bf-s', typeof __instanceId === 'string' ? __instanceId : 'test')
+    return host.innerHTML
+  } finally {
+    host.remove()
+    if (registerDom) await GlobalRegistrator.unregister()
+    await rm(dir, { recursive: true, force: true })
   }
 }
 

@@ -40,10 +40,6 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // `module-const-arrow-helper` / `module-function-helper-chain` already do
 // — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
-  'server-value-component-const-date-day': { limitation: 'constructed-date-member' },
-  'server-value-component-const-date-month': { limitation: 'constructed-date-member' },
-  'server-value-component-const-imported-helper': { limitation: 'imported-helper-initial-value' },
-  'server-value-component-const-object-values-reduce': { limitation: 'module-record-values-reduction' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -208,7 +204,6 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
-  'signal-seed-arrow-parameter-default': { limitation: 'arrow-parameter-default-ignored' },
 }
 
 /**

@@ -14,9 +14,7 @@ export default defineLimitation({
     'server-value-extra-provider-context',
     'server-value-memo-body-imported-helper',
     'server-value-memo-body-module-helper-argument',
-    'server-value-memo-body-object-values-reduce',
     'server-value-signal-seed-imported-helper',
     'server-value-signal-seed-module-helper-argument',
-    'server-value-signal-seed-object-values-reduce',
   ],
 })

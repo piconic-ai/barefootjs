@@ -4,7 +4,7 @@ import { checkBlockedDefaults } from './adapters/unapplied-prop-default.ts'
 import { checkArrayElements } from './adapters/unlowered-array-element.ts'
 import { checkConstIifes } from './adapters/unlowered-iife-const.ts'
 import { checkUnsupportedOperators } from './adapters/unlowered-operator.ts'
-import { freeIdentifiers } from './expression-parser.ts'
+import { freeIdentifiers, type ParsedExpr } from './expression-parser.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { BindingScope } from './scope/binding-scope.ts'
 import { walkTemplatePositions, type TemplatePosition } from './template-position-walk.ts'
@@ -40,17 +40,21 @@ function checkConstRenderValues(ir: ComponentIR, sink: SeedRefusalCheck, refusal
   }
 }
 
-function matchesRenderRefusal(unsafe: 'reference' | 'mutation' | undefined, refusals: RenderRefusals): boolean {
+function matchesRenderRefusal(
+  unsafe: Extract<ParsedExpr, { kind: 'unsupported' }>['unsafeRenderReference'],
+  refusals: RenderRefusals,
+): boolean {
   if (refusals === 'all') return true
   if (refusals === 'writes') return unsafe === 'mutation'
-  return unsafe !== undefined
+  // Unavailable initializers are refused by the settled SSR template plan.
+  return unsafe === 'reference' || unsafe === 'mutation'
 }
 
 /** Refuse unsafe substitutions, or unrepresented writes when SSR runs the original declarations. */
 export function refuseUnsafeRenderReferences(
   ir: ComponentIR,
   errors: CompilerError[],
-  refusals: 'writes' | 'references' = 'references',
+  refusals: Exclude<RenderRefusals, 'all'> = 'references',
   startsAt?: ServerReadWalkOptions['startsAt'],
 ): void {
   if (!ir.metadata.localConstants.some(c =>
