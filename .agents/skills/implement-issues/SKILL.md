@@ -71,13 +71,15 @@ Every rule below names the mode it applies to. The differences are all here.
   has withdrawn the PR for good: the loop never adds it back. If the label does not
   exist, create it first
   (`gh api repos/{owner}/{repo}/labels -f name=loop -f color=0e8a16 -f description='Enrolled in the unattended issue-to-merge loop'`).
-- Ordinary run: take the named issues or PR through steps 3 to 8 and nothing else.
+- Ordinary run: take what the person named and nothing else. A named PR (number or
+  URL) goes straight to step 2; named issues go through steps 2 to 8 (step 2 first,
+  so an issue that already has an open PR resumes that PR instead of getting a second).
 
 ### 2. Advance existing PRs first
 
 Resume before starting anything new: the open loop PRs in a scheduled tick, only
-the PRs of the named issues in an ordinary run. Read each PR's state on its
-current head SHA and take the first row that matches:
+the PRs the person named, directly or through a named issue, in an ordinary run.
+Read each PR's state on its current head SHA and take the first row that matches:
 
 | State | Action |
 | --- | --- |
