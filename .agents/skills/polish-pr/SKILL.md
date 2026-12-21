@@ -11,7 +11,9 @@ same file; it does not require Codex app tools or a Claude Workflow runtime.
 Read root `AGENTS.md` and `.github/pullfrog/review.md` completely before acting.
 Use available GitHub tools or `gh`; no particular harness or model is required.
 A status-only or read-only review request authorizes inspection, not this skill's
-mutations. Finishing does not authorize merging or unrelated fixes.
+mutations. Finishing does not authorize merging or unrelated fixes. Merging belongs
+to the calling workflow: implement-issues "Merge" authorizes it for loop PRs, and
+this skill never merges on its own.
 
 ## Host capabilities
 
@@ -42,14 +44,17 @@ Refresh it after every push; never combine results from different heads.
 
 - Read the cumulative diff against the PR's actual base. Review correctness and
   the repository design/testing contracts from a fresh context: against the
-  acceptance contract and implement-issues' sibling-shape list, not against your
+  acceptance contract and `implement-issues/sibling-shapes.md`, not against your
   memory of why the code is written that way. A self-assessment of "clean" is not
   independent evidence. Available review skills may help, but inline review is
-  a valid fallback. Do not spawn agents or switch models without authorization.
+  a valid fallback. Do not spawn agents or switch models without authorization;
+  a run of the implement-issues loop carries that authorization for its
+  implementer and reviewer sub-agents.
 - Simplify only changed code: shared decisions, clarity, and unnecessary work.
   Avoid unrelated cleanup. Verify real entry-point assumptions and meaningful
   tests, changesets, limitation graduation, and generated-artifact diffs.
-- Run the affected full layer suites plus targeted regressions. When a local
+- Run the affected layer suites that finish in minutes, plus targeted regressions;
+  leave the long matrices to the PR's CI (implement-issues "Verify"). When a local
   failure appears unrelated, reproduce it on the base before calling it
   pre-existing. Missing tools or a skipped runtime are not a passing runtime
   test; obtain evidence from that backend's CI and disclose local limitations.
@@ -68,22 +73,23 @@ For each actionable CI/review finding:
 
 1. Re-diff against the current head and verify the finding is still applicable.
    Inspect failed job logs, not only the summary or an older run's failure.
-   Confirm a review finding the way implement-issues' "Open and finish" step 3
-   does:
+   Confirm a review finding the way implement-issues' "Confirm findings before
+   changing code" does:
    - A claimed output defect needs an executable repro. When it does not
      reproduce, reply with that evidence instead of changing code.
    - A design or testing-contract finding is must-address on code-and-rule evidence,
      even when the output is correct today.
 
    When a round brings several findings, fix the most severe first, in the order
-   that step gives.
+   implement-issues "Review cold and open the PR" step 2 gives.
 2. Add a repro at the correct layer, fix the root decision, verify, commit, and
    push. New divergences found during this work need executable evidence, not
    speculative registry entries or broad late-stage cleanup. A finding that names
-   one missed shape usually has siblings: check the list in implement-issues
-   step 3 and cover them in the same push. A drift failure in a fixture ledger
-   (`expectedHtml`, coverage map, data points, compat or support-matrix lock)
-   is fixed by `bun run fixtures:regen`, never by regenerating one file by hand.
+   one missed shape usually has siblings: check
+   `implement-issues/sibling-shapes.md` and cover them in the same push. A drift
+   failure in a fixture ledger (`expectedHtml`, coverage map, data points, compat
+   or support-matrix lock) is fixed by `bun run fixtures:regen`, never by
+   regenerating one file by hand.
    Verify with `bun run fixtures:smoke <fixture>` before pushing.
 3. Reply with the fix and verification; resolve an inline thread only after its
    finding is addressed or a reasoned disagreement is documented. Check review
@@ -93,10 +99,10 @@ For each actionable CI/review finding:
 
 Watch for a loop that does not converge. If a third round of findings lands on the
 same decision, stop patching instance by instance. The usual cause is a decision
-that is still made in more than one place, or a sibling class the list in
-implement-issues step 3 missed. Re-derive the decision, fix it at its single source,
-add the missed class to that list, and say in the PR that the approach changed and
-why.
+that is still made in more than one place, or a sibling class that
+`implement-issues/sibling-shapes.md` missed. Re-derive the decision, fix it at its
+single source, add the missed class to that list, and say in the PR that the
+approach changed and why.
 
 Do not blindly rerun failures. If the failure is infrastructure-related, verify
 that diagnosis, retry the affected job, and inspect the result. Do not weaken
@@ -148,7 +154,8 @@ attribution footer automatically added by a tool. If attribution is used, name
 the actual executing agent; do not copy another host's signature. Commit author
 and co-author rules are defined once in `AGENTS.md`, for both Claude and Codex.
 Report the PR link, current-head CI/review outcome, and whether it was merged.
-Leave merging to the user unless explicitly requested.
+Leave merging to the user unless they asked for it or the calling workflow
+authorizes it (implement-issues "Merge").
 
 ## Code-scanning follow-through
 
