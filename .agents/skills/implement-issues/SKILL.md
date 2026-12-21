@@ -152,7 +152,9 @@ items run in parallel dispatches.
 Prefer a child session: `create_session` with `source_url` set to this repository
 (a child without it has no checkout and no GitHub access), `model`, `effort`,
 `outcome_branch`, and a prompt that stands alone: the contract, the risk tier, the
-sibling shapes, the files to read, this skill's "Verify" section, and "Do not
+sibling shapes, the files to read, this skill's "Verify" section, the human
+co-author line from the task prompt and the rule that it is the last line of
+every commit message (a child does not inherit user-level settings), and "Do not
 merge". The child opens a draft PR. Its event log gives the cycle report its job
 timings (`list_events`). Use an in-session sub-agent only when a child is not
 available; it is then an `Agent` call with explicit `model` and `effort`.
@@ -239,7 +241,13 @@ finding caught after the PR opens costs a full round.
    findings most severe first: wrong or silently divergent output, then a loud
    failure, then a design-contract violation, then a missing test.
 3. Do not act on style, wording or cleanup-only findings in this pass.
-4. Commit using `AGENTS.md`'s author and trailer rules. Push, then check whether a
+4. Commit using `AGENTS.md`'s author and trailer rules. The environment's git
+   author is an AI, so the human collaborator must be a trailer too, and it comes
+   from the task prompt ("Human co-author"), not from this file: every commit
+   message ends with the implementer's `Co-authored-by:` line and then the human's,
+   as its **final line**, with nothing after it. Check the last line of each commit
+   before pushing (`git log -1 --format=%B`). An unattended run that was given no
+   human co-author queues that question and does not commit without it. Push, then check whether a
    PR already exists for the branch
    (`gh api -X GET repos/{owner}/{repo}/pulls -f head={owner}:{branch} -f state=open`):
    a child that opened its own draft leaves nothing to open here. That reuse holds
@@ -414,6 +422,7 @@ is reproduced as a fixture, and is folded into a tracker the same way.
 
 > Follow the implement-issues skill in scheduled mode: run one tick (this is what
 > allows enrolling PRs with the `loop` label and merging them). Decision queue: <location>.
-> Report destination: <location>. Scope: <omit for "next ready tracker", or issue
+> Human co-author: <Name <email>, the maintainer's co-author trailer; it ends
+> every commit message>. Report destination: <location>. Scope: <omit for "next ready tracker", or issue
 > numbers>. Do not wait for me; queue what needs a decision and continue with
 > other items. Merge only as the skill's "Merge" section allows.
