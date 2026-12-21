@@ -67,10 +67,14 @@ Refresh it after every push; never combine results from different heads.
 ## Own the CI and Pullfrog loop
 
 **Called from a scheduled implement-issues tick** (not from an ordinary issue run,
-which owns its PR to the final gate and waits as below): do not wait here. Do every action that
-is possible on the current head, make sure `subscribe_pr_activity` covers the PR,
-and return "pending CI" or "pending review"; the next event or tick re-evaluates
-the new head. The rest of this section is for an interactive session.
+which owns its PR to the final gate and waits as below): do not wait here. First
+run the steps below that act on the current head, in both modes: inspect a failed
+check, confirm each actionable finding, fix it, push, and reply to the review.
+Only when the next action needs a wait (CI running, Pullfrog not yet back) make
+sure `subscribe_pr_activity` covers the PR and return "pending CI" or "pending
+review"; the next event or tick re-evaluates the new head. What differs between the
+modes is the waiting, not the remediation: only the paragraph that follows (the
+event/wait mechanism, polling and progress updates) is for an interactive session.
 
 Use the host's event/wait mechanism when available; otherwise poll with backoff.
 Keep waits bounded and give concise progress updates without narrating unchanged
