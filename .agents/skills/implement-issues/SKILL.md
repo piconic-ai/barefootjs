@@ -46,7 +46,13 @@ gone. Read root `AGENTS.md` first.
   decision queue, there is nowhere to put a question: stop and say so rather than
   guessing a location.
 - Read new answers in the decision queue and mark them applied.
-- List the loop's open PRs: those that carry the **`loop` label**
+- Decide the **mode**. *Scheduled mode* is when the task prompt says so, and the
+  whole tick below applies. An *ordinary invocation* is a person asking for named
+  issues (or a PR): it is scoped to those and nothing else. It takes the named
+  issues through steps 3 to 8, resumes only the PRs of those issues in step 2, does
+  not reconcile other claims, does not pick unnamed work, never enrolls a PR with
+  the `loop` label, and never merges (see "Merge").
+- List the loop's open PRs (scheduled mode): those that carry the **`loop` label**
   (`gh api -X GET repos/{owner}/{repo}/issues -f labels=loop -f state=open`, then keep
   the entries with a `pull_request` key). The label is the enrollment record; nothing
   else makes a PR the loop's. A `claude/` branch or this checkout's git identity
@@ -81,7 +87,7 @@ read the claim's session with `get_session`, then:
 | --- | --- |
 | Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
 | A PR exists on the claim's branch (any state, whatever the child is doing) | Hand off, **once**: if the claim says `enroll=yes` and the PR is open, add the `loop` label if the child did not, and treat it as an open loop PR from here; if it says `enroll=no`, leave the label alone (a person owns it). Either way, then post `loop-claim-released reason=handed-off pr=<n>` so the claim is closed and never revisited; from then on the label alone is the record, and a maintainer who removes it stays removed. A merged or closed PR is released the same way, without enrolling. Do not open a second PR |
-| Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once (a failed turn is often transient); on the second release for the same tracker, queue a decision instead |
+| Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once on the next numbered branch (a failed turn is often transient; step 5 says why the old branch is not reused); on the second release for the same tracker, queue a decision instead |
 
 A stack goes bottom-up: propagate a lower-layer fix into the layers above before
 looking at them, because a changed head invalidates their evidence.
@@ -151,10 +157,14 @@ implementer uses the same model as this session, with effort `medium` for Low,
 it as `inline`.
 
 **Record a claim before the dispatch**, so that an overlapping or fresh tick can
-see the work: choose the branch name first (`claude/loop-<tracker number>`). If
-that branch already exists on the remote, or an open PR has it as its head, the
-tracker is taken: skip it and do not reuse the branch. Then append one comment to
-the tracker,
+see the work: choose the branch name first, `claude/loop-<tracker number>` for the
+first attempt and `claude/loop-<tracker number>-<n>` for the n-th. A branch that
+exists on the remote, or that an open PR has as its head, means the tracker is
+taken: skip it and do not reuse the branch. The one exception is the leftover of a
+failed attempt: a branch named by a **released** claim of this same tracker that no
+open PR has as its head (its child has ended, or the claim would still be live).
+The retry then uses the next numbered branch and leaves the leftover alone for a
+person to delete. Then append one comment to the tracker,
 `loop-claim: branch=<branch> enroll=<yes|no> model=<model> effort=<effort> at=<UTC time>`
 (`enroll=yes` only in scheduled mode; an ordinary invocation writes `enroll=no`,
 so a later scheduled tick can see that the work is taken without adopting its PR)
