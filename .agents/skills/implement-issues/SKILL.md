@@ -68,6 +68,16 @@ current head SHA and take the first row that matches:
 | Waiting for checks or a review | Nothing; make sure a subscription exists |
 | Waiting for a decision | Nothing; the queue owns it |
 
+Then **reconcile claims**, before picking new work: for each open tracker whose latest
+`loop-claim` comment has no later `loop-claim-released` (step 5 writes them),
+read the claim's session with `get_session`, then:
+
+| Child session | Action |
+| --- | --- |
+| Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
+| Finished, and a PR exists on the claim's branch | Enroll that PR (`loop` label) if the child did not, and treat it as an open loop PR from here; do not open a second PR |
+| Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once (a failed turn is often transient); on the second release for the same tracker, queue a decision instead |
+
 A stack goes bottom-up: propagate a lower-layer fix into the layers above before
 looking at them, because a changed head invalidates their evidence.
 
@@ -83,6 +93,9 @@ porcelain are refused in the loop's cloud sessions. Skip:
   comes first);
 - items waiting in the decision queue;
 - items that already have an open loop PR (those are resumed in step 2);
+- items with a live claim: a `loop-claim` comment (step 5) that no later
+  `loop-claim-released` comment closes. Step 2 reconciles claims before this step
+  runs, so a claim still open here belongs to a child that is working;
 - items that depend on an unmerged PR, unless you stack the dependent change.
 
 If nothing is left, record the tick as idle and stop. Do not invent work: backlog
@@ -127,8 +140,18 @@ implementer uses the same model as this session, with effort `medium` for Low,
 `high` for Medium and High. A Low change of a few lines may be made inline; record
 it as `inline`.
 
+**Record a claim before the dispatch**, so that an overlapping or fresh tick can
+see the work: choose the branch name first (`claude/loop-<tracker number>`), and
+append one comment to the tracker,
+`loop-claim: branch=<branch> model=<model> effort=<effort> at=<UTC time>`
+(append only, never an edit, like every tracker comment here). Right after
+`create_session` returns, append `loop-claim-session: <session id>` so step 2 can
+look the child up. If the dispatch itself fails, append `loop-claim-released` with
+the reason at once. These comments are the loop's durable state for work that has
+no PR yet; nothing else records it.
+
 After the dispatch, do not wait: continue with other items. The child's PR, or its
-failure (`get_session` shows a failed turn), brings the item back in step 2.
+failure, brings the item back through the claim reconciliation in step 2.
 
 ### 6. Verify
 
@@ -185,8 +208,11 @@ finding caught after the PR opens costs a full round.
    findings most severe first: wrong or silently divergent output, then a loud
    failure, then a design-contract violation, then a missing test.
 3. Do not act on style, wording or cleanup-only findings in this pass.
-4. Commit using `AGENTS.md`'s author and trailer rules. Push, then open a **draft**
-   PR through `gh api repos/{owner}/{repo}/pulls -F draft=true` (GraphQL is
+4. Commit using `AGENTS.md`'s author and trailer rules. Push, then check whether a
+   PR already exists for the branch
+   (`gh api -X GET repos/{owner}/{repo}/pulls -f head={owner}:{branch} -f state=open`):
+   a child that opened its own draft leaves nothing to open here, so only enroll
+   it. Otherwise open a **draft** PR through `gh api repos/{owner}/{repo}/pulls -F draft=true` (GraphQL is
    refused), and enroll it: `gh api repos/{owner}/{repo}/issues/{n}/labels -f 'labels[]=loop'`.
    Write the title and body in English. Check for a PR template. Open the
    body with what a person has to judge: the risk tier and why; any change to the
