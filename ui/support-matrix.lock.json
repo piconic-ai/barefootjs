@@ -5607,6 +5607,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -6020,6 +6026,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -6456,6 +6468,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -6921,6 +6939,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -7375,6 +7399,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -7788,6 +7818,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -8247,6 +8283,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -8701,6 +8743,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -9126,6 +9174,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -13715,6 +13769,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -14728,6 +14788,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -15961,6 +16027,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -17075,6 +17147,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -18135,6 +18213,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -19154,6 +19238,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -20213,6 +20303,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -21261,6 +21357,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -22292,6 +22394,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -25441,6 +25549,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -26892,6 +27006,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -28743,6 +28863,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -30457,6 +30583,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -31979,6 +32111,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -33466,6 +33604,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -34993,6 +35137,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -36491,6 +36641,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -37978,6 +38134,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -39996,6 +40158,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -41153,6 +41321,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -42578,6 +42752,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -43938,6 +44118,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -45131,6 +45317,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -46316,6 +46508,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -47509,6 +47707,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -48694,6 +48898,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -49868,6 +50078,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-method-out-of-vocabulary",
               "limitations": [
                 "unlowered-method-call"
@@ -50377,6 +50593,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -50576,6 +50798,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -50883,6 +51111,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
               "limitations": [
                 "go-constructor-child-prop"
@@ -51169,6 +51403,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -51401,6 +51641,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -51612,6 +51858,12 @@
               "fixture": "props-object-non-props-name-operand-typing",
               "limitations": [
                 "props-object-non-props-name-operand-typing"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -51841,6 +52093,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -52061,6 +52319,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -52272,6 +52536,12 @@
               "fixture": "props-object-non-props-name-operand-typing",
               "limitations": [
                 "props-object-non-props-name-operand-typing"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -70446,6 +70716,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -70774,6 +71050,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -71097,6 +71379,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -71448,6 +71736,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -71794,6 +72088,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -72123,6 +72423,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -72474,6 +72780,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -72820,6 +73132,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-typeof-out-of-vocabulary",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -73143,6 +73461,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -82574,6 +82898,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
@@ -83017,6 +83347,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -83518,6 +83854,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
@@ -84008,6 +84350,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
@@ -84480,6 +84828,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
@@ -84935,6 +85289,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -85424,6 +85784,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
@@ -85890,6 +86256,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-module-helper-argument",
               "limitations": [
                 "module-scope-helper-call"
@@ -86339,6 +86711,12 @@
             },
             {
               "fixture": "server-value-component-const-imported-helper",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
               ]
@@ -95396,6 +95774,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -95577,6 +95961,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -95866,6 +96256,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "server-value-extra-go-rule-call-site-default-chain-runs",
               "limitations": [
                 "go-constructor-child-prop"
@@ -96134,6 +96530,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -96348,6 +96750,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -96535,6 +96943,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
               ]
             },
             {
@@ -96746,6 +97160,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -96948,6 +97368,12 @@
               ]
             },
             {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
+              ]
+            },
+            {
               "fixture": "spread-closed-rest-repeated",
               "limitations": [
                 "closed-rest-repeated"
@@ -97135,6 +97561,12 @@
               "fixture": "object-prop-member-boolean-text-child",
               "limitations": [
                 "object-prop-member-boolean-text-child"
+              ]
+            },
+            {
+              "fixture": "server-value-component-const-imported-helper-fallback",
+              "limitations": [
+                "imported-helper-initial-value"
               ]
             },
             {

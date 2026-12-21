@@ -26,7 +26,7 @@ function recordUninlinableCalls(read: ServerRead, sink: SeedRefusalCheck): void 
   }
 }
 
-type RenderRefusals = 'all' | 'writes' | 'references' | 'before-init'
+type RenderRefusals = 'all' | 'writes' | 'references'
 
 function checkConstRenderValues(ir: ComponentIR, sink: SeedRefusalCheck, refusals: RenderRefusals = 'all'): void {
   const values = new Map(ir.metadata.localConstants.filter(c => !c.isModule && c.renderValue).map(c => [c.name, c.renderValue]))
@@ -46,8 +46,8 @@ function matchesRenderRefusal(
 ): boolean {
   if (refusals === 'all') return true
   if (refusals === 'writes') return unsafe === 'mutation'
-  if (unsafe === 'unavailable') return refusals === 'before-init'
-  return unsafe !== undefined
+  // Unavailable initializers are refused by the settled SSR template plan.
+  return unsafe === 'reference' || unsafe === 'mutation'
 }
 
 /** Refuse unsafe substitutions, or unrepresented writes when SSR runs the original declarations. */
@@ -61,7 +61,7 @@ export function refuseUnsafeRenderReferences(
     c.renderValue?.kind === 'unsupported' && matchesRenderRefusal(c.renderValue.unsafeRenderReference, refusals))) return
   const sink = refusalCheck(ir, undefined, collectReads(ir, startsAt), new Map())
   checkConstRenderValues(ir, { ...sink, errors }, refusals)
-  if (startsAt && refusals !== 'writes') refuseUnsafeRenderReferences(ir, errors, 'writes')
+  if (startsAt && refusals === 'references') refuseUnsafeRenderReferences(ir, errors, 'writes')
 }
 
 const refusalChecks = [

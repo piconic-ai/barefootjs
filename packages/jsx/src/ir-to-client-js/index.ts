@@ -51,7 +51,6 @@ export interface ClientJsResult {
 export interface AdapterCapabilities {
   templatePrimitives?: TemplatePrimitiveRegistry
   acceptsTemplateCall?: TemplateCallAcceptor
-  rendersClientTemplateOnly?: boolean
 }
 
 /**
@@ -109,8 +108,7 @@ export function generateClientJsWithSourceMap(
     const ctx = createContext(ir, scope, adapterCapabilities, profile)
     const siblingOffsets = computeLoopSiblingOffsets(ir.root)
     collectElements(ir.root, ctx, siblingOffsets)
-    const renderRefusals = adapterCapabilities?.rendersClientTemplateOnly ? 'before-init' : 'references'
-    refuseUnsafeRenderReferences(ir, ir.errors, renderRefusals, position => needsReferenceBeforeInit(position, ctx))
+    refuseUnsafeRenderReferences(ir, ir.errors, 'references', position => needsReferenceBeforeInit(position, ctx))
 
     // Both `generateTemplateOnlyMount` and `generateInitFunction` run inline
     // analysis passes (buildInlinableConstants → computeInlinability) that

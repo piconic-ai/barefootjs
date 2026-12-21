@@ -57,6 +57,12 @@ const requiredX = { propType: '{ x: string }', props: { x: 'abc' } }
 const valuePositions: readonly PositionId[] = ['signal-seed', 'memo-body', 'component-const']
 const memoOnly: readonly PositionId[] = ['memo-body']
 const rows = 'const ROWS = [{ id: 1 }, { id: 2 }]'
+const importedHelper = {
+  clientEscape: true,
+  props: {},
+  preamble: "import { initialValue } from './values'",
+  components: { './values.tsx': 'export const initialValue = () => 9\nexport function Value() { return <p>{initialValue()}</p> }' },
+} as const
 
 export const SHAPES: readonly Shape[] = [
   {
@@ -109,9 +115,11 @@ export const SHAPES: readonly Shape[] = [
     preamble: 'const f = (n: number) => n + 1', expression: 'f(props.n)',
   },
   {
-    id: 'imported-helper', clientEscape: true, positions: valuePositions, props: {},
-    preamble: "import { initialValue } from './values'", expression: 'initialValue()',
-    components: { './values.tsx': 'export const initialValue = () => 9\nexport function Value() { return <p>{initialValue()}</p> }' },
+    ...importedHelper, id: 'imported-helper', positions: valuePositions, expression: 'initialValue()',
+  },
+  {
+    ...importedHelper, id: 'imported-helper-fallback', positions: ['component-const'],
+    expression: 'initialValue() ?? 3',
   },
   { id: 'date-month', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, expression: 'new Date(2020, 1, 15).getMonth()', props: {} },
   { id: 'date-day', clientEscape: ['memo-body', 'signal-seed'], positions: valuePositions, expression: 'new Date(2020, 1, 15).getDate()', props: {} },

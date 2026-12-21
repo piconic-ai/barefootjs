@@ -26,8 +26,8 @@ test.each([...DSL_ADAPTERS, { name: 'go-template', make: () => new GoTemplateAda
 
 test('the matrix covers every included position and shape', () => {
   const fixtures = new Map(serverValueFixtures.map(f => [f.id, f]))
-  expect(serverValueFixtures).toHaveLength(108)
-  expect(fixtures.size).toBe(108)
+  expect(serverValueFixtures).toHaveLength(110)
+  expect(fixtures.size).toBe(110)
   for (const fixture of fixtures.values()) {
     for (const escape of fixture.escapes ?? []) expect(fixtures.has(escape.fixture)).toBe(true)
   }

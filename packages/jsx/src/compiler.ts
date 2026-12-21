@@ -258,7 +258,7 @@ function compileMultipleComponents(
 
     const componentIR: ComponentIR = {
       version: '0.1',
-      metadata: buildMetadata(ctx),
+      metadata: buildMetadata(ctx, !skipTemplateAssembly),
       root: ir,
       errors: [],
     }
@@ -473,7 +473,6 @@ function compileMultipleComponents(
   // Same adapter capabilities for every component compiled in this file
   // (#1187 phase 3).
   const multiAdapterCaps = {
-    rendersClientTemplateOnly: skipTemplateAssembly,
     templatePrimitives: options.adapter.templatePrimitives,
     acceptsTemplateCall: options.adapter.acceptsTemplateCall,
   }
@@ -729,6 +728,7 @@ function componentTypeParametersText(
 
 export function buildMetadata(
   ctx: ReturnType<typeof analyzeComponent>,
+  emitsTemplates = true,
 ): IRMetadata {
   const metadata: IRMetadata = {
     componentName: ctx.componentName || 'Unknown',
@@ -767,7 +767,7 @@ export function buildMetadata(
     sourceFacts: ctx.sourceFacts,
   }
   metadata.localConstants = markShadowedModuleConsts(metadata)
-  metadata.localConstants = withComponentConstRenderValues(metadata, ctx.sourceFile, ctx.componentNode?.body)
+  metadata.localConstants = withComponentConstRenderValues(metadata, ctx.sourceFile, ctx.componentNode?.body, emitsTemplates)
   // Computed from the assembled metadata (not `ctx`): the plan reads the
   // exact fields adapters see, so the two can never disagree.
   metadata.ssrSeedPlan = computeSsrSeedPlan(metadata)
@@ -903,7 +903,7 @@ export function compileJSX(
 
   const componentIR: ComponentIR = {
     version: '0.1',
-    metadata: buildMetadata(ctx),
+    metadata: buildMetadata(ctx, options.adapter.emitsTemplates !== false),
     root: ir,
     errors: [],
   }
@@ -1070,7 +1070,6 @@ function emitSingleComponentClientJs(
   // check so a registered template primitive escapes the bridged-arg /
   // zero-arg rejection (#1187 phase 3).
   const adapterCaps = {
-    rendersClientTemplateOnly: options.adapter.emitsTemplates === false,
     templatePrimitives: options.adapter.templatePrimitives,
     acceptsTemplateCall: options.adapter.acceptsTemplateCall,
   }

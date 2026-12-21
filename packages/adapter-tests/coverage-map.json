@@ -24138,6 +24138,40 @@
         "text"
       ]
     },
+    "server-value-component-const-imported-helper-fallback": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "server-value-component-const-imported-helper-fallback-client": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:number",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "server-value-component-const-length": {
       "kinds": [
         "identifier",

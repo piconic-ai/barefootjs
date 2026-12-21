@@ -202,6 +202,7 @@ interface EvalContext {
   globalDate?: boolean
   globalObject?: boolean
   unboundImports?: ReadonlySet<string>
+  templateIntrinsics?: boolean
   /** Only the root arrow of a memo computation is invoked. */
   memoComputation?: boolean
   /** Records when an expression used the empty-array callback rule. */
@@ -220,7 +221,7 @@ interface EvalContext {
   calls?: (name: string, onCallbackDefault?: EvalContext['onCallbackDefault']) => EvalResult | typeof NOT_BOUND
 }
 
-type Vocabulary = Record<LocalScope, Pick<EvalContext, 'globalMath' | 'globalDate' | 'globalObject' | 'unboundImports' | 'extended'>>
+type Vocabulary = Record<LocalScope, Pick<EvalContext, 'globalMath' | 'globalDate' | 'globalObject' | 'unboundImports' | 'extended' | 'templateIntrinsics'>>
 
 /**
  * The context a signal seed or memo body is evaluated in: the props in
@@ -260,7 +261,7 @@ function bindComponentConst(
 ): void {
   if (c.isModule || c.value === undefined || !hasStableRenderValue(c)) return
   if (propsLike.has(c.name) || c.isFunctionValue) return
-  if (renderValues && mayNeedRenderValue(c) && evaluateRenderConst(c, c.value, scope, renderValues)) return
+  if (renderValues && mayNeedRenderValue(c, scope) && evaluateRenderConst(c, c.value, scope, renderValues)) return
   if (c.renderValue) {
     const literal = evaluateRenderLiteral(c.renderValue)
     if (literal) scope.bindings[c.name] = literal.value
@@ -271,29 +272,40 @@ function bindComponentConst(
   if (value !== UNRESOLVED) scope.bindings[c.name] = value
 }
 
-/** Only const shapes that lack an ordinary template initializer use this route. */
+/** Whether this node requires a statically evaluated template initializer. */
 function needsRenderValue(node: ts.Node, scope: EvalContext): boolean {
-  if (ts.isFunctionLike(node)) return false
-  if (ts.isCallExpression(node) && (constructedDateCall(node) || objectValuesReduction(node))) return true
+  if (scope.templateIntrinsics && ts.isCallExpression(node) && objectValuesReduction(node)) return true
   if (ts.isVoidExpression(node)) return true
   if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
     const { name, expression: receiver } = node.expression
     if ((name.text === 'map' || name.text === 'filter') && Array.isArray(evaluateNode(receiver, scope))) return true
   }
-  return ts.forEachChild(node, child => needsRenderValue(child, scope) || undefined) ?? false
+  return false
 }
 
-function unboundImportCall(node: ts.Expression, scope: EvalContext): boolean {
-  const call = unwrapJsxTransparent(node)
-  return ts.isCallExpression(call) && call.arguments.length === 0 && ts.isIdentifier(call.expression) &&
-    scope.unboundImports?.has(call.expression.text) === true
+function unavailableTemplateCall(node: ts.Node, scope: EvalContext): boolean {
+  if (!scope.templateIntrinsics || !ts.isCallExpression(node)) return false
+  const callee = unwrapJsxTransparent(node.expression)
+  return (ts.isIdentifier(callee) && scope.unboundImports?.has(callee.text) === true) || !!constructedDateCall(node)
+}
+
+function renderConstRequirement(node: ts.Expression, scope: EvalContext): 'evaluate' | 'unavailable' | undefined {
+  let needsEvaluation = false
+  const visit = (child: ts.Node): true | undefined => {
+    if (ts.isFunctionLike(child)) return
+    if (unavailableTemplateCall(child, scope)) return true
+    needsEvaluation ||= needsRenderValue(child, scope)
+    return ts.forEachChild(child, visit)
+  }
+  if (visit(node)) return 'unavailable'
+  if (needsEvaluation) return 'evaluate'
 }
 
 function evaluateRenderConst(c: ConstantInfo, source: JsSourceText, scope: EvalContext, values: Map<ConstantInfo, ParsedExpr>): boolean {
   const node = parseExpression(source)
   if (!node) return false
-  const importedCall = unboundImportCall(node, scope)
-  if (!importedCall && !needsRenderValue(node, scope)) return false
+  const requirement = renderConstRequirement(node, scope)
+  if (!requirement) return false
   const unsafeRenderReference = scope.unsafeRenderConsts?.get(c)
   if (unsafeRenderReference) {
     values.set(c, { kind: 'unsupported', raw: c.name, unsafeRenderReference,
@@ -306,19 +318,19 @@ function evaluateRenderConst(c: ConstantInfo, source: JsSourceText, scope: EvalC
   values.set(c, literal ?? {
     kind: 'unsupported', raw: c.name,
     reason: `The initializer of '${c.name}' has no provable static value`,
-    ...((importedCall || (ts.isCallExpression(node) && constructedDateCall(node))) && { unsafeRenderReference: 'unavailable' as const }),
+    ...(requirement === 'unavailable' && { unsafeRenderReference: 'unavailable' as const }),
   })
   if (literal) scope.bindings[c.name] = value
   return true
 }
 
 /** Attach values for server and CSR template emission. */
-export function withComponentConstRenderValues(metadata: IRMetadata, source: ts.SourceFile, body: ts.Node | undefined): ConstantInfo[] {
-  if (!metadata.localConstants.some(mayNeedRenderValue)) {
-    return metadata.localConstants
-  }
+export function withComponentConstRenderValues(
+  metadata: IRMetadata, source: ts.SourceFile, body: ts.Node | undefined, emitsTemplates = true,
+): ConstantInfo[] {
   const resolve = localBindings(metadata)
-  const vocabulary = seedVocabulary(metadata, resolve, true)
+  const vocabulary = seedVocabulary(metadata, resolve, true, emitsTemplates)
+  if (!metadata.localConstants.some(c => mayNeedRenderValue(c, vocabulary.component))) return metadata.localConstants
   const bindings = moduleSeedBindings(metadata, true, vocabulary)
   let renderValues = new Map<ConstantInfo, ParsedExpr>()
   componentEvalScope(metadata, bindings, true, vocabulary, resolve, renderValues)
@@ -336,9 +348,12 @@ export function withComponentConstRenderValues(metadata: IRMetadata, source: ts.
   })
 }
 
-function mayNeedRenderValue(c: ConstantInfo): boolean {
+function mayNeedRenderValue(c: ConstantInfo, scope: Pick<EvalContext, 'templateIntrinsics' | 'unboundImports'>): boolean {
   if (c.isModule || !c.value || c.isFunctionValue || c.isJsx || c.isJsxFunction || c.systemConstructKind) return false
-  return c.containsArrow === true || !c.parsed || c.parsed.kind === 'call' || freeIdentifiers(c.parsed) === null
+  if (c.containsArrow || !c.parsed) return true
+  const names = freeIdentifiers(c.parsed)
+  return names === null || (scope.templateIntrinsics === true &&
+    [...names].some(name => name === 'Date' || name === 'Object' || scope.unboundImports?.has(name)))
 }
 
 /**
@@ -416,13 +431,14 @@ function addPropSsrDefaults(
   }
 }
 
-function seedVocabulary(metadata: IRMetadata, resolve: LocalBindingResolver, extended: boolean): Vocabulary {
+function seedVocabulary(metadata: IRMetadata, resolve: LocalBindingResolver, extended: boolean, templateIntrinsics = true): Vocabulary {
   const imported = new Map((metadata.imports ?? []).filter(i => !i.isTypeOnly).flatMap(i =>
     i.specifiers.filter(s => !s.isTypeOnly).map(s => [s.alias ?? s.name, i.source] as const)))
   const scope = (from: LocalScope) => {
     const isGlobal = (name: string) => metadata.componentName !== name && !imported.has(name) && !resolve(name, from)
     return {
       extended,
+      templateIntrinsics,
       globalMath: isGlobal('Math'),
       globalDate: isGlobal('Date'),
       globalObject: isGlobal('Object'),
@@ -1433,7 +1449,7 @@ function evalRecordReduction(node: ts.CallExpression, values: ts.CallExpression,
 }
 
 function evalBuiltinCall(node: ts.CallExpression, ctx: EvalContext): EvalResult {
-  if (ctx.extended) {
+  if (ctx.extended && ctx.templateIntrinsics !== false) {
     const date = constructedDateCall(node)
     if (date) return evalConstructedDate(node, date, { ...ctx, strict: true })
     const values = objectValuesReduction(node)

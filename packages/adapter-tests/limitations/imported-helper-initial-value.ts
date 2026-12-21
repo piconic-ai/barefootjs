@@ -9,5 +9,6 @@ export default defineLimitation({
   diagnostic: 'BF101',
   fixtures: [
     'server-value-component-const-imported-helper',
+    'server-value-component-const-imported-helper-fallback',
   ],
 })

@@ -47,6 +47,7 @@ export const conformancePins: ConformancePins = {
   'server-value-extra-provider-getter-refusal': [{ code: 'BF101', severity: 'error', limitation: 'provider-unlowerable-seed', unescapable: true }],
   'server-value-component-const-dynamic-date-field': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'server-value-component-const-imported-helper': [{ code: 'BF101', severity: 'error', limitation: 'imported-helper-initial-value' }],
+  'server-value-component-const-imported-helper-fallback': [{ code: 'BF101', severity: 'error', limitation: 'imported-helper-initial-value' }],
   'server-value-memo-body-imported-helper': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   'server-value-memo-body-local-array-relational': [{ code: 'BF101', severity: 'error', limitation: 'statement-body' }],
   'server-value-memo-body-module-helper-argument': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],

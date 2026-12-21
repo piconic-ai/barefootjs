@@ -25904,6 +25904,125 @@
           }
         }
       },
+      "server-value-component-const-imported-helper-fallback": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "imported-helper-initial-value"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "server-value-component-const-imported-helper-fallback-client"
+          }
+        }
+      },
       "server-value-component-const-method-out-of-vocabulary": {
         "blade": {
           "kind": "refusal",
@@ -33480,6 +33599,10 @@
         "description": "Read imported-helper from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-imported-helper.ts"
       },
+      "server-value-component-const-imported-helper-fallback": {
+        "description": "Read imported-helper-fallback from component-const during server rendering",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-imported-helper-fallback.ts"
+      },
       "server-value-component-const-method-out-of-vocabulary": {
         "description": "Read method-out-of-vocabulary from component-const during server rendering",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-method-out-of-vocabulary.ts"
@@ -34207,6 +34330,10 @@
       "server-value-component-const-imported-helper-client": {
         "description": "Read imported-helper from component-const on the client only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-imported-helper-client.ts"
+      },
+      "server-value-component-const-imported-helper-fallback-client": {
+        "description": "Read imported-helper-fallback from component-const on the client only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/server-value/server-value-component-const-imported-helper-fallback-client.ts"
       },
       "server-value-component-const-module-helper-argument-client": {
         "description": "Read module-helper-argument from component-const on the client only",
@@ -35796,7 +35923,8 @@
       "expected": "the value returned by the imported function",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "server-value-component-const-imported-helper"
+        "server-value-component-const-imported-helper",
+        "server-value-component-const-imported-helper-fallback"
       ],
       "adapters": [
         "blade",
