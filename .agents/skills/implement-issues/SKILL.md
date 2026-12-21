@@ -46,6 +46,10 @@ gone. Read root `AGENTS.md` first.
   decision queue, there is nowhere to put a question: stop and say so rather than
   guessing a location.
 - Read new answers in the decision queue and mark them applied.
+- Settle **attribution** before any work that can commit, a dispatched child
+  included (step 7.4 has the trailer rule). If the configured git author is an AI
+  and the task prompt names no `Human co-author`, an unattended run queues that
+  question and starts no commit-capable work: no claim, no dispatch.
 - Decide the **mode**. *Scheduled mode* is when the task prompt says so, and the
   whole tick below applies. An *ordinary invocation* is a person asking for named
   issues (or a PR): it is scoped to those and nothing else. It takes the named
@@ -241,13 +245,16 @@ finding caught after the PR opens costs a full round.
    findings most severe first: wrong or silently divergent output, then a loud
    failure, then a design-contract violation, then a missing test.
 3. Do not act on style, wording or cleanup-only findings in this pass.
-4. Commit using `AGENTS.md`'s author and trailer rules. The environment's git
-   author is an AI, so the human collaborator must be a trailer too, and it comes
-   from the task prompt ("Human co-author"), not from this file: every commit
-   message ends with the implementer's `Co-authored-by:` line and then the human's,
-   as its **final line**, with nothing after it. Check the last line of each commit
-   before pushing (`git log -1 --format=%B`). An unattended run that was given no
-   human co-author queues that question and does not commit without it. Push, then check whether a
+4. Commit using `AGENTS.md`'s author and trailer rules, which decide who gets a
+   `Co-authored-by:` trailer: everyone except the git author, and a human who is
+   already the git author is never added a second time. Read the configured author
+   (`git config user.name`, `git config user.email`). Where it is an AI, the human
+   collaborator is a trailer too, and the name comes from the task prompt ("Human
+   co-author"), not from this file; where the prompt names the git author
+   themselves, add nothing for them. The trailers are the final lines of every
+   commit message, with nothing after them. Check the last line of each commit
+   before pushing (`git log -1 --format=%B`). The missing-attribution case is
+   settled in step 1, before anything can commit. Push, then check whether a
    PR already exists for the branch
    (`gh api -X GET repos/{owner}/{repo}/pulls -f head={owner}:{branch} -f state=open`):
    a child that opened its own draft leaves nothing to open here. That reuse holds
