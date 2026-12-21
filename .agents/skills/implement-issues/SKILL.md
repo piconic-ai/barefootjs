@@ -78,11 +78,12 @@ current head SHA and take the first row that matches:
 
 | State | Action |
 | --- | --- |
-| Draft, initial review pass not done | "Review cold and open", then polish-pr |
+| An unanswered decision is queued for this PR (whatever its other state) | Nothing; the queue owns it. Resume from the matching row below once the answer is applied |
+| Draft whose description has no `Cold review: done` line | "Review cold and open" (the cold review, then record that line), then polish-pr |
+| Draft whose description has the line | Undraft (step 8), make sure a subscription exists, return: the undraft is what starts Pullfrog |
 | CI red, or an unaddressed review finding | polish-pr |
 | Final gate of polish-pr holds on this head | "Merge" |
 | Waiting for checks or a review | Nothing; make sure a subscription exists |
-| Waiting for a decision | Nothing; the queue owns it |
 
 Then **reconcile claims**, before picking new work: for each open tracker whose latest
 `loop-claim` comment has no later `loop-claim-released` (step 5 writes them),
@@ -250,7 +251,11 @@ finding caught after the PR opens costs a full round.
    child's) with
    `gh api repos/{owner}/{repo}/issues/{n}/labels -f 'labels[]=loop'` and release
    the claim as step 2's hand-off says; in an ordinary invocation do neither.
-   Write the title and body in English. Check for a PR template. Open the
+   Write the title and body in English. End the description with the line
+   `Cold review: done` once this step's cold review is done on the PR's head (a
+   child's own draft gets the line when the parent has reviewed it); step 2 reads
+   it to tell a reviewed draft that still needs undrafting from one still to
+   review. Check for a PR template. Open the
    body with what a person has to judge: the risk tier and why; any change to the
    Hono reference output or to a contract; remaining limitations. Then the
    contract, the production-path evidence and the validation. `Closes #N` only for
