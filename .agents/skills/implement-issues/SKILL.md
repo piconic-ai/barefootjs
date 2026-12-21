@@ -212,13 +212,24 @@ creation.
 
 Standing authorization from the maintainer, given 2026-12-21: once polish-pr's
 final gate holds on the current head, this loop merges the work PR itself. The
-authorization is narrower than "any PR":
+maintainer merges these instead, and the loop only polishes them:
 
-- **Never merged by the loop:** an improvement-cycle PR (changes only to skills,
-  prompts, `AGENTS.md` rules or loop scripts); a PR that changes the Hono
-  reference output or a `spec/` contract; a PR with an unresolved blocking finding
-  or a gate that is not established. For the first two, queue a merge approval
-  (see below) and move on.
+- an improvement-cycle PR (changes only to skills, prompts, `AGENTS.md` rules or
+  loop scripts);
+- a PR that changes the Hono reference output (an existing fixture's
+  `expectedHtml`) or a `spec/` contract;
+- any other change whose reach is wide and whose effect matters. Decide by
+  asking whether you would hesitate to revert it unreviewed. Typical cases: the
+  public surface of a published package (exports, `package.json` dependencies),
+  CI workflows and their gates, release, changeset or publish configuration,
+  repository settings. The High risk tier alone does not qualify: most compiler
+  fixes are High, and sending all of them to a person would bring the waiting
+  back. When unsure, treat it as qualifying and say why in the queue entry.
+
+For each of these, queue a merge approval (see below) and move on. The loop also
+does not merge a PR with an unresolved blocking finding or a gate that is not
+established.
+
 - **Method:** the repository allows merge commits only (squash, rebase and
   auto-merge are off). Merge with
   `gh api -X PUT repos/{owner}/{repo}/pulls/{n}/merge -f merge_method=merge -f sha=<head sha>`;
