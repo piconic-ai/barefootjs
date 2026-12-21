@@ -83,15 +83,18 @@ current head SHA and take the first row that matches:
 | State | Action |
 | --- | --- |
 | An unanswered decision is queued for this PR (whatever its other state) | Nothing; the queue owns it. Resume from the matching row below once the answer is applied |
-| Draft whose description has no `Cold review: done <sha>` line, or whose `<sha>` is not the current head | Cold review of this head, by the PR's number (step 7, items 1 to 3), fix what it confirms, then write the line with the head's SHA by editing the description (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -F body=@file`). The PR already exists: open no PR and look for no claim. A push after the review makes the old line stale. Then polish-pr |
+| Draft whose description has no `Cold review: done <sha>` line, or whose `<sha>` is not the current head | Cold review of this head, by the PR's number (step 7, items 1 to 3). If it confirms a fix, make and push it, then cold-review the new head; repeat until a review of the current head confirms nothing. Only then write the line with that head's SHA by editing the description (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -F body=@file`). The PR already exists: open no PR and look for no claim. Do not call polish-pr or undraft here: evaluate the table again, and the next row undrafts the head the line names |
 | Draft whose description has the line for the current head | Undraft (step 8) and make sure a subscription exists; the undraft is what starts Pullfrog |
 | CI red, or an unaddressed review finding | polish-pr |
 | Final gate of polish-pr holds on this head | "Merge" |
 | Waiting for checks or a review | Nothing; make sure a subscription exists |
 
-Rows that end in "return", "nothing" or "subscription" end a **scheduled** tick
-only. An ordinary invocation owns the PR the person named, enrolled or not, so it
-goes on to polish-pr in full for that PR until its final gate holds.
+The two rows that wait on something outside (the undrafted PR whose review has
+not started, and "Waiting for checks or a review") end a **scheduled** tick only.
+An ordinary invocation owns the PR the person named, enrolled or not, so it goes
+on to polish-pr in full for that PR until its final gate holds. The
+unanswered-decision row holds in both modes: neither changes the PR until the
+answer is applied.
 
 Then **reconcile claims**, before picking new work: for each open tracker whose latest
 `loop-claim` comment has no later `loop-claim-released` (step 5 writes them),

@@ -61,7 +61,10 @@ Refresh it after every push; never combine results from different heads.
 - Push fixes and update the PR description to the actual diff. Undraft when the
   initial review pass is complete so Pullfrog can run asynchronously (where GraphQL
   is refused, `gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`
-  does it; the plain update endpoint has no draft transition). Undrafting
+  does it; the plain update endpoint has no draft transition). A PR whose description
+  carries `Cold review: done <sha>` is undrafted only while that SHA is the current
+  head; a push makes the line stale, so keep it a draft and review the new head
+  first (implement-issues step 2). Undrafting
   is a trigger, not the final completion gate; do not mention the human yet.
 
 ## Own the CI and Pullfrog loop
