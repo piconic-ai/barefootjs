@@ -51,7 +51,12 @@ gone. Read root `AGENTS.md` first.
   issues (or a PR): it is scoped to those and nothing else. It takes the named
   issues through steps 3 to 8, resumes only the PRs of those issues in step 2, does
   not reconcile other claims, does not pick unnamed work, never enrolls a PR with
-  the `loop` label, and never merges (see "Merge").
+  the `loop` label, and never merges (see "Merge"). It **owns its PR to the end**:
+  nobody else will finish it, so the "do not wait" rules below (after a dispatch,
+  and in polish) belong to scheduled mode only. An ordinary invocation implements
+  inline or waits for its child (`get_session`, `list_events`), and runs polish-pr
+  in full, interactive waits and polling included, until the final gate holds and
+  the single notification is sent, as `AGENTS.md`'s completion rule requires.
 - List the loop's open PRs (scheduled mode): those that carry the **`loop` label**
   (`gh api -X GET repos/{owner}/{repo}/issues -f labels=loop -f state=open`, then keep
   the entries with a `pull_request` key). The label is the enrollment record; nothing
@@ -174,7 +179,8 @@ look the child up. If the dispatch itself fails, append `loop-claim-released` wi
 the reason at once. These comments are the loop's durable state for work that has
 no PR yet; nothing else records it.
 
-After the dispatch, do not wait: continue with other items. The child's PR, or its
+In scheduled mode, after the dispatch do not wait (an ordinary invocation waits for
+its child, see step 1): continue with other items. The child's PR, or its
 failure, brings the item back through the claim reconciliation in step 2.
 
 ### 6. Verify
@@ -275,7 +281,8 @@ Undraft through the REST route the host provides,
 update endpoint has no draft transition, and the GraphQL mutation is refused). If
 that route is refused, queue the exact message and leave the PR a draft.
 
-Run it as a **bounded pass**, not a wait: do every action that is possible on the
+**In scheduled mode** run it as a **bounded pass**, not a wait (an ordinary
+invocation runs polish-pr in full, as step 1 says): do every action that is possible on the
 current head now (fix a confirmed finding, push, undraft), make sure
 `subscribe_pr_activity` covers the PR, then return with the PR's state as
 "pending CI" or "pending review" and go on to the next independent item. The event

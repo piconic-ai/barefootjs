@@ -66,7 +66,8 @@ Refresh it after every push; never combine results from different heads.
 
 ## Own the CI and Pullfrog loop
 
-**Called from the implement-issues loop:** do not wait here. Do every action that
+**Called from a scheduled implement-issues tick** (not from an ordinary issue run,
+which owns its PR to the final gate and waits as below): do not wait here. Do every action that
 is possible on the current head, make sure `subscribe_pr_activity` covers the PR,
 and return "pending CI" or "pending review"; the next event or tick re-evaluates
 the new head. The rest of this section is for an interactive session.
