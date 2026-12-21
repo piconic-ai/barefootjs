@@ -3515,6 +3515,22 @@
         "attribute"
       ]
     },
+    "component-const-children-fallback-module-call": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "component-const-iife": {
       "kinds": [
         "binary",
@@ -14008,6 +14024,26 @@
         "text"
       ]
     },
+    "memo-array-const-mapped-join-length": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-block-branch-local-scope": {
       "kinds": [
         "call",
@@ -14394,6 +14430,44 @@
         "text"
       ]
     },
+    "memo-literal-const-method-length": {
+      "kinds": [
+        "array-literal",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-literal-const-method-length-client": {
+      "kinds": [
+        "array-literal",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-literal-division": {
       "kinds": [
         "binary",
@@ -14460,6 +14534,34 @@
       "contexts": [
         "attribute",
         "loop",
+        "text"
+      ]
+    },
+    "memo-method-call-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-method-call-prop-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
         "text"
       ]
     },
@@ -14653,6 +14755,37 @@
       ],
       "axes": [
         "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-module-const-member": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-spread-call": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
       ],
       "contexts": [
         "text"
@@ -14901,6 +15034,20 @@
         "text"
       ]
     },
+    "memo-string-const-length": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-template-literal-nillable-prop": {
       "kinds": [
         "array-literal",
@@ -15057,6 +15204,36 @@
       ],
       "axes": [
         "binary:===",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-typeof-method-call-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-typeof-method-call-prop-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
         "literal:string"
       ],
       "contexts": [
@@ -28263,6 +28440,36 @@
         "text"
       ]
     },
+    "signal-seed-array-const-over-prop-length": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "signal-seed-array-const-over-prop-length-client": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "signal-seed-arrow-parameter-default": {
       "kinds": [
         "array-literal",
@@ -28304,6 +28511,23 @@
         "text"
       ]
     },
+    "signal-seed-defaulted-array-prop-length": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "signal-seed-dependent-default-nullish-literal": {
       "kinds": [
         "binary",
@@ -28338,6 +28562,42 @@
       ],
       "contexts": [
         "attribute",
+        "text"
+      ]
+    },
+    "signal-seed-helper-tofixed": {
+      "kinds": [
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "array-method:toFixed",
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "signal-seed-helper-tofixed-client": {
+      "kinds": [
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "array-method:toFixed",
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
         "text"
       ]
     },
@@ -28394,6 +28654,55 @@
       ],
       "contexts": [
         "attribute"
+      ]
+    },
+    "signal-seed-module-const-named-like-prop-nullish": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "signal-seed-module-helper-const-member": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
+    "signal-seed-module-helper-const-member-client": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
       ]
     },
     "signal-seed-number-prop-via-const-nullish": {
@@ -28569,6 +28878,22 @@
       ],
       "contexts": [
         "loop",
+        "text"
+      ]
+    },
+    "signal-seed-string-literal-index": {
+      "kinds": [
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
         "text"
       ]
     },

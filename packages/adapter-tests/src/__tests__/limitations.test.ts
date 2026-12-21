@@ -76,6 +76,8 @@ describe('limitation registry', () => {
   // has a DSL refusal and a CSR render divergence. The style spread has a Go
   // refusal and a Pebble render divergence. Go's child constructor refusals
   // can coexist with a more specific refusal or render divergence elsewhere.
+  // One fixture holding two refused reads (a `typeof` memo and a method-call memo)
+  // is refused for both reasons, and cites each entry.
   // The compat suite checks that an adapter never declares both outcomes.
   test('defect overlaps match the exact pairs declared across adapters', () => {
     const owners = new Map<string, string[]>()
@@ -113,6 +115,7 @@ describe('limitation registry', () => {
       ['child-prop-typeof', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-child-prop-typeof-out-of-vocabulary', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-extra-static-object-spread-style', ['pebble-spread-object-style', 'settled-intrinsic-spread']],
+      ['memo-typeof-method-call-prop', ['server-read-unlowered-operator', 'unlowered-method-call']],
     ])
   })
 

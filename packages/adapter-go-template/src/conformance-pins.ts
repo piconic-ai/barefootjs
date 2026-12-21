@@ -632,4 +632,12 @@ export const conformancePins: ConformancePins = {
   // A struct holds only the members the prop's type declares, so an object
   // type with an index signature has no Go value that carries every key.
   'spread-open-object-prop-bag': [{ code: 'BF101', severity: 'error', limitation: 'open-object-prop-bag-spread', unescapable: true }],
+  // #3981 / #4050 / #3985 / #4016 / #4018: refused at the declaration the server render reads.
+  'memo-typeof-method-call-prop': [{ code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator' }, { code: 'BF101', severity: 'error', limitation: 'unlowered-method-call' }],
+  'memo-method-call-prop': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call' }],
+  'memo-literal-const-method-length': [{ code: 'BF101', severity: 'error', limitation: 'memo-literal-const-method-call' }],
+  'signal-seed-array-const-over-prop-length': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-const-reading-prop' }],
+  'signal-seed-module-helper-const-member': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // #4007: a number format call through a local helper has no constructor lowering.
+  'signal-seed-helper-tofixed': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-helper-number-format' }],
 }

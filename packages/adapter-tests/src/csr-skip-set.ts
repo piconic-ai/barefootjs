@@ -72,6 +72,11 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'destructure-default-spread-method-memo',
   // The same method called in markup (`{api.add()}`).
   'destructure-default-spread-method-text',
+  // The same class without the spread: a memo calling a literal const's method
+  // (`api.count()` over `() => b.length`). SSR refuses it on the template adapters
+  // (BF101, pinned under `memo-literal-const-method-call`), and the CSR template
+  // does not carry a const holding a function either, so the memo renders empty.
+  'memo-literal-const-method-length',
   // #3912: a row condition calling a component-scope helper
   // (`isSel(item.id)`). The helper is an init local, which the CSR template
   // has no init to declare, so the template reads the call as `undefined`
@@ -413,6 +418,10 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
+  // A component const whose fallback calls a module function renders empty.
+  'component-const-children-fallback-module-call': { limitation: 'children-fallback-module-helper-call' },
+  // A memo over an array const with a computed element leaves its slot empty.
+  'memo-array-const-mapped-join-length': { limitation: 'csr-memo-array-const-computed-element' },
   // The CSR template has no value for a module binding written during initialization.
   'module-let-reassigned-const-read-attribute': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-chain': { limitation: 'csr-module-initialization-write' },

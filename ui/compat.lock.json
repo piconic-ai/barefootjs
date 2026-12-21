@@ -332,6 +332,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -344,6 +345,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -383,6 +385,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -395,6 +398,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -438,6 +442,7 @@
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
               "go-constructor-child-prop",
+              "go-constructor-helper-number-format",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
@@ -447,6 +452,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -464,6 +470,7 @@
               "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -508,6 +515,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -520,6 +528,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -560,6 +569,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -572,6 +582,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -612,6 +623,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -624,6 +636,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -664,6 +677,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -676,6 +690,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -716,6 +731,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -728,6 +744,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -768,6 +785,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -780,6 +798,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -889,6 +908,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -901,6 +921,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -940,6 +961,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -952,6 +974,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -995,6 +1018,7 @@
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
               "go-constructor-child-prop",
+              "go-constructor-helper-number-format",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
@@ -1004,6 +1028,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1021,6 +1046,7 @@
               "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1065,6 +1091,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1077,6 +1104,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1117,6 +1145,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1129,6 +1158,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1169,6 +1199,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1181,6 +1212,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1221,6 +1253,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1233,6 +1266,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1273,6 +1307,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1285,6 +1320,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1325,6 +1361,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1337,6 +1374,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1574,6 +1612,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1586,6 +1625,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1625,6 +1665,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1637,6 +1678,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1680,6 +1722,7 @@
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
               "go-constructor-child-prop",
+              "go-constructor-helper-number-format",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
@@ -1689,6 +1732,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1706,6 +1750,7 @@
               "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1750,6 +1795,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1762,6 +1808,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1802,6 +1849,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1814,6 +1862,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1854,6 +1903,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1866,6 +1916,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1906,6 +1957,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1918,6 +1970,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -1958,6 +2011,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -1970,6 +2024,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -2010,6 +2065,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -2022,6 +2078,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3283,6 +3340,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3295,6 +3353,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3331,6 +3390,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3343,6 +3403,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3383,6 +3444,7 @@
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
               "go-constructor-child-prop",
+              "go-constructor-helper-number-format",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
@@ -3392,6 +3454,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3409,6 +3472,7 @@
               "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -3453,6 +3517,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3465,6 +3530,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3502,6 +3568,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3514,6 +3581,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3551,6 +3619,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3563,6 +3632,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3600,6 +3670,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3612,6 +3683,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3649,6 +3721,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3661,6 +3734,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3698,6 +3772,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3710,6 +3785,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3816,6 +3892,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3828,6 +3905,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3867,6 +3945,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3879,6 +3958,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -3922,6 +4002,7 @@
               "dynamic-text-in-style-script-element",
               "foreign-rcdata-dynamic-child",
               "go-constructor-child-prop",
+              "go-constructor-helper-number-format",
               "go-constructor-nested-method",
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
@@ -3931,6 +4012,7 @@
               "loop-row-child-scalar-row-nested-component",
               "loop-row-dynamic-jsx-prop",
               "loop-row-key-outer-state",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -3948,6 +4030,7 @@
               "reactive-aggregate-shadowed-getter",
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -3992,6 +4075,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -4004,6 +4088,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -4044,6 +4129,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -4056,6 +4142,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -4096,6 +4183,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -4108,6 +4196,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -4148,6 +4237,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -4160,6 +4250,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -4200,6 +4291,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -4212,6 +4304,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -4252,6 +4345,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
@@ -4264,6 +4358,7 @@
               "reactive-aggregate-shadowed-getter",
               "record-const-index-unknown-keys",
               "server-read-unlowered-operator",
+              "signal-seed-array-const-reading-prop",
               "statement-body",
               "unbound-name",
               "uninlinable-local-function-call",
@@ -6466,6 +6561,62 @@
           "escape": {
             "state": "debt"
           }
+        }
+      },
+      "component-const-children-fallback-module-call": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "children-fallback-module-helper-call"
+          ]
         }
       },
       "component-const-iife-block-body": {
@@ -13678,6 +13829,244 @@
           }
         }
       },
+      "memo-literal-const-method-length": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "memo-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-literal-const-method-length-client"
+          }
+        }
+      },
+      "memo-method-call-prop": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-method-call-prop-client"
+          }
+        }
+      },
       "memo-object-body-reads-typeof-const": {
         "blade": {
           "kind": "refusal",
@@ -13795,6 +14184,14 @@
             "state": "escapable",
             "twin": "memo-object-body-reads-typeof-const-client"
           }
+        }
+      },
+      "memo-object-literal-spread-call": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-memo-spread-call-unseeded"
+          ]
         }
       },
       "memo-typeof-block-return": {
@@ -14261,6 +14658,134 @@
           "escape": {
             "state": "escapable",
             "twin": "memo-typeof-filter-callback-client"
+          }
+        }
+      },
+      "memo-typeof-method-call-prop": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "server-read-unlowered-operator",
+            "unlowered-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-typeof-method-call-prop-client"
           }
         }
       },
@@ -28972,6 +29497,125 @@
           }
         }
       },
+      "signal-seed-array-const-over-prop-length": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-const-over-prop-length-client"
+          }
+        }
+      },
       "signal-seed-const-from-uninlinable-local-function": {
         "blade": {
           "kind": "refusal",
@@ -29088,6 +29732,140 @@
           "escape": {
             "state": "escapable",
             "twin": "signal-seed-const-from-uninlinable-local-function-client"
+          }
+        }
+      },
+      "signal-seed-helper-tofixed": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-helper-number-format"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-helper-tofixed-client"
+          }
+        }
+      },
+      "signal-seed-module-helper-const-member": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-module-helper-const-member-client"
           }
         }
       },
@@ -32683,6 +33461,10 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
+      "component-const-children-fallback-module-call": {
+        "description": "A component const whose fallback calls a module function renders the fallback when children are…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-children-fallback-module-call.ts"
+      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -33063,9 +33845,21 @@
         "description": "A memo applying ** and ~ to a prop renders the computed numbers (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-exponent-operator.ts"
       },
+      "memo-literal-const-method-length": {
+        "description": "A memo calling a literal const method that reads a defaulted destructured array prop renders its…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-literal-const-method-length.ts"
+      },
+      "memo-method-call-prop": {
+        "description": "A memo calling a method outside the catalogue on a string prop renders the result (#4050)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-method-call-prop.ts"
+      },
       "memo-object-body-reads-typeof-const": {
         "description": "A memo reading a const member that applies typeof renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const.ts"
+      },
+      "memo-object-literal-spread-call": {
+        "description": "A memo returning an object literal that spreads a call renders the spread entries (#4077)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-call.ts"
       },
       "memo-typeof-block-return": {
         "description": "A block memo returning typeof of a prop renders the type name (#3981)",
@@ -33082,6 +33876,10 @@
       "memo-typeof-filter-callback": {
         "description": "A memo filtering with a typeof predicate renders the count (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-filter-callback.ts"
+      },
+      "memo-typeof-method-call-prop": {
+        "description": "Two memos over a string prop, one applying typeof and one calling a method outside the catalogue,…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-method-call-prop.ts"
       },
       "memo-typeof-object-member": {
         "description": "A memo returning an object with a typeof member renders the member (#3981)",
@@ -33791,9 +34589,21 @@
         "description": "Signal initializer spreads a prop-derived object directly, in value position",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-object-spread-init.ts"
       },
+      "signal-seed-array-const-over-prop-length": {
+        "description": "A signal seeded from the length of an array const that reads a prop renders the length (#4016)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-const-over-prop-length.ts"
+      },
       "signal-seed-const-from-uninlinable-local-function": {
         "description": "A signal seeded from a const initialized by a local function a template cannot inline refuses",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-const-from-uninlinable-local-function.ts"
+      },
+      "signal-seed-helper-tofixed": {
+        "description": "A signal seeded through a helper returning (1 + 2).toFixed(1) renders the formatted number (#4007)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-helper-tofixed.ts"
+      },
+      "signal-seed-module-helper-const-member": {
+        "description": "A signal seeded from a const built by a module helper that reads a module const renders the member…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-module-helper-const-member.ts"
       },
       "signal-seed-reads-typeof-const": {
         "description": "A signal seed reading a const member that applies typeof renders the type name (#3981)",
@@ -34183,6 +34993,14 @@
         "description": "The client-directive escape of a memo applying ** and ~ to a prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-exponent-operator-client.ts"
       },
+      "memo-literal-const-method-length-client": {
+        "description": "The client-directive escape of memo literal const method length",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-literal-const-method-length-client.ts"
+      },
+      "memo-method-call-prop-client": {
+        "description": "The client-directive escape of memo method call prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-method-call-prop-client.ts"
+      },
       "memo-object-body-reads-typeof-const-client": {
         "description": "The client-directive escape of memo-object-body-reads-typeof-const",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const-client.ts"
@@ -34198,6 +35016,10 @@
       "memo-typeof-filter-callback-client": {
         "description": "The client-directive escape of a memo filtering with a typeof predicate",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-filter-callback-client.ts"
+      },
+      "memo-typeof-method-call-prop-client": {
+        "description": "The client-directive escape of memo typeof method call prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-typeof-method-call-prop-client.ts"
       },
       "memo-typeof-object-member-client": {
         "description": "The client-directive escape of a memo returning an object with a typeof member",
@@ -34483,9 +35305,21 @@
         "description": "Signal initializer spreads a prop-derived object, reads deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-object-spread-init-client.ts"
       },
+      "signal-seed-array-const-over-prop-length-client": {
+        "description": "The client-directive escape of signal seed array const over prop length",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-const-over-prop-length-client.ts"
+      },
       "signal-seed-const-from-uninlinable-local-function-client": {
         "description": "The /* @client */ escape of a signal seeded from a const initialized by a local function a template…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-const-from-uninlinable-local-function-client.ts"
+      },
+      "signal-seed-helper-tofixed-client": {
+        "description": "The client-directive escape of signal seed helper tofixed",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-helper-tofixed-client.ts"
+      },
+      "signal-seed-module-helper-const-member-client": {
+        "description": "The client-directive escape of signal seed module helper const member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-module-helper-const-member-client.ts"
       },
       "signal-seed-reads-typeof-const-client": {
         "description": "The client-directive escape of signal-seed-reads-typeof-const",
@@ -35074,6 +35908,28 @@
         "xslate"
       ]
     },
+    "children-fallback-module-helper-call": {
+      "title": "A children fallback that calls a module function",
+      "kind": "silent",
+      "given": "a component const initialized `props.children ?? fallback()`, where `fallback` is a module function returning a string, read in text with the children absent",
+      "expected": "the fallback's string renders, escaped (`&lt;s&gt;missing&lt;/s&gt;`)",
+      "actual": "renders the const empty with no diagnostic (the render fails on go-template and Mojolicious, and the client-only render is empty too)",
+      "fixtures": [
+        "component-const-children-fallback-module-call"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "children-fallback-reactive-slot": {
       "title": "A children fallback read whose fallback is reactive",
       "kind": "silent",
@@ -35430,6 +36286,28 @@
         "context-provider-component-children"
       ],
       "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "csr-memo-array-const-computed-element": {
+      "title": "A memo reading the length of an array const with a computed element, in the client-only render",
+      "kind": "silent",
+      "given": "a memo reading the length of a component-scope array const whose first element is a `.map().join('')` of a defaulted prop (`const pair = [b.map(s => s).join(''), 'z']`, `createMemo(() => pair.length)`)",
+      "expected": "the memo renders the number of elements of the const (`2`)",
+      "actual": "renders the memo slot empty in the client-only render",
+      "fixtures": [
+        "memo-array-const-mapped-join-length"
+      ],
+      "adapters": [
+        "hono",
         "blade",
         "erb",
         "go-template",
@@ -35805,6 +36683,22 @@
         "BF101"
       ]
     },
+    "go-constructor-helper-number-format": {
+      "title": "A number format call through a local helper in a signal seed on Go",
+      "kind": "refusal",
+      "given": "a signal seed through a local zero-argument helper that formats a number expression with `toFixed` (`const fixed = () => (1 + 2).toFixed(1)`, `createSignal(fixed())`)",
+      "expected": "the helper runs and the seed is the formatted number (`3.0`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "signal-seed-helper-tofixed"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "go-constructor-nested-method": {
       "title": "A nested string split in a signal or memo constructor value",
       "kind": "refusal",
@@ -36149,6 +37043,30 @@
         "xslate"
       ]
     },
+    "memo-literal-const-method-call": {
+      "title": "A memo calling a method of a literal const object",
+      "kind": "refusal",
+      "given": "a memo body calling a method of a component-scope object literal const (`const api = { count: () => b.length }`, `createMemo(() => api.count())`) that the server render reads",
+      "expected": "the method runs and the memo renders its result (`1` for `b` of one element)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "memo-literal-const-method-length"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "module-let-reassigned-const-read": {
       "title": "Markup reads a module value changed during module initialization",
       "kind": "refusal",
@@ -36409,6 +37327,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "object-memo-spread-call-unseeded": {
+      "title": "A memo returning an object literal that spreads a call, on Go",
+      "kind": "silent",
+      "given": "a memo whose body is an object literal spreading a call to a module function (`createMemo(() => ({ ...mk() }))`), read by member in text (`m().a`)",
+      "expected": "the memo holds the spread entries and the read renders the member (`1`)",
+      "actual": "renders the slot empty with no diagnostic",
+      "fixtures": [
+        "memo-object-literal-spread-call"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "object-prop-member-boolean-text-child": {
@@ -36943,6 +37874,7 @@
         "memo-typeof-block-return",
         "memo-typeof-child-prop",
         "memo-typeof-filter-callback",
+        "memo-typeof-method-call-prop",
         "memo-typeof-object-member",
         "memo-typeof-prop",
         "memo-typeof-through-memo",
@@ -36980,6 +37912,30 @@
       ],
       "adapters": [
         "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "signal-seed-array-const-reading-prop": {
+      "title": "A signal seeded from an array const whose element reads a prop",
+      "kind": "refusal",
+      "given": "a signal seed reading the length of a component-scope array const whose element reads a prop (`const local = [b.length, 'z']`, `createSignal(local.length)`), where `b` is a required prop with no default",
+      "expected": "the seed is the number of elements of the const (`2`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "signal-seed-array-const-over-prop-length"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ],
       "diagnostics": [
         "BF101"
@@ -37231,7 +38187,8 @@
         "server-value-memo-body-imported-helper",
         "server-value-memo-body-module-helper-argument",
         "server-value-signal-seed-imported-helper",
-        "server-value-signal-seed-module-helper-argument"
+        "server-value-signal-seed-module-helper-argument",
+        "signal-seed-module-helper-const-member"
       ],
       "adapters": [
         "blade",
@@ -37304,13 +38261,15 @@
     "unlowered-method-call": {
       "title": "A method call no template lowers",
       "kind": "refusal",
-      "given": "a template expression calling, with arguments, a method outside the array-method catalogue (`s().localeCompare('m')`), or, with none, a method of a JavaScript global (`Date.now()`), outside any higher-order callback, directly or through a computed const it reads (`const keys = Object.keys(labels)`)",
+      "given": "a template expression calling, with arguments, a method outside the array-method catalogue (`s().localeCompare('m')`), or, with none, a method of a JavaScript global (`Date.now()`), outside any higher-order callback, directly, in a memo body (`createMemo(() => props.x.localeCompare('m'))`) or through a computed const it reads (`const keys = Object.keys(labels)`)",
       "expected": "the method runs and its result renders in the server HTML",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "computed-const-read-unlowerable",
         "destructure-default-shared-array",
         "destructure-default-shared-array-renamed",
+        "memo-method-call-prop",
+        "memo-typeof-method-call-prop",
         "server-value-component-const-method-out-of-vocabulary",
         "unlowered-global-call",
         "unlowered-method-call"

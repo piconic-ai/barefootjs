@@ -2210,6 +2210,26 @@ import { fixture as callSiteComputedRestClient } from './server-value-extra/serv
 import { fixture as callSiteLoop } from './server-value-extra/server-value-extra-go-rule-call-site-loop'
 import { fixture as callSiteConditional } from './server-value-extra/server-value-extra-go-rule-call-site-conditional'
 import { fixture as callSiteConditionalClient } from './server-value-extra/server-value-extra-go-rule-call-site-conditional-client'
+import { fixture as memoTypeofMethodCallProp } from './memo-typeof-method-call-prop'
+import { fixture as memoMethodCallProp } from './memo-method-call-prop'
+import { fixture as memoLiteralConstMethodLength } from './memo-literal-const-method-length'
+import { fixture as signalSeedStringLiteralIndex } from './signal-seed-string-literal-index'
+import { fixture as signalSeedHelperTofixed } from './signal-seed-helper-tofixed'
+import { fixture as signalSeedDefaultedArrayPropLength } from './signal-seed-defaulted-array-prop-length'
+import { fixture as signalSeedArrayConstOverPropLength } from './signal-seed-array-const-over-prop-length'
+import { fixture as memoStringConstLength } from './memo-string-const-length'
+import { fixture as memoArrayConstMappedJoinLength } from './memo-array-const-mapped-join-length'
+import { fixture as signalSeedModuleHelperConstMember } from './signal-seed-module-helper-const-member'
+import { fixture as componentConstChildrenFallbackModuleCall } from './component-const-children-fallback-module-call'
+import { fixture as signalSeedModuleConstNamedLikePropNullish } from './signal-seed-module-const-named-like-prop-nullish'
+import { fixture as memoObjectLiteralModuleConstMember } from './memo-object-literal-module-const-member'
+import { fixture as memoObjectLiteralSpreadCall } from './memo-object-literal-spread-call'
+import { fixture as memoTypeofMethodCallPropClient } from './memo-typeof-method-call-prop-client'
+import { fixture as memoMethodCallPropClient } from './memo-method-call-prop-client'
+import { fixture as memoLiteralConstMethodLengthClient } from './memo-literal-const-method-length-client'
+import { fixture as signalSeedArrayConstOverPropLengthClient } from './signal-seed-array-const-over-prop-length-client'
+import { fixture as signalSeedModuleHelperConstMemberClient } from './signal-seed-module-helper-const-member-client'
+import { fixture as signalSeedHelperTofixedClient } from './signal-seed-helper-tofixed-client'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4061,4 +4081,24 @@ export const jsxFixtures: JSXFixture[] = [
   clientParentServerFragmentChild,
   clientParentServerGrandchild,
   clientParentServerFragmentGrandchild,
+  memoTypeofMethodCallProp,
+  memoMethodCallProp,
+  memoLiteralConstMethodLength,
+  signalSeedStringLiteralIndex,
+  signalSeedHelperTofixed,
+  signalSeedDefaultedArrayPropLength,
+  signalSeedArrayConstOverPropLength,
+  memoStringConstLength,
+  memoArrayConstMappedJoinLength,
+  signalSeedModuleHelperConstMember,
+  componentConstChildrenFallbackModuleCall,
+  signalSeedModuleConstNamedLikePropNullish,
+  memoObjectLiteralModuleConstMember,
+  memoObjectLiteralSpreadCall,
+  memoTypeofMethodCallPropClient,
+  memoMethodCallPropClient,
+  memoLiteralConstMethodLengthClient,
+  signalSeedArrayConstOverPropLengthClient,
+  signalSeedModuleHelperConstMemberClient,
+  signalSeedHelperTofixedClient,
 ]

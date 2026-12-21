@@ -12737,6 +12737,14 @@
       }
     }
   ],
+  "memo-array-const-mapped-join-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "memo-block-called-function-reads-typeof-const": [
     {
       "name": "gen:x:empty",
@@ -13069,6 +13077,22 @@
       }
     }
   ],
+  "memo-literal-const-method-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "memo-literal-const-method-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "memo-literal-division": [
     {
       "name": "gen:value:zero",
@@ -13163,6 +13187,46 @@
         ],
         "groups": [],
         "none": []
+      }
+    }
+  ],
+  "memo-method-call-prop": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "memo-method-call-prop-client": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
       }
     }
   ],
@@ -13882,6 +13946,46 @@
       "name": "gen:items:empty",
       "props": {
         "items": []
+      }
+    }
+  ],
+  "memo-typeof-method-call-prop": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "memo-typeof-method-call-prop-client": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
       }
     }
   ],
@@ -25316,6 +25420,30 @@
       "props": {
         "a": "A",
         "b": "日本語"
+      }
+    }
+  ],
+  "signal-seed-array-const-over-prop-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "signal-seed-array-const-over-prop-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "signal-seed-defaulted-array-prop-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
       }
     }
   ],

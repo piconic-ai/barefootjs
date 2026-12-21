@@ -28,5 +28,6 @@ export default defineLimitation({
     'server-value-component-const-typeof-out-of-vocabulary',
     'server-value-memo-body-typeof-out-of-vocabulary',
     'server-value-signal-seed-typeof-out-of-vocabulary',
+    'memo-typeof-method-call-prop',
   ],
 })
