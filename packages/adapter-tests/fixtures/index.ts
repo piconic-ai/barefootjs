@@ -2234,6 +2234,7 @@ import { fixture as componentConstChildrenFallbackModuleCallServer } from './com
 import { fixture as memoObjectLiteralSpreadUnresolvedCallClient } from './memo-object-literal-spread-unresolved-call-client'
 import { fixture as moduleCallMarkupStringPositions } from './module-call-markup-string-positions'
 import { fixture as moduleCallMarkupStringSeed } from './module-call-markup-string-seed'
+import { fixture as signalSeedFallbackCallReadByMemo } from './signal-seed-fallback-call-read-by-memo'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4109,4 +4110,5 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralSpreadUnresolvedCallClient,
   moduleCallMarkupStringPositions,
   moduleCallMarkupStringSeed,
+  signalSeedFallbackCallReadByMemo,
 ]

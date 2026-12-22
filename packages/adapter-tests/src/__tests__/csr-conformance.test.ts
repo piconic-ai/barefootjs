@@ -44,6 +44,7 @@ const mountFixtures = new Set([
   'component-const-children-fallback-module-call-server',
   'memo-array-const-mapped-join-length',
   'memo-literal-const-method-length',
+  'signal-seed-fallback-call-read-by-memo',
 ])
 
 describe('CSR Conformance Tests', () => {

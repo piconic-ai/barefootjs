@@ -28620,6 +28620,30 @@
         "text"
       ]
     },
+    "signal-seed-fallback-call-read-by-memo": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "array-method:toUpperCase",
+        "binary:+",
+        "literal:number",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "signal-seed-helper-tofixed": {
       "kinds": [
         "array-method",

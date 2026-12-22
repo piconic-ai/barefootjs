@@ -25559,6 +25559,86 @@
       }
     }
   ],
+  "signal-seed-fallback-call-read-by-memo": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
+      }
+    },
+    {
+      "name": "gen:w:empty",
+      "props": {
+        "w": ""
+      }
+    },
+    {
+      "name": "gen:w:markup",
+      "props": {
+        "w": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:w:multibyte",
+      "props": {
+        "w": "日本語"
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890
+      }
+    },
+    {
+      "name": "gen:l:empty",
+      "props": {
+        "l": []
+      }
+    },
+    {
+      "name": "gen:u:empty",
+      "props": {
+        "u": ""
+      }
+    },
+    {
+      "name": "gen:u:markup",
+      "props": {
+        "u": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:u:multibyte",
+      "props": {
+        "u": "日本語"
+      }
+    }
+  ],
   "signal-seed-local-call-member-on-conditional": [
     {
       "name": "gen:a:empty",
