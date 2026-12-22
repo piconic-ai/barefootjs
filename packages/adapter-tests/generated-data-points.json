@@ -10630,6 +10630,14 @@
       }
     }
   ],
+  "literal-const-method-unknown-result-read": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "literal-const-static-member-beside-method": [
     {
       "name": "gen:b:empty",

@@ -213,5 +213,6 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   'component-const-children-fallback-module-call-server',
   'memo-object-literal-spread-call',
   'component-const-unreadable-provided-whole',
+  'literal-const-method-unknown-result-read',
   'memo-array-literal-length-arithmetic',
 ])

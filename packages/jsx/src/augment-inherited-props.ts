@@ -557,14 +557,26 @@ export function resolveStaticConstBinding(
 }
 
 /**
- * What a property read of an object literal provably finds: the value
- * expression of the entry that wins, `'function'` when that entry is a method
- * or a function value, `'absent'` when no entry can provide the key, or
- * `null` when it cannot be told. As in JavaScript the LAST entry for a key
- * wins, so a later computed key, spread, getter or method overrides an
- * earlier `key: value`.
+ * What a property read of an object literal finds: the value expression of
+ * the entry that wins, a `member` for a method or function value
+ * (`'function'`) or a get accessor (`'getter'`) with the one expression it
+ * returns when it has a single one, `'absent'` when no entry can provide the
+ * key, or `null` when it cannot be told. As in JavaScript a later entry for
+ * the key wins. A computed key or a spread whose value cannot be resolved is
+ * assumed not to hold the key: an entry written for it is still the answer,
+ * and only a key no entry writes reads `null` beside one.
  */
-export type StaticRecordEntry = ts.Expression | 'function' | 'absent' | null
+export type StaticRecordEntry = ts.Expression | StaticRecordMember | 'absent' | null
+
+export interface StaticRecordMember {
+  member: 'function' | 'getter'
+  returns: ts.Expression | undefined
+}
+
+/** Whether an entry is computed by running a member, not a value written in place. */
+export function isStaticRecordMember(entry: StaticRecordEntry): entry is StaticRecordMember {
+  return entry !== null && typeof entry === 'object' && 'member' in entry
+}
 
 /**
  * {@link StaticRecordEntry} of `objectName.<keys[0]>.<keys[1]>…`, read from
@@ -589,7 +601,7 @@ export function readStaticRecordEntry(
   }
   let value: StaticRecordEntry = parseInitializerSource(binding.value)
   for (const key of keys) {
-    if (value === null || value === 'function' || value === 'absent') return null
+    if (value === null || typeof value === 'string' || isStaticRecordMember(value)) return null
     const literal = unwrapParentheses(value)
     if (!ts.isObjectLiteralExpression(literal)) return null
     value = objectEntry(literal, key, initializer, 0)
@@ -614,22 +626,23 @@ type InitializerOf = (name: string) => ts.Expression | null
 function objectEntry(literal: ts.ObjectLiteralExpression, key: string, initializer: InitializerOf, depth: number): StaticRecordEntry {
   // A key `Object.prototype` holds is read from there when no entry sets it.
   let found: StaticRecordEntry = key in Object.prototype ? null : 'absent'
+  let unresolved = false
   for (const prop of literal.properties) {
     if (ts.isSpreadAssignment(prop)) {
       const entry = spreadEntry(prop, key, initializer, depth)
-      if (entry !== 'absent') found = entry
+      if (entry === null) unresolved = true
+      else if (entry !== 'absent') found = entry
       continue
     }
     const name = staticPropertyName(prop.name, initializer)
-    if (name === key) found = namedEntry(prop)
-    else if (name === null) found = null
+    if (name === key) found = namedEntry(prop, found)
     // `__proto__:` changes what a key no entry sets reads.
-    else if (name === '__proto__' && found === 'absent') found = null
+    else if (name === null || name === '__proto__') unresolved = true
   }
-  return found
+  return unresolved && found === 'absent' ? null : found
 }
 
-/** What a spread contributes to the key: `'absent'` leaves the earlier entry, `null` may override it. */
+/** What a spread contributes to the key: `'absent'` leaves the earlier entry, `null` cannot be told. */
 function spreadEntry(prop: ts.SpreadAssignment, key: string, initializer: InitializerOf, depth: number): StaticRecordEntry {
   if (depth >= 8) return null
   const spread = unwrapParentheses(prop.expression)
@@ -637,11 +650,22 @@ function spreadEntry(prop: ts.SpreadAssignment, key: string, initializer: Initia
   return source && ts.isObjectLiteralExpression(source) ? objectEntry(source, key, initializer, depth + 1) : null
 }
 
-function namedEntry(prop: ts.ObjectLiteralElementLike): StaticRecordEntry {
-  if (ts.isMethodDeclaration(prop)) return 'function'
+function namedEntry(prop: ts.ObjectLiteralElementLike, earlier: StaticRecordEntry): StaticRecordEntry {
+  if (ts.isMethodDeclaration(prop)) return { member: 'function', returns: soleReturn(prop.body) }
+  if (ts.isGetAccessorDeclaration(prop)) return { member: 'getter', returns: soleReturn(prop.body) }
+  // A setter after a getter completes the pair; alone it reads `undefined`.
+  if (ts.isSetAccessorDeclaration(prop)) return isStaticRecordMember(earlier) && earlier.member === 'getter' ? earlier : null
   if (!ts.isPropertyAssignment(prop)) return null
   const value = unwrapParentheses(prop.initializer)
-  return ts.isArrowFunction(value) || ts.isFunctionExpression(value) ? 'function' : value
+  if (ts.isArrowFunction(value)) {
+    return { member: 'function', returns: ts.isBlock(value.body) ? soleReturn(value.body) : value.body }
+  }
+  return ts.isFunctionExpression(value) ? { member: 'function', returns: soleReturn(value.body) } : value
+}
+
+function soleReturn(body: ts.Block | undefined): ts.Expression | undefined {
+  const statement = body?.statements.length === 1 ? body.statements[0] : undefined
+  return statement && ts.isReturnStatement(statement) ? statement.expression : undefined
 }
 
 function staticPropertyName(name: ts.PropertyName, initializer: (name: string) => ts.Expression | null): string | null {
@@ -682,7 +706,7 @@ export function lookupStaticRecordLiteral(
   isShadowed: (name: string) => boolean,
 ): { kind: 'string' | 'number'; text: string } | null {
   let v = readStaticRecordEntry(objectName, [key], constants, isShadowed)
-  if (v === null || v === 'absent' || v === 'function') return null
+  if (v === null || typeof v === 'string' || isStaticRecordMember(v)) return null
   while (ts.isParenthesizedExpression(v)) v = v.expression
   if (ts.isNumericLiteral(v)) return { kind: 'number', text: v.text }
   if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) return { kind: 'string', text: v.text }

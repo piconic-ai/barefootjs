@@ -161,7 +161,7 @@ function refusalCheck(
   readsChildInput: ServerReadWalkOptions['readsChildInput'],
   reads: ReturnType<typeof collectReads>,
   defaults: PropDefaultApplication['defaults'],
-  readsSiblingInput?: ServerReadWalkOptions['readsChildInput'],
+  rendersInput?: SeedRefusalCheck['rendersInput'],
 ): SeedRefusalCheck {
   const child = collectReads(ir, position => position.role === 'prop', readsChildInput)
   const declarationKeys = new Set(child.declarations.map(seedReadKey))
@@ -170,7 +170,7 @@ function refusalCheck(
     reads: reads.declarations, defaults,
     positions: refusalPositions(ir, readsChildInput),
     readByChild: read => declarationKeys.has(seedReadKey(read)),
-    readsSiblingInput,
+    rendersInput,
     props: reachablePropDefaults(reads.props, defaults),
     childProps: reachablePropDefaults(child.props, defaults),
   }
@@ -181,9 +181,9 @@ export function collectSeedRefusals(
   readsChildInput?: ServerReadWalkOptions['readsChildInput'],
   reads = collectReads(ir, undefined, readsChildInput),
   defaults = appliedPropDefaults(ir.metadata).defaults,
-  readsSiblingInput?: ServerReadWalkOptions['readsChildInput'],
+  rendersInput?: SeedRefusalCheck['rendersInput'],
 ) {
-  const sink = refusalCheck(ir, readsChildInput, reads, defaults, readsSiblingInput)
+  const sink = refusalCheck(ir, readsChildInput, reads, defaults, rendersInput)
   const { errors } = sink
   const steps = ir.metadata.ssrSeedPlan?.steps ?? []
   const refusals: CheckedSeedRefusal[] = []
@@ -220,8 +220,8 @@ function sameLocation(loc: SourceLocation | undefined, { file, start }: SourceLo
 export function settleSsrSeedPlan(
   ir: ComponentIR,
   readsChildInput?: ServerReadWalkOptions['readsChildInput'],
-  /** What same-file children read, for `checkUnreadableReads` alone; `readsChildInput` also narrows every other refusal. */
-  readsSiblingInput?: ServerReadWalkOptions['readsChildInput'],
+  /** Which inputs same-file children render, for `checkUnreadableReads` alone. */
+  rendersInput?: SeedRefusalCheck['rendersInput'],
 ): void {
   const plan = ir.metadata.ssrSeedPlan
   if (!plan) return
@@ -237,7 +237,7 @@ export function settleSsrSeedPlan(
       plan.steps[index] = { kind: 'unread', name, origin, ...(loc && { loc }) }
     }
   }
-  const { refusals, reasons } = collectSeedRefusals(ir, readsChildInput, reads, defaults, readsSiblingInput)
+  const { refusals, reasons } = collectSeedRefusals(ir, readsChildInput, reads, defaults, rendersInput)
   plan.refusals = refusals
   for (const [index, checked] of reasons) {
     const step = plan.steps[index]

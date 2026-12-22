@@ -15,11 +15,12 @@
  * shadow the name are respected.
  */
 
-import { collectContextConsumers, lookupLiteralConst, readStaticRecordEntry, resolveStaticConstBinding } from '../augment-inherited-props.ts'
+import { collectContextConsumers, isStaticRecordMember, lookupLiteralConst, readStaticRecordEntry, resolveStaticConstBinding } from '../augment-inherited-props.ts'
 import { asCallbackMethodCall, CALLBACK_METHODS, freeIdentifiers, inlineBinding, isFilterCount, isSupported, mapParsedExpr, parseExpression, stringifyParsedExpr, tsNodeToParsedExpr, type ParsedExpr } from '../expression-parser.ts'
 import type { ConstantInfo, ExpressionAttr, IRMetadata, ParamInfo } from '../types.ts'
 import { componentBindings } from '../relocate.ts'
 import { lowerCallbackMethod } from './callback-method.ts'
+import { valueShape, type ValueShape } from './value-shape.ts'
 import { evaluateRenderLiteral, evaluateStaticLiteral } from '../static-literal.ts'
 import { joinResolvedArray } from '../ssr-defaults.ts'
 import { PROPS_OBJECT_IDENTIFIER } from '../scope/binding-scope.ts'
@@ -307,17 +308,37 @@ function unreadableLiteral(name: string, ctx: ComputedConstContext): { constant:
 }
 
 /**
- * How a read of the const `name` that is still written after inlining is
- * unreadable on a template: its `members` (an {@link unreadableLiteral}), the
- * `value` itself (a callback-computed const nothing could inline), or `null`
- * when a template can read it.
+ * The shape of what reading the member `keys` of the const `name`, still
+ * written after inlining, evaluates to in JavaScript, when that read is one
+ * the server render gets wrong: a getter, a call of a method, or an entry
+ * computed by a callback nothing can inline. `null` for every other member (a
+ * function handed on, a key no one can resolve), which is left as it is.
  */
-export function unreadableConstRead(name: string, ctx: ComputedConstContext): 'members' | 'value' | null {
-  if (unreadableLiteral(name, ctx)) return 'members'
+export function unreadableMemberShape(name: string, keys: readonly string[], called: boolean, ctx: ComputedConstContext): ValueShape | null {
+  const literal = unreadableLiteral(name, ctx)
+  if (!literal) return null
+  if (literal.unprojectable) {
+    let value: ParsedExpr | undefined = literal.init
+    for (const key of keys) value = value?.kind === 'object-literal' ? literalValues(value)?.get(key) : undefined
+    const unreadable = !!value && value.kind !== 'arrow' && runsCallbackMethod(value) &&
+      (freeIdentifiers(value) === null || !isLowerableValue(value, ctx))
+    return unreadable ? valueShape(value!) : null
+  }
+  const entry = readStaticRecordEntry(name, keys, ctx.constants, n => ctx.isShadowed(n))
+  if (!isStaticRecordMember(entry) || (entry.member === 'function' && !called)) return null
+  return entry.returns ? valueShape(tsNodeToParsedExpr(entry.returns)) : 'unknown'
+}
+
+/**
+ * The shape of the whole const `name`, still written after inlining, when it
+ * is computed by a callback nothing can inline, else `null`.
+ */
+export function unreadableCallbackShape(name: string, ctx: ComputedConstContext): ValueShape | null {
   const constant = componentConst(name, ctx)
-  if (!constant?.parsed || isAggregate(constant.parsed) || !isCallbackComputedConst(constant, constant.parsed)) return null
-  if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name)) return null
-  return ctx.isAdapterBound(name) ? null : 'value'
+  const init = constant?.parsed
+  if (!constant || !init || isAggregate(init) || !isCallbackComputedConst(constant, init) || !runsCallbackMethod(init)) return null
+  if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name) || ctx.isAdapterBound(name)) return null
+  return valueShape(init)
 }
 
 /**
@@ -360,7 +381,7 @@ function memberKeys(expr: ParsedExpr, name: string): string[] | null {
 function scalarEntry(name: string, keys: readonly string[], ctx: ComputedConstContext): ParsedExpr | null {
   const entry = readStaticRecordEntry(name, keys, ctx.constants, n => ctx.isShadowed(n))
   if (entry === 'absent') return { kind: 'identifier', name: 'undefined' }
-  if (entry === null || entry === 'function') return null
+  if (entry === null || typeof entry === 'string' || isStaticRecordMember(entry)) return null
   const value = tsNodeToParsedExpr(entry)
   if (value.kind === 'literal') return value
   if (value.kind === 'identifier' && value.name === 'undefined') return value

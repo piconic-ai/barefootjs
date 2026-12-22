@@ -36,6 +36,7 @@ import { checkRichTypeMethodCalls, checkRichTypePropSerialization } from './rich
 import { checkAuthoredFormatDateCalls } from './format-date-refusal.ts'
 import { checkAsyncActionReads } from './async-action-refusal.ts'
 import { settleSsrSeedPlan } from './ssr-seed-settlement.ts'
+import { siblingRenderedInputs } from './adapters/unreadable-read.ts'
 import { markUnreadChildConsts, siblingChildInputReadFilter } from './child-server-reads.ts'
 import { checkStatementWrites } from './statement-write-refusal.ts'
 import { ErrorCodes, createError } from './errors.ts'
@@ -184,13 +185,13 @@ function checkSiblingStatementWrites(
 }
 
 /**
- * Settle each component's seed plan once every sibling is known: an
- * unreadable value handed to one that never reads it on the server is not
- * refused (#4159).
+ * Settle each component's seed plan once every sibling is known, so a value
+ * no template can compute is refused where a same-file child renders it
+ * (#4159).
  */
 function settleSiblingSeeds(entries: readonly ComponentEntry[]): void {
-  const readsSiblingInput = siblingChildInputReadFilter(entries.map(e => e.componentIR))
-  for (const { componentIR } of entries) settleSsrSeedPlan(componentIR, undefined, readsSiblingInput)
+  const rendersInput = siblingRenderedInputs(entries.map(e => e.componentIR))
+  for (const { componentIR } of entries) settleSsrSeedPlan(componentIR, undefined, rendersInput)
 }
 
 /**

@@ -11314,6 +11314,24 @@
         "text"
       ]
     },
+    "literal-const-method-unknown-result-read": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "literal-const-static-member-beside-method": {
       "kinds": [
         "array-literal",

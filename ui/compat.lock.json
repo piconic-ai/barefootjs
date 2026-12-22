@@ -7825,55 +7825,55 @@
         "blade": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         },
         "erb": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         },
         "go-template": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         },
         "jinja": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         },
         "minijinja": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         },
         "mojolicious": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         },
         "pebble": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         },
         "twig": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         },
         "xslate": {
           "kind": "render",
           "limitations": [
-            "unreadable-const-handed-to-unknown-reader"
+            "unreadable-read-not-proven"
           ]
         }
       },
@@ -13452,6 +13452,62 @@
             "state": "escapable",
             "twin": "literal-const-method-shorthand-text-client"
           }
+        }
+      },
+      "literal-const-method-unknown-result-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-read-not-proven"
+          ]
         }
       },
       "loop-key-to-string-number-component-row": {
@@ -35009,6 +35065,10 @@
         "description": "A literal const method written in shorthand renders its result in text",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-text.ts"
       },
+      "literal-const-method-unknown-result-read": {
+        "description": "A literal const method returning a list element renders it (#4159)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-unknown-result-read.ts"
+      },
       "loop-key-to-string-number-component-row": {
         "description": "A component loop row over a number array keyed by n.toString() renders data-key",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-key-to-string-number-component-row.ts"
@@ -39712,14 +39772,15 @@
         "BF101"
       ]
     },
-    "unreadable-const-handed-to-unknown-reader": {
-      "title": "A const no template can compute, handed whole to a provider or an imported component",
+    "unreadable-read-not-proven": {
+      "title": "A value no template can compute, read where nothing proves the server renders it",
       "kind": "silent",
-      "given": "a component const whose callback has no template form (`const joined = b.map(([first]) => first).join('')`), passed whole as a context value or an imported component's prop that is read during the server render (`<Ctx.Provider value={joined}>`)",
-      "expected": "the consumer renders the computed value (`y`)",
-      "actual": "renders the value empty with no diagnostic, or fails the server render",
+      "given": "a component const running a callback with no template form, or a method or getter of an object literal const, that is not a direct read of a known kind: handed whole or inside a value (`value={{ label: joined }}`) to a provider, an imported component, a component's children or a child that only forwards it; or read where its syntax does not say whether it prints (a method returning an element of a list). A static entry written before a spread or computed key with no static value reads as written, whatever that spread or key holds",
+      "expected": "the server render shows the computed value",
+      "actual": "renders the value empty (or the written entry) with no diagnostic, or fails the server render",
       "fixtures": [
-        "component-const-unreadable-provided-whole"
+        "component-const-unreadable-provided-whole",
+        "literal-const-method-unknown-result-read"
       ],
       "adapters": [
         "blade",

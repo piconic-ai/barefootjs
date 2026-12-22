@@ -117,8 +117,9 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
-  // An unreadable const handed whole to a provider renders empty in its consumer.
-  'component-const-unreadable-provided-whole': { limitation: 'unreadable-const-handed-to-unknown-reader' },
+  // A value no template can compute, where nothing proves the server renders it, is empty.
+  'component-const-unreadable-provided-whole': { limitation: 'unreadable-read-not-proven' },
+  'literal-const-method-unknown-result-read': { limitation: 'unreadable-read-not-proven' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },

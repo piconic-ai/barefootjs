@@ -541,11 +541,16 @@ describe('a member read off an object literal no template can read (#4159)', () 
     expect(inline('api.label.length')).toBe('"l".length')
   })
 
-  test.each(['api.count()', 'api.size', 'api.over', "api['count']()", 'api.inner.size', 'api.toString', 'later.a'])(
+  test.each(['api.count()', 'api.size', 'api.over', "api['count']()", 'api.inner.size', 'api.toString', 'later.missing'])(
     'leaves %s as written, for checkUnreadableReads', (expr) => {
       expect(inline(expr).replace(/"/g, "'")).toBe(expr)
     },
   )
+
+  // Nothing shows the spread holds the key, so the written entry is the answer.
+  test('an entry before a spread of a prop reads as written', () => {
+    expect(inline('later.a')).toBe('"first"')
+  })
 
   test('the const read whole, a shadowed name and a callback param stay as written', () => {
     expect(inline('api')).toBe('api')

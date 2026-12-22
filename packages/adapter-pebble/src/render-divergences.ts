@@ -27,8 +27,9 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // runtime's shape-check method, `java/.../Bf.java`) ahead of `call()`'s
 // generic fallback, so it never reaches the refusal at all.
 export const renderDivergences: RenderDivergences = {
-  // An unreadable const handed whole to a provider renders empty in its consumer.
-  'component-const-unreadable-provided-whole': { limitation: 'unreadable-const-handed-to-unknown-reader' },
+  // A value no template can compute, where nothing proves the server renders it, is empty.
+  'component-const-unreadable-provided-whole': { limitation: 'unreadable-read-not-proven' },
+  'literal-const-method-unknown-result-read': { limitation: 'unreadable-read-not-proven' },
   // An object-valued `style` in an intrinsic spread: the Java runtime stringifies
   // the map, so the attribute reads `[object Object]` where Hono renders the CSS.
   'server-value-extra-static-object-spread-style': { limitation: 'pebble-spread-object-style' },

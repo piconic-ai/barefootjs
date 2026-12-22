@@ -97,6 +97,11 @@ export interface TemplatePosition {
   childProp?: true
   /** The JSX call that receives this position, when it is a component input. */
   childCall?: IRComponent
+  /**
+   * The position sits in the children or a JSX prop of a component, which
+   * decides whether it is rendered at all.
+   */
+  slotted?: true
   /** The row-local binding initialized at a `preamble-init` position. */
   preambleName?: string
   host?: TemplatePositionHost
@@ -214,7 +219,7 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
     case 'component':
     case 'fragment':
     case 'provider':
-      for (const child of node.children) walkNode(child, visit, scope)
+      for (const child of node.children) walkNode(child, childVisitor(node.type, visit), scope)
       break
     case 'async':
       walkNode(node.fallback, visit, scope)
@@ -246,7 +251,7 @@ function walkComponentProp(
   if (prop.value.kind !== 'jsx-children') {
     walkAttrValue(prop.value, prop.clientOnly, prop.loc, prop.name, false, reportInput)
   } else if (!prop.clientOnly && (prop.name !== 'children' || !hasChildren)) {
-    for (const child of prop.value.children) walkNode(child, visit, scope)
+    for (const child of prop.value.children) walkNode(child, slotted(visit), scope)
   }
 }
 
@@ -265,14 +270,25 @@ function walkLoop(node: IRLoop, visit: (position: TemplatePosition) => void, sco
   for (const declaration of node.preamble?.declarations ?? []) {
     rowVisit({ expr: declaration.valueParsed, loc: node.loc, role: 'preamble-init', preambleName: declaration.name })
   }
-  const children = [
-    ...node.children,
+  const componentChildren = [
     ...(node.childComponent?.children ?? []),
     ...(node.nestedComponents ?? []).flatMap(nested => nested.children),
+  ]
+  for (const child of componentChildren) walkNode(child, slotted(rowVisit), row)
+  const children = [
+    ...node.children,
     ...(node.flatMapCallback?.segments ?? []).flatMap(seg => (seg.kind === 'jsx' ? [seg.ir] : [])),
     ...(node.preamble?.segments ?? []).flatMap(seg => (seg.kind === 'jsx' ? [seg.ir] : [])),
   ]
   for (const child of children) walkNode(child, rowVisit, row)
+}
+
+function childVisitor(parent: IRNode['type'], visit: (position: TemplatePosition) => void): (position: TemplatePosition) => void {
+  return parent === 'component' ? slotted(visit) : visit
+}
+
+function slotted(visit: (position: TemplatePosition) => void): (position: TemplatePosition) => void {
+  return position => visit({ ...position, slotted: true })
 }
 
 function walkLoopCallbacks(node: IRLoop, visit: (position: TemplatePosition) => void, scope?: BindingScope): void {
