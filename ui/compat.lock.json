@@ -36306,7 +36306,7 @@
     "array-const-mapped-join-fallback-element": {
       "title": "An array const holding a fallback that maps and joins",
       "kind": "refusal",
-      "given": "a memo or signal seed reading the length of a component-scope array const with a `??` element whose fallback maps and joins (`[props.b ?? ['y'].map(s => s).join(''), 'z']`)",
+      "given": "a memo or signal seed reading the length of a component-scope array const with a `??` element whose left side reads a prop and whose fallback maps and joins (`[props.b ?? ['y'].map(s => s).join(''), 'z']`)",
       "expected": "the read is the number of elements of the const (`2`)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
