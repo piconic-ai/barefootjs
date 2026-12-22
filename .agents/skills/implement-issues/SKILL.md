@@ -333,7 +333,10 @@ established.
   a short pause, and if it is still unknown, do not merge: the next tick decides, or
   an ordinary run tells the person.
   `unstable` is handled as polish-pr's gate says (inspect every check entry). Also
-  confirm the PR description matches the diff.
+  confirm the PR description matches the diff, and that the PR is still one this
+  section covers: read its labels again, and its label events
+  (`gh api repos/{owner}/{repo}/issues/{n}/events`), because removing `loop` after
+  the gate withdraws the PR and the pinned `sha` does not catch it.
 - **After:** if a stack, push the next layer so heavy CI runs against `main`. Update
   the tracker per "Findings outside this PR's scope"; before calling a checklist
   item resolved, read the original report it was folded from and check every case
