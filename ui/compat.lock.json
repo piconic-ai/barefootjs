@@ -15008,16 +15008,58 @@
         }
       },
       "memo-type-concat-includes": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
         "mojolicious": {
           "kind": "render",
           "limitations": [
-            "boolean-string-concatenation"
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
           ]
         },
         "xslate": {
           "kind": "render",
           "limitations": [
-            "boolean-string-concatenation"
+            "type-guessed-from-inner-operand"
           ]
         }
       },
@@ -15122,6 +15164,20 @@
           }
         }
       },
+      "memo-type-joined-booleans": {
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "boolean-string-concatenation"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "boolean-string-concatenation"
+          ]
+        }
+      },
       "memo-type-mixed-choice-length": {
         "go-template": {
           "kind": "render",
@@ -15147,6 +15203,62 @@
         }
       },
       "memo-type-number-of-includes": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
+      "memo-type-string-of-filter-join": {
         "blade": {
           "kind": "render",
           "limitations": [
@@ -35071,6 +35183,10 @@
         "description": "A memo joining a `.filter()` whose predicate calls `.some()` renders the joined rows",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filter-some-join.ts"
       },
+      "memo-type-joined-booleans": {
+        "description": "A memo concatenating a memo that joins an `.includes()` result spells the boolean",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-joined-booleans.ts"
+      },
       "memo-type-mixed-choice-length": {
         "description": "A memo choosing between a string and `.length` renders the chosen string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-mixed-choice-length.ts"
@@ -35086,6 +35202,10 @@
       "memo-type-number-of-includes": {
         "description": "A memo passing an `.includes()` result to `Number()` renders the number",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-number-of-includes.ts"
+      },
+      "memo-type-string-of-filter-join": {
+        "description": "A memo passing a joined `.filter()` to `String()` renders the joined rows",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-string-of-filter-join.ts"
       },
       "memo-typeof-block-return": {
         "description": "A block memo returning typeof of a prop renders the type name (#3981)",
@@ -37050,13 +37170,13 @@
       ]
     },
     "boolean-string-concatenation": {
-      "title": "A boolean method result concatenated into a string",
+      "title": "A joined boolean read back through a memo",
       "kind": "silent",
-      "given": "a string concatenation over a boolean method call (`'has=' + tags().includes('x')`)",
+      "given": "a memo joining a boolean method result (`[list.includes(x)].join('|')`) that another memo concatenates",
       "expected": "the boolean is spelled `true` / `false`",
       "actual": "renders `1` for `true`",
       "fixtures": [
-        "memo-type-concat-includes"
+        "memo-type-joined-booleans"
       ],
       "adapters": [
         "mojolicious",
@@ -39628,14 +39748,16 @@
     "type-guessed-from-inner-operand": {
       "title": "A value typed by a `.length` or `.includes()` inside it",
       "kind": "silent",
-      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a comparison, a choice with one string arm, `Number()` of it, a `.filter()` using it",
+      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a comparison, a choice with one string arm, `Number()` or `String()` of it, a concatenation ending in it, a `.filter()` using it",
       "expected": "the value renders by what it is",
       "actual": "renders it as the guessed type: a boolean as text, a number as nothing, a string as `NaN`, or Go that does not compile",
       "fixtures": [
         "memo-type-comparison-length",
+        "memo-type-concat-includes",
         "memo-type-filter-rows-in-components",
         "memo-type-mixed-choice-length",
-        "memo-type-number-of-includes"
+        "memo-type-number-of-includes",
+        "memo-type-string-of-filter-join"
       ],
       "adapters": [
         "blade",

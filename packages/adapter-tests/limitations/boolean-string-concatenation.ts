@@ -2,9 +2,10 @@ import { defineLimitation } from '../src/limitations'
 
 export default defineLimitation({
   kind: 'silent',
-  title: 'A boolean method result concatenated into a string',
-  given: 'a string concatenation over a boolean method call (`\'has=\' + tags().includes(\'x\')`)',
+  title: 'A joined boolean read back through a memo',
+  given:
+    'a memo joining a boolean method result (`[list.includes(x)].join(\'|\')`) that another memo concatenates',
   expected: 'the boolean is spelled `true` / `false`',
   actual: 'renders `1` for `true`',
-  fixtures: ['memo-type-concat-includes'],
+  fixtures: ['memo-type-joined-booleans'],
 })

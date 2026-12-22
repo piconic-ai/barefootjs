@@ -442,6 +442,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -449,6 +455,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -926,7 +938,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -1470,6 +1494,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-rows-in-components",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -1501,6 +1531,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -2050,6 +2086,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -2057,6 +2099,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -2570,6 +2618,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -2577,6 +2631,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -3056,11 +3116,23 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
                 "boolean-string-concatenation"
               ]
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -3568,6 +3640,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -3575,6 +3653,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -4082,6 +4166,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -4089,6 +4179,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -4574,7 +4670,7 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
-                "boolean-string-concatenation"
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -4584,7 +4680,19 @@
               ]
             },
             {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -4868,6 +4976,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -4875,6 +4989,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -4992,7 +5112,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -5122,6 +5254,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-rows-in-components",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -5135,6 +5273,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -5396,6 +5540,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -5403,6 +5553,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -5544,6 +5700,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -5551,6 +5713,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -5670,11 +5838,23 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
                 "boolean-string-concatenation"
               ]
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -5810,6 +5990,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -5817,6 +6003,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -5952,6 +6144,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -5959,6 +6157,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -6078,7 +6282,7 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
-                "boolean-string-concatenation"
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -6088,7 +6292,19 @@
               ]
             },
             {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -6414,6 +6630,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -6874,6 +7096,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -7385,6 +7613,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -7893,6 +8127,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -8395,6 +8635,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -8852,6 +9098,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -9357,6 +9609,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -9859,6 +10117,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -10334,6 +10598,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -10864,6 +11134,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -11229,6 +11505,12 @@
             },
             {
               "fixture": "memo-type-comparison-length",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -11700,6 +11982,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -12166,6 +12454,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -12566,6 +12860,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -12931,6 +13231,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
               "limitations": [
                 "boolean-string-concatenation"
               ]
@@ -13330,6 +13636,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -13724,6 +14036,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -14108,13 +14426,19 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
-                "boolean-string-concatenation"
+                "type-guessed-from-inner-operand"
               ]
             },
             {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -14885,6 +15209,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -14892,6 +15222,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -16018,7 +16354,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -17283,6 +17631,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-rows-in-components",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -17314,6 +17668,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -18632,6 +18992,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -18639,6 +19005,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -19801,6 +20173,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -19808,6 +20186,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -20936,11 +21320,23 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
                 "boolean-string-concatenation"
               ]
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -22091,6 +22487,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -22098,6 +22500,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -23248,6 +23656,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -23255,6 +23669,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -24395,7 +24815,7 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
-                "boolean-string-concatenation"
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -24405,7 +24825,19 @@
               ]
             },
             {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -27472,6 +27904,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -27479,6 +27917,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -29067,7 +29511,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -30908,6 +31364,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-rows-in-components",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -30939,6 +31401,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -32899,6 +33367,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -32906,6 +33380,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -34536,6 +35016,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -34543,6 +35029,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -36145,11 +36637,23 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
                 "boolean-string-concatenation"
               ]
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -37774,6 +38278,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -37781,6 +38291,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -39381,6 +39897,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -39388,6 +39910,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -40996,7 +41524,7 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
-                "boolean-string-concatenation"
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -41006,7 +41534,19 @@
               ]
             },
             {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -43230,6 +43770,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -43237,6 +43783,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -44501,7 +45053,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -45934,6 +46498,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-rows-in-components",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -45965,6 +46535,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -47553,6 +48129,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -47560,6 +48142,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -48860,6 +49448,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -48867,6 +49461,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -50145,11 +50745,23 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
                 "boolean-string-concatenation"
               ]
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -51450,6 +52062,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -51457,6 +52075,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -52739,6 +53363,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -52746,6 +53376,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -54018,7 +54654,7 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
-                "boolean-string-concatenation"
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -54028,7 +54664,19 @@
               ]
             },
             {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -58342,6 +58990,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -59548,6 +60202,12 @@
             },
             {
               "fixture": "memo-type-comparison-length",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -61007,6 +61667,12 @@
               "fixture": "memo-type-nullish-over-element",
               "limitations": [
                 "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -62497,6 +63163,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -63756,6 +64428,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -64968,6 +65646,12 @@
             },
             {
               "fixture": "memo-type-comparison-length",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -66238,6 +66922,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -67485,6 +68175,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -68717,6 +69413,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -80433,7 +81135,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80443,7 +81157,19 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80453,6 +81179,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-rows-in-components",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -80460,6 +81192,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80487,7 +81225,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80515,7 +81265,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80527,11 +81289,23 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
                 "boolean-string-concatenation"
               ]
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80559,7 +81333,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80587,7 +81373,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80599,11 +81397,23 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
                 "boolean-string-concatenation"
               ]
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -80744,6 +81554,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -80823,6 +81639,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -80917,6 +81739,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81032,6 +81860,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -81144,6 +81978,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -81223,6 +82063,18 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81329,6 +82181,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81444,6 +82302,12 @@
               ]
             },
             {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -81529,6 +82393,18 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -83547,6 +84423,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -83650,6 +84532,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -83780,6 +84668,12 @@
               "fixture": "memo-array-literal-length-arithmetic",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -83961,6 +84855,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84079,6 +84979,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84180,6 +85086,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
               "limitations": [
                 "boolean-string-concatenation"
               ]
@@ -84309,6 +85221,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84427,6 +85345,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84534,6 +85458,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
               "limitations": [
                 "boolean-string-concatenation"
               ]
@@ -94563,6 +95493,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -94570,6 +95506,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -95522,7 +96464,19 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -96619,6 +97573,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-rows-in-components",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -96650,6 +97610,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -97908,6 +98874,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -97915,6 +98887,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -98897,6 +99875,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -98904,6 +99888,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -99858,11 +100848,23 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
                 "boolean-string-concatenation"
               ]
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -100845,6 +101847,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -100852,6 +101860,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -101822,6 +102836,12 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -101829,6 +102849,12 @@
             },
             {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -102783,7 +103809,7 @@
             {
               "fixture": "memo-type-concat-includes",
               "limitations": [
-                "boolean-string-concatenation"
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -102793,7 +103819,19 @@
               ]
             },
             {
+              "fixture": "memo-type-joined-booleans",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]

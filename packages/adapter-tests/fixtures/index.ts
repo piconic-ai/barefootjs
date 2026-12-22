@@ -2266,6 +2266,10 @@ import { fixture as arrayConcatStringArgument } from './array-concat-string-argu
 import { fixture as memoObjectLiteralLengthMember } from './memo-object-literal-length-member'
 import { fixture as memoFilteredModuleArrayRowFields } from './memo-filtered-module-array-row-fields'
 import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
+import { fixture as memoTypeStringOfFilterJoin } from './memo-type-string-of-filter-join'
+import { fixture as memoTypeBooleanSpelledThroughMemo } from './memo-type-boolean-spelled-through-memo'
+import { fixture as memoTypeJoinedBooleans } from './memo-type-joined-booleans'
+import { fixture as memoTypeOptionalJoin } from './memo-type-optional-join'
 import { fixture as memoTypeNullishOverElement } from './memo-type-nullish-over-element'
 
 export const jsxFixtures: JSXFixture[] = [
@@ -4174,5 +4178,9 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralLengthMember,
   memoFilteredModuleArrayRowFields,
   signalSeedStringPropNamedSize,
+  memoTypeStringOfFilterJoin,
+  memoTypeBooleanSpelledThroughMemo,
+  memoTypeJoinedBooleans,
+  memoTypeOptionalJoin,
   memoTypeNullishOverElement,
 ]

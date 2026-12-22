@@ -52,7 +52,7 @@ import { isNonReferenceIdentifierPosition } from './value-references.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
-import { isProvenStringExpression } from './proven-string.ts'
+import { disprovesTypeGuess } from './proven-string.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
@@ -5279,7 +5279,7 @@ function findTypeDeclaration(
 function inferTypeFromValue(value: string): TypeInfo {
   const guess = guessTypeFromText(value)
   if (guess.primitive !== 'number' && guess.primitive !== 'boolean') return guess
-  return isProvenStringExpression(value) ? { kind: 'primitive', raw: 'string', primitive: 'string' } : guess
+  return disprovesTypeGuess(value, guess.primitive) ? { kind: 'primitive', raw: 'string', primitive: 'string' } : guess
 }
 
 function guessTypeFromText(value: string): TypeInfo {

@@ -15418,15 +15418,32 @@
         "text"
       ]
     },
+    "memo-type-boolean-spelled-through-memo": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "binary",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "array-method:includes",
+        "binary:+",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-type-call-argument": {
       "kinds": [
         "array-literal",
         "array-method",
-        "arrow",
         "call",
+        "conditional",
         "identifier",
-        "literal",
-        "member"
+        "literal"
       ],
       "axes": [
         "array-method:includes",
@@ -15570,6 +15587,25 @@
         "text"
       ]
     },
+    "memo-type-joined-booleans": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "binary",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "array-method:includes",
+        "array-method:join",
+        "binary:+",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-type-mixed-choice-length": {
       "kinds": [
         "array-literal",
@@ -15653,6 +15689,51 @@
       "axes": [
         "binary:*",
         "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-type-optional-join": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:includes",
+        "array-method:join",
+        "binary:===",
+        "literal:null",
+        "literal:string",
+        "logical:||"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "memo-type-string-of-filter-join": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:includes",
+        "array-method:join",
+        "literal:string"
       ],
       "contexts": [
         "text"

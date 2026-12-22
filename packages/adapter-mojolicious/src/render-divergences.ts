@@ -200,8 +200,12 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
   // `.concat()` of a string argument drops the element.
   'array-concat-string-argument': { limitation: 'array-concat-non-array-argument' },
-  // Perl has no boolean: an `.includes()` result concatenates as `1`.
-  'memo-type-concat-includes': { limitation: 'boolean-string-concatenation' },
+  // The joined booleans are typed a string, so Perl spells `true` as `1`.
+  'memo-type-joined-booleans': { limitation: 'boolean-string-concatenation' },
+  // The concatenation is typed a boolean, so it renders nothing.
+  'memo-type-concat-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // `String()` of the joined rows is typed a boolean, so it renders nothing.
+  'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
 }
 
 /**

@@ -166,6 +166,10 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
   // `Number()` is typed a boolean, so it renders nothing.
   'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // The concatenation is typed a boolean, so it renders nothing.
+  'memo-type-concat-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // `String()` of the joined rows is typed a boolean, so it renders nothing.
+  'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
 }
 
 /**

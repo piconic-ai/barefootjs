@@ -431,6 +431,10 @@ export const renderDivergences: RenderDivergences = {
   'signal-seed-string-prop-named-size': { limitation: 'size-named-prop-typed-number' },
   // `.concat()` of a string argument drops the element.
   'array-concat-string-argument': { limitation: 'array-concat-non-array-argument' },
+  // The concatenation is typed a boolean, so it renders nothing.
+  'memo-type-concat-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // `String()` of the joined rows is typed a boolean, so it renders nothing.
+  'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

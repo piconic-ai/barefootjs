@@ -1,7 +1,8 @@
 /**
  * The type of an untyped signal seed, memo body or const (#4159): guessed
- * from the ends of its text, and overridden only where the parsed tree proves
- * the value a string and the guess is a number or a boolean.
+ * from the ends of its text, and overridden with `string` only where the
+ * parsed tree proves a `number` guess wrong, or a `boolean` guess for a
+ * `.join()` call.
  */
 
 import { describe, expect, test } from 'bun:test'
@@ -33,15 +34,41 @@ function typesOf(rows: Record<string, string>): void {
   }
 }
 
-describe('a proven string replaces a number or boolean guess', () => {
+describe('a proven string replaces a number guess', () => {
   typesOf({
     "'n=' + tags().length": 'string',
-    "'has=' + tags().includes('x')": 'string',
+    "tags().join(tags().indexOf('x') > 0 ? '+' : '-') + tags().length": 'string',
+    "flag() ? '' : 'n=' + tags().length": 'string',
+    "'i=' + tags().indexOf('x')": 'string',
+  })
+})
+
+describe('a `.join()` call replaces a boolean guess', () => {
+  typesOf({
     "tags().filter(t => tags().includes(t)).join('|')": 'string',
     "tags().filter(t => tags().some(u => u === t)).join('|')": 'string',
-    "'p=' + tags().filter(t => tags().includes(t)).join('|')": 'string',
-    "flag() ? '' : 'n=' + tags().length": 'string',
-    "String(tags().filter(t => tags().includes(t)).join('|'))": 'string',
+    "tags().join(tags().includes('x') ? '+' : '-')": 'string',
+  })
+})
+
+describe('a boolean guess is kept for anything but a `.join()` call', () => {
+  typesOf({
+    "String(tags().includes('x'))": 'boolean',
+    "'' + tags().every(t => t === 'x')": 'boolean',
+    "'has=' + tags().includes('x')": 'boolean',
+    "'p=' + tags().filter(t => tags().includes(t)).join('|')": 'boolean',
+    "String(tags().filter(t => tags().includes(t)).join('|'))": 'boolean',
+  })
+})
+
+describe('an optional chain proves nothing', () => {
+  typesOf({
+    "props.items?.filter(t => tags().includes(t)).join('|')": 'boolean',
+    "props.items?.join(tags().includes('x') ? '+' : '-')": 'boolean',
+    "props.items?.join('') + tags().length": 'number',
+    "'n=' + props.items?.length": 'number',
+    "tags().filter(t => props.items?.includes(t)).join('|')": 'boolean',
+    "props.items ? props.items?.join(',') : 'n=' + tags().length": 'number',
   })
 })
 
