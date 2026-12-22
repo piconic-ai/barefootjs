@@ -45,7 +45,7 @@ Every rule below names the mode it applies to. The differences are all here.
 | Scope | open loop PRs, claims, then the next ready tracker | only what the person named |
 | Waiting | never: subscribe, return "pending", go to the next item | owns its PR to the end: waits for its child and runs polish-pr in full, interactive waits included, until the final gate holds and the single notification is sent (`AGENTS.md` completion rule) |
 | Enrolls a PR (`loop` label, `enroll=yes`) | yes | never (`enroll=no`) |
-| Merges | as "Merge" says | never, unless the person says so |
+| Merges | as "Merge" says | a PR this run opened, as "Merge" says; any other PR only if the person says so |
 
 ## The tick
 
@@ -72,7 +72,7 @@ Every rule below names the mode it applies to. The differences are all here.
   exist, create it first
   (`gh api repos/{owner}/{repo}/labels -f name=loop -f color=0e8a16 -f description='Enrolled in the unattended issue-to-merge loop'`).
 - Ordinary run: take what the person named and nothing else. A named PR (number or
-  URL) goes straight to step 2; named issues go through steps 2 to 8 (step 2 first,
+  URL) goes straight to step 2; named issues go through steps 2 to 9 (step 2 first,
   so an issue that already has an open PR resumes that PR instead of getting a second).
 
 ### 2. Advance existing PRs first
@@ -212,7 +212,11 @@ finding caught after the PR opens costs a full round.
 1. Review the cumulative diff from a fresh context, against the acceptance
    contract and the sibling-shape list only, not against the implementer's account
    of why the code is written that way. Use the `code-review` skill, or a reviewer
-   sub-agent that is given only the diff and the contract.
+   sub-agent that is given only the diff and the contract. For every pin,
+   divergence or skip the diff adds, the review must show that it can fail: a
+   correct output, or a removed refusal, turns the suite red. Reading the diff does
+   not show this, so run it (one diagnostic can satisfy two pins, and a skipped
+   fixture's output is never compared unless the runner is told to).
 2. Confirm each finding before changing code (see the next section). Fix confirmed
    findings most severe first: wrong or silently divergent output, then a loud
    failure, then a design-contract violation, then a missing test.
@@ -281,12 +285,19 @@ evaluation. An ordinary run runs polish-pr in full (see "Two modes").
 
 ### 9. Merge
 
-Standing authorization from the maintainer, given 2026-12-21, for a **scheduled
-tick** and a PR that carries the `loop` label: once polish-pr's final gate holds on
-the current head, the loop merges that PR itself. It does not extend to a PR
-without the label, or to an ordinary run (which stops at a polished PR and merges
-only if the person said so). The maintainer merges these instead, and the loop only
-polishes them:
+Standing authorization from the maintainer, given 2026-12-21 and extended
+2026-12-22: once polish-pr's final gate holds on the current head, a run merges the
+PR itself when the PR is one of these:
+
+- in a scheduled tick, a PR labelled `loop`;
+- a PR this run opened, or a child this run dispatched opened (an ordinary run
+  included, although it does not enroll the PR).
+
+It does not extend to any other PR, such as a person's own PR, or one a person
+named that this run did not open (a `loop` PR named in an ordinary run included):
+polish it, and merge it only if that person says so. A PR whose `loop` label was
+removed is withdrawn: never merge it, even if this run opened it. Among the PRs
+above, the maintainer still merges these, and the run only polishes them:
 
 - an improvement-cycle PR (changes only to skills, prompts, `AGENTS.md` rules or
   loop scripts);
@@ -300,7 +311,8 @@ polishes them:
   fixes are High, and sending all of them to a person would bring the waiting
   back. When unsure, treat it as qualifying and say why in the queue entry.
 
-For each of these, queue a merge approval (see below) and move on. The loop also
+For each of these, a scheduled tick queues a merge approval (see below) and moves
+on; an ordinary run asks the person instead, in the same four parts. The loop also
 does not merge a PR with an unresolved blocking finding or a gate that is not
 established.
 
@@ -308,8 +320,8 @@ established.
   auto-merge are off). Merge with
   `gh api -X PUT repos/{owner}/{repo}/pulls/{n}/merge -f merge_method=merge -f sha=<head sha>`;
   the pinned `sha` makes the merge fail if a push landed after the gate. This call
-  has not been exercised in a loop yet: if it is refused, queue the exact message
-  and stop merging.
+  has not been exercised in a loop yet: if it is refused, stop merging and record
+  the exact message (a scheduled tick queues it; an ordinary run tells the person).
 - **Before:** re-fetch the head and confirm, on that SHA: `update-expected-html`
   succeeded by name **when the diff touches that workflow's `paths`** (a
   skills-only or docs-only diff has no such job, and its absence there is not a
@@ -318,11 +330,17 @@ established.
   `mergeable` is `true` and `mergeable_state` is `clean` (`mergeStateStatus` is a
   GraphQL field and REST returns it as null). `mergeable: null` or
   `mergeable_state: unknown` means GitHub is still computing: fetch once more after
-  a short pause, and if it is still unknown, do not merge; the next tick decides.
+  a short pause, and if it is still unknown, do not merge: the next tick decides, or
+  an ordinary run tells the person.
   `unstable` is handled as polish-pr's gate says (inspect every check entry). Also
-  confirm the PR description matches the diff.
+  confirm the PR description matches the diff, and that the PR is still one this
+  section covers: read its labels again, and its label events
+  (`gh api repos/{owner}/{repo}/issues/{n}/events`), because removing `loop` after
+  the gate withdraws the PR and the pinned `sha` does not catch it.
 - **After:** if a stack, push the next layer so heavy CI runs against `main`. Update
-  the tracker per "Findings outside this PR's scope". Check `main`: if it went red,
+  the tracker per "Findings outside this PR's scope"; before calling a checklist
+  item resolved, read the original report it was folded from and check every case
+  it lists, because the tracker's embedded repro can be a subset. Check `main`: if it went red,
   revert first, as `AGENTS.md` "When `main` Breaks" says.
 
 ### 10. Close the tick
