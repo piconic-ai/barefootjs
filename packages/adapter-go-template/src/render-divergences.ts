@@ -403,14 +403,18 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
-  // #4031: a component const whose fallback calls a module function (`props.children ?? fallback()`) renders empty.
-  'component-const-children-fallback-module-call-server': { limitation: 'children-fallback-module-helper-call' },
   // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
   'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
   'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
   'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
   'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
+  // A member read off a memo returning an object literal (`m().n`) renders its slot empty.
+  'memo-object-literal-member-read-of-seed': { limitation: 'object-memo-spread-call-unseeded' },
+  // A memo ternary testing an array literal is typed as a slice and renders its slot empty.
+  'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-array-literal-length-arithmetic' },
+  // A style object value holding `&`, `<`, `>` or a balanced quote pair is escaped twice.
+  'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

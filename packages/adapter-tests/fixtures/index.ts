@@ -2248,6 +2248,13 @@ import { fixture as componentConstMappedJoinRead } from './component-const-mappe
 import { fixture as memoArrayConstNullishMappedJoinLength } from './memo-array-const-nullish-mapped-join-length'
 import { fixture as memoArrayConstNullishMappedJoinLengthClient } from './memo-array-const-nullish-mapped-join-length-client'
 import { fixture as literalConstMethodShorthandChildPropClient } from './literal-const-method-shorthand-child-prop-client'
+import { fixture as moduleCallMarkupStringPositions } from './module-call-markup-string-positions'
+import { fixture as moduleCallMarkupStringSeed } from './module-call-markup-string-seed'
+import { fixture as signalSeedFallbackCallReadByMemo } from './signal-seed-fallback-call-read-by-memo'
+import { fixture as signalSeedFallbackCallCapturedByCallback } from './signal-seed-fallback-call-captured-by-callback'
+import { fixture as memoObjectLiteralMemberReadOfSeed } from './memo-object-literal-member-read-of-seed'
+import { fixture as memoTernaryOverArrayLiteralOfSeed } from './memo-ternary-over-array-literal-of-seed'
+import { fixture as styleObjectMarkupSeedValue } from './style-object-markup-seed-value'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4137,4 +4144,11 @@ export const jsxFixtures: JSXFixture[] = [
   memoArrayConstNullishMappedJoinLength,
   memoArrayConstNullishMappedJoinLengthClient,
   literalConstMethodShorthandChildPropClient,
+  moduleCallMarkupStringPositions,
+  moduleCallMarkupStringSeed,
+  signalSeedFallbackCallReadByMemo,
+  signalSeedFallbackCallCapturedByCallback,
+  memoObjectLiteralMemberReadOfSeed,
+  memoTernaryOverArrayLiteralOfSeed,
+  styleObjectMarkupSeedValue,
 ]

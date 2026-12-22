@@ -14953,6 +14953,23 @@
         "text"
       ]
     },
+    "memo-object-literal-member-read-of-seed": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-literal-module-const-member": {
       "kinds": [
         "call",
@@ -15337,6 +15354,26 @@
         "text"
       ]
     },
+    "memo-ternary-over-array-literal-of-seed": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:includes",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-typeof-block-return": {
       "kinds": [
         "call",
@@ -15568,6 +15605,37 @@
       "axes": [
         "literal:string",
         "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "module-call-markup-string-positions": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
+    "module-call-markup-string-seed": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:string"
       ],
       "contexts": [
         "text"
@@ -28833,6 +28901,53 @@
         "text"
       ]
     },
+    "signal-seed-fallback-call-captured-by-callback": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "binary:+",
+        "binary:<",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "signal-seed-fallback-call-read-by-memo": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "array-method:toUpperCase",
+        "binary:+",
+        "literal:number",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "signal-seed-helper-tofixed": {
       "kinds": [
         "array-method",
@@ -31524,6 +31639,23 @@
       ],
       "axes": [
         "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "style-object-markup-seed-value": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
       ],
       "contexts": [
         "attribute"

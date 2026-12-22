@@ -13628,6 +13628,26 @@
       }
     }
   ],
+  "memo-object-literal-member-read-of-seed": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
+      }
+    }
+  ],
   "memo-prop-read-beside-signal-nullish-seed": [
     {
       "name": "gen:b:absent",
@@ -13914,6 +13934,26 @@
           "a",
           "b"
         ]
+      }
+    }
+  ],
+  "memo-ternary-over-array-literal-of-seed": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
       }
     }
   ],
@@ -25623,6 +25663,94 @@
       }
     }
   ],
+  "signal-seed-fallback-call-captured-by-callback": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": []
+      }
+    }
+  ],
+  "signal-seed-fallback-call-read-by-memo": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
+      }
+    },
+    {
+      "name": "gen:w:empty",
+      "props": {
+        "w": ""
+      }
+    },
+    {
+      "name": "gen:w:markup",
+      "props": {
+        "w": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:w:multibyte",
+      "props": {
+        "w": "日本語"
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890
+      }
+    },
+    {
+      "name": "gen:l:empty",
+      "props": {
+        "l": []
+      }
+    },
+    {
+      "name": "gen:u:empty",
+      "props": {
+        "u": ""
+      }
+    },
+    {
+      "name": "gen:u:markup",
+      "props": {
+        "u": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:u:multibyte",
+      "props": {
+        "u": "日本語"
+      }
+    }
+  ],
   "signal-seed-literal-const-label-beside-method": [
     {
       "name": "gen:b:empty",
@@ -28226,6 +28354,26 @@
       "name": "gen:color:multibyte",
       "props": {
         "color": "日本語"
+      }
+    }
+  ],
+  "style-object-markup-seed-value": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
       }
     }
   ],

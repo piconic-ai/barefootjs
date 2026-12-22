@@ -1404,6 +1404,12 @@
               ]
             },
             {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -4837,6 +4843,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -13931,12 +13943,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -15073,12 +15079,6 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -16227,12 +16227,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -16629,6 +16623,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -16638,6 +16638,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -17494,6 +17500,12 @@
               ]
             },
             {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
+              ]
+            },
+            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -17567,12 +17579,6 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -18715,12 +18721,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -19860,12 +19860,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -20966,12 +20960,6 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -22093,12 +22081,6 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -23238,12 +23220,6 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -24692,6 +24668,12 @@
               "fixture": "loop-row-child-children-attrs",
               "limitations": [
                 "loop-row-child-children-attrs-frozen"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -26173,12 +26155,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -27789,12 +27765,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -29390,12 +29360,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -29996,6 +29960,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -30005,6 +29975,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -31311,6 +31287,12 @@
               ]
             },
             {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
+              ]
+            },
+            {
               "fixture": "style-object-nil-property",
               "limitations": [
                 "style-object-nil-property"
@@ -31492,12 +31474,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -33105,12 +33081,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -34727,12 +34697,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -36316,12 +36280,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -37884,12 +37842,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -39503,12 +39455,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -41772,12 +41718,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -43046,12 +42986,6 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -44350,12 +44284,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -44776,9 +44704,21 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -45857,6 +45797,12 @@
               ]
             },
             {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
+              ]
+            },
+            {
               "fixture": "style-object-nil-property",
               "limitations": [
                 "style-object-nil-property"
@@ -45990,12 +45936,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -47273,12 +47213,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -48565,12 +48499,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -49836,12 +49764,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -51086,12 +51008,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -52369,12 +52285,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -53614,12 +53524,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -53897,12 +53801,6 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -54216,12 +54114,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -54402,6 +54294,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -54558,6 +54462,12 @@
               ]
             },
             {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
+              ]
+            },
+            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -54583,12 +54493,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -54878,12 +54782,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -55170,12 +55068,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -55444,12 +55336,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -55715,12 +55601,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -56007,12 +55887,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -56563,12 +56437,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -57813,12 +57681,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -59042,12 +58904,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -59588,6 +59444,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -59597,6 +59459,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -60501,6 +60369,12 @@
               ]
             },
             {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
+              ]
+            },
+            {
               "fixture": "style-object-nil-property",
               "limitations": [
                 "style-object-nil-property"
@@ -60646,12 +60520,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -61893,12 +61761,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -63149,12 +63011,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -64363,12 +64219,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -65592,12 +65442,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -66845,12 +66689,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -69520,6 +69358,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -70069,6 +69913,12 @@
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
@@ -78857,7 +78707,16 @@
           ]
         },
         "erb": {},
-        "go-template": {},
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
+              ]
+            }
+          ]
+        },
         "jinja": {
           "gaps": [
             {
@@ -92307,12 +92166,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -93269,12 +93122,6 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -94255,12 +94102,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -94612,6 +94453,18 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -95432,6 +95285,12 @@
               ]
             },
             {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
+              ]
+            },
+            {
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
@@ -95547,12 +95406,6 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -96515,12 +96368,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -97480,12 +97327,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -98433,12 +98274,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -99371,12 +99206,6 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -100336,12 +100165,6 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -101573,12 +101396,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -101838,12 +101655,6 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -102139,12 +101950,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -102313,6 +102118,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-array-literal-length-arithmetic"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -102463,6 +102280,12 @@
               ]
             },
             {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
+              ]
+            },
+            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -102488,12 +102311,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -102765,12 +102582,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -103039,12 +102850,6 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
-              ]
-            },
-            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -103286,12 +103091,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -103542,12 +103341,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -103816,12 +103609,6 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
-              ]
-            },
-            {
-              "fixture": "component-const-children-fallback-module-call-server",
-              "limitations": [
-                "children-fallback-module-helper-call"
               ]
             },
             {
