@@ -435,4 +435,7 @@ export const conformancePins: ConformancePins = {
   'signal-seed-module-helper-const-member': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   // #4077: a memo spreading a call the static seed evaluator cannot resolve reads a name no template binds.
   'memo-object-literal-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  'child-prop-literal-const-method-call': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
+  'signal-seed-literal-const-prop-label-beside-method': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
+  'memo-array-const-nullish-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],
 }

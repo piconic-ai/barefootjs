@@ -3025,6 +3025,14 @@
       }
     }
   ],
+  "component-const-mapped-join-read": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "component-const-prop-object-identity": [
     {
       "name": "gen:label:empty",
@@ -10566,6 +10574,22 @@
       }
     }
   ],
+  "literal-const-getter-text": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "literal-const-method-shorthand-text": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "local-const-literal-index": [
     {
       "name": "gen:on:true",
@@ -12742,6 +12766,46 @@
       "name": "gen:b:empty",
       "props": {
         "b": []
+      }
+    }
+  ],
+  "memo-array-const-nullish-mapped-join-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "memo-array-const-nullish-mapped-join-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
       }
     }
   ],
@@ -25556,6 +25620,54 @@
       "name": "gen:c:multibyte",
       "props": {
         "c": "日本語"
+      }
+    }
+  ],
+  "signal-seed-literal-const-label-beside-method": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "signal-seed-literal-const-prop-label-beside-method": [
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
+      }
+    }
+  ],
+  "signal-seed-literal-const-prop-label-beside-method-client": [
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
       }
     }
   ],

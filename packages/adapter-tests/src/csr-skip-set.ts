@@ -65,6 +65,10 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // keeps the call (writes go by spelling); the CSR template renders it
   // empty, as before #4022.
   'module-const-iife-read-name-written-in-switch',
+  // A child prop fed by a literal const's method: the template-only evaluator
+  // has no init to declare the const, so it leaves the child's placeholder.
+  // `csr-conformance.test.ts` mounts this fixture and compares it there.
+  'child-prop-literal-const-method-call',
   // #3954: a memo calling a literal const's method that spreads a prop
   // (`api.add()`). SSR refuses it on the template adapters (BF101, pinned under
   // `array-literal-element-spread`), and the CSR template does not carry a
