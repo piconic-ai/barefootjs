@@ -6563,62 +6563,6 @@
           }
         }
       },
-      "component-const-children-fallback-module-call-server": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        }
-      },
       "component-const-iife-block-body": {
         "blade": {
           "kind": "refusal",
@@ -33580,10 +33524,6 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
-      "component-const-children-fallback-module-call-server": {
-        "description": "A server component const whose fallback calls a module function renders the fallback when children…",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-children-fallback-module-call-server.ts"
-      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -36022,27 +35962,6 @@
       "actual": "renders the row empty (`<li></li>`)",
       "fixtures": [
         "children-fallback-const-row-shadow"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
-    "children-fallback-module-helper-call": {
-      "title": "A children fallback that calls a module function",
-      "kind": "silent",
-      "given": "a component const initialized `props.children ?? fallback()`, where `fallback` is a module function returning a string, read in text with the children absent",
-      "expected": "the fallback's string renders, escaped (`&lt;s&gt;missing&lt;/s&gt;`)",
-      "actual": "renders the const empty with no diagnostic, or fails the render",
-      "fixtures": [
-        "component-const-children-fallback-module-call-server"
       ],
       "adapters": [
         "blade",

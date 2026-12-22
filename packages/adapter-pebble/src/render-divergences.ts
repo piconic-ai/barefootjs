@@ -156,8 +156,6 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
-  // #4031: a component const whose fallback calls a module function (`props.children ?? fallback()`) renders empty.
-  'component-const-children-fallback-module-call-server': { limitation: 'children-fallback-module-helper-call' },
 }
 
 /**

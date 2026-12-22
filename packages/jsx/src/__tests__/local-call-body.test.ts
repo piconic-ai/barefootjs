@@ -48,6 +48,18 @@ describe('localCallBodies', () => {
     expect(bodies(m)).toEqual({ 'value@component': '1', 'tag@module': '"T"' })
   })
 
+  // A JSX helper is inlined into the markup elsewhere, so it is neither listed
+  // nor refused here; a function only returning markup-looking text is not one.
+  test('a function returning a markup-looking string or regex is listed, a JSX helper is not', () => {
+    const m = metadataFor(
+      "function br() { return '<br/>' }",
+      'props: { value?: number }',
+      "function tag() { return '<s>x</s>' } function close() { /* </s> */ return 'a<b'.indexOf('/>') } function view() { return <s>x</s> }",
+    )
+    expect(bodies(m)).toEqual({ 'br@component': '"<br/>"', 'tag@module': '"<s>x</s>"', 'close@module': '"a<b".indexOf("/>")' })
+    expect([...uninlinableLocalCalls(m)]).toEqual([])
+  })
+
   test('a function with a parameter or a multi-statement body is not listed', () => {
     expect(bodies(metadataFor('function a(n: number) { return n } function b() { const v = 1; return v }'))).toEqual({})
   })

@@ -5,9 +5,10 @@ import { createFixture } from '../src/types'
  * `const label = props.children ?? fallback()` with a module function
  * `fallback`, read in text with the children absent. The tracker repro
  * leaves `Note` unexported; the fixture exports it so it can be rendered.
- * Template adapters render the const empty where Hono renders the
- * fallback's string (escaped). The same component with `'use client'`
- * behaves alike (checked, then dropped as redundant).
+ *
+ * The cause is not the `??` or the children prop: the returned string looks
+ * like markup, and the function must still be read as a plain function, not
+ * as a JSX helper (see `module-call-markup-string-positions`).
  */
 export const fixture = createFixture({
   id: 'component-const-children-fallback-module-call-server',
