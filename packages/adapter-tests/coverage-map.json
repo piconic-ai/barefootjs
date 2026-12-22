@@ -14953,6 +14953,23 @@
         "text"
       ]
     },
+    "memo-object-literal-member-read-of-seed": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-literal-module-const-member": {
       "kinds": [
         "call",
@@ -15330,6 +15347,26 @@
       "axes": [
         "binary:===",
         "literal:number",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-ternary-over-array-literal-of-seed": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "array-method:includes",
         "literal:string",
         "logical:??"
       ],
@@ -31579,6 +31616,23 @@
       ],
       "axes": [
         "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "style-object-markup-seed-value": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
       ],
       "contexts": [
         "attribute"

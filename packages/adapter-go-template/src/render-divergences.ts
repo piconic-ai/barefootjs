@@ -409,6 +409,12 @@ export const renderDivergences: RenderDivergences = {
   'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
   'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
+  // A member read off a memo returning an object literal (`m().n`) renders its slot empty.
+  'memo-object-literal-member-read-of-seed': { limitation: 'memo-object-literal-member-read' },
+  // A memo ternary testing an array literal is typed as a slice and renders its slot empty.
+  'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-ternary-over-array-literal' },
+  // A style object value holding `<` or `>` is escaped twice.
+  'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

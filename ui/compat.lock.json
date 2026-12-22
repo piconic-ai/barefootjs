@@ -14702,6 +14702,14 @@
           }
         }
       },
+      "memo-object-literal-member-read-of-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-object-literal-member-read"
+          ]
+        }
+      },
       "memo-object-literal-spread-call": {
         "go-template": {
           "kind": "render",
@@ -14827,6 +14835,14 @@
             "state": "escapable",
             "twin": "memo-object-literal-spread-unresolved-call-client"
           }
+        }
+      },
+      "memo-ternary-over-array-literal-of-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-ternary-over-array-literal"
+          ]
         }
       },
       "memo-typeof-block-return": {
@@ -33663,6 +33679,14 @@
           ]
         }
       },
+      "style-object-markup-seed-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "style-object-markup-value"
+          ]
+        }
+      },
       "style-object-nil-property": {
         "blade": {
           "kind": "render",
@@ -34650,6 +34674,10 @@
         "description": "A memo reading a const member that applies typeof renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const.ts"
       },
+      "memo-object-literal-member-read-of-seed": {
+        "description": "A member read off a memo that returns an object literal renders the member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-member-read-of-seed.ts"
+      },
       "memo-object-literal-spread-call": {
         "description": "A memo returning an object literal that spreads a resolvable call renders the spread entries",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-call.ts"
@@ -34657,6 +34685,10 @@
       "memo-object-literal-spread-unresolved-call": {
         "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call.ts"
+      },
+      "memo-ternary-over-array-literal-of-seed": {
+        "description": "A memo ternary testing an array literal renders the chosen string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-ternary-over-array-literal-of-seed.ts"
       },
       "memo-typeof-block-return": {
         "description": "A block memo returning typeof of a prop renders the type name (#3981)",
@@ -35577,6 +35609,10 @@
       "string-at-lone-surrogate": {
         "description": "`.at(i)` on half of a surrogate pair keeps the lone surrogate: halves compare different and rejoin…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/string-at-lone-surrogate.ts"
+      },
+      "style-object-markup-seed-value": {
+        "description": "A style object value holding markup characters is escaped once",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/style-object-markup-seed-value.ts"
       },
       "style-object-nil-property": {
         "description": "A null or undefined style object property is dropped",
@@ -37958,6 +37994,32 @@
         "BF101"
       ]
     },
+    "memo-object-literal-member-read": {
+      "title": "A member read off a memo that returns an object literal",
+      "kind": "silent",
+      "given": "a memo whose body is an object literal built from a signal (`createMemo(() => ({ n: a() }))`), read by member in text (`m().n`)",
+      "expected": "the member renders, escaped (`&lt;a/&gt;`)",
+      "actual": "renders the slot empty with no diagnostic",
+      "fixtures": [
+        "memo-object-literal-member-read-of-seed"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "memo-ternary-over-array-literal": {
+      "title": "A memo ternary that tests an array literal",
+      "kind": "silent",
+      "given": "a memo whose body is a ternary starting with an array literal (`['k', 'x'].includes(a()) ? 'y' : 'n'`), read in text",
+      "expected": "the chosen string renders (`y`)",
+      "actual": "renders the slot empty with no diagnostic",
+      "fixtures": [
+        "memo-ternary-over-array-literal-of-seed"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "module-let-reassigned-const-read": {
       "title": "Markup reads a module value changed during module initialization",
       "kind": "refusal",
@@ -39019,6 +39081,19 @@
         "mojolicious",
         "twig",
         "xslate"
+      ]
+    },
+    "style-object-markup-value": {
+      "title": "A style object value holding markup characters",
+      "kind": "silent",
+      "given": "a `style={{ … }}` object with a dynamic value that holds `<` or `>` (`style={{ color: a() }}` with `a()` returning `'<a/>'`)",
+      "expected": "the value renders escaped once (`color:&lt;a/&gt;`)",
+      "actual": "renders the value escaped twice (`color:&amp;lt;a/&amp;gt;`)",
+      "fixtures": [
+        "style-object-markup-seed-value"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "style-object-nil-property": {

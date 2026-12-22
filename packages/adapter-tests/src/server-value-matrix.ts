@@ -216,4 +216,7 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   'literal-const-getter-text',
   'component-const-mapped-join-read',
   'memo-array-literal-length-arithmetic',
+  'memo-object-literal-member-read-of-seed',
+  'memo-ternary-over-array-literal-of-seed',
+  'style-object-markup-seed-value',
 ])

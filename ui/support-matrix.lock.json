@@ -1404,6 +1404,12 @@
               ]
             },
             {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -4837,6 +4843,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
               ]
             },
             {
@@ -16611,6 +16623,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "memo-object-literal-member-read"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -16620,6 +16638,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
               ]
             },
             {
@@ -17473,6 +17497,12 @@
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
@@ -24641,6 +24671,12 @@
               ]
             },
             {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -29924,6 +29960,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "memo-object-literal-member-read"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -29933,6 +29975,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
               ]
             },
             {
@@ -31236,6 +31284,12 @@
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
@@ -44650,9 +44704,21 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "memo-object-literal-member-read"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
               ]
             },
             {
@@ -45728,6 +45794,12 @@
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
@@ -54222,6 +54294,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "memo-object-literal-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -54375,6 +54459,12 @@
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
@@ -59354,6 +59444,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "memo-object-literal-member-read"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -59363,6 +59459,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
               ]
             },
             {
@@ -60264,6 +60366,12 @@
               "fixture": "strict-equality-optional-array-element",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
@@ -69250,6 +69358,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "memo-object-literal-member-read"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -69799,6 +69913,12 @@
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
@@ -78587,7 +78707,16 @@
           ]
         },
         "erb": {},
-        "go-template": {},
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
+              ]
+            }
+          ]
+        },
         "jinja": {
           "gaps": [
             {
@@ -94327,6 +94456,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "memo-object-literal-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -95141,6 +95282,12 @@
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
@@ -101971,6 +102118,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-member-read-of-seed",
+              "limitations": [
+                "memo-object-literal-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-ternary-over-array-literal-of-seed",
+              "limitations": [
+                "memo-ternary-over-array-literal"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -102118,6 +102277,12 @@
               "fixture": "strict-equality-destructure-default-distinct",
               "limitations": [
                 "object-equality-by-contents"
+              ]
+            },
+            {
+              "fixture": "style-object-markup-seed-value",
+              "limitations": [
+                "style-object-markup-value"
               ]
             },
             {
