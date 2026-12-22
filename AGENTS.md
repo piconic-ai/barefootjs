@@ -48,8 +48,9 @@ conversation. Write every report and question so it can be read cold.
   the maintainer's, such as product direction. This rule only decides whether to
   *report before or after* an action the run is already allowed to take; it grants no
   authority. Whether a run may merge is settled by the merge authorization above and
-  by `.agents/skills/implement-issues/SKILL.md` ("Merge"): an ordinary run merges only
-  when the person said so, and a PR the maintainer merges stays theirs.
+  by `.agents/skills/implement-issues/SKILL.md` ("Merge"): an ordinary run merges a PR
+  it opened as that section allows, any other PR only when the person said so, and a
+  PR the maintainer merges stays theirs.
 
 ## Project Setup / Tech Stack
 

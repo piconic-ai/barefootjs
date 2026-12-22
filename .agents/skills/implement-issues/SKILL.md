@@ -45,7 +45,7 @@ Every rule below names the mode it applies to. The differences are all here.
 | Scope | open loop PRs, claims, then the next ready tracker | only what the person named |
 | Waiting | never: subscribe, return "pending", go to the next item | owns its PR to the end: waits for its child and runs polish-pr in full, interactive waits included, until the final gate holds and the single notification is sent (`AGENTS.md` completion rule) |
 | Enrolls a PR (`loop` label, `enroll=yes`) | yes | never (`enroll=no`) |
-| Merges | as "Merge" says | never, unless the person says so |
+| Merges | as "Merge" says | a PR this run opened, as "Merge" says; any other PR only if the person says so |
 
 ## The tick
 
@@ -212,7 +212,11 @@ finding caught after the PR opens costs a full round.
 1. Review the cumulative diff from a fresh context, against the acceptance
    contract and the sibling-shape list only, not against the implementer's account
    of why the code is written that way. Use the `code-review` skill, or a reviewer
-   sub-agent that is given only the diff and the contract.
+   sub-agent that is given only the diff and the contract. For every pin,
+   divergence or skip the diff adds, the review must show that it can fail: a
+   correct output, or a removed refusal, turns the suite red. Reading the diff does
+   not show this, so run it (one diagnostic can satisfy two pins, and a skipped
+   fixture's output is never compared unless the runner is told to).
 2. Confirm each finding before changing code (see the next section). Fix confirmed
    findings most severe first: wrong or silently divergent output, then a loud
    failure, then a design-contract violation, then a missing test.
@@ -281,12 +285,18 @@ evaluation. An ordinary run runs polish-pr in full (see "Two modes").
 
 ### 9. Merge
 
-Standing authorization from the maintainer, given 2026-12-21, for a **scheduled
-tick** and a PR that carries the `loop` label: once polish-pr's final gate holds on
-the current head, the loop merges that PR itself. It does not extend to a PR
-without the label, or to an ordinary run (which stops at a polished PR and merges
-only if the person said so). The maintainer merges these instead, and the loop only
-polishes them:
+Standing authorization from the maintainer, given 2026-12-21 and extended
+2026-12-22: once polish-pr's final gate holds on the current head, a run merges the
+PR itself when the PR is one of these:
+
+- labelled `loop` (a scheduled tick);
+- opened by this run, or by a child this run dispatched (an ordinary run included,
+  although it does not enroll the PR).
+
+It does not extend to any other PR, such as a person's own PR or one a person named
+that this run did not open: polish it, and merge it only if that person says so.
+Removing the `loop` label withdraws a PR. Among the PRs above, the maintainer
+still merges these, and the run only polishes them:
 
 - an improvement-cycle PR (changes only to skills, prompts, `AGENTS.md` rules or
   loop scripts);
@@ -322,7 +332,9 @@ established.
   `unstable` is handled as polish-pr's gate says (inspect every check entry). Also
   confirm the PR description matches the diff.
 - **After:** if a stack, push the next layer so heavy CI runs against `main`. Update
-  the tracker per "Findings outside this PR's scope". Check `main`: if it went red,
+  the tracker per "Findings outside this PR's scope"; before calling a checklist
+  item resolved, read the original report it was folded from and check every case
+  it lists, because the tracker's embedded repro can be a subset. Check `main`: if it went red,
   revert first, as `AGENTS.md` "When `main` Breaks" says.
 
 ### 10. Close the tick
