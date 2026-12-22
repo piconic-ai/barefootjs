@@ -14706,7 +14706,7 @@
         "go-template": {
           "kind": "render",
           "limitations": [
-            "memo-object-literal-member-read"
+            "object-memo-spread-call-unseeded"
           ]
         }
       },
@@ -14841,7 +14841,7 @@
         "go-template": {
           "kind": "render",
           "limitations": [
-            "memo-ternary-over-array-literal"
+            "memo-array-literal-length-arithmetic"
           ]
         }
       },
@@ -37958,13 +37958,14 @@
       ]
     },
     "memo-array-literal-length-arithmetic": {
-      "title": "A memo computing with the length of an array literal",
+      "title": "A memo whose body starts with an array literal and yields another type",
       "kind": "silent",
-      "given": "a memo adding to the length of an array literal (`createMemo(() => ['y', 'z'].length + 1)`)",
-      "expected": "the sum (`3`)",
+      "given": "a memo whose body starts with an array literal but yields a number or a string (`['y', 'z'].length + 1`, `['k', 'x'].includes(a()) ? 'y' : 'n'`), read in text",
+      "expected": "the computed value (`3`, `y`)",
       "actual": "renders the slot empty with no diagnostic",
       "fixtures": [
-        "memo-array-literal-length-arithmetic"
+        "memo-array-literal-length-arithmetic",
+        "memo-ternary-over-array-literal-of-seed"
       ],
       "adapters": [
         "go-template"
@@ -37992,32 +37993,6 @@
       ],
       "diagnostics": [
         "BF101"
-      ]
-    },
-    "memo-object-literal-member-read": {
-      "title": "A member read off a memo that returns an object literal",
-      "kind": "silent",
-      "given": "a memo whose body is an object literal built from a signal (`createMemo(() => ({ n: a() }))`), read by member in text (`m().n`)",
-      "expected": "the member renders, escaped (`&lt;a/&gt;`)",
-      "actual": "renders the slot empty with no diagnostic",
-      "fixtures": [
-        "memo-object-literal-member-read-of-seed"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
-    "memo-ternary-over-array-literal": {
-      "title": "A memo ternary that tests an array literal",
-      "kind": "silent",
-      "given": "a memo whose body is a ternary starting with an array literal (`['k', 'x'].includes(a()) ? 'y' : 'n'`), read in text",
-      "expected": "the chosen string renders (`y`)",
-      "actual": "renders the slot empty with no diagnostic",
-      "fixtures": [
-        "memo-ternary-over-array-literal-of-seed"
-      ],
-      "adapters": [
-        "go-template"
       ]
     },
     "module-let-reassigned-const-read": {
@@ -38283,12 +38258,13 @@
       ]
     },
     "object-memo-spread-call-unseeded": {
-      "title": "A memo returning an object literal that spreads a call, on Go",
+      "title": "A member read off a memo that returns an object literal, on Go",
       "kind": "silent",
-      "given": "a memo whose body is an object literal spreading a call to a module function (`createMemo(() => ({ ...mk() }))`), read by member in text (`m().a`)",
-      "expected": "the memo holds the spread entries and the read renders the member (`1`)",
+      "given": "a memo returning an object literal built at render from a signal or a spread of a module function call (`({ n: a() })`, `({ ...mk() })`), read by member in text (`m().n`)",
+      "expected": "the memo holds the entries and the read renders the member",
       "actual": "renders the slot empty with no diagnostic",
       "fixtures": [
+        "memo-object-literal-member-read-of-seed",
         "memo-object-literal-spread-call"
       ],
       "adapters": [
@@ -39084,11 +39060,11 @@
       ]
     },
     "style-object-markup-value": {
-      "title": "A style object value holding markup characters",
+      "title": "A style object value holding characters HTML escapes",
       "kind": "silent",
-      "given": "a `style={{ … }}` object with a dynamic value that holds `<` or `>` (`style={{ color: a() }}` with `a()` returning `'<a/>'`)",
-      "expected": "the value renders escaped once (`color:&lt;a/&gt;`)",
-      "actual": "renders the value escaped twice (`color:&amp;lt;a/&amp;gt;`)",
+      "given": "a `style={{ … }}` object with a dynamic value that holds `&`, `<`, `>` or a quote (`style={{ color: a() }}` with `a()` returning `'a&b'` or `'<a/>'`)",
+      "expected": "the value renders escaped once (`color:a&amp;b`, `color:&lt;a/&gt;`)",
+      "actual": "renders each such character escaped twice (`color:a&amp;amp;b`)",
       "fixtures": [
         "style-object-markup-seed-value"
       ],

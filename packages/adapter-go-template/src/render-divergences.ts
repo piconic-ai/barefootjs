@@ -410,10 +410,10 @@ export const renderDivergences: RenderDivergences = {
   'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
   // A member read off a memo returning an object literal (`m().n`) renders its slot empty.
-  'memo-object-literal-member-read-of-seed': { limitation: 'memo-object-literal-member-read' },
+  'memo-object-literal-member-read-of-seed': { limitation: 'object-memo-spread-call-unseeded' },
   // A memo ternary testing an array literal is typed as a slice and renders its slot empty.
-  'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-ternary-over-array-literal' },
-  // A style object value holding `<` or `>` is escaped twice.
+  'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-array-literal-length-arithmetic' },
+  // A style object value holding `&`, `<`, `>` or a quote is escaped twice.
   'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
 }
 

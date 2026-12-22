@@ -1406,7 +1406,7 @@
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -4848,7 +4848,7 @@
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -16625,7 +16625,7 @@
             {
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
-                "memo-object-literal-member-read"
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
@@ -16643,7 +16643,7 @@
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -24673,7 +24673,7 @@
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -29962,7 +29962,7 @@
             {
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
-                "memo-object-literal-member-read"
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
@@ -29980,7 +29980,7 @@
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -44706,7 +44706,7 @@
             {
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
-                "memo-object-literal-member-read"
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
@@ -44718,7 +44718,7 @@
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -54296,13 +54296,13 @@
             {
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
-                "memo-object-literal-member-read"
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -59446,7 +59446,7 @@
             {
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
-                "memo-object-literal-member-read"
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
@@ -59464,7 +59464,7 @@
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -69360,7 +69360,7 @@
             {
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
-                "memo-object-literal-member-read"
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
@@ -78712,7 +78712,7 @@
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             }
           ]
@@ -94458,13 +94458,13 @@
             {
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
-                "memo-object-literal-member-read"
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -102120,13 +102120,13 @@
             {
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
-                "memo-object-literal-member-read"
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
-                "memo-ternary-over-array-literal"
+                "memo-array-literal-length-arithmetic"
               ]
             },
             {
