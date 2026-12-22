@@ -54,6 +54,7 @@ describe('compileForCompat', () => {
         code: 'BF101',
         severity: 'error',
         limitations: [
+          'array-const-mapped-join-fallback-element',
           'array-fill',
           'array-literal-element-spread',
           'array-self-equality',

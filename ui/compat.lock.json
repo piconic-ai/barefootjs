@@ -312,6 +312,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -367,6 +368,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -421,6 +423,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -499,6 +502,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -554,6 +558,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -609,6 +614,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -664,6 +670,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -719,6 +726,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -774,6 +782,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -898,6 +907,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -953,6 +963,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1007,6 +1018,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1085,6 +1097,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1140,6 +1153,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1195,6 +1209,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1250,6 +1265,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1305,6 +1321,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1360,6 +1377,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1612,6 +1630,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1667,6 +1686,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1721,6 +1741,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1799,6 +1820,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1854,6 +1876,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1909,6 +1932,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -1964,6 +1988,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -2019,6 +2044,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -2074,6 +2100,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3350,6 +3377,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3402,6 +3430,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3453,6 +3482,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3531,6 +3561,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3583,6 +3614,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3635,6 +3667,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3687,6 +3720,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3739,6 +3773,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3791,6 +3826,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3912,6 +3948,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -3967,6 +4004,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -4021,6 +4059,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -4099,6 +4138,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -4154,6 +4194,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -4209,6 +4250,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -4264,6 +4306,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -4319,6 +4362,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -4374,6 +4418,7 @@
             "code": "BF101",
             "severity": "error",
             "limitations": [
+              "array-const-mapped-join-fallback-element",
               "array-fill",
               "array-literal-element-spread",
               "array-self-equality",
@@ -13641,7 +13686,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -13654,7 +13699,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -13667,7 +13712,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -13680,7 +13725,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -13693,7 +13738,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -13706,7 +13751,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -13719,7 +13764,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -13732,7 +13777,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -13745,7 +13790,7 @@
             "BF101"
           ],
           "limitations": [
-            "signal-seed-array-const-reading-prop"
+            "array-const-mapped-join-fallback-element"
           ],
           "escape": {
             "state": "escapable",
@@ -36258,6 +36303,30 @@
       ],
       "reason": "The zero-argument form resolves against the runtime environment ambient locale (ICU/CLDR data, `LC_*`), which is not knowable at build time and differs across every backend language and between the server and the browser. Any lowering would be a silent SSR/CSR divergence; a Hono carve-out was tried and rejected because hydration re-evaluates the expression against a JSON-de-riched receiver. The literal-locale and named-timezone forms are lowered instead."
     },
+    "array-const-mapped-join-fallback-element": {
+      "title": "An array const holding a fallback that maps and joins",
+      "kind": "refusal",
+      "given": "a memo or signal seed reading the length of a component-scope array const with a `??` element whose fallback maps and joins (`[props.b ?? ['y'].map(s => s).join(''), 'z']`)",
+      "expected": "the read is the number of elements of the const (`2`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "memo-array-const-nullish-mapped-join-length"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "array-equality-through-inlined-const": {
       "title": "Strict equality between arrays read through a component-scope const",
       "kind": "silent",
@@ -36965,7 +37034,7 @@
     "component-const-callback-method-read": {
       "title": "A component const running a callback array method over a prop",
       "kind": "silent",
-      "given": "a component-body const whose initializer calls a callback array method on a prop (`const joined = b.map(s => s).join('')`), read in markup",
+      "given": "a component-body const whose initializer runs a callback array method on a prop (`map`, `some`, `every`, `find`, `findIndex`, `findLast`, `reduce`, `flatMap`, `toSorted`, or a `filter` whose result is kept or joined rather than counted with `.length`), read in markup (`const joined = b.map(s => s).join('')`)",
       "expected": "the const holds the computed value and the read renders it (`y`)",
       "actual": "renders the read empty with no diagnostic, or fails the server render",
       "fixtures": [
@@ -38821,13 +38890,12 @@
       ]
     },
     "signal-seed-array-const-reading-prop": {
-      "title": "A signal or memo reading the length of an array const whose element reads a prop",
+      "title": "A signal seeded from an array const whose element reads a prop",
       "kind": "refusal",
-      "given": "a signal seed or memo reading the length of a component-scope array const whose element reads a prop (`const local = [b.length, 'z']` over a required `b`, or `[props.b ?? ['y'].map(s => s).join(''), 'z']`)",
-      "expected": "the read is the number of elements of the const (`2`)",
+      "given": "a signal seed reading the length of a component-scope array const whose element reads a prop (`const local = [b.length, 'z']`, `createSignal(local.length)`), where `b` is a required prop with no default",
+      "expected": "the seed is the number of elements of the const (`2`)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "memo-array-const-nullish-mapped-join-length",
         "signal-seed-array-const-over-prop-length"
       ],
       "adapters": [
