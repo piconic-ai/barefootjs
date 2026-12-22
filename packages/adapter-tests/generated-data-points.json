@@ -2797,6 +2797,30 @@
       }
     }
   ],
+  "component-const-callback-method-attribute": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-callback-unreadable-read": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-callback-unreadable-read-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "component-const-iife": [
     {
       "name": "gen:label:empty",
@@ -10599,6 +10623,14 @@
     }
   ],
   "literal-const-method-shorthand-text-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "literal-const-static-member-beside-method": [
     {
       "name": "gen:b:empty",
       "props": {

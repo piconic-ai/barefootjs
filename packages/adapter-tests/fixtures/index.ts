@@ -2248,8 +2248,14 @@ import { fixture as componentConstMappedJoinRead } from './component-const-mappe
 import { fixture as memoArrayConstNullishMappedJoinLength } from './memo-array-const-nullish-mapped-join-length'
 import { fixture as memoArrayConstNullishMappedJoinLengthClient } from './memo-array-const-nullish-mapped-join-length-client'
 import { fixture as literalConstMethodShorthandChildPropClient } from './literal-const-method-shorthand-child-prop-client'
+import { fixture as componentConstCallbackMethodPositions } from './component-const-callback-method-positions'
+import { fixture as componentConstCallbackMethodAttribute } from './component-const-callback-method-attribute'
+import { fixture as componentConstCallbackMethodChildProp } from './component-const-callback-method-child-prop'
+import { fixture as componentConstCallbackUnreadableRead } from './component-const-callback-unreadable-read'
+import { fixture as componentConstCallbackUnreadableReadClient } from './component-const-callback-unreadable-read-client'
 import { fixture as literalConstMethodShorthandTextClient } from './literal-const-method-shorthand-text-client'
 import { fixture as literalConstGetterTextClient } from './literal-const-getter-text-client'
+import { fixture as literalConstStaticMemberBesideMethod } from './literal-const-static-member-beside-method'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4139,6 +4145,12 @@ export const jsxFixtures: JSXFixture[] = [
   memoArrayConstNullishMappedJoinLength,
   memoArrayConstNullishMappedJoinLengthClient,
   literalConstMethodShorthandChildPropClient,
+  componentConstCallbackMethodPositions,
+  componentConstCallbackMethodAttribute,
+  componentConstCallbackMethodChildProp,
+  componentConstCallbackUnreadableRead,
+  componentConstCallbackUnreadableReadClient,
   literalConstMethodShorthandTextClient,
   literalConstGetterTextClient,
+  literalConstStaticMemberBesideMethod,
 ]

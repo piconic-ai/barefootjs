@@ -69,6 +69,9 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // has no init to declare the const, so it leaves the child's placeholder.
   // `csr-conformance.test.ts` mounts this fixture and compares it there.
   'child-prop-literal-const-method-call',
+  // The same for a child prop fed by a component const running a callback
+  // array method: mounted and compared in `csr-conformance.test.ts`.
+  'component-const-callback-method-child-prop',
   // #3954: a memo calling a literal const's method that spreads a prop
   // (`api.add()`). SSR refuses it on the template adapters (BF101, pinned under
   // `array-literal-element-spread`), and the CSR template does not carry a
@@ -459,6 +462,9 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'memo-module-object-const-arrow-sibling-key': { limitation: 'csr-template-object-const-function-property' },
   // The same for a component const read for a listed key beside an uncalled method.
   'destructure-default-spread-stored-method': { limitation: 'csr-template-object-const-function-property' },
+  // An attribute reading a component const the CSR template cannot recompute:
+  // neither the template nor init sets it on a client-only mount.
+  'component-const-callback-method-attribute': { limitation: 'csr-component-const-attribute-missing' },
   // A boolean text child: the CSR template prints `true` / `false`; JSX
   // renders nothing.
   // A const read in markup over a parameter prop whose default names a module

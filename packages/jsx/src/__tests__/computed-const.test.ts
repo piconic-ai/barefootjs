@@ -463,6 +463,55 @@ test('inlines a component let whose conditional reassignment was folded into its
   expect(inline('label')).toBe(stringifyParsedExpr(expected))
 })
 
+describe('a const running a callback array method (#4159)', () => {
+  const source = `
+    'use client'
+    export function C(props: { rows: string[] }) {
+      const joined = props.rows.map(row => row).join('')
+      const upper = joined.toUpperCase()
+      const list = [props.rows.some(row => row === 'a')]
+      const first = props.rows.map(([c]) => c).join('')
+      const wrapped = { first: props.rows.map(([c]) => c).join(''), label: 'l', size: props.rows.length }
+      const form = makeForm({ onSubmit: () => {} })
+      return <p>{joined}{upper}{list.length}{first}{wrapped.first}{wrapped.label}{form.title}</p>
+    }
+  `
+
+  test('reads as its initializer, through a const of a const and an array literal', () => {
+    const inline = inliner(source)
+    expect(inline('joined')).toBe('props.rows.map(row => row).join("")')
+    expect(inline('upper')).toContain('props.rows.map(row => row)')
+    expect(inline('list.length')).toContain('props.rows.some')
+  })
+
+  test('a callback with no template form is refused at the read, whole or through an object member', () => {
+    for (const read of ['first', 'wrapped.first']) {
+      const metadata = buildMetadata(analyzeComponent(source, 'test.tsx'))
+      const result = inlineComputedConsts(parseExpression(read), computedConstContext(metadata, () => false))
+      expect(result.kind).toBe('unsupported')
+    }
+    // A static entry beside it is the adapter's own lookup's; a computed one is refused.
+    expect(inliner(source)('wrapped.label')).toBe('wrapped.label')
+    const metadata = buildMetadata(analyzeComponent(source, 'test.tsx'))
+    const size = inlineComputedConsts(parseExpression('wrapped.size'), computedConstContext(metadata, () => false))
+    expect(size.kind).toBe('unsupported')
+  })
+
+  test('a const holding a handler some other way stays as read', () => {
+    expect(inliner(source)('form.title')).toBe('form.title')
+  })
+
+  test('a props destructure default holding a callback stays with the adapter', () => {
+    const inline = inliner(`
+      export function C(props: { b?: string[] }) {
+        const { b = ['y', ''].filter(x => x !== '') } = props
+        return <p>{b.length}</p>
+      }
+    `)
+    expect(inline('b.length')).toBe('b.length')
+  })
+})
+
 describe('a member read off an object literal no template can read (#4159)', () => {
   const source = `
     'use client'

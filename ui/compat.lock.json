@@ -323,6 +323,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -380,6 +381,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -439,6 +441,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -516,6 +519,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -573,6 +577,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -631,6 +636,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -687,6 +693,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -744,6 +751,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -802,6 +810,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -927,6 +936,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -984,6 +994,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1043,6 +1054,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -1120,6 +1132,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1177,6 +1190,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1235,6 +1249,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1291,6 +1306,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1348,6 +1364,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1406,6 +1423,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1659,6 +1677,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1716,6 +1735,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1775,6 +1795,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -1852,6 +1873,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1909,6 +1931,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1967,6 +1990,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -2023,6 +2047,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -2080,6 +2105,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -2138,6 +2164,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3415,6 +3442,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3469,6 +3497,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3525,6 +3554,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -3602,6 +3632,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3656,6 +3687,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3711,6 +3743,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3764,6 +3797,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3818,6 +3852,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3873,6 +3908,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3995,6 +4031,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4052,6 +4089,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4111,6 +4149,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -4188,6 +4227,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4245,6 +4285,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4303,6 +4344,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4359,6 +4401,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4416,6 +4459,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4474,6 +4518,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -6822,6 +6867,125 @@
           }
         }
       },
+      "component-const-callback-unreadable-read": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-unreadable-read-client"
+          }
+        }
+      },
       "component-const-children-fallback-module-call-server": {
         "blade": {
           "kind": "render",
@@ -7233,62 +7397,6 @@
             "state": "escapable",
             "twin": "component-const-iife-returns-function-client"
           }
-        }
-      },
-      "component-const-mapped-join-read": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-method-read"
-          ]
         }
       },
       "component-const-prop-object-identity": {
@@ -34517,6 +34625,10 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
+      "component-const-callback-unreadable-read": {
+        "description": "A component const running a callback with a destructured parameter renders its result (#4159)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-unreadable-read.ts"
+      },
       "component-const-children-fallback-module-call-server": {
         "description": "A server component const whose fallback calls a module function renders the fallback when children…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-children-fallback-module-call-server.ts"
@@ -34532,10 +34644,6 @@
       "component-const-iife-returns-function": {
         "description": "a component const holding the anonymous arrow an immediately invoked arrow returns keeps its empty…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-returns-function.ts"
-      },
-      "component-const-mapped-join-read": {
-        "description": "A component const mapping and joining a defaulted prop renders the joined text (#4016)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-mapped-join-read.ts"
       },
       "component-const-prop-object-identity": {
         "description": "a component const object built from a prop is the same object at two reads",
@@ -35900,6 +36008,10 @@
       "child-prop-typeof-client": {
         "description": "Defer the child call in child-prop-typeof to the client",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/child-prop-typeof-client.ts"
+      },
+      "component-const-callback-unreadable-read-client": {
+        "description": "The client-directive escape of a component const with a destructured callback parameter",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-unreadable-read-client.ts"
       },
       "component-const-iife-block-body-client": {
         "description": "The client-directive escape of component-const-iife-block-body",
@@ -37267,13 +37379,13 @@
       ]
     },
     "component-const-callback-method-read": {
-      "title": "A component const running a callback array method over a prop",
-      "kind": "silent",
-      "given": "a component-body const whose initializer runs a callback array method on a prop (`map`, `some`, `every`, `find`, `findIndex`, `findLast`, `reduce`, `flatMap`, `toSorted`, or a `filter` whose result is kept or joined rather than counted with `.length`), read in markup (`const joined = b.map(s => s).join('')`)",
+      "title": "A component const whose callback has no template form",
+      "kind": "refusal",
+      "given": "a component-body const whose initializer runs a callback array method the template cannot evaluate (a destructured callback parameter, `new` or a write in its body), read in markup (`const joined = b.map(([first]) => first).join('')`)",
       "expected": "the const holds the computed value and the read renders it (`y`)",
-      "actual": "renders the read empty with no diagnostic, or fails the server render",
+      "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "component-const-mapped-join-read"
+        "component-const-callback-unreadable-read"
       ],
       "adapters": [
         "blade",
@@ -37285,6 +37397,9 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "component-const-render-reference": {
@@ -37479,6 +37594,28 @@
         "context-provider-component-children"
       ],
       "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "csr-component-const-attribute-missing": {
+      "title": "CSR mount of an attribute reading a component const that runs a callback",
+      "kind": "silent",
+      "given": "an attribute reading a component-body const whose initializer runs a callback array method on a prop (`const joined = b.map(s => s).join('')`, `<p title={joined}>`), rendered client-side",
+      "expected": "the attribute holds the computed value",
+      "actual": "renders without the attribute: the client template cannot recompute the const and init never sets the attribute",
+      "fixtures": [
+        "component-const-callback-method-attribute"
+      ],
+      "adapters": [
+        "hono",
         "blade",
         "erb",
         "go-template",

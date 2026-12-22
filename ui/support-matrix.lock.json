@@ -184,7 +184,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -680,7 +680,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -1134,7 +1134,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -1690,7 +1690,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -2186,7 +2186,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -2682,7 +2682,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -3154,7 +3154,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -3632,7 +3632,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -4128,7 +4128,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -4544,7 +4544,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -4674,7 +4674,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -4780,7 +4780,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -5018,7 +5018,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -5148,7 +5148,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -5278,7 +5278,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -5384,7 +5384,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -5508,7 +5508,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -5638,7 +5638,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -5832,12 +5832,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -6331,12 +6325,6 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-render-alias-write",
               "limitations": [
                 "component-const-render-reference"
@@ -6788,12 +6776,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -7287,12 +7269,6 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-render-alias-write",
               "limitations": [
                 "component-const-render-reference"
@@ -7780,12 +7756,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -8279,12 +8249,6 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-render-alias-write",
               "limitations": [
                 "component-const-render-reference"
@@ -8736,12 +8700,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -9235,12 +9193,6 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-render-alias-write",
               "limitations": [
                 "component-const-render-reference"
@@ -9728,12 +9680,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -13931,6 +13877,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -13952,12 +13904,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -15076,6 +15022,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -15097,12 +15049,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -16227,6 +16173,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -16248,12 +16200,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -17570,6 +17516,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -17591,12 +17543,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -18715,6 +18661,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -18736,12 +18688,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -19860,6 +19806,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -19881,12 +19833,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -20969,6 +20915,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -20990,12 +20942,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -22096,6 +22042,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -22117,12 +22069,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -23241,6 +23187,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -23262,12 +23214,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -26176,6 +26122,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -26197,12 +26149,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -27789,6 +27735,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -27810,12 +27762,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -29390,6 +29336,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -29411,12 +29363,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -31495,6 +31441,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -31516,12 +31468,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -33108,6 +33054,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -33129,12 +33081,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -34727,6 +34673,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -34748,12 +34700,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -36316,6 +36262,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -36337,12 +36289,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -37887,6 +37833,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -37908,12 +37860,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -39506,6 +39452,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -39527,12 +39479,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -41772,6 +41718,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -41787,12 +41739,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -43049,6 +42995,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -43064,12 +43016,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -44350,6 +44296,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -44365,12 +44317,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -45993,6 +45939,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -46008,12 +45960,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -47276,6 +47222,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -47291,12 +47243,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -48565,6 +48511,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -48580,12 +48532,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -49836,6 +49782,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -49851,12 +49803,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -51089,6 +51035,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -51104,12 +51056,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -52372,6 +52318,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -52387,12 +52339,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -53614,6 +53560,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -53623,12 +53575,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -53900,6 +53846,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -53909,12 +53861,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -54216,6 +54162,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -54225,12 +54177,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -54586,6 +54532,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -54595,12 +54547,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -54878,6 +54824,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -54887,12 +54839,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -55170,6 +55116,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -55179,12 +55131,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -55444,6 +55390,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -55453,12 +55405,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -55718,6 +55664,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -55727,12 +55679,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -56010,6 +55956,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -56019,12 +55971,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -56566,6 +56512,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -56587,12 +56539,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -57813,6 +57759,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -57834,12 +57786,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -59042,6 +58988,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -59063,12 +59015,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -60649,6 +60595,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -60670,12 +60622,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -61896,6 +61842,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -61917,12 +61869,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -63149,6 +63095,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -63170,12 +63122,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -64366,6 +64312,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -64387,12 +64339,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -65595,6 +65541,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -65616,12 +65568,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -66848,6 +66794,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -66869,12 +66821,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -75174,6 +75120,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-reads-written-prop",
               "limitations": [
                 "const-iife-unlowered"
@@ -75557,6 +75509,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-reads-written-prop",
               "limitations": [
                 "const-iife-unlowered"
@@ -75922,6 +75880,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-reads-written-prop",
               "limitations": [
                 "const-iife-unlowered"
@@ -76284,6 +76248,12 @@
               "fixture": "child-prop-typeof",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -76670,6 +76640,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-reads-written-prop",
               "limitations": [
                 "const-iife-unlowered"
@@ -77053,6 +77029,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-reads-written-prop",
               "limitations": [
                 "const-iife-unlowered"
@@ -77421,6 +77403,12 @@
               "fixture": "child-prop-typeof",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -77807,6 +77795,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-reads-written-prop",
               "limitations": [
                 "const-iife-unlowered"
@@ -78187,6 +78181,12 @@
               "fixture": "child-prop-typeof",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -78998,7 +78998,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -79098,7 +79098,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -79174,7 +79174,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -79256,7 +79256,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -79356,7 +79356,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -79456,7 +79456,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -79532,7 +79532,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -79632,7 +79632,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -79732,7 +79732,7 @@
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -92307,6 +92307,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -92322,12 +92328,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -93272,6 +93272,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -93287,12 +93293,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -94255,6 +94255,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -94270,12 +94276,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -95550,6 +95550,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -95565,12 +95571,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -96515,6 +96515,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -96530,12 +96536,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -97480,6 +97480,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -97495,12 +97501,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -98433,6 +98433,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -98448,12 +98454,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -99374,6 +99374,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -99389,12 +99395,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -100339,6 +100339,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-unreadable-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
@@ -100354,12 +100360,6 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
-              ]
-            },
-            {
-              "fixture": "component-const-mapped-join-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -101573,15 +101573,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -101841,15 +101841,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -102139,15 +102139,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -102491,15 +102491,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -102765,15 +102765,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -103039,15 +103039,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -103289,15 +103289,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -103545,15 +103545,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -103819,15 +103819,15 @@
               ]
             },
             {
-              "fixture": "component-const-children-fallback-module-call-server",
+              "fixture": "component-const-callback-unreadable-read",
               "limitations": [
-                "children-fallback-module-helper-call"
+                "component-const-callback-method-read"
               ]
             },
             {
-              "fixture": "component-const-mapped-join-read",
+              "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
-                "component-const-callback-method-read"
+                "children-fallback-module-helper-call"
               ]
             },
             {

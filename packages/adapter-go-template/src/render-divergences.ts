@@ -407,7 +407,6 @@ export const renderDivergences: RenderDivergences = {
   'component-const-children-fallback-module-call-server': { limitation: 'children-fallback-module-helper-call' },
   // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
   'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
-  'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
 }
 

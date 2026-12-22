@@ -21,6 +21,7 @@ import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filt
 import { fixture as compound } from '../../fixtures/body-statement-reassign-compound'
 import { fixture as seedOrder } from '../../fixtures/body-statement-reassign-seed-order'
 import { fixture as childMethodCall } from '../../fixtures/child-prop-literal-const-method-call'
+import { fixture as callbackConstChildProp } from '../../fixtures/component-const-callback-method-child-prop'
 import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
 // CSR renders these escape twins' client-only loops (and client-only
@@ -46,6 +47,10 @@ const mountFixtures = new Set([
   'memo-array-const-mapped-join-length',
   'memo-literal-const-method-length',
   'component-const-mapped-join-read',
+  'component-const-callback-method-positions',
+  'component-const-callback-method-attribute',
+  'literal-const-static-member-beside-method',
+  'component-const-callback-unreadable-read',
   'memo-array-const-nullish-mapped-join-length',
   'signal-seed-literal-const-label-beside-method',
   'signal-seed-literal-const-prop-label-beside-method',
@@ -149,6 +154,11 @@ describe('CSR Conformance Tests', () => {
   test('mounts the child a literal const method call feeds', async () => {
     const html = await renderMountedCsrComponent({ source: childMethodCall.source })
     expect(normalizeHTML(html).replaceAll('bf-s="ChildPropLiteralConstMethodCall_*_', 'bf-s="test_')).toBe(normalizeHTML(childMethodCall.expectedHtml!))
+  })
+
+  test('mounts the child a callback-method const feeds', async () => {
+    const html = await renderMountedCsrComponent({ source: callbackConstChildProp.source })
+    expect(normalizeHTML(html).replaceAll('bf-s="ComponentConstCallbackMethodChildProp_*_', 'bf-s="test_')).toBe(normalizeHTML(callbackConstChildProp.expectedHtml!))
   })
 
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`

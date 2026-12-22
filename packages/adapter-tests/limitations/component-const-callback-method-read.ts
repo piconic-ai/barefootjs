@@ -1,13 +1,13 @@
 import { defineLimitation } from '../src/limitations'
 
 export default defineLimitation({
-  kind: 'silent',
-  title: 'A component const running a callback array method over a prop',
+  kind: 'refusal',
+  title: 'A component const whose callback has no template form',
   given:
-    'a component-body const whose initializer runs a callback array method on a prop (`map`, `some`, `every`, `find`, `findIndex`, `findLast`, `reduce`, `flatMap`, `toSorted`, or a `filter` whose result is kept or joined rather than counted with `.length`), read in markup (`const joined = b.map(s => s).join(\'\')`)',
+    'a component-body const whose initializer runs a callback array method the template cannot evaluate (a destructured callback parameter, `new` or a write in its body), read in markup (`const joined = b.map(([first]) => first).join(\'\')`)',
   expected: 'the const holds the computed value and the read renders it (`y`)',
-  actual: 'renders the read empty with no diagnostic, or fails the server render',
+  diagnostic: 'BF101',
   fixtures: [
-    'component-const-mapped-join-read',
+    'component-const-callback-unreadable-read',
   ],
 })

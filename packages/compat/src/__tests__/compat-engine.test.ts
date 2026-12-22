@@ -68,6 +68,7 @@ describe('compileForCompat', () => {
           'caller-rows-computed-key',
           'child-prop-literal-const-method-call',
           'client-only-loop-in-static-loop',
+          'component-const-callback-method-read',
           'component-const-render-reference',
           'computed-const-loop-source',
           'const-iife-unlowered',
