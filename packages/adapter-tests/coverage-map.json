@@ -11077,6 +11077,23 @@
         "text"
       ]
     },
+    "literal-const-getter-text-client": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "literal-const-method-shorthand-child-prop": {
       "kinds": [
         "array-literal",
@@ -11116,6 +11133,24 @@
       ]
     },
     "literal-const-method-shorthand-text": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "literal-const-method-shorthand-text-client": {
       "kinds": [
         "array-literal",
         "call",

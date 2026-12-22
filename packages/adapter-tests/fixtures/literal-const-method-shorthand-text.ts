@@ -1,8 +1,8 @@
 import { createFixture } from '../src/types'
 
 /**
- * The method-shorthand sibling of #3985: an arrow member is refused
- * (`memo-literal-const-method-length`), the shorthand one is accepted.
+ * The method-shorthand sibling of #3985: refused like an arrow member
+ * (`memo-literal-const-method-length`), since a template has no form for it.
  */
 export const fixture = createFixture({
   id: 'literal-const-method-shorthand-text',
@@ -16,6 +16,7 @@ export function LiteralConstMethodShorthandText(props: { b?: string[] }) {
 }
 `,
   props: {},
+  escapes: [{ kind: 'client-directive', fixture: 'literal-const-method-shorthand-text-client' }],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->1<!--/--></p>
   `,

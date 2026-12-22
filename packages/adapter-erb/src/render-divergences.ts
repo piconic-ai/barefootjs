@@ -186,10 +186,7 @@ export const renderDivergences: RenderDivergences = {
   // template evaluator runs the callback.
   // #4031: a component const whose fallback calls a module function (`props.children ?? fallback()`) renders empty.
   'component-const-children-fallback-module-call-server': { limitation: 'children-fallback-module-helper-call' },
-  'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
-  'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
   'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
-  'literal-const-method-shorthand-child-prop': { limitation: 'literal-const-method-shorthand-read' },
 }
 
 /**

@@ -402,7 +402,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -862,7 +862,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -1908,7 +1908,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -2404,7 +2404,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -2864,7 +2864,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -3360,7 +3360,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -3850,7 +3850,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -4316,7 +4316,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -14215,7 +14215,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -15324,7 +15324,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -17854,7 +17854,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -18999,7 +18999,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -20108,7 +20108,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -21247,7 +21247,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -22380,7 +22380,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -23501,7 +23501,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -26532,7 +26532,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -28103,7 +28103,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -31851,7 +31851,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -33464,7 +33464,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -35047,7 +35047,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -36660,7 +36660,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -38243,7 +38243,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -39832,7 +39832,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -42068,7 +42068,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -43315,7 +43315,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -46289,7 +46289,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -47572,7 +47572,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -48831,7 +48831,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -50120,7 +50120,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -51385,7 +51385,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -52638,7 +52638,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -53772,7 +53772,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -54034,7 +54034,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -54744,7 +54744,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -55036,7 +55036,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -55304,7 +55304,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -55596,7 +55596,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -55876,7 +55876,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -56144,7 +56144,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -56898,7 +56898,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -58103,7 +58103,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -60981,7 +60981,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -62228,7 +62228,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -63439,7 +63439,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -64692,7 +64692,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -65927,7 +65927,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -67150,7 +67150,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -75302,7 +75302,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -75667,7 +75667,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -76415,7 +76415,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -76798,7 +76798,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -77169,7 +77169,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -77552,7 +77552,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -77935,7 +77935,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -78300,7 +78300,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -92567,7 +92567,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -93502,7 +93502,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -95810,7 +95810,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -96775,7 +96775,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -97710,7 +97710,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -98681,7 +98681,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -99634,7 +99634,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -100569,7 +100569,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -101719,7 +101719,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -101963,7 +101963,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -102637,7 +102637,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -102911,7 +102911,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -103161,7 +103161,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -103429,7 +103429,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -103691,7 +103691,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {
@@ -103941,7 +103941,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "child-prop-literal-const-method-call"
               ]
             },
             {

@@ -334,6 +334,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -389,6 +390,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -453,6 +455,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -524,6 +527,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -580,6 +584,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -636,6 +641,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -692,6 +698,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -748,6 +755,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -804,6 +812,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -929,6 +938,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -984,6 +994,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1048,6 +1059,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -1119,6 +1131,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1175,6 +1188,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1231,6 +1245,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1287,6 +1302,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1343,6 +1359,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1399,6 +1416,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1652,6 +1670,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1707,6 +1726,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1771,6 +1791,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -1842,6 +1863,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1898,6 +1920,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1954,6 +1977,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2010,6 +2034,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2066,6 +2091,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2122,6 +2148,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3399,6 +3426,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3451,6 +3479,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3512,6 +3541,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -3583,6 +3613,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3636,6 +3667,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3689,6 +3721,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3742,6 +3775,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3795,6 +3829,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3848,6 +3883,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3970,6 +4006,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4025,6 +4062,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4089,6 +4127,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -4160,6 +4199,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4216,6 +4256,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4272,6 +4313,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4328,6 +4370,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4384,6 +4427,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4440,6 +4484,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -12890,72 +12935,149 @@
       },
       "literal-const-getter-text": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         }
       },
       "literal-const-method-shorthand-child-prop": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "literal-const-method-shorthand-read"
-          ]
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "literal-const-method-shorthand-read"
-          ]
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
         },
         "go-template": {
           "kind": "refusal",
@@ -12971,96 +13093,201 @@
           }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "literal-const-method-shorthand-read"
-          ]
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "literal-const-method-shorthand-read"
-          ]
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "literal-const-method-shorthand-read"
-          ]
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "literal-const-method-shorthand-read"
-          ]
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "literal-const-method-shorthand-read"
-          ]
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "literal-const-method-shorthand-read"
-          ]
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
         }
       },
       "literal-const-method-shorthand-text": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         }
       },
       "loop-key-to-string-number-component-row": {
@@ -35806,9 +36033,17 @@
         "description": "Off-subset `.flatMap()` projection deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/flatmap-typeof-projection-client.ts"
       },
+      "literal-const-getter-text-client": {
+        "description": "The client-directive escape of a literal const getter read in text",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-getter-text-client.ts"
+      },
       "literal-const-method-shorthand-child-prop-client": {
         "description": "The client-directive escape of literal const method shorthand child prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-child-prop-client.ts"
+      },
+      "literal-const-method-shorthand-text-client": {
+        "description": "The client-directive escape of a literal const shorthand method read in text",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-text-client.ts"
       },
       "loop-key-to-string-number-component-row-client": {
         "description": "A component loop row over a number array keyed by n.toString(), deferred to the client via /*…",
@@ -37862,14 +38097,13 @@
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
     },
     "literal-const-method-shorthand-read": {
-      "title": "A method shorthand or getter of a literal const object read on the server",
-      "kind": "silent",
-      "given": "markup or a child prop calling a method shorthand, or reading a getter, of a component-scope object literal const (`const api = { count() { return b.length } }`, `{api.count()}`)",
+      "title": "A method shorthand or getter of a literal const object read in markup",
+      "kind": "refusal",
+      "given": "markup calling a method shorthand, or reading a getter, of a component-scope object literal const (`const api = { count() { return b.length } }`, `{api.count()}`)",
       "expected": "the member runs and its result renders (`1` for `b` of one element)",
-      "actual": "renders the read empty with no diagnostic, or fails the server render",
+      "actual": "the compiler refuses with BF101",
       "fixtures": [
         "literal-const-getter-text",
-        "literal-const-method-shorthand-child-prop",
         "literal-const-method-shorthand-text"
       ],
       "adapters": [
@@ -37882,6 +38116,9 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "loop-row-array-literal-child-prop": {

@@ -462,3 +462,33 @@ test('inlines a component let whose conditional reassignment was folded into its
   const expected = parseExpression('!(props.label ?? "Default") ? "Fallback" : (props.label ?? "Default")')
   expect(inline('label')).toBe(stringifyParsedExpr(expected))
 })
+
+describe('a member read off an object literal no template can read (#4159)', () => {
+  const source = `
+    'use client'
+    export function C(props: { rows: string[] }) {
+      const api = { label: 'l', n: 2, count() { return props.rows.length }, get size() { return props.rows.length } }
+      const outer = { inner: { get size() { return props.rows.length } } }
+      return <p>{api.label}{outer.inner.size}</p>
+    }
+  `
+  const read = (expr: string, shadowed: readonly string[] = []) => {
+    const metadata = buildMetadata(analyzeComponent(source, 'test.tsx'))
+    return inlineComputedConsts(parseExpression(expr), computedConstContext(metadata, name => shadowed.includes(name)))
+  }
+
+  test('a string or number entry beside a method reads as its value', () => {
+    expect(stringifyParsedExpr(read('api.label'))).toBe('"l"')
+    expect(stringifyParsedExpr(read('api.n + 1'))).toBe('2 + 1')
+  })
+
+  test.each(['api.count()', 'api.size', 'api.other', "api['count']()", 'outer.inner.size'])('refuses %s', (expr) => {
+    expect(isSupported(read(expr))).toMatchObject({ supported: false })
+  })
+
+  test('the const read whole, a shadowed name and a callback param stay as written', () => {
+    expect(stringifyParsedExpr(read('api'))).toBe('api')
+    expect(stringifyParsedExpr(read('api.size', ['api']))).toBe('api.size')
+    expect(stringifyParsedExpr(read('props.rows.map(api => api.size)'))).toBe('props.rows.map(api => api.size)')
+  })
+})
