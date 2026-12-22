@@ -20,6 +20,7 @@ import { fixture as filterCountCapture } from '../../fixtures/server-value-compo
 import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
 import { fixture as compound } from '../../fixtures/body-statement-reassign-compound'
 import { fixture as seedOrder } from '../../fixtures/body-statement-reassign-seed-order'
+import { fixture as childMethodCall } from '../../fixtures/child-prop-literal-const-method-call'
 import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
 // CSR renders these escape twins' client-only loops (and client-only
@@ -44,6 +45,10 @@ const mountFixtures = new Set([
   'component-const-children-fallback-module-call-server',
   'memo-array-const-mapped-join-length',
   'memo-literal-const-method-length',
+  'component-const-mapped-join-read',
+  'memo-array-const-nullish-mapped-join-length',
+  'signal-seed-literal-const-label-beside-method',
+  'signal-seed-literal-const-prop-label-beside-method',
   'signal-seed-fallback-call-read-by-memo',
 ])
 
@@ -138,6 +143,13 @@ describe('CSR Conformance Tests', () => {
     expect(normalizeHTML(html).replace(/<!--.*?-->/g, '')).toBe(
       `<p bf-s="test" bf="s6">${n}/${n}/${n}/${n + 1}/${n + 1}/${n + 1}</p>`,
     )
+  })
+
+  // The mount harness stamps `test` on the root only, so a child keeps a
+  // generated scope id prefix: compare with that prefix rewritten.
+  test('mounts the child a literal const method call feeds', async () => {
+    const html = await renderMountedCsrComponent({ source: childMethodCall.source })
+    expect(normalizeHTML(html).replaceAll('bf-s="ChildPropLiteralConstMethodCall_*_', 'bf-s="test_')).toBe(normalizeHTML(childMethodCall.expectedHtml!))
   })
 
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`

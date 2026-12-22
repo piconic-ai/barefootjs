@@ -8,5 +8,6 @@ export default defineLimitation({
   diagnostic: 'BF101',
   fixtures: [
     'server-value-component-const-dynamic-date-field',
+    'signal-seed-literal-const-prop-label-beside-method',
   ],
 })

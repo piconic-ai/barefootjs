@@ -78,6 +78,8 @@ describe('limitation registry', () => {
   // can coexist with a more specific refusal or render divergence elsewhere.
   // One fixture holding two refused reads (a `typeof` memo and a method-call memo)
   // is refused for both reasons, and cites each entry.
+  // A child prop fed by a shorthand method is refused on Go's constructor and
+  // renders empty on the other template adapters.
   // The compat suite checks that an adapter never declares both outcomes.
   test('defect overlaps match the exact pairs declared across adapters', () => {
     const owners = new Map<string, string[]>()
@@ -91,6 +93,7 @@ describe('limitation registry', () => {
     expect(shared).toEqual([
       ['destructure-default-spread-inline-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
       ['destructure-default-spread-const-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
+      ['literal-const-method-shorthand-child-prop', ['child-prop-literal-const-method-call', 'literal-const-method-shorthand-read']],
       ['module-const-inherited-key-child-prop', ['const-literal-inherited-key', 'go-constructor-child-prop']],
       ['module-let-pushed-array-loop', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-array-loop', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],

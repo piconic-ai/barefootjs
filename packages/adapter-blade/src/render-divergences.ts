@@ -205,6 +205,10 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
+  'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
+  'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
+  'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
+  'literal-const-method-shorthand-child-prop': { limitation: 'literal-const-method-shorthand-read' },
 }
 
 /**

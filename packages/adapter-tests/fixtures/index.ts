@@ -2232,6 +2232,22 @@ import { fixture as signalSeedHelperTofixedClient } from './signal-seed-helper-t
 import { fixture as memoObjectLiteralSpreadUnresolvedCall } from './memo-object-literal-spread-unresolved-call'
 import { fixture as componentConstChildrenFallbackModuleCallServer } from './component-const-children-fallback-module-call-server'
 import { fixture as memoObjectLiteralSpreadUnresolvedCallClient } from './memo-object-literal-spread-unresolved-call-client'
+import { fixture as childPropLiteralConstMethodCall } from './child-prop-literal-const-method-call'
+import { fixture as childPropLiteralConstMethodCallClient } from './child-prop-literal-const-method-call-client'
+import { fixture as signalSeedLiteralConstLabelBesideMethod } from './signal-seed-literal-const-label-beside-method'
+import { fixture as signalSeedLiteralConstPropLabelBesideMethod } from './signal-seed-literal-const-prop-label-beside-method'
+import { fixture as signalSeedLiteralConstPropLabelBesideMethodClient } from './signal-seed-literal-const-prop-label-beside-method-client'
+import { fixture as signalSeedArrayLiteralLength } from './signal-seed-array-literal-length'
+import { fixture as signalSeedArrayLiteralLengthArithmetic } from './signal-seed-array-literal-length-arithmetic'
+import { fixture as signalSeedArrayLiteralLengthArithmeticClient } from './signal-seed-array-literal-length-arithmetic-client'
+import { fixture as memoArrayLiteralLengthArithmetic } from './memo-array-literal-length-arithmetic'
+import { fixture as literalConstMethodShorthandText } from './literal-const-method-shorthand-text'
+import { fixture as literalConstMethodShorthandChildProp } from './literal-const-method-shorthand-child-prop'
+import { fixture as literalConstGetterText } from './literal-const-getter-text'
+import { fixture as componentConstMappedJoinRead } from './component-const-mapped-join-read'
+import { fixture as memoArrayConstNullishMappedJoinLength } from './memo-array-const-nullish-mapped-join-length'
+import { fixture as memoArrayConstNullishMappedJoinLengthClient } from './memo-array-const-nullish-mapped-join-length-client'
+import { fixture as literalConstMethodShorthandChildPropClient } from './literal-const-method-shorthand-child-prop-client'
 import { fixture as moduleCallMarkupStringPositions } from './module-call-markup-string-positions'
 import { fixture as moduleCallMarkupStringSeed } from './module-call-markup-string-seed'
 import { fixture as signalSeedFallbackCallReadByMemo } from './signal-seed-fallback-call-read-by-memo'
@@ -4108,6 +4124,22 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralSpreadUnresolvedCall,
   componentConstChildrenFallbackModuleCallServer,
   memoObjectLiteralSpreadUnresolvedCallClient,
+  childPropLiteralConstMethodCall,
+  childPropLiteralConstMethodCallClient,
+  signalSeedLiteralConstLabelBesideMethod,
+  signalSeedLiteralConstPropLabelBesideMethod,
+  signalSeedLiteralConstPropLabelBesideMethodClient,
+  signalSeedArrayLiteralLength,
+  signalSeedArrayLiteralLengthArithmetic,
+  signalSeedArrayLiteralLengthArithmeticClient,
+  memoArrayLiteralLengthArithmetic,
+  literalConstMethodShorthandText,
+  literalConstMethodShorthandChildProp,
+  literalConstGetterText,
+  componentConstMappedJoinRead,
+  memoArrayConstNullishMappedJoinLength,
+  memoArrayConstNullishMappedJoinLengthClient,
+  literalConstMethodShorthandChildPropClient,
   moduleCallMarkupStringPositions,
   moduleCallMarkupStringSeed,
   signalSeedFallbackCallReadByMemo,
