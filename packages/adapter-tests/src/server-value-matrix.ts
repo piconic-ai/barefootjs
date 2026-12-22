@@ -212,5 +212,6 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   // Declared divergences of the old-symptom repros: they run, and fail once the render matches the reference.
   'component-const-children-fallback-module-call-server',
   'memo-object-literal-spread-call',
+  'component-const-unreadable-provided-whole',
   'memo-array-literal-length-arithmetic',
 ])

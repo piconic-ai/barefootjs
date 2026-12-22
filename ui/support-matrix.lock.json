@@ -208,6 +208,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
@@ -704,6 +710,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
@@ -1155,6 +1167,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -1714,6 +1732,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
@@ -2207,6 +2231,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -2706,6 +2736,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
@@ -3175,6 +3211,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -3653,6 +3695,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -4149,6 +4197,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -4550,6 +4604,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -4680,6 +4740,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -4783,6 +4849,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -5024,6 +5096,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -5151,6 +5229,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -5284,6 +5368,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -5387,6 +5477,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -5511,6 +5607,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -5641,6 +5743,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -13931,6 +14039,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -15073,6 +15187,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -16224,6 +16344,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -17570,6 +17696,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -18712,6 +18844,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -19860,6 +19998,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -20966,6 +21110,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -22093,6 +22243,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -23238,6 +23394,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -26176,6 +26338,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -27789,6 +27957,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -29387,6 +29561,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -31495,6 +31675,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -33105,6 +33291,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -34727,6 +34919,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -36316,6 +36514,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -37884,6 +38088,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -39503,6 +39713,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -41760,6 +41976,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -43034,6 +43256,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -44335,6 +44563,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -45981,6 +46215,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -47261,6 +47501,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -48553,6 +48799,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -49821,6 +50073,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -51077,6 +51335,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -52360,6 +52624,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -53578,6 +53848,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -53861,6 +54137,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -54177,6 +54459,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -54550,6 +54838,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -54839,6 +55133,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -55134,6 +55434,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -55408,6 +55714,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -55679,6 +55991,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -55971,6 +56289,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -56563,6 +56887,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -57813,6 +58143,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -59039,6 +59375,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -60649,6 +60991,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -61893,6 +62241,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -63149,6 +63503,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-loop-source-parenthesized",
               "limitations": [
                 "computed-const-loop-source"
@@ -64363,6 +64723,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -65592,6 +65958,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -66845,6 +67217,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -75150,6 +75528,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -75539,6 +75923,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -75910,6 +76300,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -76278,6 +76674,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -76670,6 +77072,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -77059,6 +77467,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -77433,6 +77847,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -77825,6 +78245,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -78211,6 +78637,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -79004,6 +79436,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -79104,6 +79542,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -79177,6 +79621,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -79259,6 +79709,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -79362,6 +79818,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -79462,6 +79924,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -79535,6 +80003,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -79638,6 +80112,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -79735,6 +80215,12 @@
               "fixture": "component-const-callback-unreadable-read",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -92349,6 +92835,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -93311,6 +93803,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -94294,6 +94792,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -95592,6 +96096,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -96554,6 +97064,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -97522,6 +98038,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -98475,6 +98997,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
@@ -99413,6 +99941,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -100378,6 +100912,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -101585,6 +102125,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -101850,6 +102396,12 @@
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -102148,6 +102700,12 @@
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -102503,6 +103061,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -102774,6 +103338,12 @@
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -103051,6 +103621,12 @@
               ]
             },
             {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -103298,6 +103874,12 @@
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -103554,6 +104136,12 @@
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {
@@ -103828,6 +104416,12 @@
               "fixture": "component-const-children-fallback-module-call-server",
               "limitations": [
                 "children-fallback-module-helper-call"
+              ]
+            },
+            {
+              "fixture": "component-const-unreadable-provided-whole",
+              "limitations": [
+                "unreadable-const-handed-to-unknown-reader"
               ]
             },
             {

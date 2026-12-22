@@ -7821,6 +7821,62 @@
           }
         }
       },
+      "component-const-unreadable-provided-whole": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "unreadable-const-handed-to-unknown-reader"
+          ]
+        }
+      },
       "component-open-rest-key-override": {
         "go-template": {
           "kind": "render",
@@ -34661,6 +34717,10 @@
         "description": "Read a memo that compares a static mapped element by reference",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-render-reference-identity.ts"
       },
+      "component-const-unreadable-provided-whole": {
+        "description": "An unreadable component const provided as context renders in the consumer (#4159)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-unreadable-provided-whole.ts"
+      },
       "component-open-rest-key-override": {
         "description": "A component prop beside an open rest carrying the same htmlFor / crossOrigin key renders the last…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-open-rest-key-override.ts"
@@ -39650,6 +39710,27 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "unreadable-const-handed-to-unknown-reader": {
+      "title": "A const no template can compute, handed whole to a provider or an imported component",
+      "kind": "silent",
+      "given": "a component const whose callback has no template form (`const joined = b.map(([first]) => first).join('')`), passed whole as a context value or an imported component's prop that is read during the server render (`<Ctx.Provider value={joined}>`)",
+      "expected": "the consumer renders the computed value (`y`)",
+      "actual": "renders the value empty with no diagnostic, or fails the server render",
+      "fixtures": [
+        "component-const-unreadable-provided-whole"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "unsupported-shape": {

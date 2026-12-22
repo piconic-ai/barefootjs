@@ -471,9 +471,10 @@ describe('a const running a callback array method (#4159)', () => {
       const upper = joined.toUpperCase()
       const list = [props.rows.some(row => row === 'a')]
       const first = props.rows.map(([c]) => c).join('')
-      const wrapped = { first: props.rows.map(([c]) => c).join(''), label: 'l', size: props.rows.length }
+      const acts = props.rows.map(row => () => row)
+      const wrapped = { first: props.rows.map(([c]) => c).join(''), label: 'l', size: props.rows.length, on: true }
       const form = makeForm({ onSubmit: () => {} })
-      return <p>{joined}{upper}{list.length}{first}{wrapped.first}{wrapped.label}{form.title}</p>
+      return <p>{joined}{upper}{list.length}{first}{acts.length}{wrapped.first}{wrapped.label}{form.title}</p>
     }
   `
 
@@ -484,17 +485,15 @@ describe('a const running a callback array method (#4159)', () => {
     expect(inline('list.length')).toContain('props.rows.some')
   })
 
-  test('a callback with no template form is refused at the read, whole or through an object member', () => {
-    for (const read of ['first', 'wrapped.first']) {
-      const metadata = buildMetadata(analyzeComponent(source, 'test.tsx'))
-      const result = inlineComputedConsts(parseExpression(read), computedConstContext(metadata, () => false))
-      expect(result.kind).toBe('unsupported')
-    }
-    // A static entry beside it is the adapter's own lookup's; a computed one is refused.
-    expect(inliner(source)('wrapped.label')).toBe('wrapped.label')
-    const metadata = buildMetadata(analyzeComponent(source, 'test.tsx'))
-    const size = inlineComputedConsts(parseExpression('wrapped.size'), computedConstContext(metadata, () => false))
-    expect(size.kind).toBe('unsupported')
+  test('a value the shared gate cannot lower stays as written, for checkUnreadableReads', () => {
+    for (const read of ['first', 'acts', 'wrapped.first']) expect(inliner(source)(read)).toBe(read)
+  })
+
+  test('an entry beside an unreadable callback reads as its own value', () => {
+    const inline = inliner(source)
+    expect(inline('wrapped.label')).toBe('"l"')
+    expect(inline('wrapped.on')).toBe('true')
+    expect(inline('wrapped.size')).toBe('props.rows.length')
   })
 
   test('a const holding a handler some other way stays as read', () => {
@@ -516,28 +515,41 @@ describe('a member read off an object literal no template can read (#4159)', () 
   const source = `
     'use client'
     export function C(props: { rows: string[] }) {
-      const api = { label: 'l', n: 2, count() { return props.rows.length }, get size() { return props.rows.length } }
-      const outer = { inner: { get size() { return props.rows.length } } }
-      return <p>{api.label}{outer.inner.size}</p>
+      const K = 'late'
+      const BASE = { spread: 'from base' }
+      const api = {
+        label: 'l', n: -2, off: false, none: null, late: 'first', over: 'first', dyn: 'first', kept: 'first',
+        ...BASE, [K]: 'computed', get over() { return 'getter' },
+        inner: { deep: 'd', get size() { return props.rows.length } },
+        count() { return props.rows.length }, get size() { return props.rows.length },
+      }
+      const later = { a: 'first', ...props.extra, f() {} }
+      return <p>{api.label}</p>
     }
   `
-  const read = (expr: string, shadowed: readonly string[] = []) => {
-    const metadata = buildMetadata(analyzeComponent(source, 'test.tsx'))
-    return inlineComputedConsts(parseExpression(expr), computedConstContext(metadata, name => shadowed.includes(name)))
-  }
+  const inline = (expr: string) => inliner(source)(expr)
 
-  test('a string or number entry beside a method reads as its value', () => {
-    expect(stringifyParsedExpr(read('api.label'))).toBe('"l"')
-    expect(stringifyParsedExpr(read('api.n + 1'))).toBe('2 + 1')
+  test('a scalar entry reads as the value JavaScript reads there: the last one wins', () => {
+    expect(inline('api.label')).toBe('"l"')
+    expect(inline('api.n')).toBe('-2')
+    expect(inline('api.off')).toBe('false')
+    expect(inline('api.none')).toBe('null')
+    expect(inline('api.spread')).toBe('"from base"')
+    expect(inline('api.late')).toBe('"computed"')
+    expect(inline('api.inner.deep')).toBe('"d"')
+    expect(inline('api.missing')).toBe('undefined')
+    expect(inline('api.label.length')).toBe('"l".length')
   })
 
-  test.each(['api.count()', 'api.size', 'api.other', "api['count']()", 'outer.inner.size'])('refuses %s', (expr) => {
-    expect(isSupported(read(expr))).toMatchObject({ supported: false })
-  })
+  test.each(['api.count()', 'api.size', 'api.over', "api['count']()", 'api.inner.size', 'api.toString', 'later.a'])(
+    'leaves %s as written, for checkUnreadableReads', (expr) => {
+      expect(inline(expr).replace(/"/g, "'")).toBe(expr)
+    },
+  )
 
   test('the const read whole, a shadowed name and a callback param stay as written', () => {
-    expect(stringifyParsedExpr(read('api'))).toBe('api')
-    expect(stringifyParsedExpr(read('api.size', ['api']))).toBe('api.size')
-    expect(stringifyParsedExpr(read('props.rows.map(api => api.size)'))).toBe('props.rows.map(api => api.size)')
+    expect(inline('api')).toBe('api')
+    expect(inliner(source, ['api'])('api.label')).toBe('api.label')
+    expect(inline('props.rows.map(api => api.label)')).toBe('props.rows.map(api => api.label)')
   })
 })

@@ -2256,6 +2256,8 @@ import { fixture as componentConstCallbackUnreadableReadClient } from './compone
 import { fixture as literalConstMethodShorthandTextClient } from './literal-const-method-shorthand-text-client'
 import { fixture as literalConstGetterTextClient } from './literal-const-getter-text-client'
 import { fixture as literalConstStaticMemberBesideMethod } from './literal-const-static-member-beside-method'
+import { fixture as componentConstHandlersHandedOn } from './component-const-handlers-handed-on'
+import { fixture as componentConstUnreadableProvidedWhole } from './component-const-unreadable-provided-whole'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4153,4 +4155,6 @@ export const jsxFixtures: JSXFixture[] = [
   literalConstMethodShorthandTextClient,
   literalConstGetterTextClient,
   literalConstStaticMemberBesideMethod,
+  componentConstHandlersHandedOn,
+  componentConstUnreadableProvidedWhole,
 ]

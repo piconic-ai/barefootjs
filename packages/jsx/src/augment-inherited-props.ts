@@ -557,6 +557,102 @@ export function resolveStaticConstBinding(
 }
 
 /**
+ * What a property read of an object literal provably finds: the value
+ * expression of the entry that wins, `'function'` when that entry is a method
+ * or a function value, `'absent'` when no entry can provide the key, or
+ * `null` when it cannot be told. As in JavaScript the LAST entry for a key
+ * wins, so a later computed key, spread, getter or method overrides an
+ * earlier `key: value`.
+ */
+export type StaticRecordEntry = ts.Expression | 'function' | 'absent' | null
+
+/**
+ * {@link StaticRecordEntry} of `objectName.<keys[0]>.<keys[1]>…`, read from
+ * the const's source, so a literal holding a method or a getter (which has no
+ * parsed tree) is still read. A computed key counts by its value when it is a
+ * string or number literal or a const holding one; a spread by its entries
+ * when it is an object literal or a const holding one.
+ */
+export function readStaticRecordEntry(
+  objectName: string,
+  keys: readonly string[],
+  constants: StaticConstants,
+  isShadowed: (name: string) => boolean,
+): StaticRecordEntry {
+  const binding = resolveStaticConstBinding(objectName, constants, isShadowed)
+  if (binding?.value === undefined) return null
+  // Names inside the initializer are read where the const is declared.
+  const visible = binding.isModule ? (constants ?? []).filter(c => c.isModule) : constants
+  const initializer = (name: string): ts.Expression | null => {
+    const c = resolveStaticConstBinding(name, visible, () => false)
+    return c?.value === undefined || c.mutatedAfterDeclaration ? null : parseInitializerSource(c.value)
+  }
+  let value: StaticRecordEntry = parseInitializerSource(binding.value)
+  for (const key of keys) {
+    if (value === null || value === 'function' || value === 'absent') return null
+    const literal = unwrapParentheses(value)
+    if (!ts.isObjectLiteralExpression(literal)) return null
+    value = objectEntry(literal, key, initializer, 0)
+  }
+  return value
+}
+
+function parseInitializerSource(source: string): ts.Expression | null {
+  const sf = ts.createSourceFile('__rec.ts', `(${source})`, ts.ScriptTarget.Latest, /*setParentNodes*/ true)
+  const stmt = sf.statements.length === 1 ? sf.statements[0] : undefined
+  return stmt && ts.isExpressionStatement(stmt) ? unwrapParentheses(stmt.expression) : null
+}
+
+function unwrapParentheses(node: ts.Expression): ts.Expression {
+  let current = node
+  while (ts.isParenthesizedExpression(current) || ts.isAsExpression(current) || ts.isSatisfiesExpression(current)) current = current.expression
+  return current
+}
+
+type InitializerOf = (name: string) => ts.Expression | null
+
+function objectEntry(literal: ts.ObjectLiteralExpression, key: string, initializer: InitializerOf, depth: number): StaticRecordEntry {
+  // A key `Object.prototype` holds is read from there when no entry sets it.
+  let found: StaticRecordEntry = key in Object.prototype ? null : 'absent'
+  for (const prop of literal.properties) {
+    if (ts.isSpreadAssignment(prop)) {
+      const entry = spreadEntry(prop, key, initializer, depth)
+      if (entry !== 'absent') found = entry
+      continue
+    }
+    const name = staticPropertyName(prop.name, initializer)
+    if (name === key) found = namedEntry(prop)
+    else if (name === null) found = null
+    // `__proto__:` changes what a key no entry sets reads.
+    else if (name === '__proto__' && found === 'absent') found = null
+  }
+  return found
+}
+
+/** What a spread contributes to the key: `'absent'` leaves the earlier entry, `null` may override it. */
+function spreadEntry(prop: ts.SpreadAssignment, key: string, initializer: InitializerOf, depth: number): StaticRecordEntry {
+  if (depth >= 8) return null
+  const spread = unwrapParentheses(prop.expression)
+  const source = ts.isIdentifier(spread) ? initializer(spread.text) : spread
+  return source && ts.isObjectLiteralExpression(source) ? objectEntry(source, key, initializer, depth + 1) : null
+}
+
+function namedEntry(prop: ts.ObjectLiteralElementLike): StaticRecordEntry {
+  if (ts.isMethodDeclaration(prop)) return 'function'
+  if (!ts.isPropertyAssignment(prop)) return null
+  const value = unwrapParentheses(prop.initializer)
+  return ts.isArrowFunction(value) || ts.isFunctionExpression(value) ? 'function' : value
+}
+
+function staticPropertyName(name: ts.PropertyName, initializer: (name: string) => ts.Expression | null): string | null {
+  if (ts.isIdentifier(name) || ts.isStringLiteralLike(name) || ts.isNumericLiteral(name)) return name.text
+  if (!ts.isComputedPropertyName(name)) return null
+  let key = unwrapParentheses(name.expression)
+  if (ts.isIdentifier(key)) key = initializer(key.text) ?? key
+  return ts.isStringLiteralLike(key) || ts.isNumericLiteral(key) ? key.text : null
+}
+
+/**
  * Resolve `IDENT.key` / `IDENT['key']` where `IDENT` is a module-scope or
  * component-local object-literal const and the key/value are static
  * literals — a fully
@@ -585,33 +681,11 @@ export function lookupStaticRecordLiteral(
   constants: StaticConstants,
   isShadowed: (name: string) => boolean,
 ): { kind: 'string' | 'number'; text: string } | null {
-  const constInfo = resolveStaticConstBinding(objectName, constants, isShadowed)
-  if (constInfo?.value === undefined) return null
-  const sf = ts.createSourceFile(
-    '__rec.ts', `(${constInfo.value})`, ts.ScriptTarget.Latest, /*setParentNodes*/ true,
-  )
-  if (sf.statements.length !== 1) return null
-  const stmt = sf.statements[0]
-  if (!ts.isExpressionStatement(stmt)) return null
-  let parsed: ts.Expression = stmt.expression
-  while (ts.isParenthesizedExpression(parsed)) parsed = parsed.expression
-  if (!ts.isObjectLiteralExpression(parsed)) return null
-  for (const prop of parsed.properties) {
-    if (!ts.isPropertyAssignment(prop)) continue
-    const name = prop.name
-    const propKey =
-      ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNoSubstitutionTemplateLiteral(name)
-        ? name.text
-        : null
-    if (propKey !== key) continue
-    let v: ts.Expression = prop.initializer
-    while (ts.isParenthesizedExpression(v)) v = v.expression
-    if (ts.isNumericLiteral(v)) return { kind: 'number', text: v.text }
-    if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) {
-      return { kind: 'string', text: v.text }
-    }
-    return null
-  }
+  let v = readStaticRecordEntry(objectName, [key], constants, isShadowed)
+  if (v === null || v === 'absent' || v === 'function') return null
+  while (ts.isParenthesizedExpression(v)) v = v.expression
+  if (ts.isNumericLiteral(v)) return { kind: 'number', text: v.text }
+  if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) return { kind: 'string', text: v.text }
   return null
 }
 

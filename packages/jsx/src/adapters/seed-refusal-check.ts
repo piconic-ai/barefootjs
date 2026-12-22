@@ -15,6 +15,8 @@ export interface SeedRefusalCheck extends SeedRefusalSink {
   readonly reads: readonly ServerRead[]
   readonly positions: readonly (TemplatePosition & { scope: BindingScope })[]
   readonly readByChild: (read: ServerRead) => boolean
+  /** Whether a same-file child reads an input on the server; a receiver it does not know reads every input. */
+  readonly readsSiblingInput?: ServerReadWalkOptions['readsChildInput']
   readonly defaults: PropDefaultApplication['defaults']
   readonly props: ReadonlySet<string>
   readonly childProps: ReadonlySet<string>

@@ -3678,6 +3678,25 @@
         "text"
       ]
     },
+    "component-const-handlers-handed-on": {
+      "kinds": [
+        "array-literal",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal",
+        "unsupported"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": []
+    },
     "component-const-iife": {
       "kinds": [
         "binary",
@@ -4003,6 +4022,26 @@
         "array-method:join",
         "literal:number",
         "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "component-const-unreadable-provided-whole": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:string",
+        "logical:??"
       ],
       "contexts": [
         "text"
@@ -11289,10 +11328,13 @@
       ],
       "axes": [
         "array-method:join",
+        "literal:boolean",
+        "literal:number",
         "literal:string",
         "logical:??"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },

@@ -184,6 +184,16 @@ function checkSiblingStatementWrites(
 }
 
 /**
+ * Settle each component's seed plan once every sibling is known: an
+ * unreadable value handed to one that never reads it on the server is not
+ * refused (#4159).
+ */
+function settleSiblingSeeds(entries: readonly ComponentEntry[]): void {
+  const readsSiblingInput = siblingChildInputReadFilter(entries.map(e => e.componentIR))
+  for (const { componentIR } of entries) settleSsrSeedPlan(componentIR, undefined, readsSiblingInput)
+}
+
+/**
  * One component's client JS in a multi-component file: none for a server
  * component, which ships no JavaScript (`isServerOnlyComponent`).
  */
@@ -268,7 +278,6 @@ function compileMultipleComponents(
     checkRichTypePropSerialization(componentIR.root, componentIR.metadata, errors, ctx.propsDestructuring?.loc)
     checkAuthoredFormatDateCalls(componentIR.root, componentIR.metadata, errors)
     checkAsyncActionReads(componentIR.root, componentIR.metadata, errors)
-    settleSsrSeedPlan(componentIR)
     const writeErrorIndex = errors.length
     checkServerComponentBoundary(componentIR, adapter, filePath, errors)
 
@@ -284,6 +293,7 @@ function compileMultipleComponents(
     entries.push({ componentIR, ctx, writeErrorIndex })
   }
 
+  settleSiblingSeeds(entries)
   checkSiblingStatementWrites(entries, errors, adapter.emitsTemplates)
 
   // Scope units: one decision per file, over every component it compiles

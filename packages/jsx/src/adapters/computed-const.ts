@@ -15,10 +15,11 @@
  * shadow the name are respected.
  */
 
-import { collectContextConsumers, lookupLiteralConst, lookupStaticRecordLiteral, resolveStaticConstBinding } from '../augment-inherited-props.ts'
-import { CALLBACK_METHODS, freeIdentifiers, inlineBinding, mapParsedExpr, parseExpression, stringifyParsedExpr, type ParsedExpr } from '../expression-parser.ts'
+import { collectContextConsumers, lookupLiteralConst, readStaticRecordEntry, resolveStaticConstBinding } from '../augment-inherited-props.ts'
+import { asCallbackMethodCall, CALLBACK_METHODS, freeIdentifiers, inlineBinding, isFilterCount, isSupported, mapParsedExpr, parseExpression, stringifyParsedExpr, tsNodeToParsedExpr, type ParsedExpr } from '../expression-parser.ts'
 import type { ConstantInfo, ExpressionAttr, IRMetadata, ParamInfo } from '../types.ts'
 import { componentBindings } from '../relocate.ts'
+import { lowerCallbackMethod } from './callback-method.ts'
 import { evaluateRenderLiteral, evaluateStaticLiteral } from '../static-literal.ts'
 import { joinResolvedArray } from '../ssr-defaults.ts'
 import { PROPS_OBJECT_IDENTIFIER } from '../scope/binding-scope.ts'
@@ -262,8 +263,8 @@ export function inlineChildPropConst(
 }
 
 function inlineAggregateRead(expr: ParsedExpr, name: string, ctx: ComputedConstContext): ParsedExpr | null {
-  const refused = refuseUnreadableMembers(expr, name, ctx)
-  if (refused) return refused
+  const members = substituteReadableMembers(expr, name, ctx)
+  if (members) return members
 
   const object = objectConstInitializer(name, ctx)
   const projected = object && projectObjectReads(expr, name, object, ctx)
@@ -286,77 +287,98 @@ function inlineAggregateRead(expr: ParsedExpr, name: string, ctx: ComputedConstC
 }
 
 /**
- * `expr` with each member read no template can compute replaced by a node
- * every adapter refuses (BF101), or `null` when it holds no member read this
- * changes. An object literal with a method, a getter or a computed key has no
- * tree to project from, and an entry running a callback the parser cannot
- * read has no value to inline; a template has no binding for the const either
- * way, so such a read left as written renders empty (#4159). A static entry
- * beside one stays readable: a string or number entry of an unreadable
- * literal becomes that value (`lookupStaticRecordLiteral`, the lookup the
- * adapters read it with). The literal can sit under the const (`const api = {
- * inner: { get n() { … } } }`, `api.inner.n`). The const read whole (passed
- * to a child or a provider) stays as written.
+ * A const some of whose members no projection reaches: an object literal with
+ * a method, a getter or a computed key has no tree (`opaque`), and an entry
+ * running a callback the parser cannot read leaves the tree with no free
+ * names (`unprojectable`). A template has no binding for either, so a read off
+ * one renders empty unless {@link substituteReadableMembers} gives it a value
+ * (#4159).
  */
-function refuseUnreadableMembers(expr: ParsedExpr, name: string, ctx: ComputedConstContext): ParsedExpr | null {
-  const constant = memberReadConst(name, ctx)
+function unreadableLiteral(name: string, ctx: ComputedConstContext): { constant: ConstantInfo; init: ParsedExpr; unprojectable: boolean } | null {
+  if (ctx.componentNames.has(name) && !componentConst(name, ctx)) return null
+  const constant = resolveStaticConstBinding(name, ctx.constants, n => ctx.isShadowed(n))
   const init = constant?.parsed
-  if (!constant || !init) return null
-  const unprojectable = !!constant.containsArrow && runsCallbackMethod(init) && freeIdentifiers(init) === null
+  if (!constant || !init || constant.renderValue || constant.systemConstructKind) return null
+  if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name) || ctx.propsBindings.has(name)) return null
+  if (ctx.isAdapterBound(name)) return null
+  const opaque = init.kind === 'unsupported' && !!init.dataLiteral
+  const unprojectable = !!constant.containsArrow && isAggregate(init) && runsCallbackMethod(init) && freeIdentifiers(init) === null
+  return opaque || unprojectable ? { constant, init, unprojectable } : null
+}
+
+/**
+ * How a read of the const `name` that is still written after inlining is
+ * unreadable on a template: its `members` (an {@link unreadableLiteral}), the
+ * `value` itself (a callback-computed const nothing could inline), or `null`
+ * when a template can read it.
+ */
+export function unreadableConstRead(name: string, ctx: ComputedConstContext): 'members' | 'value' | null {
+  if (unreadableLiteral(name, ctx)) return 'members'
+  const constant = componentConst(name, ctx)
+  if (!constant?.parsed || isAggregate(constant.parsed) || !isCallbackComputedConst(constant, constant.parsed)) return null
+  if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name)) return null
+  return ctx.isAdapterBound(name) ? null : 'value'
+}
+
+/**
+ * `expr` with each member read off an {@link unreadableLiteral} that a
+ * template can still compute replaced by its value, or `null` when there is
+ * none: a scalar entry read from the source (`readStaticRecordEntry`), or,
+ * beside an unreadable callback, the entry's own expression resolved where
+ * the const is declared. Every other read stays as written, and
+ * `checkUnreadableReads` refuses it where the server render needs it.
+ */
+function substituteReadableMembers(expr: ParsedExpr, name: string, ctx: ComputedConstContext): ParsedExpr | null {
+  const literal = unreadableLiteral(name, ctx)
+  if (!literal) return null
   let changed = false
-  // The literal node a member chain rooted at `name` reads.
-  const reads = (e: ParsedExpr, enclosing: ReadonlySet<string>): ParsedExpr | undefined => {
-    if (e.kind === 'identifier') return e.name === name && !enclosing.has(name) ? init : undefined
-    if (e.kind !== 'member' && e.kind !== 'index-access') return undefined
-    const base = reads(e.object, enclosing)
-    if (base?.kind !== 'object-literal') return undefined
-    const key = e.kind === 'member' ? e.property : staticIndexKey(e.index)
-    return key === null ? undefined : literalValues(base)?.get(key)
-  }
-  const refusal = (e: ParsedExpr): ParsedExpr => ({
-    kind: 'unsupported',
-    raw: stringifyParsedExpr(e),
-    reason: `No template can read '${name}' here: its object literal has a method, a getter, a setter, a computed key or a callback with no template form, or it is a BigInt. Write the value as a plain 'key: value' entry, or compute it on the server and pass it as a prop`,
-  })
-  // What a read off an unreadable literal becomes, or `null` to keep walking.
-  const replace = (e: ParsedExpr, enclosing: ReadonlySet<string>): ParsedExpr | null => {
-    // `api.join()` parses as an array method, not as a member call.
-    if (e.kind !== 'member' && e.kind !== 'index-access' && e.kind !== 'array-method') return null
-    const base = reads(e.object, enclosing)
-    if (base?.kind === 'unsupported' && base.dataLiteral) {
-      changed = true
-      return staticEntry(e, name, ctx) ?? refusal(e)
-    }
-    const value = unprojectable && e.kind !== 'array-method' ? reads(e, enclosing) : undefined
+  const result = mapParsedExpr(expr, (e, enclosing) => {
+    if (enclosing.has(name)) return null
+    const keys = memberKeys(e, name)
+    const value = keys && (scalarEntry(name, keys, ctx) ?? (literal.unprojectable ? resolvedEntry(literal, keys, ctx, enclosing) : null))
     if (!value) return null
-    // A static entry is left to the adapter's own literal lookup.
-    if (evaluateStaticLiteral(value) !== null) return e
     changed = true
-    return refusal(e)
-  }
-  const result = mapParsedExpr(expr, replace, undefined, 'preserve')
+    return value
+  }, undefined, 'preserve')
   return changed ? result : null
 }
 
-/** The string or number `name.<key>` reads off a literal whose other entries no tree holds, or `null`. */
-function staticEntry(read: ParsedExpr, name: string, ctx: ComputedConstContext): ParsedExpr | null {
-  if (read.kind !== 'member' && read.kind !== 'index-access') return null
-  const key = read.kind === 'member' ? read.property : staticIndexKey(read.index)
-  if (key === null || read.object.kind !== 'identifier') return null
-  const hit = lookupStaticRecordLiteral(name, key, ctx.constants, n => ctx.isShadowed(n))
-  if (!hit) return null
-  return hit.kind === 'string'
-    ? { kind: 'literal', literalType: 'string', value: hit.text }
-    : { kind: 'literal', literalType: 'number', value: Number(hit.text), raw: hit.text }
+/** The keys a member chain rooted at `name` reads (`name.a['b']` → `a`, `b`), or `null` for any other expression. */
+function memberKeys(expr: ParsedExpr, name: string): string[] | null {
+  const keys: string[] = []
+  let current = expr
+  while (current.kind === 'member' || current.kind === 'index-access') {
+    const key = current.kind === 'member' ? current.property : staticIndexKey(current.index)
+    if (key === null) return null
+    keys.unshift(key)
+    current = current.object
+  }
+  return keys.length > 0 && current.kind === 'identifier' && current.name === name ? keys : null
 }
 
-/** The const {@link refuseUnreadableMembers} reads through, under the same visibility rules as {@link objectConstInitializer}. */
-function memberReadConst(name: string, ctx: ComputedConstContext): ConstantInfo | null {
-  if (ctx.componentNames.has(name) && !componentConst(name, ctx)) return null
-  const constant = resolveStaticConstBinding(name, ctx.constants, n => ctx.isShadowed(n))
-  if (!constant || constant.renderValue || constant.systemConstructKind) return null
-  if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name) || ctx.propsBindings.has(name)) return null
-  return ctx.isAdapterBound(name) ? null : constant
+/** A string, number, boolean or nullish entry, read from the const's source. */
+function scalarEntry(name: string, keys: readonly string[], ctx: ComputedConstContext): ParsedExpr | null {
+  const entry = readStaticRecordEntry(name, keys, ctx.constants, n => ctx.isShadowed(n))
+  if (entry === 'absent') return { kind: 'identifier', name: 'undefined' }
+  if (entry === null || entry === 'function') return null
+  const value = tsNodeToParsedExpr(entry)
+  if (value.kind === 'literal') return value
+  if (value.kind === 'identifier' && value.name === 'undefined') return value
+  return value.kind === 'unary' && value.op === '-' && value.argument.kind === 'literal' ? value : null
+}
+
+/** The expression an entry of a parsed literal holds, resolved in the const's scope, when the shared gate can lower it. */
+function resolvedEntry(
+  { constant, init }: { constant: ConstantInfo; init: ParsedExpr },
+  keys: readonly string[],
+  ctx: ComputedConstContext,
+  enclosing: ReadonlySet<string>,
+): ParsedExpr | null {
+  let value: ParsedExpr | undefined = init
+  for (const key of keys) value = value?.kind === 'object-literal' ? literalValues(value)?.get(key) : undefined
+  if (!value || value.kind === 'arrow' || freeIdentifiers(value) === null) return null
+  const resolved = resolveInitializer(value, ctx, n => ctx.isShadowed(n) || enclosing.has(n), constant.isModule ? 'module' : 'component', 0, true)
+  return resolved && isLowerableValue(resolved, ctx) ? resolved : null
 }
 
 /** A projected member owes only the bindings its own value reaches. */
@@ -742,15 +764,20 @@ function inlinableInitializer(name: string, ctx: ComputedConstContext): ParsedEx
   if (!readsAsProp && ctx.isAdapterBound(name)) return null
   if (constant.renderValue) return constant.renderValue
   if (!init) return null
-  if (!isPlainComputedConst(constant, init)) return unreadableCallbackConst(constant, init)
+  if (!isPlainComputedConst(constant, init)) return null
   // An adapter already inlines a literal const in its own syntax.
   if (!readsAsProp && lookupLiteralConst(name, [constant], ctx.isShadowed) !== null) return null
-  if (!callsOnlyReadable(init, constant, ctx.getters, ctx)) return unreadableCallbackConst(constant, init)
+  if (!callsOnlyReadable(init, constant, ctx.getters, ctx)) return null
   // A free name the read site rebinds would be captured by the substitution:
   // it is read as what it holds where the const is declared instead.
   const resolved = resolveInitializer(init, ctx, n => ctx.isShadowed(n), constant.isModule ? 'module' : 'component')
   if (!constant.containsArrow) return resolved
-  return resolved && !readsUnboundAggregate(resolved, ctx) ? resolved : unreadableCallbackConst(constant, init)
+  // A value some adapter cannot lower (a function it holds, a callback the
+  // evaluator cannot run) stays as written, as does one still reading an array or object
+  // by name; `checkUnreadableReads` refuses it where the server render needs
+  // it. A filter count keeps its own refusal from the adapter.
+  if (!resolved || (!isFilterCount(init) && !isLowerableValue(resolved, ctx))) return null
+  return readsUnboundAggregate(resolved, ctx) ? null : resolved
 }
 
 /**
@@ -771,18 +798,48 @@ function readsUnboundAggregate(expr: ParsedExpr, ctx: ComputedConstContext): boo
  * Whether the component const computes its value by running a callback array
  * method (`const joined = b.map(s => s).join('')`). No backend binds such a
  * const, so each read of it is inlined like any computed const, or refused
- * ({@link unreadableCallbackConst}); left as written it renders empty (#4159).
- * A const holding a function some other way (an IIFE, which has its own
- * diagnostic, or an object a factory builds around handlers) and a props
- * destructure binding, which the adapters bind with its default applied, are
- * not one. An initializer the parser cannot read at all counts, since what
- * it runs is unknown.
+ * where the server render needs it (`checkUnreadableReads`); left as written
+ * it renders empty (#4159). A const holding a function some other way (an
+ * IIFE, which has its own diagnostic, or an object a factory builds around
+ * handlers) and a props destructure binding, which the adapters bind with its
+ * default applied, are not one. An initializer the parser cannot read at all
+ * counts, since what it runs is unknown.
  */
 function isCallbackComputedConst(constant: ConstantInfo, init: ParsedExpr): boolean {
   if (!constant.containsArrow || constant.isModule || constant.propsDestructure) return false
   if (constant.isJsx || constant.isJsxFunction || constant.isFunctionValue) return false
   if (constant.systemConstructKind || constant.callsFunctionLiteral) return false
   return init.kind === 'unsupported' ? !init.dataLiteral : runsCallbackMethod(init)
+}
+
+/**
+ * Whether every adapter lowers `expr`: the shared support gate passes, and no
+ * callback method in it gets a refusing plan (`lowerCallbackMethod`, the
+ * decision the adapters spell). Inlined where one refuses, a value a provider
+ * or a child is only handed would fail a build the server never needed it for.
+ */
+function isLowerableValue(expr: ParsedExpr, ctx: ComputedConstContext): boolean {
+  if (!isSupported(expr).supported) return false
+  let lowers = true
+  const visit = (node: unknown): void => {
+    if (!lowers || node === null || typeof node !== 'object') return
+    if (Array.isArray(node)) {
+      node.forEach(visit)
+      return
+    }
+    const call = asCallbackMethodCall(node as ParsedExpr)
+    if (call) {
+      const plan = lowerCallbackMethod(call.method, call.arrow, call.args, { adapterName: 'template' }, ctx.props.objectName ?? PROPS_OBJECT_IDENTIFIER)
+      lowers = plan.kind !== 'refuse'
+      // A callback body is the evaluator's, which the plan has judged.
+      visit(call.object)
+      call.args.forEach(visit)
+      return
+    }
+    Object.values(node).forEach(visit)
+  }
+  visit(expr)
+  return lowers
 }
 
 /** Whether evaluating `expr` hands a callback to an array method (or to `Array.from`). */
@@ -804,21 +861,6 @@ function runsCallbackMethod(expr: ParsedExpr): boolean {
   }
   visit(expr)
   return runs
-}
-
-/**
- * The refusal a read of a callback-computed const becomes when its value
- * cannot be inlined: a callback the parser cannot read (`([a]) => a`, `new`
- * or `n++` in its body) or one calling something only JavaScript has. An
- * object or array literal is left to the member reads off it. `null` for any
- * other const, which keeps its own path.
- */
-function unreadableCallbackConst(constant: ConstantInfo, init: ParsedExpr): ParsedExpr | null {
-  if (isAggregate(init) || !isCallbackComputedConst(constant, init)) return null
-  return {
-    kind: 'unsupported', raw: constant.name,
-    reason: `'${constant.name}' holds a callback whose value no template can compute. Compute it on the server and pass it as a prop`,
-  }
 }
 
 /**
@@ -899,7 +941,7 @@ function arrayConstInitializer(name: string, ctx: ComputedConstContext): ParsedE
   const constant = resolveStaticConstBinding(name, ctx.constants, n => ctx.isShadowed(n))
   const init = constant?.parsed
   if (!constant || init?.kind !== 'array-literal' || constant.systemConstructKind || constant.isJsx) return null
-  if (constant.containsArrow && !isCallbackComputedConst(constant, init)) return null
+  if (constant.containsArrow && !(isCallbackComputedConst(constant, init) && isLowerableValue(init, ctx))) return null
   if (ctx.isShadowed(name) || ctx.getters.has(name) || ctx.contextConsumers.has(name) || ctx.propsBindings.has(name)) return null
   if (ctx.isAdapterBound(name)) return null
   if (!callsOnlyReadable(init, constant, ctx.getters, ctx)) return null

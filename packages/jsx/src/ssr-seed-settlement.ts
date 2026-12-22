@@ -4,6 +4,7 @@ import { checkBlockedDefaults } from './adapters/unapplied-prop-default.ts'
 import { checkArrayElements } from './adapters/unlowered-array-element.ts'
 import { checkConstIifes } from './adapters/unlowered-iife-const.ts'
 import { checkUnsupportedOperators } from './adapters/unlowered-operator.ts'
+import { checkUnreadableReads } from './adapters/unreadable-read.ts'
 import { freeIdentifiers, type ParsedExpr } from './expression-parser.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { BindingScope } from './scope/binding-scope.ts'
@@ -74,6 +75,7 @@ const refusalChecks = [
   ['iife', checkConstIifes],
   ['prop-default', checkBlockedDefaults],
   ['const-initializer', checkConstRenderValues],
+  ['unreadable-read', checkUnreadableReads],
 ] satisfies [CheckedSeedRefuseReason, (ir: ComponentIR, sink: SeedRefusalCheck) => void][]
 
 // This precedence is part of the plan's serialized output.
@@ -85,6 +87,7 @@ const refusalReasonPrecedence = [
   'inherited-const',
   'prop-default',
   'const-initializer',
+  'unreadable-read',
 ] as const satisfies readonly CheckedSeedRefuseReason[]
 
 function collectReads(
@@ -158,6 +161,7 @@ function refusalCheck(
   readsChildInput: ServerReadWalkOptions['readsChildInput'],
   reads: ReturnType<typeof collectReads>,
   defaults: PropDefaultApplication['defaults'],
+  readsSiblingInput?: ServerReadWalkOptions['readsChildInput'],
 ): SeedRefusalCheck {
   const child = collectReads(ir, position => position.role === 'prop', readsChildInput)
   const declarationKeys = new Set(child.declarations.map(seedReadKey))
@@ -166,6 +170,7 @@ function refusalCheck(
     reads: reads.declarations, defaults,
     positions: refusalPositions(ir, readsChildInput),
     readByChild: read => declarationKeys.has(seedReadKey(read)),
+    readsSiblingInput,
     props: reachablePropDefaults(reads.props, defaults),
     childProps: reachablePropDefaults(child.props, defaults),
   }
@@ -176,8 +181,9 @@ export function collectSeedRefusals(
   readsChildInput?: ServerReadWalkOptions['readsChildInput'],
   reads = collectReads(ir, undefined, readsChildInput),
   defaults = appliedPropDefaults(ir.metadata).defaults,
+  readsSiblingInput?: ServerReadWalkOptions['readsChildInput'],
 ) {
-  const sink = refusalCheck(ir, readsChildInput, reads, defaults)
+  const sink = refusalCheck(ir, readsChildInput, reads, defaults, readsSiblingInput)
   const { errors } = sink
   const steps = ir.metadata.ssrSeedPlan?.steps ?? []
   const refusals: CheckedSeedRefusal[] = []
@@ -211,7 +217,12 @@ function sameLocation(loc: SourceLocation | undefined, { file, start }: SourceLo
   return loc?.file === file && loc.start.line === start.line && loc.start.column === start.column
 }
 
-export function settleSsrSeedPlan(ir: ComponentIR, readsChildInput?: ServerReadWalkOptions['readsChildInput']): void {
+export function settleSsrSeedPlan(
+  ir: ComponentIR,
+  readsChildInput?: ServerReadWalkOptions['readsChildInput'],
+  /** What same-file children read, for `checkUnreadableReads` alone; `readsChildInput` also narrows every other refusal. */
+  readsSiblingInput?: ServerReadWalkOptions['readsChildInput'],
+): void {
   const plan = ir.metadata.ssrSeedPlan
   if (!plan) return
   const reads = collectReads(ir, undefined, readsChildInput)
@@ -226,7 +237,7 @@ export function settleSsrSeedPlan(ir: ComponentIR, readsChildInput?: ServerReadW
       plan.steps[index] = { kind: 'unread', name, origin, ...(loc && { loc }) }
     }
   }
-  const { refusals, reasons } = collectSeedRefusals(ir, readsChildInput, reads, defaults)
+  const { refusals, reasons } = collectSeedRefusals(ir, readsChildInput, reads, defaults, readsSiblingInput)
   plan.refusals = refusals
   for (const [index, checked] of reasons) {
     const step = plan.steps[index]
