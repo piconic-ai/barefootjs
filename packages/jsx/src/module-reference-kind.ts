@@ -114,6 +114,7 @@ export function inPlaceWriteRootedAt(
 
 interface Binding {
   root?: Reference
+  initializers?: ts.Expression[]
   reassigned?: true
   aliases: Reference[]
 }
@@ -136,6 +137,8 @@ interface AliasMap {
   scope: (id: ts.Identifier) => ts.Node | undefined
   cache: WeakMap<ts.Expression, References>
   stores: Map<Storage, Map<string | null, Reference[]>>
+  /** Objects on which a method was replaced, or may have been. */
+  patched: ts.Expression[]
 }
 
 function isScalar(value: ParsedExpr | undefined): boolean {
@@ -436,10 +439,86 @@ function handlesArgumentInPlace(callee: MemberAccess, arg: ts.Expression, call: 
   if (isArrayIterationCallee(callee) && callbackOf(call) === unwrap(arg)) return true
   const method = memberKey(callee) ?? ''
   const receiver = classifyReference(callee.expression, map)
-  if (COLLECTION_SAFE_ARGUMENTS.has(method) && receiver.some(collectionKind)) return true
+  if (COLLECTION_SAFE_ARGUMENTS.has(method) && receiver.some(collectionKind) &&
+    isBuiltinCollection(callee.expression, map)) return true
   if (!isStoreArgument(callee, arg, call)) return false
   // A method on an unproven receiver may invoke code with the argument.
   return receiver.some(ref => ref.literal?.kind === 'array-literal' && !ref.layers.length)
+}
+
+/**
+ * A reference's collection kind says one value the receiver MAY take is a
+ * collection. Skipping an argument needs more: every value it can take is
+ * built by a global collection constructor, and no method was replaced on it.
+ */
+function isBuiltinCollection(receiver: ts.Expression, map: AliasMap): boolean {
+  const built = new Set<ts.Node>()
+  if (!collectConstructions(receiver, map, built)) return false
+  const patched = new Set<ts.Node>()
+  for (const target of map.patched) collectConstructions(target, map, patched)
+  return ![...built].some(node => patched.has(node))
+}
+
+/**
+ * Adds to `built` the collection constructions `expr` can evaluate to. False
+ * when it can also evaluate to something else: a parameter, an import, a
+ * member read, a destructured or reassigned binding, a subclass instance.
+ */
+function collectConstructions(
+  expr: ts.Expression, map: AliasMap, built: Set<ts.Node>, seen = new Set<Binding>(),
+): boolean {
+  const value = unwrap(expr)
+  // Calling a method on these throws or short-circuits, so nothing receives the argument.
+  if (value.kind === ts.SyntaxKind.NullKeyword || value.kind === ts.SyntaxKind.FalseKeyword) return true
+  if (ts.isIdentifier(value)) {
+    if (value.text === 'undefined' && !map.scope(value)) return true
+    const binding = map.binding(value)
+    if (!binding?.initializers || binding.reassigned) return false
+    if (seen.has(binding)) return true
+    seen.add(binding)
+    return allConstructions(binding.initializers, map, built, seen)
+  }
+  if (collectionConstructor(value, map.scope)) {
+    built.add(value)
+    return true
+  }
+  const sources = collectionSources(value, map)
+  return !!sources && allConstructions(sources, map, built, seen)
+}
+
+function allConstructions(
+  sources: readonly ts.Expression[], map: AliasMap, built: Set<ts.Node>, seen: Set<Binding>,
+): boolean {
+  // No short-circuit: a patch target must report every construction it may be.
+  return sources.map(source => collectConstructions(source, map, built, seen)).every(Boolean)
+}
+
+/** The operands `value` passes a collection through from, or `null` when it is not such a form. */
+function collectionSources(value: ts.Expression, map: AliasMap): readonly ts.Expression[] | null {
+  if (ts.isConditionalExpression(value)) return [value.whenTrue, value.whenFalse]
+  if (ts.isBinaryExpression(value)) return binarySources(value)
+  if (!ts.isCallExpression(value)) return null
+  if (globalCalleeName(value, map.scope) === 'Object.freeze') return value.arguments.slice(0, 1)
+  // The built-in `set` and `add` return their receiver.
+  const callee = unwrap(value.expression)
+  if (!memberAccess(callee)) return null
+  const method = memberKey(callee)
+  return method === 'set' || method === 'add' ? [callee.expression] : null
+}
+
+function binarySources(value: ts.BinaryExpression): readonly ts.Expression[] | null {
+  switch (value.operatorToken.kind) {
+    case ts.SyntaxKind.BarBarToken:
+    case ts.SyntaxKind.QuestionQuestionToken:
+      return [value.left, value.right]
+    // A falsy left operand of `&&` is not an object with a method to run.
+    case ts.SyntaxKind.AmpersandAmpersandToken:
+    case ts.SyntaxKind.EqualsToken:
+    case ts.SyntaxKind.CommaToken:
+      return [value.right]
+    default:
+      return null
+  }
 }
 
 function escapedStores(refs: References, map: AliasMap): References {
@@ -507,12 +586,30 @@ function bindingElementValue(element: ts.BindingElement, key: string | null, ref
 function variableEdge(node: ts.VariableDeclaration, edges: AliasEdge[], map: AliasMap): void {
   if (node.initializer) {
     const { initializer } = node
+    recordInitializer(node.name, initializer, map)
     markCollectionBinding(node.name, initializer, map)
     bindPattern(node.name, () => classifyReference(initializer, map), edges, map)
   } else if (ts.isForOfStatement(node.parent.parent)) {
     const { expression } = node.parent.parent
     bindPattern(node.name, () => iterationElements(classifyReference(expression, map), map), edges, map)
   }
+}
+
+function recordInitializer(name: ts.BindingName, initializer: ts.Expression, map: AliasMap): void {
+  if (!ts.isIdentifier(name)) return
+  const binding = map.binding(name)
+  if (binding) (binding.initializers ??= []).push(initializer)
+}
+
+/** A replaced or dynamically keyed method means the instance no longer behaves as built in. */
+function recordPatch(node: ts.Node, map: AliasMap): void {
+  if (memberAccess(node) && writesMember(node)) {
+    const key = memberKey(node)
+    if (key === null || COLLECTION_SAFE_ARGUMENTS.has(key)) map.patched.push(node.expression)
+  }
+  if (!ts.isCallExpression(node)) return
+  const [target] = node.arguments
+  if (target && MUTATING_CALLS.has(globalCalleeName(node, map.scope) ?? '')) map.patched.push(target)
 }
 
 function markCollectionBinding(name: ts.BindingName, initializer: ts.Expression, map: AliasMap): void {
@@ -670,6 +767,7 @@ function bindingTable(
     binding: id => bindingFor(id, scopes, bindings),
     cache: new WeakMap(),
     stores: new Map(),
+    patched: [],
   }
 }
 
@@ -819,6 +917,7 @@ function collectEdges(
   context: WriteContext, isNonReference: (id: ts.Identifier) => boolean,
 ): void {
   if (ts.isVariableDeclaration(node)) variableEdge(node, edges, map)
+  recordPatch(node, map)
   if (ts.isIdentifier(node) && !isNonReference(node)) collectRebinding(node, map, context)
   if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
     assignTarget(node.left, () => classifyReference(node.right, map), edges, stores, map, context.eager(node))

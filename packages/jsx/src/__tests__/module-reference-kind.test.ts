@@ -68,20 +68,24 @@ const cases = {
   'non-literal initializer escape': example('f(TODAY)', 'fold', `${cfg} const TODAY = new Date();`, 'CFG.a.n + (TODAY ? 0 : 0)'),
 }
 
-for (const [name, { source, expected }] of Object.entries(cases)) {
-  test(name, () => {
-    const result = compileJSX(source, 'Example.tsx', { adapter: new ErbAdapter() })
-    const errors = result.errors.filter(error => error.code === 'BF101' || error.severity === 'error')
-    const template = result.files.find(file => file.type === 'markedTemplate')?.content
-    if (expected === 'refuse') {
-      expect(errors).toMatchObject([{ code: 'BF101', severity: 'error' }])
-      expect(template || '').toBe('')
-    } else {
-      expect(errors).toEqual([])
-      expect(template).toMatch(/bf\.h\(\(?1(?:\)|\s*\+)/)
-    }
-  })
+function testErbOutcome(rows: Record<string, ReturnType<typeof example>>) {
+  for (const [name, { source, expected }] of Object.entries(rows)) {
+    test(name, () => {
+      const result = compileJSX(source, 'Example.tsx', { adapter: new ErbAdapter() })
+      const errors = result.errors.filter(error => error.code === 'BF101' || error.severity === 'error')
+      const template = result.files.find(file => file.type === 'markedTemplate')?.content
+      if (expected === 'refuse') {
+        expect(errors).toMatchObject([{ code: 'BF101', severity: 'error' }])
+        expect(template || '').toBe('')
+      } else {
+        expect(errors).toEqual([])
+        expect(template).toMatch(/bf\.h\(\(?1(?:\)|\s*\+)/)
+      }
+    })
+  }
 }
+
+testErbOutcome(cases)
 
 const stores = {
   'populated optional property': example('CFG.a = { n: 1 }; CFG.a.n = 2', 'refuse',
@@ -217,6 +221,65 @@ const collections = {
   ),
 }
 
+// A read method's argument is left alone only when the receiver is proven to be
+// a built-in collection. Each `custom` stand-in writes to what it is given.
+const custom = '{ get(v: { n: number }) { v.n = 2 } }'
+const pick = 'const cond = false;'
+const filled = 'const base = new Map([[CFG.b, 0]]);'
+const receiver = (setup: string, expected: 'refuse' | 'fold' = 'refuse') => example(`${pick} ${setup}`, expected)
+const subclass = 'class Custom extends Map<unknown, unknown> { get(v: any) { v.n = 2; return 0 } }'
+
+const receivers = {
+  'ternary receiver': receiver(`const base = new Map(); const recv: any = cond ? base : ${custom}; recv.get(CFG.a)`),
+  'ternary receiver over a filled Map': receiver(`const recv: any = cond ? new Map([[CFG.b, 0]]) : ${custom}; recv.get(CFG.a)`),
+  '?? receiver': receiver(`${filled} const none: any = null; const recv: any = none ?? (cond ? base : ${custom}); recv.get(CFG.a)`),
+  '|| receiver': receiver(`${filled} const recv: any = (cond && base) || ${custom}; recv.get(CFG.a)`),
+  'inline ternary receiver': receiver(`${filled} (cond ? base : ${custom} as any).get(CFG.a)`),
+  'custom has': receiver(`const base = new Set(); const recv: any = cond ? base : { has(v: any) { v.n = 2 } }; recv.has(CFG.a)`),
+  'custom set': receiver(`const base = new Map(); const recv: any = cond ? base : { set(v: any) { v.n = 2 } }; recv.set(CFG.a)`),
+  'custom add': receiver(`const base = new Set(); const recv: any = cond ? base : { add(v: any) { v.n = 2 } }; recv.add(CFG.a)`),
+  'custom delete': receiver(`const base = new Set(); const recv: any = cond ? base : { delete(v: any) { v.n = 2 } }; recv.delete(CFG.a)`),
+  'custom size getter': receiver(`const base = new Map(); const recv: any = cond ? base : { get size() { return CFG.a } }; recv.size.n = 2`),
+  'subclass receiver': receiver(`${filled} ${subclass}; const recv: any = cond ? base : new Custom(); recv.get(CFG.a)`),
+  'shadowed Set receiver': receiver(`${filled} class Set { has(v: any) { v.n = 2 } }; const recv: any = cond ? base : new Set(); recv.has(CFG.a)`),
+  'reassigned receiver': receiver(`let recv: any = new Map([[CFG.b, 0]]); recv = ${custom}; recv.get(CFG.a)`),
+  'replaced method': receiver('const recv: any = new Map(); recv.get = (v: any) => { v.n = 2 }; recv.get(CFG.a)'),
+  'replaced method through an alias': receiver('const recv: any = new Map(); const alias = recv; alias.get = (v: any) => { v.n = 2 }; recv.get(CFG.a)'),
+  'replaced method by Object.assign': receiver(`const recv: any = new Map(); Object.assign(recv, ${custom}); recv.get(CFG.a)`),
+  'replaced method by computed key': receiver('const recv: any = new Map(); const key = "get"; recv[key] = (v: any) => { v.n = 2 }; recv.get(CFG.a)'),
+  'object slot receiver': receiver(`${filled} const box: any = cond ? { m: base } : { m: ${custom} }; box.m.get(CFG.a)`),
+  'array slot receiver': receiver(`${filled} const list: any[] = [base, ${custom}]; list[1].get(CFG.a)`),
+  'parameter receiver': receiver(`${filled} const list: any[] = [base, ${custom}]; list.forEach(r => r.get(CFG.a))`),
+
+  // Built-in at run time, but read through a form that is not followed.
+  'collection in an object slot': receiver('const box = { m: new Map([[CFG.b, 1]]) }; box.m.get(CFG.a)'),
+  'destructured collection': receiver('const { m } = { m: new Map([[CFG.b, 1]]) }; m.get(CFG.a)'),
+  'collection as a callback parameter': receiver('const list = [new Set([CFG.b])]; list.forEach(s => s.has(CFG.a))'),
+  'collection as a for-of binding': receiver('const list = [new Set([CFG.b])]; for (const s of list) s.has(CFG.a)'),
+
+  'inline collection receiver': receiver('new Set([CFG.b]).has(CFG.a)', 'fold'),
+  'const collection receiver': receiver(`${filled} const recv = base; recv.get(CFG.a)`, 'fold'),
+  'unchanged let collection receiver': receiver('let recv = new Map([[CFG.b, 0]]); recv.get(CFG.a)', 'fold'),
+  'two built-in branches': receiver(`${filled} const recv = cond ? base : new WeakMap(); recv.get(CFG.a)`, 'fold'),
+  'nullish branch': receiver(`${filled} const recv = cond ? undefined : base; recv?.get(CFG.a)`, 'fold'),
+  'frozen collection receiver': receiver('const recv = Object.freeze(new Map([[CFG.b, 1]])); recv.get(CFG.a)', 'fold'),
+  'collection returned by set': receiver('const recv = new Map([[CFG.b, 1]]).set(1, CFG.b); recv.get(CFG.a)', 'fold'),
+}
+
+testErbOutcome(receivers)
+
+test('a receiver that may be an imported object is not exempt', () => {
+  const setup = "import { other } from './other'; const base = new Map([[CFG.b, 0]]); const recv = cond ? base : other; recv.get(CFG.a)"
+  const result = compileJSX(receiver(setup).source, 'Example.tsx', { adapter: new ErbAdapter() })
+  expect(result.errors.filter(error => error.severity === 'error').map(error => error.code)).toEqual(['BF101'])
+})
+
+test('a refused receiver read is escaped by /* @client */', () => {
+  const { module } = receivers['collection in an object slot']
+  const source = `'use client'\n${module}\nexport function Example() { return <p>{/* @client */ CFG.a.n}</p> }`
+  expect(compileJSX(source, 'Example.tsx', { adapter: new ErbAdapter() }).errors).toEqual([])
+})
+
 for (const setup of [destructuredRows, classEntries]) {
   test(`Hono loads a static component with ${setup}`, async () => {
     expect(await loadAndRenderReference(staticExample(setup).source)).toBe('Hello')
@@ -228,6 +291,7 @@ const oracleCases = {
   ...stores,
   ...captures,
   ...collections,
+  ...receivers,
   // The module escape is under test here, so read the folded member on its own.
   'non-literal initializer escape': example('f(TODAY)', 'fold', `${cfg} const TODAY = new Date();`),
 }
