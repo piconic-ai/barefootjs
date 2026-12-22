@@ -473,8 +473,11 @@ function foldEvalGo(
   return `bf.FoldEval(${recv}, "${escapeGoString(reducer.json)}", ${JSON.stringify(accName)}, ${JSON.stringify(itemName)}, ${initGo}, "${direction}", ${reducer.env})`
 }
 
-/** A memo reads the signal's constructor value in the form its operand accepts. */
-function signalSeedValueGo(
+/**
+ * A signal's constructor value as an operand: what a memo or a callback
+ * capture reads, in the form that operand accepts.
+ */
+export function signalSeedValueGo(
   ctx: GoEmitContext,
   signal: SeedSignal,
   propsParams: SeedPropParam[],

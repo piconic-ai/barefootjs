@@ -2251,6 +2251,7 @@ import { fixture as literalConstMethodShorthandChildPropClient } from './literal
 import { fixture as moduleCallMarkupStringPositions } from './module-call-markup-string-positions'
 import { fixture as moduleCallMarkupStringSeed } from './module-call-markup-string-seed'
 import { fixture as signalSeedFallbackCallReadByMemo } from './signal-seed-fallback-call-read-by-memo'
+import { fixture as signalSeedFallbackCallCapturedByCallback } from './signal-seed-fallback-call-captured-by-callback'
 import { fixture as memoObjectLiteralMemberReadOfSeed } from './memo-object-literal-member-read-of-seed'
 import { fixture as memoTernaryOverArrayLiteralOfSeed } from './memo-ternary-over-array-literal-of-seed'
 import { fixture as styleObjectMarkupSeedValue } from './style-object-markup-seed-value'
@@ -4146,6 +4147,7 @@ export const jsxFixtures: JSXFixture[] = [
   moduleCallMarkupStringPositions,
   moduleCallMarkupStringSeed,
   signalSeedFallbackCallReadByMemo,
+  signalSeedFallbackCallCapturedByCallback,
   memoObjectLiteralMemberReadOfSeed,
   memoTernaryOverArrayLiteralOfSeed,
   styleObjectMarkupSeedValue,

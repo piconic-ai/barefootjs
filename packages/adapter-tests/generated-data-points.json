@@ -25663,6 +25663,14 @@
       }
     }
   ],
+  "signal-seed-fallback-call-captured-by-callback": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": []
+      }
+    }
+  ],
   "signal-seed-fallback-call-read-by-memo": [
     {
       "name": "gen:v:empty",
