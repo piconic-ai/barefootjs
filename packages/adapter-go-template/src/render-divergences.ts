@@ -413,7 +413,7 @@ export const renderDivergences: RenderDivergences = {
   'memo-object-literal-member-read-of-seed': { limitation: 'object-memo-spread-call-unseeded' },
   // A memo ternary testing an array literal is typed as a slice and renders its slot empty.
   'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-array-literal-length-arithmetic' },
-  // A style object value holding `&`, `<`, `>` or a quote is escaped twice.
+  // A style object value holding `&`, `<`, `>` or a balanced quote pair is escaped twice.
   'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
 }
 

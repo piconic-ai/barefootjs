@@ -37958,9 +37958,9 @@
       ]
     },
     "memo-array-literal-length-arithmetic": {
-      "title": "A memo whose body starts with an array literal and yields another type",
+      "title": "A memo that starts with an array literal and goes on with an operator or ternary",
       "kind": "silent",
-      "given": "a memo whose body starts with an array literal but yields a number or a string (`['y', 'z'].length + 1`, `['k', 'x'].includes(a()) ? 'y' : 'n'`), read in text",
+      "given": "a memo whose body starts with an array literal and goes on with an operator or ternary (`['y', 'z'].length + 1`, `['k', 'x'].includes(a()) ? 'y' : 'n'`), read in text",
       "expected": "the computed value (`3`, `y`)",
       "actual": "renders the slot empty with no diagnostic",
       "fixtures": [
@@ -39062,7 +39062,7 @@
     "style-object-markup-value": {
       "title": "A style object value holding characters HTML escapes",
       "kind": "silent",
-      "given": "a `style={{ … }}` object with a dynamic value that holds `&`, `<`, `>` or a quote (`style={{ color: a() }}` with `a()` returning `'a&b'` or `'<a/>'`)",
+      "given": "a `style={{ … }}` object with a dynamic value that holds `&`, `<`, `>` or a balanced quote pair (`style={{ color: a() }}` with `a()` returning `'a&b'` or `'<a/>'`)",
       "expected": "the value renders escaped once (`color:a&amp;b`, `color:&lt;a/&gt;`)",
       "actual": "renders each such character escaped twice (`color:a&amp;amp;b`)",
       "fixtures": [
