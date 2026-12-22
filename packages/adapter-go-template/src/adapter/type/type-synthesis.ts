@@ -671,8 +671,8 @@ export function resolveNestedLoopItemTypes(
     }
 
     // Case 3 (#3178): an UNTYPED object-literal array const has no
-    // declared element type for (2) to borrow — `inferTypeFromValue`
-    // (the analyzer's text-shaped fallback for an unannotated
+    // declared element type for (2) to borrow — `inferTypeFromNode`
+    // (the analyzer's syntactic fallback for an unannotated
     // declaration) only ever produces the bare `{kind:'array', raw:
     // 'unknown[]'}`, never a per-row shape. But when every row IS an
     // object literal sharing the same keys, that shape is just as

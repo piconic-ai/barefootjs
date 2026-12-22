@@ -100,6 +100,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -430,6 +436,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -595,6 +607,12 @@
         },
         "erb": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -1055,6 +1073,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -1392,15 +1416,33 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
+              "fixture": "memo-filtered-module-array-row-fields",
               "limitations": [
-                "memo-array-literal-length-arithmetic"
+                "filtered-module-array-memo-row-fields"
               ]
             },
             {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-length-member",
+              "limitations": [
+                "object-memo-member-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-length-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -1542,12 +1584,6 @@
               ]
             },
             {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -1605,6 +1641,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -1933,6 +1975,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -2102,6 +2150,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -2432,6 +2486,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -2597,6 +2657,12 @@
         },
         "mojolicious": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -2889,6 +2955,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -3388,6 +3460,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -3547,6 +3625,12 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -3878,6 +3962,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -4043,6 +4133,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "body-statement-write-block-shadowed-callback",
               "limitations": [
@@ -4341,6 +4437,18 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -4538,6 +4646,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -4616,6 +4730,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -4667,6 +4787,12 @@
         },
         "erb": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "callback-index-param",
               "limitations": [
@@ -4774,6 +4900,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -4837,6 +4969,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -5012,6 +5150,12 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -5087,6 +5231,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -5142,6 +5292,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -5220,6 +5376,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -5272,6 +5434,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -5323,6 +5491,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -5456,6 +5630,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -5501,6 +5681,12 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "callback-index-param",
               "limitations": [
@@ -5580,6 +5766,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -5632,6 +5824,12 @@
         "xslate": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -5683,6 +5881,18 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -6000,6 +6210,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -6941,6 +7157,12 @@
               ]
             },
             {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -6950,6 +7172,12 @@
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -7455,6 +7683,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -7948,6 +8182,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -8907,6 +9147,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -9403,6 +9649,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -9872,6 +10124,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -10393,6 +10651,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -11196,15 +11460,21 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -11397,12 +11667,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -11659,6 +11923,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -12050,6 +12320,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -12399,6 +12675,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -12790,6 +13072,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -13172,6 +13460,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -13542,6 +13836,18 @@
               ]
             },
             {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -13876,6 +14182,12 @@
         },
         "blade": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
@@ -14294,6 +14606,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -15021,6 +15339,12 @@
         },
         "erb": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
@@ -16125,6 +16449,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -16575,12 +16905,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -16611,6 +16935,12 @@
               ]
             },
             {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -16629,6 +16959,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-length-member",
+              "limitations": [
+                "object-memo-member-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -16638,6 +16974,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-length-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -17356,12 +17704,6 @@
               ]
             },
             {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -17389,6 +17731,12 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-seed-string-prop-named-size",
+              "limitations": [
+                "size-named-prop-typed-number"
               ]
             },
             {
@@ -17515,6 +17863,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
@@ -17933,6 +18287,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -18661,6 +19021,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -19078,6 +19444,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -19806,6 +20178,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -20187,6 +20565,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -21329,6 +21713,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-block-return",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -22042,6 +22432,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -22459,6 +22855,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -23187,6 +23589,12 @@
         "xslate": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -23580,6 +23988,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -26038,6 +26458,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "array-text-child",
               "limitations": [
                 "array-text-child"
@@ -26623,6 +27049,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -27656,6 +28088,12 @@
         },
         "erb": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "array-text-child",
               "limitations": [
@@ -29204,6 +29642,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "array-text-child",
               "limitations": [
                 "array-text-child"
@@ -29942,12 +30386,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -29978,6 +30416,12 @@
               ]
             },
             {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -29996,6 +30440,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-length-member",
+              "limitations": [
+                "object-memo-member-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -30005,6 +30455,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-length-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -31053,12 +31515,6 @@
               ]
             },
             {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -31086,6 +31542,12 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-seed-string-prop-named-size",
+              "limitations": [
+                "size-named-prop-typed-number"
               ]
             },
             {
@@ -31350,6 +31812,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "array-text-child",
               "limitations": [
@@ -31942,6 +32410,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -32970,6 +33444,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "array-text-child",
               "limitations": [
                 "array-text-child"
@@ -33555,6 +34035,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -34589,6 +35075,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "array-text-child",
               "limitations": [
                 "array-text-child"
@@ -35138,6 +35630,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -36754,6 +37252,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-block-return",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -37749,6 +38253,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "array-text-child",
               "limitations": [
                 "array-text-child"
@@ -38334,6 +38844,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -39368,6 +39884,12 @@
         "xslate": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "array-text-child",
               "limitations": [
                 "array-text-child"
@@ -39923,6 +40445,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -41664,6 +42198,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -42129,6 +42669,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -42946,6 +43492,12 @@
         },
         "erb": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
@@ -44194,6 +44746,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -44734,12 +45292,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -44764,6 +45316,12 @@
               ]
             },
             {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -44776,9 +45334,27 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-length-member",
+              "limitations": [
+                "object-memo-member-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-length-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -45683,12 +46259,6 @@
               ]
             },
             {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "signal-seed-helper-tofixed",
               "limitations": [
                 "go-constructor-helper-number-format"
@@ -45878,6 +46448,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
@@ -46350,6 +46926,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -47168,6 +47750,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -47633,6 +48221,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -48457,6 +49051,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -48892,6 +49492,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -50184,6 +50790,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -50981,6 +51593,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -51446,6 +52064,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -52264,6 +52888,12 @@
         "xslate": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -52699,6 +53329,18 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -54399,6 +55041,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-length-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -56986,6 +57634,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -59534,12 +60188,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -59570,6 +60218,12 @@
               ]
             },
             {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -59588,6 +60242,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-length-member",
+              "limitations": [
+                "object-memo-member-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
@@ -59597,6 +60257,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-length-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -60363,12 +61035,6 @@
               ]
             },
             {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "signal-seed-literal-const-prop-label-beside-method",
               "limitations": [
                 "unsupported-shape"
@@ -60384,6 +61050,12 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "signal-seed-string-prop-named-size",
+              "limitations": [
+                "size-named-prop-typed-number"
               ]
             },
             {
@@ -61066,6 +61738,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -62313,6 +62991,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -64780,6 +65464,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -66015,6 +66705,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-child-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -67235,6 +67931,12 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -69508,6 +70210,12 @@
               ]
             },
             {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -69517,6 +70225,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-length-member",
+              "limitations": [
+                "object-memo-member-unseeded"
               ]
             },
             {
@@ -78759,15 +79473,87 @@
     "array-method:concat": {
       "cells": {
         "hono": {},
-        "blade": {},
-        "erb": {},
-        "go-template": {},
-        "jinja": {},
-        "minijinja": {},
-        "mojolicious": {},
+        "blade": {
+          "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            }
+          ]
+        },
+        "erb": {
+          "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            }
+          ]
+        },
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            }
+          ]
+        },
+        "jinja": {
+          "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            }
+          ]
+        },
+        "minijinja": {
+          "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            }
+          ]
+        },
+        "mojolicious": {
+          "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            }
+          ]
+        },
         "pebble": {},
-        "twig": {},
-        "xslate": {}
+        "twig": {
+          "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            }
+          ]
+        },
+        "xslate": {
+          "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            }
+          ]
+        }
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
@@ -78902,7 +79688,16 @@
             }
           ]
         },
-        "mojolicious": {},
+        "mojolicious": {
+          "gaps": [
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            }
+          ]
+        },
         "pebble": {
           "gaps": [
             {
@@ -78947,7 +79742,16 @@
             }
           ]
         },
-        "xslate": {}
+        "xslate": {
+          "gaps": [
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            }
+          ]
+        }
       },
       "source": {
         "file": "packages/jsx/src/expression-parser.ts",
@@ -78991,6 +79795,12 @@
         "hono": {},
         "blade": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "callback-index-param",
               "limitations": [
@@ -79070,6 +79880,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -79091,6 +79907,12 @@
         },
         "erb": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "callback-index-param",
               "limitations": [
@@ -79168,6 +79990,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -79225,6 +80053,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -79250,6 +80084,12 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -79325,6 +80165,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -79350,6 +80196,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -79428,6 +80280,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -79449,6 +80307,12 @@
         },
         "mojolicious": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "callback-index-param",
               "limitations": [
@@ -79604,6 +80468,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -79625,6 +80495,12 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "callback-index-param",
               "limitations": [
@@ -79704,6 +80580,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "server-value-memo-body-local-array-relational",
               "limitations": [
                 "statement-body"
@@ -79725,6 +80607,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "callback-index-param",
               "limitations": [
@@ -79777,6 +80665,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -82025,12 +82919,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -82130,12 +83018,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -82424,6 +83306,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -82772,6 +83660,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -83920,6 +84814,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84360,6 +85260,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84592,6 +85498,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -84809,6 +85721,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -85210,6 +86128,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -85424,6 +86348,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -85617,6 +86547,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -85891,6 +86827,12 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
               ]
             },
             {
@@ -88756,12 +89698,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -88771,6 +89707,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
               ]
             },
             {
@@ -89083,12 +90025,6 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -92205,6 +93141,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -92610,6 +93552,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -93169,6 +94117,12 @@
         },
         "erb": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
@@ -94105,6 +95059,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -94585,12 +95545,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-local-chain-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -94603,6 +95557,12 @@
               ]
             },
             {
+              "fixture": "memo-filtered-module-array-row-fields",
+              "limitations": [
+                "filtered-module-array-memo-row-fields"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -94612,6 +95572,24 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-length-member",
+              "limitations": [
+                "object-memo-member-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-length-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -95300,12 +96278,6 @@
               ]
             },
             {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "signal-seed-literal-const-prop-label-beside-method",
               "limitations": [
                 "unsupported-shape"
@@ -95441,6 +96413,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
             {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
@@ -95853,6 +96831,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -96413,6 +97397,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -96818,6 +97808,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -97378,6 +98374,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -97753,6 +98755,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -98727,6 +99735,12 @@
               ]
             },
             {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -99272,6 +100286,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -99677,6 +100697,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -100237,6 +101263,12 @@
         "xslate": {
           "gaps": [
             {
+              "fixture": "array-concat-string-argument",
+              "limitations": [
+                "array-concat-non-array-argument"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -100612,6 +101644,18 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-filter-some-join",
+              "limitations": [
+                "nested-callback-in-filter-predicate"
               ]
             },
             {
@@ -102310,6 +103354,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-length-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {

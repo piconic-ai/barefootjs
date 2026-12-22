@@ -2248,6 +2248,21 @@ import { fixture as componentConstMappedJoinRead } from './component-const-mappe
 import { fixture as memoArrayConstNullishMappedJoinLength } from './memo-array-const-nullish-mapped-join-length'
 import { fixture as memoArrayConstNullishMappedJoinLengthClient } from './memo-array-const-nullish-mapped-join-length-client'
 import { fixture as literalConstMethodShorthandChildPropClient } from './literal-const-method-shorthand-child-prop-client'
+import { fixture as memoTypeConcatLength } from './memo-type-concat-length'
+import { fixture as memoTypeFilterIncludesJoin } from './memo-type-filter-includes-join'
+import { fixture as memoTypeFilterSomeJoin } from './memo-type-filter-some-join'
+import { fixture as memoTypeTernaryLength } from './memo-type-ternary-length'
+import { fixture as memoTypeConcatIncludes } from './memo-type-concat-includes'
+import { fixture as memoTypeCallArgument } from './memo-type-call-argument'
+import { fixture as memoTypeComparisonLength } from './memo-type-comparison-length'
+import { fixture as memoTypeObjectLiteralChain } from './memo-type-object-literal-chain'
+import { fixture as memoTypeNullishLengthFallback } from './memo-type-nullish-length-fallback'
+import { fixture as arrayConcatStringArgument } from './array-concat-string-argument'
+import { fixture as memoObjectLiteralLengthMember } from './memo-object-literal-length-member'
+import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
+import { fixture as memoTypeFilterRowsInComponents } from './memo-type-filter-rows-in-components'
+import { fixture as memoTypeFilterSomeJoinClient } from './memo-type-filter-some-join-client'
+import { fixture as memoFilteredModuleArrayRowFields } from './memo-filtered-module-array-row-fields'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4137,4 +4152,19 @@ export const jsxFixtures: JSXFixture[] = [
   memoArrayConstNullishMappedJoinLength,
   memoArrayConstNullishMappedJoinLengthClient,
   literalConstMethodShorthandChildPropClient,
+  memoTypeConcatLength,
+  memoTypeFilterIncludesJoin,
+  memoTypeFilterSomeJoin,
+  memoTypeTernaryLength,
+  memoTypeConcatIncludes,
+  memoTypeCallArgument,
+  memoTypeComparisonLength,
+  memoTypeObjectLiteralChain,
+  memoTypeNullishLengthFallback,
+  arrayConcatStringArgument,
+  memoObjectLiteralLengthMember,
+  signalSeedStringPropNamedSize,
+  memoTypeFilterRowsInComponents,
+  memoTypeFilterSomeJoinClient,
+  memoFilteredModuleArrayRowFields,
 ]

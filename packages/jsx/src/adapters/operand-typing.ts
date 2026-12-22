@@ -252,12 +252,12 @@ function declaredOrSeeded(type: TypeInfo | null | undefined, seed: ParsedExpr | 
 
 /**
  * Whether the type the analyzer infers for an initializer without a declared
- * one proves its value. The analyzer reads that type off the end of the
- * initializer's text, so for an expression that yields one of several
- * operands (`l ?? r`, `l && r`, `l || r`, `c ? a : b`) it names the last
- * operand alone: `props.no ?? 'x'` reads as `string` while its value may be
- * the boolean `props.no`. What such an initializer proves is what
- * {@link initializerFacts} reads from its operands.
+ * one proves its value. For an expression that yields one of several operands
+ * (`l ?? r`, `l && r`, `l || r`, `c ? a : b`) the analyzer may name one
+ * operand's type alone (`inferTypeFromNode`): `props.no ?? 'x'` reads as
+ * `string` while its value may be the boolean `props.no`. What such an
+ * initializer proves is what {@link initializerFacts} reads from its
+ * operands.
  */
 function provesInferredType(initializer: ParsedExpr | undefined): boolean {
   return initializer?.kind !== 'logical' && initializer?.kind !== 'conditional'

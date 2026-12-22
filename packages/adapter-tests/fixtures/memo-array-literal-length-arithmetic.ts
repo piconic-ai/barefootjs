@@ -1,8 +1,8 @@
 import { createFixture } from '../src/types'
 
 /**
- * The memo sibling of `signal-seed-array-literal-length`:
- * go-template renders the slot empty with no diagnostic.
+ * The memo sibling of `signal-seed-array-literal-length`: a memo adding to
+ * the length of an array literal is a number, not an array.
  */
 export const fixture = createFixture({
   id: 'memo-array-literal-length-arithmetic',

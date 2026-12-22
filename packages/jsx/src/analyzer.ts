@@ -52,6 +52,7 @@ import { isNonReferenceIdentifierPosition } from './value-references.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
+import { inferTypeFromExpressionText, inferTypeFromNode } from './infer-value-type.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
@@ -1605,7 +1606,7 @@ function collectSignal(node: ts.VariableDeclaration, ctx: AnalyzerContext): void
   const initialValue = signalInitialValueText(callExpr, ctx)
   const typedInitialValue = callExpr.arguments[0] ? callExpr.arguments[0].getText(ctx.sourceFile) : undefined
 
-  const type = signalTypeInfo(callExpr, initialValue, ctx)
+  const type = signalTypeInfo(callExpr, ctx)
 
   const envReader = resolveEnvSignalKey(callExpr, ctx) ?? undefined
   // The factory as written (identifier, alias, or `ns.factory`), so emit re-emits
@@ -1697,8 +1698,8 @@ function collectFactorySignal(
   let blockTyped = false
   if (callExpr.typeArguments && callExpr.typeArguments.length > 0) {
     type = typeNodeToTypeInfo(callExpr.typeArguments[0], ctx.sourceFile) ?? type
-  } else if (initialNode.kind !== 'absent') {
-    type = inferTypeFromValue(initialValue)
+  } else if (initialNode.kind === 'expression') {
+    type = inferTypeFromNode(initialNode.node)
   }
 
   const argTexts = callExpr.arguments.map(arg => ctx.getJS(arg))
@@ -1893,11 +1894,13 @@ function propParamByKey(key: string, ctx: AnalyzerContext): ParamInfo | undefine
  * otherwise seed the type's zero value (`0`, `""`) where the signal holds
  * `undefined` (#3215).
  */
-function signalTypeInfo(callExpr: ts.CallExpression, initialValue: string, ctx: AnalyzerContext): TypeInfo {
+function signalTypeInfo(callExpr: ts.CallExpression, ctx: AnalyzerContext): TypeInfo {
   const typeArg = callExpr.typeArguments?.[0]
   if (!typeArg) {
-    if (isNullishOverUntypedProp(callExpr.arguments[0], ctx)) return { kind: 'unknown', raw: 'unknown' }
-    return inferTypeFromValue(initialValue)
+    const seed = callExpr.arguments[0]
+    if (!seed) return { kind: 'primitive', raw: 'undefined', primitive: 'undefined' }
+    if (isNullishOverUntypedProp(seed, ctx)) return { kind: 'unknown', raw: 'unknown' }
+    return inferTypeFromNode(seed)
   }
   const type = typeNodeToTypeInfo(typeArg, ctx.sourceFile) ?? { kind: 'unknown', raw: 'unknown' }
   return callExpr.arguments[0] ? type : withUndefined(type)
@@ -1927,7 +1930,7 @@ function collectSignalTupleRef(
     ? callExpr.arguments[0].getText(ctx.sourceFile)
     : undefined
 
-  const type = signalTypeInfo(callExpr, initialValue, ctx)
+  const type = signalTypeInfo(callExpr, ctx)
 
   ctx.signalTupleRefs.set(name, {
     initialValue,
@@ -1958,7 +1961,7 @@ function collectSignalFromIndexAccess(
       ? callExpr.arguments[0].getText(ctx.sourceFile)
       : undefined
 
-    const type = signalTypeInfo(callExpr, initialValue, ctx)
+    const type = signalTypeInfo(callExpr, ctx)
 
     const loc = getSourceLocation(node, ctx.sourceFile, ctx.filePath)
     const initialFreeIdentifiers = callExpr.arguments[0]
@@ -2243,7 +2246,7 @@ function collectMemo(node: ts.VariableDeclaration, ctx: AnalyzerContext): void {
 
   // Try to infer type. Prefer the explicit `<T>` type argument when
   // present; otherwise fall back to the same value-shape inference
-  // signals use (`inferTypeFromValue` handles `.length`, `.some(...)`,
+  // signals use (`inferTypeFromNode` handles `.length`, `.some(...)`,
   // `.every(...)`, etc.). Without this, `createMemo(() =>
   // todos().filter(...).length)` ends up as `unknown` and the Go
   // adapter renders the field as `interface{}`, even though the
@@ -2254,12 +2257,11 @@ function collectMemo(node: ts.VariableDeclaration, ctx: AnalyzerContext): void {
     type = typeNodeToTypeInfo(callExpr.typeArguments[0], ctx.sourceFile) ?? type
   } else {
     // The memo computation is a function; the type we want is the body's,
-    // not the function itself, so `inferTypeFromValue` sees the body text
-    // (a block body reads as `object`, which the checker upgrade below
-    // refines).
+    // not the function itself (a block body reads as `object`, which the
+    // checker upgrade below refines).
     const fn = callExpr.arguments[0]
     if (fn && (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) {
-      type = inferTypeFromValue(ctx.getJS(fn.body).trim())
+      type = inferTypeFromNode(fn.body)
       blockTyped = ts.isBlock(fn.body)
     }
   }
@@ -2354,12 +2356,12 @@ const clientDirectiveMemos = new WeakSet<MemoInfo>()
 function foldType(expr: ParsedExpr): TypeInfo {
   if (expr.kind === 'object-literal') return { kind: 'object', raw: 'object' }
   if (expr.kind === 'logical') return { kind: 'unknown', raw: 'unknown' }
-  return inferTypeFromValue(stringifyParsedExpr(expr))
+  return inferTypeFromExpressionText(stringifyParsedExpr(expr))
 }
 
 /**
- * Memos whose type was read off a block body's text, where `{` reads as an
- * object. Their type is re-inferred from the block's fold (#3523).
+ * Memos whose type was read off a block body, which reads as an object.
+ * Their type is re-inferred from the block's fold (#3523).
  */
 const blockTextTypedMemos = new WeakSet<MemoInfo>()
 
@@ -4566,8 +4568,10 @@ function collectConstant(
   let type: TypeInfo | null = null
   if (node.type) {
     type = typeNodeToTypeInfo(node.type, ctx.sourceFile)
-  } else if (value) {
-    type = inferTypeFromValue(value)
+  } else if (initializer) {
+    // The node `value` is read from: a constant-returning IIFE's result, not
+    // the call that wraps it.
+    type = inferTypeFromNode(initializer)
   }
 
   const freeIdentifiers = initializer
@@ -5263,81 +5267,6 @@ function findTypeDeclaration(
 // =============================================================================
 // Helpers
 // =============================================================================
-
-function inferTypeFromValue(value: string): TypeInfo {
-  const trimmed = value.trim()
-
-  // Handle ?? fallback: infer type from the right-hand side
-  const nullishMatch = trimmed.match(/^.+\?\?\s*(.+)$/)
-  if (nullishMatch) {
-    return inferTypeFromValue(nullishMatch[1])
-  }
-
-  // Trailing method/property accesses that transform the operand type.
-  // Without these, `createSignal((props.todos ?? []).length)` would fall
-  // through to "unknown" and adapters would either pick `interface{}`
-  // or copy the underlying array's element type — both worse than the
-  // actual `number`. The accessor is the rightmost suffix, so a single
-  // regex on the tail is enough; we don't need to fully parse the LHS.
-  //
-  //   .length / .size       → number
-  //   .some(...) / .every(...) / .includes(...)           → boolean
-  //   .indexOf(...) / .findIndex(...) / .lastIndexOf(...) → number
-  //   .join(...)             → string
-  //   .at(...) / .find(...) → unknown (element type; can't recover here)
-  if (/\.(length|size)\s*$/.test(trimmed)) {
-    return { kind: 'primitive', raw: 'number', primitive: 'number' }
-  }
-  if (/\.(some|every|includes)\s*\([\s\S]*\)\s*$/.test(trimmed)) {
-    return { kind: 'primitive', raw: 'boolean', primitive: 'boolean' }
-  }
-  if (/\.(indexOf|findIndex|findLastIndex|lastIndexOf)\s*\([\s\S]*\)\s*$/.test(trimmed)) {
-    return { kind: 'primitive', raw: 'number', primitive: 'number' }
-  }
-  // .join() always returns a string in JS, regardless of element type.
-  if (/\.join\s*\([\s\S]*\)\s*$/.test(trimmed)) {
-    return { kind: 'primitive', raw: 'string', primitive: 'string' }
-  }
-
-  // Number
-  if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
-    return { kind: 'primitive', raw: 'number', primitive: 'number' }
-  }
-
-  // Boolean
-  if (trimmed === 'true' || trimmed === 'false') {
-    return { kind: 'primitive', raw: 'boolean', primitive: 'boolean' }
-  }
-
-  // String
-  if (
-    (trimmed.startsWith("'") && trimmed.endsWith("'")) ||
-    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-    (trimmed.startsWith('`') && trimmed.endsWith('`'))
-  ) {
-    return { kind: 'primitive', raw: 'string', primitive: 'string' }
-  }
-
-  // Array
-  if (trimmed.startsWith('[')) {
-    return { kind: 'array', raw: 'unknown[]' }
-  }
-
-  // Object
-  if (trimmed.startsWith('{')) {
-    return { kind: 'object', raw: 'object' }
-  }
-
-  // Null/undefined
-  if (trimmed === 'null') {
-    return { kind: 'primitive', raw: 'null', primitive: 'null' }
-  }
-  if (trimmed === 'undefined') {
-    return { kind: 'primitive', raw: 'undefined', primitive: 'undefined' }
-  }
-
-  return { kind: 'unknown', raw: 'unknown' }
-}
 
 /**
  * Identifiers that appear as a direct call (`name(...)`) in `code`,

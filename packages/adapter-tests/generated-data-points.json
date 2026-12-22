@@ -26372,6 +26372,30 @@
       }
     }
   ],
+  "signal-seed-string-prop-named-size": [
+    {
+      "name": "gen:size:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:size:empty",
+      "props": {
+        "size": ""
+      }
+    },
+    {
+      "name": "gen:size:markup",
+      "props": {
+        "size": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:size:multibyte",
+      "props": {
+        "size": "日本語"
+      }
+    }
+  ],
   "signal-seed-typeof-prop": [
     {
       "name": "gen:x:empty",

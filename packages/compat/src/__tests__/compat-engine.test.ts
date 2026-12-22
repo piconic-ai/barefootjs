@@ -108,7 +108,6 @@ describe('compileForCompat', () => {
           'server-read-unlowered-operator',
         'settled-intrinsic-spread',
           'signal-seed-array-const-reading-prop',
-          'signal-seed-array-literal-length-arithmetic',
           'statement-body',
           'static-literal-loop-absent-row-field',
           'static-literal-loop-component-row',

@@ -194,6 +194,10 @@ export const renderDivergences: RenderDivergences = {
   'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
   'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
   'literal-const-method-shorthand-child-prop': { limitation: 'literal-const-method-shorthand-read' },
+  // `.concat()` of a string argument drops the element.
+  'array-concat-string-argument': { limitation: 'array-concat-non-array-argument' },
+  // Perl has no boolean: an `.includes()` result concatenates as `1`.
+  'memo-type-concat-includes': { limitation: 'boolean-string-concatenation' },
 }
 
 /**

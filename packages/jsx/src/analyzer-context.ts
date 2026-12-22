@@ -737,7 +737,7 @@ const _blankTypeSourceFile = ts.createSourceFile('__bf_types__.ts', '', ts.Scrip
 
 /**
  * Convert a resolved `ts.Type` to `TypeInfo` via the type checker. Used to
- * sharpen `createMemo` field types the syntactic `inferTypeFromValue`
+ * sharpen `createMemo` field types the syntactic `inferTypeFromNode`
  * heuristic can't reach — e.g. `createMemo(() => generateDays())` whose body
  * is a local-function call (→ `CalendarDay[][]`) or a ternary of typed
  * arrays (→ `string[]`). Without this the Go adapter renders such memos as

@@ -410,7 +410,16 @@ export const renderDivergences: RenderDivergences = {
   'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
   'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
   'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
-  'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
+  // The memo's Go field is typed by the `??` fallback, so the string prints `NaN`.
+  'memo-type-nullish-length-fallback': { limitation: 'memo-nullish-fallback-type' },
+  // The constructor leaves the object memo nil, so the member read is empty.
+  'memo-object-literal-length-member': { limitation: 'object-memo-member-unseeded' },
+  // `props.size` types the signal a number, so the passed string does not compile.
+  'signal-seed-string-prop-named-size': { limitation: 'size-named-prop-typed-number' },
+  // The filtered module array's rows lose their fields in the constructor.
+  'memo-filtered-module-array-row-fields': { limitation: 'filtered-module-array-memo-row-fields' },
+  // `.concat()` of a string argument drops the element.
+  'array-concat-string-argument': { limitation: 'array-concat-non-array-argument' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

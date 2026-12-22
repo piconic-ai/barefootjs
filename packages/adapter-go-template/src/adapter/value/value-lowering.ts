@@ -322,7 +322,7 @@ export function convertInitialValue(
         return value
       }
       // A `.map(cb).join(sep)` chain (#2492): the analyzer's `.join()`
-      // trailing-suffix rule (`inferTypeFromValue`) types a signal carrying
+      // rule (`inferTypeFromNode`) types a signal carrying
       // this shape `string`, so it lands HERE rather than the `array`
       // branch below — bake it the same way a memo's derived `.map().join()`
       // value bakes (`memoInitialFromParsedBody`'s sibling arm in
