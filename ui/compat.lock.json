@@ -477,6 +477,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1071,6 +1072,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1793,6 +1795,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -3533,6 +3536,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -4109,6 +4113,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -13843,6 +13848,14 @@
           }
         }
       },
+      "memo-array-literal-length-arithmetic": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-array-literal-length-arithmetic"
+          ]
+        }
+      },
       "memo-block-called-function-reads-typeof-const": {
         "blade": {
           "kind": "refusal",
@@ -14938,6 +14951,62 @@
           }
         }
       },
+      "memo-type-comparison-length": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
       "memo-type-concat-includes": {
         "mojolicious": {
           "kind": "render",
@@ -14949,6 +15018,14 @@
           "kind": "render",
           "limitations": [
             "boolean-string-concatenation"
+          ]
+        }
+      },
+      "memo-type-filter-rows-in-components": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
           ]
         }
       },
@@ -15045,11 +15122,83 @@
           }
         }
       },
+      "memo-type-mixed-choice-length": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
       "memo-type-nullish-length-fallback": {
         "go-template": {
           "kind": "render",
           "limitations": [
             "memo-nullish-fallback-type"
+          ]
+        }
+      },
+      "memo-type-nullish-over-element": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-nullish-fallback-type"
+          ]
+        }
+      },
+      "memo-type-number-of-includes": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
           ]
         }
       },
@@ -30475,6 +30624,21 @@
           }
         }
       },
+      "signal-seed-array-literal-length-arithmetic": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-literal-length-arithmetic"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-literal-length-arithmetic-client"
+          }
+        }
+      },
       "signal-seed-const-from-uninlinable-local-function": {
         "blade": {
           "kind": "refusal",
@@ -34839,6 +35003,10 @@
         "description": "A memo reading the length of an array const with a mapped, joined fallback element renders it…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-array-const-nullish-mapped-join-length.ts"
       },
+      "memo-array-literal-length-arithmetic": {
+        "description": "A memo adding to an array literal length renders the sum",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-array-literal-length-arithmetic.ts"
+      },
       "memo-block-called-function-reads-typeof-const": {
         "description": "A block memo calling a function over a typeof const member renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-block-called-function-reads-typeof-const.ts"
@@ -34887,17 +35055,37 @@
         "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call.ts"
       },
+      "memo-type-comparison-length": {
+        "description": "A memo comparing with `.length` is a boolean and renders nothing",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-comparison-length.ts"
+      },
       "memo-type-concat-includes": {
         "description": "A memo concatenating a string with an `.includes()` result renders the text",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-concat-includes.ts"
+      },
+      "memo-type-filter-rows-in-components": {
+        "description": "Rows of a memo filtering with `.includes()` render through row components",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filter-rows-in-components.ts"
       },
       "memo-type-filter-some-join": {
         "description": "A memo joining a `.filter()` whose predicate calls `.some()` renders the joined rows",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filter-some-join.ts"
       },
+      "memo-type-mixed-choice-length": {
+        "description": "A memo choosing between a string and `.length` renders the chosen string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-mixed-choice-length.ts"
+      },
       "memo-type-nullish-length-fallback": {
         "description": "A memo falling back from a string read to `.length` renders the string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-length-fallback.ts"
+      },
+      "memo-type-nullish-over-element": {
+        "description": "A memo falling back from an element read to a negated `.length` renders the element",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-over-element.ts"
+      },
+      "memo-type-number-of-includes": {
+        "description": "A memo passing an `.includes()` result to `Number()` renders the number",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-number-of-includes.ts"
       },
       "memo-typeof-block-return": {
         "description": "A block memo returning typeof of a prop renders the type name (#3981)",
@@ -35630,6 +35818,10 @@
       "signal-seed-array-const-over-prop-length": {
         "description": "A signal seeded from the length of an array const that reads a prop renders the length (#4016)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-const-over-prop-length.ts"
+      },
+      "signal-seed-array-literal-length-arithmetic": {
+        "description": "A signal seeded from arithmetic over an array literal length renders it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-literal-length-arithmetic.ts"
       },
       "signal-seed-const-from-uninlinable-local-function": {
         "description": "A signal seeded from a const initialized by a local function a template cannot inline refuses",
@@ -36374,6 +36566,10 @@
       "signal-seed-array-const-over-prop-length-client": {
         "description": "The client-directive escape of signal seed array const over prop length",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-const-over-prop-length-client.ts"
+      },
+      "signal-seed-array-literal-length-arithmetic-client": {
+        "description": "The client-directive escape of signal seed array literal length arithmetic",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-literal-length-arithmetic-client.ts"
       },
       "signal-seed-const-from-uninlinable-local-function-client": {
         "description": "The /* @client */ escape of a signal seeded from a const initialized by a local function a template…",
@@ -38230,6 +38426,19 @@
         "xslate"
       ]
     },
+    "memo-array-literal-length-arithmetic": {
+      "title": "A memo computing with the length of an array literal",
+      "kind": "silent",
+      "given": "a memo adding to the length of an array literal (`createMemo(() => ['y', 'z'].length + 1)`)",
+      "expected": "the sum (`3`)",
+      "actual": "renders the slot empty with no diagnostic",
+      "fixtures": [
+        "memo-array-literal-length-arithmetic"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "memo-literal-const-method-call": {
       "title": "A memo calling a method of a literal const object",
       "kind": "refusal",
@@ -38257,11 +38466,12 @@
     "memo-nullish-fallback-type": {
       "title": "A memo typed by its `??` fallback over a value of another type",
       "kind": "silent",
-      "given": "a memo `a ?? b` whose fallback is a number (`.length`) and whose left side holds a string (`createMemo(() => name() ?? tags().length)`)",
+      "given": "a memo `a ?? b` whose fallback ends in `.length` and whose left side holds a string (`createMemo(() => name() ?? tags().length)`)",
       "expected": "the memo holds the left value and renders it",
       "actual": "renders `NaN`",
       "fixtures": [
-        "memo-type-nullish-length-fallback"
+        "memo-type-nullish-length-fallback",
+        "memo-type-nullish-over-element"
       ],
       "adapters": [
         "go-template"
@@ -39155,6 +39365,22 @@
         "BF101"
       ]
     },
+    "signal-seed-array-literal-length-arithmetic": {
+      "title": "A signal seeded from arithmetic over the length of an array literal",
+      "kind": "refusal",
+      "given": "a signal seed adding to the length of an array literal (`createSignal(['y', 'z'].length + 1)`) that the server render reads",
+      "expected": "the signal holds the sum (`3`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "signal-seed-array-literal-length-arithmetic"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "size-named-prop-typed-number": {
       "title": "A string prop named `size` or `length` seeding a signal",
       "kind": "silent",
@@ -39397,6 +39623,30 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "type-guessed-from-inner-operand": {
+      "title": "A value typed by a `.length` or `.includes()` inside it",
+      "kind": "silent",
+      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a comparison, a choice with one string arm, `Number()` of it, a `.filter()` using it",
+      "expected": "the value renders by what it is",
+      "actual": "renders it as the guessed type: a boolean as text, a number as nothing, a string as `NaN`, or Go that does not compile",
+      "fixtures": [
+        "memo-type-comparison-length",
+        "memo-type-filter-rows-in-components",
+        "memo-type-mixed-choice-length",
+        "memo-type-number-of-includes"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "unbound-name": {

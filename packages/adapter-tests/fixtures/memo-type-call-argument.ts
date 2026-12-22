@@ -1,22 +1,22 @@
 import { createFixture } from '../src/types'
 
 /**
- * An `.includes()` call passed to `Number()` does not make the call's result a
- * boolean.
+ * `String()` over a filter whose predicate calls `.includes()` is a string.
  */
 export const fixture = createFixture({
   id: 'memo-type-call-argument',
-  description: 'A memo passing an `.includes()` result to `Number()` renders the number',
+  description: 'A memo passing a joined `.filter()` to `String()` renders the joined rows',
   source: `
 'use client'
 import { createSignal, createMemo } from '@barefootjs/client'
 export function MemoTypeCallArgument() {
   const [tags] = createSignal(['x', 'yyy'])
-  const flag = createMemo(() => Number(tags().includes('x')))
-  return <p>{flag()}</p>
+  const [rows] = createSignal(['x', 'zz'])
+  const picked = createMemo(() => String(rows().filter(row => tags().includes(row)).join('|')))
+  return <p>{picked()}</p>
 }
 `,
   expectedHtml: `
-    <p bf-s="test" bf="s1"><!--bf:s0-->1<!--/--></p>
+    <p bf-s="test" bf="s1"><!--bf:s0-->x<!--/--></p>
   `,
 })

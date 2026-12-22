@@ -209,7 +209,6 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   'data-table-filtering-demo',
   'data-table-selection-demo',
   'toggle:outline-lg',
-  'memo-array-literal-length-arithmetic',
   // Declared divergences of the old-symptom repros: they run, and fail once the render matches the reference.
   'component-const-children-fallback-module-call-server',
   'memo-object-literal-spread-call',
@@ -217,4 +216,5 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   'literal-const-method-shorthand-child-prop',
   'literal-const-getter-text',
   'component-const-mapped-join-read',
+  'memo-array-literal-length-arithmetic',
 ])

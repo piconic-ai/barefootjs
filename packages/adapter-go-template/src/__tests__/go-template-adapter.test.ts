@@ -922,7 +922,7 @@ export function TodoApp(props: { initial?: Todo[] }) {
       // the Go type of every TS `number` signal.
       expect(result.types).toContain('Seq float64')
       // Memos whose body is a `.length` chain → also int (analyzer
-      // now runs inferTypeFromNode on the arrow body for memos).
+      // now runs inferTypeFromValue on the arrow body for memos).
       expect(result.types).toContain('Remaining int')
       expect(result.types).toContain('Total int')
       // The optional prop holds its JS value (U8) off a `bf.Opt` of the

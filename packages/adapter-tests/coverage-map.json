@@ -15392,16 +15392,45 @@
         "text"
       ]
     },
+    "memo-type-boolean-reads-render-nothing": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unary"
+      ],
+      "axes": [
+        "array-method:includes",
+        "binary:===",
+        "literal:null",
+        "literal:string",
+        "logical:||",
+        "unary:!"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-type-call-argument": {
       "kinds": [
         "array-literal",
         "array-method",
+        "arrow",
         "call",
         "identifier",
-        "literal"
+        "literal",
+        "member"
       ],
       "axes": [
         "array-method:includes",
+        "array-method:join",
         "literal:string"
       ],
       "contexts": [
@@ -15541,6 +15570,23 @@
         "text"
       ]
     },
+    "memo-type-mixed-choice-length": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-type-nullish-length-fallback": {
       "kinds": [
         "array-literal",
@@ -15553,6 +15599,43 @@
       "axes": [
         "literal:string",
         "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-type-nullish-over-element": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unary"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??",
+        "member:computed",
+        "member:optional",
+        "unary:!"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-type-number-of-includes": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "array-method:includes",
+        "literal:string"
       ],
       "contexts": [
         "text"
@@ -15578,6 +15661,7 @@
     "memo-type-ternary-length": {
       "kinds": [
         "array-literal",
+        "binary",
         "call",
         "conditional",
         "identifier",
@@ -15585,6 +15669,7 @@
         "member"
       ],
       "axes": [
+        "binary:+",
         "literal:boolean",
         "literal:string"
       ],

@@ -1,8 +1,8 @@
 import { createFixture } from '../src/types'
 
 /**
- * The arithmetic sibling of `signal-seed-array-literal-length`: the seed is a
- * number, not an array.
+ * The arithmetic sibling of `signal-seed-array-literal-length`.
+ * go-template refuses it (BF101), typing the seed as an array.
  */
 export const fixture = createFixture({
   id: 'signal-seed-array-literal-length-arithmetic',

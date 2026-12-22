@@ -410,14 +410,25 @@ export const renderDivergences: RenderDivergences = {
   'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
   'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
   'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
-  // The memo's Go field is typed by the `??` fallback, so the string prints `NaN`.
+  'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
+  // The comparison is typed a number, so it renders as text.
+  'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
+  // `Number()` is typed a boolean, so it renders nothing.
+  'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // The choice is typed a number, so the string prints `NaN`.
+  'memo-type-mixed-choice-length': { limitation: 'type-guessed-from-inner-operand' },
+  // The filtered rows are typed a boolean, so their fields do not compile.
+  'memo-type-filter-rows-in-components': { limitation: 'type-guessed-from-inner-operand' },
+  // The memo is typed by the `??` fallback, so the string prints `NaN`.
   'memo-type-nullish-length-fallback': { limitation: 'memo-nullish-fallback-type' },
+  // The memo is typed by the `??` fallback, so the string prints `NaN`.
+  'memo-type-nullish-over-element': { limitation: 'memo-nullish-fallback-type' },
   // The constructor leaves the object memo nil, so the member read is empty.
   'memo-object-literal-length-member': { limitation: 'object-memo-member-unseeded' },
+  // The filtered array's rows lose their fields in the constructor.
+  'memo-filtered-module-array-row-fields': { limitation: 'filtered-module-array-memo-row-fields' },
   // `props.size` types the signal a number, so the passed string does not compile.
   'signal-seed-string-prop-named-size': { limitation: 'size-named-prop-typed-number' },
-  // The filtered module array's rows lose their fields in the constructor.
-  'memo-filtered-module-array-row-fields': { limitation: 'filtered-module-array-memo-row-fields' },
   // `.concat()` of a string argument drops the element.
   'array-concat-string-argument': { limitation: 'array-concat-non-array-argument' },
 }

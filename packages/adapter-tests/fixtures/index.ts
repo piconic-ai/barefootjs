@@ -2251,18 +2251,22 @@ import { fixture as literalConstMethodShorthandChildPropClient } from './literal
 import { fixture as memoTypeConcatLength } from './memo-type-concat-length'
 import { fixture as memoTypeFilterIncludesJoin } from './memo-type-filter-includes-join'
 import { fixture as memoTypeFilterSomeJoin } from './memo-type-filter-some-join'
-import { fixture as memoTypeTernaryLength } from './memo-type-ternary-length'
+import { fixture as memoTypeFilterSomeJoinClient } from './memo-type-filter-some-join-client'
 import { fixture as memoTypeConcatIncludes } from './memo-type-concat-includes'
+import { fixture as memoTypeObjectLiteralChain } from './memo-type-object-literal-chain'
+import { fixture as memoTypeTernaryLength } from './memo-type-ternary-length'
 import { fixture as memoTypeCallArgument } from './memo-type-call-argument'
 import { fixture as memoTypeComparisonLength } from './memo-type-comparison-length'
-import { fixture as memoTypeObjectLiteralChain } from './memo-type-object-literal-chain'
+import { fixture as memoTypeFilterRowsInComponents } from './memo-type-filter-rows-in-components'
 import { fixture as memoTypeNullishLengthFallback } from './memo-type-nullish-length-fallback'
+import { fixture as memoTypeMixedChoiceLength } from './memo-type-mixed-choice-length'
+import { fixture as memoTypeNumberOfIncludes } from './memo-type-number-of-includes'
+import { fixture as memoTypeBooleanReadsRenderNothing } from './memo-type-boolean-reads-render-nothing'
 import { fixture as arrayConcatStringArgument } from './array-concat-string-argument'
 import { fixture as memoObjectLiteralLengthMember } from './memo-object-literal-length-member'
-import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
-import { fixture as memoTypeFilterRowsInComponents } from './memo-type-filter-rows-in-components'
-import { fixture as memoTypeFilterSomeJoinClient } from './memo-type-filter-some-join-client'
 import { fixture as memoFilteredModuleArrayRowFields } from './memo-filtered-module-array-row-fields'
+import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
+import { fixture as memoTypeNullishOverElement } from './memo-type-nullish-over-element'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4155,16 +4159,20 @@ export const jsxFixtures: JSXFixture[] = [
   memoTypeConcatLength,
   memoTypeFilterIncludesJoin,
   memoTypeFilterSomeJoin,
-  memoTypeTernaryLength,
+  memoTypeFilterSomeJoinClient,
   memoTypeConcatIncludes,
+  memoTypeObjectLiteralChain,
+  memoTypeTernaryLength,
   memoTypeCallArgument,
   memoTypeComparisonLength,
-  memoTypeObjectLiteralChain,
+  memoTypeFilterRowsInComponents,
   memoTypeNullishLengthFallback,
+  memoTypeMixedChoiceLength,
+  memoTypeNumberOfIncludes,
+  memoTypeBooleanReadsRenderNothing,
   arrayConcatStringArgument,
   memoObjectLiteralLengthMember,
-  signalSeedStringPropNamedSize,
-  memoTypeFilterRowsInComponents,
-  memoTypeFilterSomeJoinClient,
   memoFilteredModuleArrayRowFields,
+  signalSeedStringPropNamedSize,
+  memoTypeNullishOverElement,
 ]
