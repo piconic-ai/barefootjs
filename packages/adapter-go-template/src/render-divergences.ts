@@ -407,6 +407,10 @@ export const renderDivergences: RenderDivergences = {
   'component-const-children-fallback-module-call-server': { limitation: 'children-fallback-module-helper-call' },
   // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
   'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
+  'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
+  'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
+  'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
+  'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

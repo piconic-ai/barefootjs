@@ -646,4 +646,9 @@ export const conformancePins: ConformancePins = {
   'memo-object-literal-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   // #4007: a number format call through a local helper has no constructor lowering.
   'signal-seed-helper-tofixed': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-helper-number-format' }],
+  'child-prop-literal-const-method-call': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
+  'signal-seed-literal-const-prop-label-beside-method': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
+  'memo-array-const-nullish-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-const-reading-prop' }],
+  'literal-const-method-shorthand-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
+  'signal-seed-array-literal-length-arithmetic': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-literal-length-arithmetic' }],
 }

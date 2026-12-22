@@ -321,6 +321,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -375,6 +376,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -430,6 +432,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "caller-rows-computed-key",
+              "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
               "component-const-render-reference",
               "computed-const-loop-source",
@@ -471,6 +474,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -504,6 +508,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -558,6 +563,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -613,6 +619,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -666,6 +673,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -720,6 +728,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -775,6 +784,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -897,6 +907,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -951,6 +962,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1006,6 +1018,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "caller-rows-computed-key",
+              "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
               "component-const-render-reference",
               "computed-const-loop-source",
@@ -1047,6 +1060,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1080,6 +1094,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1134,6 +1149,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1189,6 +1205,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1242,6 +1259,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1296,6 +1314,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1351,6 +1370,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1601,6 +1621,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1655,6 +1676,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1710,6 +1732,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "caller-rows-computed-key",
+              "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
               "component-const-render-reference",
               "computed-const-loop-source",
@@ -1751,6 +1774,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1784,6 +1808,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1838,6 +1863,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1893,6 +1919,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1946,6 +1973,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -2000,6 +2028,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -2055,6 +2084,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3329,6 +3359,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3380,6 +3411,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3432,6 +3464,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "caller-rows-computed-key",
+              "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
               "component-const-render-reference",
               "computed-const-loop-source",
@@ -3473,6 +3506,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -3506,6 +3540,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3557,6 +3592,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3609,6 +3645,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3659,6 +3696,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3710,6 +3748,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3762,6 +3801,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3881,6 +3921,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3935,6 +3976,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3990,6 +4032,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "caller-rows-computed-key",
+              "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
               "component-const-render-reference",
               "computed-const-loop-source",
@@ -4031,6 +4074,7 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
+              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -4064,6 +4108,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4118,6 +4163,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4173,6 +4219,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4226,6 +4273,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4280,6 +4328,7 @@
               "body-statement-write-read-as-declared",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4335,6 +4384,7 @@
               "boolean-in-static-loop-item",
               "callback-index-param",
               "callback-outside-evaluator",
+              "child-prop-literal-const-method-call",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -6172,6 +6222,125 @@
           }
         }
       },
+      "child-prop-literal-const-method-call": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "child-prop-literal-const-method-call-client"
+          }
+        }
+      },
       "child-prop-typeof": {
         "blade": {
           "kind": "refusal",
@@ -6974,6 +7143,62 @@
             "state": "escapable",
             "twin": "component-const-iife-returns-function-client"
           }
+        }
+      },
+      "component-const-mapped-join-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
         }
       },
       "component-const-prop-object-identity": {
@@ -12618,6 +12843,181 @@
           }
         }
       },
+      "literal-const-getter-text": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        }
+      },
+      "literal-const-method-shorthand-child-prop": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "child-prop-literal-const-method-call"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-child-prop-client"
+          }
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        }
+      },
+      "literal-const-method-shorthand-text": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "literal-const-method-shorthand-read"
+          ]
+        }
+      },
       "loop-key-to-string-number-component-row": {
         "go-template": {
           "kind": "refusal",
@@ -13232,6 +13632,133 @@
             "state": "escapable",
             "twin": "markup-uninlinable-local-function-named-like-prop-client"
           }
+        }
+      },
+      "memo-array-const-nullish-mapped-join-length": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-const-reading-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-array-const-nullish-mapped-join-length-client"
+          }
+        }
+      },
+      "memo-array-literal-length-arithmetic": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-array-literal-length-arithmetic"
+          ]
         }
       },
       "memo-block-called-function-reads-typeof-const": {
@@ -29735,6 +30262,21 @@
           }
         }
       },
+      "signal-seed-array-literal-length-arithmetic": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "signal-seed-array-literal-length-arithmetic"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-array-literal-length-arithmetic-client"
+          }
+        }
+      },
       "signal-seed-const-from-uninlinable-local-function": {
         "blade": {
           "kind": "refusal",
@@ -29866,6 +30408,125 @@
           "escape": {
             "state": "escapable",
             "twin": "signal-seed-helper-tofixed-client"
+          }
+        }
+      },
+      "signal-seed-literal-const-prop-label-beside-method": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unsupported-shape"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "signal-seed-literal-const-prop-label-beside-method-client"
           }
         }
       },
@@ -33524,6 +34185,10 @@
         "description": "A `.map()` callback reading its index — JS-runtime faithful, DSL diagnostic",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/callback-index-param.ts"
       },
+      "child-prop-literal-const-method-call": {
+        "description": "A child prop fed by a literal const method call renders the computed value (#3985)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/child-prop-literal-const-method-call.ts"
+      },
       "child-prop-typeof": {
         "description": "A child prop passed typeof of a prop in place renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/child-prop-typeof.ts"
@@ -33595,6 +34260,10 @@
       "component-const-iife-returns-function": {
         "description": "a component const holding the anonymous arrow an immediately invoked arrow returns keeps its empty…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-returns-function.ts"
+      },
+      "component-const-mapped-join-read": {
+        "description": "A component const mapping and joining a defaulted prop renders the joined text (#4016)",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-mapped-join-read.ts"
       },
       "component-const-prop-object-identity": {
         "description": "a component const object built from a prop is the same object at two reads",
@@ -33888,6 +34557,18 @@
         "description": "keyed .map() row: a conditional branch that calls a function is re-rendered when the row is reused",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/keyed-row-branch-call.ts"
       },
+      "literal-const-getter-text": {
+        "description": "A literal const getter renders its result in text",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-getter-text.ts"
+      },
+      "literal-const-method-shorthand-child-prop": {
+        "description": "A child prop fed by a literal const shorthand method renders the computed value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-child-prop.ts"
+      },
+      "literal-const-method-shorthand-text": {
+        "description": "A literal const method written in shorthand renders its result in text",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-text.ts"
+      },
       "loop-key-to-string-number-component-row": {
         "description": "A component loop row over a number array keyed by n.toString() renders data-key",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-key-to-string-number-component-row.ts"
@@ -33943,6 +34624,14 @@
       "markup-uninlinable-local-function-named-like-prop": {
         "description": "Markup calling a local function named like a typed prop that a template cannot inline refuses…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/markup-uninlinable-local-function-named-like-prop.ts"
+      },
+      "memo-array-const-nullish-mapped-join-length": {
+        "description": "A memo reading the length of an array const with a mapped, joined fallback element renders it…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-array-const-nullish-mapped-join-length.ts"
+      },
+      "memo-array-literal-length-arithmetic": {
+        "description": "A memo adding to an array literal length renders the sum",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-array-literal-length-arithmetic.ts"
       },
       "memo-block-called-function-reads-typeof-const": {
         "description": "A block memo calling a function over a typeof const member renders the type name (#3981)",
@@ -34716,6 +35405,10 @@
         "description": "A signal seeded from the length of an array const that reads a prop renders the length (#4016)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-const-over-prop-length.ts"
       },
+      "signal-seed-array-literal-length-arithmetic": {
+        "description": "A signal seeded from arithmetic over an array literal length renders it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-literal-length-arithmetic.ts"
+      },
       "signal-seed-const-from-uninlinable-local-function": {
         "description": "A signal seeded from a const initialized by a local function a template cannot inline refuses",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-const-from-uninlinable-local-function.ts"
@@ -34723,6 +35416,10 @@
       "signal-seed-helper-tofixed": {
         "description": "A signal seeded through a helper returning (1 + 2).toFixed(1) renders the formatted number (#4007)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-helper-tofixed.ts"
+      },
+      "signal-seed-literal-const-prop-label-beside-method": {
+        "description": "A signal seeded from a prop-derived literal const member renders it when the object also holds a…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-literal-const-prop-label-beside-method.ts"
       },
       "signal-seed-module-helper-const-member": {
         "description": "A signal seeded from a const built by a module helper that reads a module const renders the member…",
@@ -34924,6 +35621,10 @@
         "description": "A `.map()` callback reading its index, deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/callback-index-param-client.ts"
       },
+      "child-prop-literal-const-method-call-client": {
+        "description": "The client-directive escape of child prop literal const method call",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/child-prop-literal-const-method-call-client.ts"
+      },
       "child-prop-typeof-client": {
         "description": "Defer the child call in child-prop-typeof to the client",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/child-prop-typeof-client.ts"
@@ -35060,6 +35761,10 @@
         "description": "Off-subset `.flatMap()` projection deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/flatmap-typeof-projection-client.ts"
       },
+      "literal-const-method-shorthand-child-prop-client": {
+        "description": "The client-directive escape of literal const method shorthand child prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-child-prop-client.ts"
+      },
       "loop-key-to-string-number-component-row-client": {
         "description": "A component loop row over a number array keyed by n.toString(), deferred to the client via /*…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-key-to-string-number-component-row-client.ts"
@@ -35095,6 +35800,10 @@
       "markup-uninlinable-local-function-named-like-prop-client": {
         "description": "The /* @client */ escape of a local function call a template cannot inline",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/markup-uninlinable-local-function-named-like-prop-client.ts"
+      },
+      "memo-array-const-nullish-mapped-join-length-client": {
+        "description": "The client-directive escape of memo array const nullish mapped join length",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-array-const-nullish-mapped-join-length-client.ts"
       },
       "memo-block-called-function-reads-typeof-const-client": {
         "description": "The client-directive escape of a block memo calling a function over a typeof const member",
@@ -35436,6 +36145,10 @@
         "description": "The client-directive escape of signal seed array const over prop length",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-const-over-prop-length-client.ts"
       },
+      "signal-seed-array-literal-length-arithmetic-client": {
+        "description": "The client-directive escape of signal seed array literal length arithmetic",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-literal-length-arithmetic-client.ts"
+      },
       "signal-seed-const-from-uninlinable-local-function-client": {
         "description": "The /* @client */ escape of a signal seeded from a const initialized by a local function a template…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-const-from-uninlinable-local-function-client.ts"
@@ -35443,6 +36156,10 @@
       "signal-seed-helper-tofixed-client": {
         "description": "The client-directive escape of signal seed helper tofixed",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-helper-tofixed-client.ts"
+      },
+      "signal-seed-literal-const-prop-label-beside-method-client": {
+        "description": "The client-directive escape of signal seed literal const prop label beside method",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-literal-const-prop-label-beside-method-client.ts"
       },
       "signal-seed-module-helper-const-member-client": {
         "description": "The client-directive escape of signal seed module helper const member",
@@ -35968,6 +36685,31 @@
         "BF101"
       ]
     },
+    "child-prop-literal-const-method-call": {
+      "title": "A child prop fed by a method of a literal const object",
+      "kind": "refusal",
+      "given": "a child component prop calling a method of a component-scope object literal const (`const api = { count: () => b.length }`, `<Kid n={api.count()} />`)",
+      "expected": "the method runs and the child renders its result (`1` for `b` of one element)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "child-prop-literal-const-method-call",
+        "literal-const-method-shorthand-child-prop"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "children-element-read-into-state": {
       "title": "Markup children read into state by the component",
       "kind": "silent",
@@ -36207,6 +36949,27 @@
       "actual": "Renders the key with its camelCase spelling (`strokeWidth=\"2\"`), which an SVG element does not read as `stroke-width`",
       "fixtures": [
         "spread-closed-rest-svg-case-keys"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "component-const-callback-method-read": {
+      "title": "A component const running a callback array method over a prop",
+      "kind": "silent",
+      "given": "a component-body const whose initializer calls a callback array method on a prop (`const joined = b.map(s => s).join('')`), read in markup",
+      "expected": "the const holds the computed value and the read renders it (`y`)",
+      "actual": "renders the read empty with no diagnostic, or fails the server render",
+      "fixtures": [
+        "component-const-mapped-join-read"
       ],
       "adapters": [
         "blade",
@@ -37029,6 +37792,29 @@
       ],
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
     },
+    "literal-const-method-shorthand-read": {
+      "title": "A method shorthand or getter of a literal const object read on the server",
+      "kind": "silent",
+      "given": "markup or a child prop calling a method shorthand, or reading a getter, of a component-scope object literal const (`const api = { count() { return b.length } }`, `{api.count()}`)",
+      "expected": "the member runs and its result renders (`1` for `b` of one element)",
+      "actual": "renders the read empty with no diagnostic, or fails the server render",
+      "fixtures": [
+        "literal-const-getter-text",
+        "literal-const-method-shorthand-child-prop",
+        "literal-const-method-shorthand-text"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "loop-row-array-literal-child-prop": {
       "title": "A loop row passing its child an array-valued prop",
       "kind": "silent",
@@ -37145,6 +37931,19 @@
         "pebble",
         "twig",
         "xslate"
+      ]
+    },
+    "memo-array-literal-length-arithmetic": {
+      "title": "A memo computing with the length of an array literal",
+      "kind": "silent",
+      "given": "a memo adding to the length of an array literal (`createMemo(() => ['y', 'z'].length + 1)`)",
+      "expected": "the sum (`3`)",
+      "actual": "renders the slot empty with no diagnostic",
+      "fixtures": [
+        "memo-array-literal-length-arithmetic"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "memo-literal-const-method-call": {
@@ -38022,12 +38821,13 @@
       ]
     },
     "signal-seed-array-const-reading-prop": {
-      "title": "A signal seeded from an array const whose element reads a prop",
+      "title": "A signal or memo reading the length of an array const whose element reads a prop",
       "kind": "refusal",
-      "given": "a signal seed reading the length of a component-scope array const whose element reads a prop (`const local = [b.length, 'z']`, `createSignal(local.length)`), where `b` is a required prop with no default",
-      "expected": "the seed is the number of elements of the const (`2`)",
+      "given": "a signal seed or memo reading the length of a component-scope array const whose element reads a prop (`const local = [b.length, 'z']` over a required `b`, or `[props.b ?? ['y'].map(s => s).join(''), 'z']`)",
+      "expected": "the read is the number of elements of the const (`2`)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
+        "memo-array-const-nullish-mapped-join-length",
         "signal-seed-array-const-over-prop-length"
       ],
       "adapters": [
@@ -38040,6 +38840,22 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "signal-seed-array-literal-length-arithmetic": {
+      "title": "A signal seeded from arithmetic over the length of an array literal",
+      "kind": "refusal",
+      "given": "a signal seed adding to the length of an array literal (`createSignal(['y', 'z'].length + 1)`) that the server render reads",
+      "expected": "the signal holds the sum (`3`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "signal-seed-array-literal-length-arithmetic"
+      ],
+      "adapters": [
+        "go-template"
       ],
       "diagnostics": [
         "BF101"
@@ -38401,7 +39217,8 @@
       "expected": "the initial value computed by evaluating the expression",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "server-value-component-const-dynamic-date-field"
+        "server-value-component-const-dynamic-date-field",
+        "signal-seed-literal-const-prop-label-beside-method"
       ],
       "adapters": [
         "blade",
