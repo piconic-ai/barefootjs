@@ -16,5 +16,7 @@ export default defineLimitation({
     'server-value-memo-body-module-helper-argument',
     'server-value-signal-seed-imported-helper',
     'server-value-signal-seed-module-helper-argument',
+    'signal-seed-module-helper-const-member',
+    'memo-object-literal-spread-unresolved-call',
   ],
 })

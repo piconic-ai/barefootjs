@@ -388,6 +388,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -505,6 +511,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -800,6 +812,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -917,6 +935,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -1260,6 +1284,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -1389,6 +1419,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -1738,6 +1774,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -1855,6 +1897,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -2186,6 +2234,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -2303,6 +2357,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -2598,6 +2658,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -2715,6 +2781,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -3046,6 +3118,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -3163,6 +3241,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -3488,6 +3572,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -3605,6 +3695,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -3906,6 +4002,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-const-array-spread-unresolved",
               "limitations": [
                 "unbound-name"
@@ -4023,6 +4125,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
               ]
             },
             {
@@ -4489,6 +4597,12 @@
               "fixture": "server-value-memo-body-statement-loop",
               "limitations": [
                 "statement-body"
+              ]
+            },
+            {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
               ]
             },
             {
@@ -5421,6 +5535,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -5662,6 +5782,12 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
               "limitations": [
                 "unbound-name"
               ]
@@ -5845,6 +5971,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -6086,6 +6218,12 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
               "limitations": [
                 "unbound-name"
               ]
@@ -6290,6 +6428,18 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-call",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
               ]
             },
             {
@@ -6539,6 +6689,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -6750,6 +6912,12 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -6994,6 +7162,12 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
               "limitations": [
                 "unbound-name"
               ]
@@ -7213,6 +7387,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -7454,6 +7634,12 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
               "limitations": [
                 "unbound-name"
               ]
@@ -7637,6 +7823,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -7878,6 +8070,12 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
               "limitations": [
                 "unbound-name"
               ]
@@ -8097,6 +8295,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -8338,6 +8542,12 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
               "limitations": [
                 "unbound-name"
               ]
@@ -8557,6 +8767,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -8798,6 +9014,12 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
               "limitations": [
                 "unbound-name"
               ]
@@ -8993,6 +9215,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -9234,6 +9462,12 @@
             },
             {
               "fixture": "server-value-signal-seed-module-helper-argument",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
               "limitations": [
                 "unbound-name"
               ]
@@ -10497,6 +10731,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
               ]
             },
             {
@@ -13013,6 +13253,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -13325,9 +13571,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -13352,6 +13616,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -13901,9 +14172,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -14076,6 +14359,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -14355,9 +14644,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -14382,6 +14689,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -14925,9 +15239,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -15148,6 +15474,12 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -15499,9 +15831,33 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-call",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -15526,6 +15882,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -16207,9 +16570,27 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -16391,6 +16772,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -16703,9 +17090,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -16730,6 +17135,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -17279,9 +17691,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -17457,6 +17881,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -17769,9 +18199,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -17796,6 +18244,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -18345,9 +18800,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -18523,6 +18990,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -18799,9 +19272,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -18826,6 +19317,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -19375,9 +19873,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -19550,6 +20060,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -19859,9 +20375,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -19886,6 +20420,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -20441,9 +20982,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -20598,6 +21151,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -20913,9 +21472,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -20940,6 +21517,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -21489,9 +22073,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -21664,6 +22260,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -21955,9 +22557,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -21982,6 +22602,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -22531,9 +23158,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -24523,6 +25162,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -24913,9 +25558,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -24940,6 +25603,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -25687,9 +26357,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -26051,6 +26733,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -26399,9 +27087,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -26426,6 +27132,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -27149,9 +27862,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -27564,6 +28289,12 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -28113,9 +28844,33 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-call",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -28140,6 +28895,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -29151,9 +29913,27 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -29563,6 +30343,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -29953,9 +30739,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -29980,6 +30784,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -30721,9 +31532,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -31091,6 +31914,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -31481,9 +32310,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -31508,6 +32355,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -32249,9 +33103,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -32625,6 +33491,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -32979,9 +33851,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -33006,6 +33896,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -33747,9 +34644,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -34126,6 +35035,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -34507,9 +35422,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -34534,6 +35467,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -35281,9 +36221,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -35612,6 +36564,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -36005,9 +36963,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -36032,6 +37008,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -36779,9 +37762,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -37149,6 +38144,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -37509,9 +38510,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -37536,6 +38555,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -38277,9 +39303,21 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
               "fixture": "signal-seed-const-from-uninlinable-local-function",
               "limitations": [
                 "uninlinable-local-function-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -39330,6 +40368,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -39642,9 +40686,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -40278,6 +41341,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -40525,6 +41600,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -40810,9 +41891,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -41443,6 +42543,18 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -41747,6 +42859,12 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -42122,9 +43240,34 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-call",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -43010,6 +44153,24 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -43290,6 +44451,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -43602,9 +44769,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -44235,6 +45421,18 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -44494,6 +45692,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -44806,9 +46010,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -45439,6 +46662,18 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -45704,6 +46939,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -45986,9 +47227,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -46628,6 +47888,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -46893,6 +48165,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -47196,9 +48474,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -47838,6 +49135,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -48067,6 +49376,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -48382,9 +49697,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -49018,6 +50352,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -49271,6 +50617,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -49556,9 +50908,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -50198,6 +51569,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -50437,6 +51820,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -50575,6 +51964,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -50666,6 +52061,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -50780,6 +52181,12 @@
               "fixture": "filter-native-nested-index",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -50931,6 +52338,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -51072,6 +52485,12 @@
               "fixture": "jsx-prop-read-by-dependent-default",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -51247,6 +52666,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -51382,6 +52807,12 @@
               "fixture": "filter-native-nested-index",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -51485,6 +52916,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -51623,6 +53060,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -51720,6 +53163,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -51834,6 +53283,12 @@
               "fixture": "filter-native-nested-index",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -51943,6 +53398,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -52075,6 +53536,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -52160,6 +53627,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -52301,6 +53774,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -52398,6 +53877,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -52512,6 +53997,12 @@
               "fixture": "filter-native-nested-index",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -52903,6 +54394,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -53263,9 +54760,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -53278,6 +54793,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -53833,6 +55355,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -54062,6 +55596,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -54383,9 +55923,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -54398,6 +55956,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -54929,6 +56494,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -55206,6 +56783,12 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -55695,9 +57278,33 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-call",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -55710,6 +57317,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -56451,6 +58065,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -56713,6 +58339,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -57073,9 +58705,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -57088,6 +58738,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -57634,6 +59291,18 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -57875,6 +59544,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -58235,9 +59910,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -58250,6 +59943,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -58796,6 +60496,18 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -59043,6 +60755,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -59361,9 +61079,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -59376,6 +61112,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -59925,6 +61668,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -60172,6 +61927,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -60529,9 +62290,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -60544,6 +62323,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -61099,6 +62885,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -61316,6 +63114,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -61679,9 +63483,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -61694,6 +63516,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -62249,6 +64078,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -62484,6 +64325,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -62817,9 +64664,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -62832,6 +64697,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -63381,6 +65253,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -63722,9 +65606,21 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -64163,6 +66059,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -64350,9 +66252,21 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -64791,6 +66705,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -65002,9 +66922,27 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-call",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -65470,6 +67408,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -65684,9 +67628,21 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -66125,6 +68081,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -66330,9 +68292,21 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -66771,6 +68745,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -66958,9 +68938,21 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -67399,6 +69391,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -67616,9 +69614,21 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -68066,6 +70076,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -68250,9 +70266,21 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -68691,6 +70719,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -68878,9 +70912,21 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-unresolved-call",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -69319,6 +71365,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -70626,6 +72678,13 @@
               ]
             },
             {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -70960,6 +73019,13 @@
               ]
             },
             {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -71291,6 +73357,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -71646,6 +73719,13 @@
               ]
             },
             {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -71998,6 +74078,13 @@
               ]
             },
             {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -72335,6 +74422,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -72690,6 +74784,13 @@
               ]
             },
             {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -73042,6 +75143,13 @@
               ]
             },
             {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -73373,6 +75481,13 @@
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -75390,7 +77505,16 @@
           ]
         },
         "erb": {},
-        "go-template": {},
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
+              ]
+            }
+          ]
+        },
         "jinja": {
           "gaps": [
             {
@@ -77012,6 +79136,12 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
               ]
             },
             {
@@ -83626,6 +85756,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-spread-call",
+              "limitations": [
+                "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -83929,6 +86065,12 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
+              ]
+            },
+            {
+              "fixture": "signal-seed-helper-tofixed",
+              "limitations": [
+                "go-constructor-helper-number-format"
               ]
             },
             {
@@ -87093,6 +89235,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -87351,9 +89499,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -87771,6 +89938,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -87976,6 +90155,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -88207,9 +90392,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -88624,6 +90828,18 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -88880,6 +91096,12 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -89189,9 +91411,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -89861,6 +92102,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -90087,6 +92340,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -90345,9 +92604,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -90762,6 +93040,18 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -90973,6 +93263,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -91231,9 +93527,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -91651,6 +93966,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -91856,6 +94183,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -92087,9 +94420,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -92513,6 +94865,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -92730,6 +95094,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -92979,9 +95349,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -93405,6 +95794,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -93592,6 +95993,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -93853,9 +96260,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -94273,6 +96699,18 @@
               ]
             },
             {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -94478,6 +96916,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -94709,9 +97153,28 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-method-call-prop",
+              "limitations": [
+                "unlowered-method-call"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-typeof-method-call-prop",
+              "limitations": [
+                "server-read-unlowered-operator",
+                "unlowered-method-call"
               ]
             },
             {
@@ -95132,6 +97595,18 @@
               "fixture": "server-value-module-const-module-helper",
               "limitations": [
                 "module-scope-helper-call"
+              ]
+            },
+            {
+              "fixture": "signal-seed-array-const-over-prop-length",
+              "limitations": [
+                "signal-seed-array-const-reading-prop"
+              ]
+            },
+            {
+              "fixture": "signal-seed-module-helper-const-member",
+              "limitations": [
+                "unbound-name"
               ]
             },
             {
@@ -95636,6 +98111,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -95762,6 +98243,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -95847,6 +98334,12 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -95949,6 +98442,12 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -96094,6 +98593,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -96223,6 +98728,12 @@
               "fixture": "jsx-prop-read-by-dependent-default",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -96392,6 +98903,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -96515,6 +99032,12 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -96612,6 +99135,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -96735,6 +99264,12 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {
@@ -96832,6 +99367,12 @@
               ]
             },
             {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -96934,6 +99475,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -97025,6 +99572,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -97148,6 +99701,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -97227,6 +99786,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -97356,6 +99921,12 @@
               ]
             },
             {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -97447,6 +100018,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-children-fallback-module-call-server",
+              "limitations": [
+                "children-fallback-module-helper-call"
               ]
             },
             {
@@ -97549,6 +100126,12 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
+              ]
+            },
+            {
+              "fixture": "memo-literal-const-method-length",
+              "limitations": [
+                "memo-literal-const-method-call"
               ]
             },
             {

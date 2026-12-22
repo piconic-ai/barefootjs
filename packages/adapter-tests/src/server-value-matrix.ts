@@ -209,4 +209,7 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   'data-table-filtering-demo',
   'data-table-selection-demo',
   'toggle:outline-lg',
+  // Declared divergences of the old-symptom repros: they run, and fail once the render matches the reference.
+  'component-const-children-fallback-module-call-server',
+  'memo-object-literal-spread-call',
 ])
