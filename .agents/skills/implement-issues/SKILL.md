@@ -72,7 +72,7 @@ Every rule below names the mode it applies to. The differences are all here.
   exist, create it first
   (`gh api repos/{owner}/{repo}/labels -f name=loop -f color=0e8a16 -f description='Enrolled in the unattended issue-to-merge loop'`).
 - Ordinary run: take what the person named and nothing else. A named PR (number or
-  URL) goes straight to step 2; named issues go through steps 2 to 8 (step 2 first,
+  URL) goes straight to step 2; named issues go through steps 2 to 9 (step 2 first,
   so an issue that already has an open PR resumes that PR instead of getting a second).
 
 ### 2. Advance existing PRs first
@@ -289,14 +289,15 @@ Standing authorization from the maintainer, given 2026-12-21 and extended
 2026-12-22: once polish-pr's final gate holds on the current head, a run merges the
 PR itself when the PR is one of these:
 
-- labelled `loop` (a scheduled tick);
-- opened by this run, or by a child this run dispatched (an ordinary run included,
-  although it does not enroll the PR).
+- in a scheduled tick, a PR labelled `loop`;
+- a PR this run opened, or a child this run dispatched opened (an ordinary run
+  included, although it does not enroll the PR).
 
-It does not extend to any other PR, such as a person's own PR or one a person named
-that this run did not open: polish it, and merge it only if that person says so.
-Removing the `loop` label withdraws a PR. Among the PRs above, the maintainer
-still merges these, and the run only polishes them:
+It does not extend to any other PR, such as a person's own PR, or one a person
+named that this run did not open (a `loop` PR named in an ordinary run included):
+polish it, and merge it only if that person says so. A PR whose `loop` label was
+removed is withdrawn: never merge it, even if this run opened it. Among the PRs
+above, the maintainer still merges these, and the run only polishes them:
 
 - an improvement-cycle PR (changes only to skills, prompts, `AGENTS.md` rules or
   loop scripts);
@@ -310,7 +311,8 @@ still merges these, and the run only polishes them:
   fixes are High, and sending all of them to a person would bring the waiting
   back. When unsure, treat it as qualifying and say why in the queue entry.
 
-For each of these, queue a merge approval (see below) and move on. The loop also
+For each of these, a scheduled tick queues a merge approval (see below) and moves
+on; an ordinary run asks the person instead, in the same four parts. The loop also
 does not merge a PR with an unresolved blocking finding or a gate that is not
 established.
 

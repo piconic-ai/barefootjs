@@ -12,8 +12,8 @@ Read root `AGENTS.md` and `.github/pullfrog/review.md` completely before acting.
 Use available GitHub tools or `gh`; no particular harness or model is required.
 A status-only or read-only review request authorizes inspection, not this skill's
 mutations. Finishing does not authorize merging or unrelated fixes. Merging belongs
-to the calling workflow: implement-issues "Merge" authorizes it for loop PRs, and
-this skill never merges on its own.
+to the calling workflow: implement-issues "Merge" says which PRs it authorizes
+(loop PRs and PRs the run opened), and this skill never merges on its own.
 
 ## Host capabilities
 
