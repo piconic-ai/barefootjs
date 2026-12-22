@@ -320,8 +320,8 @@ established.
   auto-merge are off). Merge with
   `gh api -X PUT repos/{owner}/{repo}/pulls/{n}/merge -f merge_method=merge -f sha=<head sha>`;
   the pinned `sha` makes the merge fail if a push landed after the gate. This call
-  has not been exercised in a loop yet: if it is refused, queue the exact message
-  and stop merging.
+  has not been exercised in a loop yet: if it is refused, stop merging and record
+  the exact message (a scheduled tick queues it; an ordinary run tells the person).
 - **Before:** re-fetch the head and confirm, on that SHA: `update-expected-html`
   succeeded by name **when the diff touches that workflow's `paths`** (a
   skills-only or docs-only diff has no such job, and its absence there is not a
@@ -330,7 +330,8 @@ established.
   `mergeable` is `true` and `mergeable_state` is `clean` (`mergeStateStatus` is a
   GraphQL field and REST returns it as null). `mergeable: null` or
   `mergeable_state: unknown` means GitHub is still computing: fetch once more after
-  a short pause, and if it is still unknown, do not merge; the next tick decides.
+  a short pause, and if it is still unknown, do not merge: the next tick decides, or
+  an ordinary run tells the person.
   `unstable` is handled as polish-pr's gate says (inspect every check entry). Also
   confirm the PR description matches the diff.
 - **After:** if a stack, push the next layer so heavy CI runs against `main`. Update
