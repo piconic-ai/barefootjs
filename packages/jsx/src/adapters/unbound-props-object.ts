@@ -6,8 +6,10 @@
  * calls it `derived`.
  *
  * Only that exact value is judged here. A literal that also holds other
- * entries (`{ ...props, n: 1 }`) renders those entries, so refusing it would
- * refuse reads that already match.
+ * entries (`{ ...props, n: 1 }`) is left alone: a read of `n` matches the
+ * reference on Blade, MiniJinja, Pebble and Twig, and refusing it would take
+ * that away. It does not match everywhere (ERB, Jinja and Mojolicious fail at
+ * render time; go-template and Xslate render it empty).
  *
  * The Go adapter does not use this: its constructor builds the props object as
  * a map for the reads it can compute.

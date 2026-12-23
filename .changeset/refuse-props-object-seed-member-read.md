@@ -1,7 +1,9 @@
 ---
-"@barefootjs/jsx": patch
+"@barefootjs/jsx": minor
 ---
 
 Template adapters other than go-template now report BF101 when the server render reads a member of a signal or memo that holds the whole props object, such as `createMemo(() => ({ ...props }))` read as `m().title`.
 
-Their templates have no variable for `props` itself, so the read rendered empty or failed at render time, and matched only when the prop was not passed. Read the prop from `props` where it is used, or defer the read with `/* @client */`.
+Their templates have no variable for `props` itself, so such a read rendered empty or failed at render time. A signal or memo derived from the props object that the server never reads is also no longer written into these templates, which fixes a render failure on ERB and Mojolicious.
+
+**Breaking.** A component that built and rendered correctly can be refused now, where the read did not show in the server output: the prop was not passed, or the read sat in a condition that was false on the server or in a `.map` over an empty list. Read the prop from `props` where it is used, or defer the read with `/* @client */`. For a read in a `.map` preamble local, put the marker on the whole `.map`.
