@@ -190,6 +190,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -414,7 +438,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -740,6 +764,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -928,7 +976,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -1239,6 +1287,30 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -1900,6 +1972,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -2124,7 +2220,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -2450,6 +2546,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -2674,7 +2794,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -3000,6 +3120,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -3188,7 +3332,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -3520,6 +3664,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -3732,7 +3900,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -4052,6 +4220,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -4276,7 +4468,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -4602,6 +4794,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -4796,7 +5012,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -5078,6 +5294,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -5256,6 +5490,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -5401,6 +5653,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -5702,6 +5972,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -5877,6 +6165,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -6058,6 +6364,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -6203,6 +6527,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -6375,6 +6717,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -6553,6 +6913,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -6780,6 +7158,30 @@
               "fixture": "child-prop-literal-const-method-call",
               "limitations": [
                 "child-prop-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -7303,6 +7705,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -7778,6 +8204,30 @@
               "fixture": "child-prop-literal-const-method-call",
               "limitations": [
                 "child-prop-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -8313,6 +8763,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -8830,6 +9304,30 @@
               "fixture": "child-prop-literal-const-method-call",
               "limitations": [
                 "child-prop-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -9353,6 +9851,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -9834,6 +10356,30 @@
               "fixture": "child-prop-literal-const-method-call",
               "limitations": [
                 "child-prop-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -10357,6 +10903,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -10874,6 +11444,30 @@
               "fixture": "child-prop-literal-const-method-call",
               "limitations": [
                 "child-prop-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -11416,6 +12010,18 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -11828,6 +12434,18 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -12225,6 +12843,18 @@
               "fixture": "children-read-into-state-shadow-transform",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -12736,6 +13366,18 @@
               ]
             },
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -13141,6 +13783,18 @@
         },
         "minijinja": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
@@ -13548,6 +14202,18 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -13917,6 +14583,18 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
@@ -14311,6 +14989,18 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
@@ -14723,6 +15413,18 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
@@ -15287,6 +15989,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -15571,7 +16297,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -16498,6 +17224,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -16746,7 +17496,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -17706,6 +18456,30 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -19178,6 +19952,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -19462,7 +20260,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -20389,6 +21187,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -20673,7 +21495,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -21600,6 +22422,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -21848,7 +22694,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -22769,6 +23615,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -23047,7 +23917,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -23962,6 +24832,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -24246,7 +25140,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -25173,6 +26067,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -25433,7 +26351,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -28246,6 +29164,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -28602,7 +29544,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -29925,6 +30867,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -30239,7 +31205,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -31583,6 +32549,30 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -33817,6 +34807,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -34173,7 +35187,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -35496,6 +36510,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -35852,7 +36890,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -37181,6 +38219,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -37501,7 +38563,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -38830,6 +39892,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -39174,7 +40260,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -40467,6 +41553,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -40823,7 +41933,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -42152,6 +43262,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -42478,7 +43612,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -44490,6 +45624,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -44786,7 +45944,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -45821,6 +46979,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -46087,7 +47269,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -47167,6 +48349,30 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -48927,6 +50133,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -49223,7 +50453,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -50264,6 +51494,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -50560,7 +51814,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -51607,6 +52861,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -51873,7 +53151,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -52926,6 +54204,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -53210,7 +54512,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -54233,6 +55535,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -54529,7 +55855,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -55570,6 +56896,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -55836,7 +57186,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -56866,6 +58216,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -57018,7 +58392,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -57152,6 +58526,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -57280,7 +58678,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -57465,6 +58863,30 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -57868,6 +59290,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -58020,7 +59466,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -58160,6 +59606,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -58312,7 +59782,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -58452,6 +59922,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -58580,7 +60074,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -58726,6 +60220,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -58872,7 +60390,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -58997,6 +60515,30 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -59152,7 +60694,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -59292,6 +60834,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -59420,7 +60986,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -59848,6 +61414,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -60180,7 +61770,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -61137,6 +62727,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -61427,7 +63041,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -62399,6 +64013,30 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -64111,6 +65749,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -64443,7 +66105,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -65400,6 +67062,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -65732,7 +67418,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -66695,6 +68381,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -66985,7 +68695,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -67954,6 +69664,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -68280,7 +70014,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -69225,6 +70959,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -69557,7 +71315,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -70520,6 +72278,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -70822,7 +72604,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -79214,7 +80996,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -79585,7 +81367,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -80345,7 +82127,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -80734,7 +82516,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -81111,7 +82893,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -81500,7 +83282,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -81889,7 +83671,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -82260,7 +84042,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -83348,6 +85130,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -83484,6 +85284,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -83587,6 +85405,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -83705,6 +85541,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -83844,6 +85698,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -83980,6 +85852,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -84083,6 +85973,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -84222,6 +86130,24 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -84355,6 +86281,24 @@
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -84655,6 +86599,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -84683,6 +86633,12 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -84693,6 +86649,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -84702,6 +86664,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "data-table",
               "limitations": [
@@ -84731,6 +86699,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -84759,6 +86733,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -84768,6 +86748,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "data-table",
               "limitations": [
@@ -84797,6 +86783,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -84824,6 +86816,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "tag-cloud",
               "limitations": [
@@ -85703,6 +87701,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -85749,6 +87753,12 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -85777,6 +87787,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -85804,6 +87820,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
             {
               "fixture": "data-table",
               "limitations": [
@@ -85851,6 +87873,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -85897,6 +87925,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -85924,6 +87958,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
             {
               "fixture": "data-table",
               "limitations": [
@@ -85971,6 +88011,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -86016,6 +88062,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
             {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
@@ -90506,6 +92558,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -90582,6 +92640,12 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "filter-index-param-loop",
               "limitations": [
                 "callback-index-param"
@@ -90639,6 +92703,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "filter-index-param-loop",
               "limitations": [
@@ -90703,6 +92773,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "data-table",
               "limitations": [
@@ -90780,6 +92856,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -90856,6 +92938,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "filter-index-param-loop",
               "limitations": [
                 "callback-index-param"
@@ -90913,6 +93001,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "data-table",
               "limitations": [
@@ -90990,6 +93084,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -91065,6 +93165,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "filter-index-param-loop",
               "limitations": [
@@ -91922,6 +94028,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -91986,6 +94098,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
@@ -92025,6 +94143,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "keyed-row-branch-call",
               "limitations": [
@@ -92102,6 +94226,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -92163,6 +94293,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -92230,6 +94366,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
@@ -92279,6 +94421,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -92337,6 +94485,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -92401,6 +94555,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -92522,6 +94682,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -93012,6 +95178,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -93487,6 +95659,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -94064,6 +96242,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -94557,6 +96741,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -95062,6 +97252,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -95552,6 +97748,12 @@
               ]
             },
             {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
@@ -96039,6 +98241,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -96535,6 +98743,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -97257,6 +99471,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -97517,7 +99755,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -98270,6 +100508,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -98500,7 +100762,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -99292,6 +101554,30 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -100698,6 +102984,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -100958,7 +103268,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -101711,6 +104021,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -101971,7 +104305,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -102724,6 +105058,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -102954,7 +105312,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -103719,6 +106077,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -103967,7 +106349,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -104708,6 +107090,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -104968,7 +107374,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -105721,6 +108127,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -105951,7 +108381,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -107003,6 +109433,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -107143,7 +109597,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -107265,6 +109719,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -107381,7 +109859,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -107554,6 +110032,30 @@
               "fixture": "children-text-read-into-state",
               "limitations": [
                 "template-time-children-read-into-state"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "go-constructor-child-prop"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -107933,6 +110435,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -108073,7 +110599,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -108201,6 +110727,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -108341,7 +110891,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -108469,6 +111019,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -108585,7 +111159,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -108710,6 +111284,30 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -108847,7 +111445,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -108960,6 +111558,30 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -109103,7 +111725,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {
@@ -109231,6 +111853,30 @@
               ]
             },
             {
+              "fixture": "component-const-callback-child-prop",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-callback-provider-value",
+              "limitations": [
+                "unbound-const-read-handed-on"
+              ]
+            },
+            {
               "fixture": "component-const-mapped-join-read",
               "limitations": [
                 "component-const-callback-method-read"
@@ -109347,7 +111993,7 @@
             {
               "fixture": "literal-const-method-shorthand-child-prop",
               "limitations": [
-                "literal-const-method-shorthand-read"
+                "unbound-const-read-handed-on"
               ]
             },
             {

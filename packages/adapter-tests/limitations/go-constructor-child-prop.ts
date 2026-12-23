@@ -8,6 +8,7 @@ export default defineLimitation({
   diagnostic: 'BF101',
   fixtures: [
     'child-prop-typeof',
+    'component-const-callback-child-prop',
     'destructure-default-spread-const-child-prop',
     'destructure-default-spread-inline-child-prop',
     'module-const-inherited-key-child-prop',

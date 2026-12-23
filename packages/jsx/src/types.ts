@@ -2771,6 +2771,14 @@ export interface FunctionInfo {
   loc: SourceLocation
 }
 
+/** A method shorthand or getter of an object literal ({@link ConstantInfo.objectAccessors}). */
+export interface ObjectAccessor {
+  name: string
+  kind: 'method' | 'getter'
+  /** The returned expression, when the body is a single `return <expr>`. */
+  returns?: ParsedExpr
+}
+
 export interface ConstantInfo {
   name: string
   value?: JsSourceText
@@ -2799,6 +2807,13 @@ export interface ConstantInfo {
   typeAnnotation?: string
   valueBranches?: string[]
   declarationKind: 'const' | 'let' | 'using' | 'await using'
+  /**
+   * The method shorthands and getters of a component-scope const whose
+   * initializer is an object literal, which {@link ConstantInfo.parsed} does
+   * not carry. A read of one runs a body no template has. Computed from the
+   * AST (`objectAccessors`, `analyzer.ts`); unset when there are none.
+   */
+  objectAccessors?: ObjectAccessor[]
   isExported?: boolean
   /** When true, declared at module level (outside the component function). */
   isModule?: boolean

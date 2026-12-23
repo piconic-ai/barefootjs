@@ -16,6 +16,7 @@ export function LiteralConstMethodShorthandText(props: { b?: string[] }) {
 }
 `,
   props: {},
+  escapes: [{ kind: 'client-directive', fixture: 'literal-const-method-shorthand-text-client' }],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->1<!--/--></p>
   `,

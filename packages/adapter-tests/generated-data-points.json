@@ -2797,6 +2797,38 @@
       }
     }
   ],
+  "component-const-callback-find-read": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-callback-find-read-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-callback-position-reads": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-callback-position-reads-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "component-const-iife": [
     {
       "name": "gen:label:empty",
@@ -3026,6 +3058,14 @@
     }
   ],
   "component-const-mapped-join-read": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-mapped-join-read-client": [
     {
       "name": "gen:b:empty",
       "props": {
@@ -10582,7 +10622,23 @@
       }
     }
   ],
+  "literal-const-getter-text-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "literal-const-method-shorthand-text": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "literal-const-method-shorthand-text-client": [
     {
       "name": "gen:b:empty",
       "props": {

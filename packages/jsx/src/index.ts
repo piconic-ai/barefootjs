@@ -150,6 +150,7 @@ export { operandFacts, planPrimitive, planTest, spellTest, primitivesAt, isNativ
 export { refuseNonPrimitiveStrictEquality, type NonPrimitiveEqualitySink } from './adapters/non-primitive-equality.ts'
 export { refuseUnboundModuleReads } from './adapters/unbound-module-read.ts'
 export { refuseSettledSeeds } from './adapters/refuse-settled-seeds.ts'
+export { refuseUnreadableConstReads } from './adapters/unreadable-const-read.ts'
 export { rewriteNilReadings, rewriteNilReadingsDeep, isNilReadingFallback, NAN_LITERAL } from './adapters/nil-reading.ts'
 export type { PrimitiveOp, Proof, NativeSafeClaims, NativeSafeTable, PrimitiveHelper, NilTestHelper, PrimitivePlan, PrimitiveInputs, TextDisplay, NumberLiteralSpelling, PlusSpelling, StrictEqSpelling } from './adapters/primitive-plan.ts'
 export {

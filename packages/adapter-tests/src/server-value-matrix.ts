@@ -211,10 +211,10 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   'toggle:outline-lg',
   // Declared divergences of the old-symptom repros: they run, and fail once the render matches the reference.
   'memo-object-literal-spread-call',
-  'literal-const-method-shorthand-text',
   'literal-const-method-shorthand-child-prop',
-  'literal-const-getter-text',
-  'component-const-mapped-join-read',
+  'component-const-callback-child-prop',
+  'component-const-callback-provider-value',
+  'component-const-callback-find-read',
   'memo-array-literal-length-arithmetic',
   'memo-object-literal-member-read-of-seed',
   'memo-props-object-member-read',

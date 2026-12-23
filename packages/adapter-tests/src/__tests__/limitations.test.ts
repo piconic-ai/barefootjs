@@ -78,8 +78,10 @@ describe('limitation registry', () => {
   // can coexist with a more specific refusal or render divergence elsewhere.
   // One fixture holding two refused reads (a `typeof` memo and a method-call memo)
   // is refused for both reasons, and cites each entry.
-  // A child prop fed by a shorthand method is refused on Go's constructor and
-  // renders empty on the other template adapters.
+  // A const handed to a child (a shorthand method call, a callback-computed
+  // value) is refused on Go's constructor and renders empty elsewhere.
+  // A found element read as text is refused where the render would fail
+  // (go-template, mojolicious) and renders empty elsewhere.
   // A member read of a seed holding the props object is refused on the stash
   // adapters and renders empty on Go.
   // The compat suite checks that an adapter never declares both outcomes.
@@ -95,7 +97,8 @@ describe('limitation registry', () => {
     expect(shared).toEqual([
       ['destructure-default-spread-inline-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
       ['destructure-default-spread-const-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
-      ['literal-const-method-shorthand-child-prop', ['child-prop-literal-const-method-call', 'literal-const-method-shorthand-read']],
+      ['literal-const-method-shorthand-child-prop', ['child-prop-literal-const-method-call', 'unbound-const-read-handed-on']],
+      ['component-const-callback-find-read', ['component-const-callback-element-read', 'component-const-callback-method-read']],
       ['module-const-inherited-key-child-prop', ['const-literal-inherited-key', 'go-constructor-child-prop']],
       ['module-let-pushed-array-loop', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-array-loop', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
@@ -118,6 +121,7 @@ describe('limitation registry', () => {
       ['module-let-reassigned-const-read-exported-class', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-const-read-map-key', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['child-prop-typeof', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
+      ['component-const-callback-child-prop', ['go-constructor-child-prop', 'unbound-const-read-handed-on']],
       ['server-value-child-prop-typeof-out-of-vocabulary', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-extra-static-object-spread-style', ['pebble-spread-object-style', 'settled-intrinsic-spread']],
       ['memo-props-object-member-read', ['props-object-seed-member-read', 'unbound-name']],

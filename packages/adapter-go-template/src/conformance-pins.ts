@@ -646,6 +646,14 @@ export const conformancePins: ConformancePins = {
   'memo-object-literal-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   // #4007: a number format call through a local helper has no constructor lowering.
   'signal-seed-helper-tofixed': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-helper-number-format' }],
+  // A server read of a const no template binds.
+  'component-const-mapped-join-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'const-type-filter-join-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'component-const-callback-position-reads': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'literal-const-method-shorthand-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
+  'literal-const-getter-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
+  'component-const-callback-find-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'component-const-callback-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
   'child-prop-literal-const-method-call': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
   'signal-seed-literal-const-prop-label-beside-method': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'memo-array-const-nullish-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],

@@ -61,6 +61,7 @@ import {
   refuseNonPrimitiveStrictEquality,
   refuseSettledSeeds,
   refuseUnboundModuleReads,
+  refuseUnreadableConstReads,
   appliedPropDefaults,
   type ArithmeticCoercion,
   collectNullishAttrContext,
@@ -1152,6 +1153,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.derivedConstReadsByComponent.set(this.state.componentName, this.state.referencedDerivedConsts)
     const types = this.generateTypes(ir, true)
     this.serverValueSettlements.recordUnreadRefinements(authoredIr.metadata.componentName, originalSeedPlan, authoredIr.metadata.ssrSeedPlan)
+    // After the template, so it sees what the lowering already refused. A read of
+    // a field the props struct does not declare fails the render.
+    refuseUnreadableConstReads(authoredIr, this.state.errors, {
+      omitsText: (expr, scope) => planTextDisplay(expr, this.state.operandTyping.at(scope)) === 'empty',
+    })
 
     if (this.state.errors.length > 0) {
       ir.errors.push(...this.state.errors)

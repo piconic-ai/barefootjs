@@ -323,6 +323,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -334,6 +335,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -379,6 +381,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -389,6 +392,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -437,6 +441,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -453,6 +458,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -513,6 +519,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -524,6 +531,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -569,6 +577,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -580,6 +589,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -626,6 +636,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -636,6 +647,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -681,6 +693,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -692,6 +705,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -737,6 +751,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -748,6 +763,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -794,6 +810,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -804,6 +821,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -918,6 +936,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -929,6 +948,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -974,6 +994,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -984,6 +1005,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1032,6 +1054,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -1048,6 +1071,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -1108,6 +1132,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1119,6 +1144,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1164,6 +1190,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1175,6 +1202,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1221,6 +1249,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1231,6 +1260,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1276,6 +1306,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1287,6 +1318,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1332,6 +1364,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1343,6 +1376,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1389,6 +1423,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1399,6 +1434,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1641,6 +1677,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1652,6 +1689,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1697,6 +1735,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1707,6 +1746,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1755,6 +1795,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -1771,6 +1812,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -1831,6 +1873,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1842,6 +1885,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1887,6 +1931,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1898,6 +1943,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1944,6 +1990,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -1954,6 +2001,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1999,6 +2047,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -2010,6 +2059,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2055,6 +2105,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -2066,6 +2117,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2112,6 +2164,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -2122,6 +2175,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3388,6 +3442,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3399,6 +3454,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3441,6 +3497,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3451,6 +3508,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3496,6 +3554,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -3512,6 +3571,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -3572,6 +3632,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3583,6 +3644,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3625,6 +3687,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3636,6 +3699,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3679,6 +3743,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3689,6 +3754,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3731,6 +3797,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3742,6 +3809,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3784,6 +3852,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3795,6 +3864,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3838,6 +3908,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3848,6 +3919,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3959,6 +4031,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -3970,6 +4043,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4015,6 +4089,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4025,6 +4100,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4073,6 +4149,7 @@
               "caller-rows-computed-key",
               "child-prop-literal-const-method-call",
               "client-only-loop-in-static-loop",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "computed-const-loop-source",
               "const-iife-unlowered",
@@ -4089,6 +4166,7 @@
               "go-struct-field-name-collision",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -4149,6 +4227,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4160,6 +4239,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4205,6 +4285,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4216,6 +4297,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4262,6 +4344,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4272,6 +4355,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4317,6 +4401,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4328,6 +4413,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4373,6 +4459,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4384,6 +4471,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4430,6 +4518,7 @@
               "callback-index-param",
               "callback-outside-evaluator",
               "child-prop-literal-const-method-call",
+              "component-const-callback-method-read",
               "component-const-render-reference",
               "component-scope-helper-call",
               "computed-const-loop-source",
@@ -4440,6 +4529,7 @@
               "destructure-default-reads-component-state",
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
+              "literal-const-method-shorthand-read",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -6827,6 +6917,314 @@
           }
         }
       },
+      "component-const-callback-child-prop": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "go-constructor-child-prop"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-child-prop-client"
+          }
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        }
+      },
+      "component-const-callback-find-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        }
+      },
+      "component-const-callback-position-reads": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-position-reads-client"
+          }
+        }
+      },
+      "component-const-callback-provider-value": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "unbound-const-read-handed-on"
+          ]
+        }
+      },
       "component-const-iife-block-body": {
         "blade": {
           "kind": "refusal",
@@ -7186,58 +7584,121 @@
       },
       "component-const-mapped-join-read": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-mapped-join-read-client"
+          }
         }
       },
       "component-const-prop-object-identity": {
@@ -8177,58 +8638,121 @@
       },
       "const-type-filter-join-read": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "component-const-callback-method-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "const-type-filter-join-read-client"
+          }
         }
       },
       "const-typeof-prop": {
@@ -12940,71 +13464,134 @@
       },
       "literal-const-getter-text": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-getter-text-client"
+          }
         }
       },
       "literal-const-method-shorthand-child-prop": {
         "blade": {
           "kind": "render",
           "limitations": [
-            "literal-const-method-shorthand-read"
+            "unbound-const-read-handed-on"
           ]
         },
         "erb": {
           "kind": "render",
           "limitations": [
-            "literal-const-method-shorthand-read"
+            "unbound-const-read-handed-on"
           ]
         },
         "go-template": {
@@ -13023,94 +13610,157 @@
         "jinja": {
           "kind": "render",
           "limitations": [
-            "literal-const-method-shorthand-read"
+            "unbound-const-read-handed-on"
           ]
         },
         "minijinja": {
           "kind": "render",
           "limitations": [
-            "literal-const-method-shorthand-read"
+            "unbound-const-read-handed-on"
           ]
         },
         "mojolicious": {
           "kind": "render",
           "limitations": [
-            "literal-const-method-shorthand-read"
+            "unbound-const-read-handed-on"
           ]
         },
         "pebble": {
           "kind": "render",
           "limitations": [
-            "literal-const-method-shorthand-read"
+            "unbound-const-read-handed-on"
           ]
         },
         "twig": {
           "kind": "render",
           "limitations": [
-            "literal-const-method-shorthand-read"
+            "unbound-const-read-handed-on"
           ]
         },
         "xslate": {
           "kind": "render",
           "limitations": [
-            "literal-const-method-shorthand-read"
+            "unbound-const-read-handed-on"
           ]
         }
       },
       "literal-const-method-shorthand-text": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "go-template": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "mojolicious": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
             "literal-const-method-shorthand-read"
-          ]
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "literal-const-method-shorthand-text-client"
+          }
         }
       },
       "loop-key-to-string-number-component-row": {
@@ -35163,6 +35813,22 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
+      "component-const-callback-child-prop": {
+        "description": "A callback-computed component const handed to a child renders there",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-child-prop.ts"
+      },
+      "component-const-callback-find-read": {
+        "description": "A component const holding a found element renders it as text",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-find-read.ts"
+      },
+      "component-const-callback-position-reads": {
+        "description": "A callback-computed const read by an attribute, a condition and a loop source renders in all three",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-position-reads.ts"
+      },
+      "component-const-callback-provider-value": {
+        "description": "A callback-computed component const handed to a context provider renders in a consumer",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-provider-value.ts"
+      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -36635,6 +37301,18 @@
         "description": "Defer the child call in child-prop-typeof to the client",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/child-prop-typeof-client.ts"
       },
+      "component-const-callback-child-prop-client": {
+        "description": "The client-directive escape of a callback-computed const handed to a child",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-child-prop-client.ts"
+      },
+      "component-const-callback-find-read-client": {
+        "description": "The client-directive escape of a found element read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-find-read-client.ts"
+      },
+      "component-const-callback-position-reads-client": {
+        "description": "The client-directive escape of callback-computed const reads in an attribute, a condition and a…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-position-reads-client.ts"
+      },
       "component-const-iife-block-body-client": {
         "description": "The client-directive escape of component-const-iife-block-body",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body-client.ts"
@@ -36647,6 +37325,10 @@
         "description": "The client-directive escape of component-const-iife-returns-function",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-returns-function-client.ts"
       },
+      "component-const-mapped-join-read-client": {
+        "description": "The client-directive escape of a callback-computed component const read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-mapped-join-read-client.ts"
+      },
       "strict-equality-reference-rewrite": {
         "description": "=== / !== over a primitive field of two objects or arrays instead of the objects themselves",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/strict-equality-reference-rewrite.ts"
@@ -36658,6 +37340,10 @@
       "computed-const-read-unlowerable-precomputed": {
         "description": "prop-precompute twin of computed-const-read-unlowerable — the keys arrive as a prop (#3494)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/computed-const-read-unlowerable-precomputed.ts"
+      },
+      "const-type-filter-join-read-client": {
+        "description": "The client-directive escape of a filtered and joined component const read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-type-filter-join-read-client.ts"
       },
       "const-typeof-prop-client": {
         "description": "The client-directive escape of a const initialized from typeof of a prop",
@@ -36767,9 +37453,17 @@
         "description": "Off-subset `.flatMap()` projection deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/flatmap-typeof-projection-client.ts"
       },
+      "literal-const-getter-text-client": {
+        "description": "The client-directive escape of a literal const getter read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-getter-text-client.ts"
+      },
       "literal-const-method-shorthand-child-prop-client": {
         "description": "The client-directive escape of literal const method shorthand child prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-child-prop-client.ts"
+      },
+      "literal-const-method-shorthand-text-client": {
+        "description": "The client-directive escape of a literal const shorthand method read",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-text-client.ts"
       },
       "loop-key-to-string-number-component-row-client": {
         "description": "A component loop row over a number array keyed by n.toString(), deferred to the client via /*…",
@@ -38022,13 +38716,34 @@
         "xslate"
       ]
     },
-    "component-const-callback-method-read": {
-      "title": "A component const running a callback array method over a prop or signal",
+    "component-const-callback-element-read": {
+      "title": "A component const holding a found element, read as text",
       "kind": "silent",
-      "given": "a component-body const whose initializer runs a callback array method on a prop or signal (`map`, `some`, `every`, `find`, `findIndex`, `findLast`, `reduce`, `flatMap`, `toSorted`, or a `filter` whose result is kept or joined rather than counted with `.length`), read in markup (`const joined = b.map(s => s).join('')`)",
-      "expected": "the const holds the computed value and the read renders it (`y`)",
-      "actual": "renders the read empty with no diagnostic, or fails the server render",
+      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`), read as text",
+      "expected": "the found value renders (`y`)",
+      "actual": "renders the read empty with no diagnostic",
       "fixtures": [
+        "component-const-callback-find-read"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "jinja",
+        "minijinja",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "component-const-callback-method-read": {
+      "title": "A component const running a callback array method, read by the component",
+      "kind": "refusal",
+      "given": "a component-body const computed by an array method with a callback (`const joined = b.map(s => s).join('')`), read by the component's own markup as text that shows a string or number, an attribute, a condition or a loop source",
+      "expected": "the const holds the computed value and the read renders it (`y`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "component-const-callback-find-read",
+        "component-const-callback-position-reads",
         "component-const-mapped-join-read",
         "const-type-filter-join-read"
       ],
@@ -38042,6 +38757,9 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "component-const-render-reference": {
@@ -38595,6 +39313,7 @@
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "child-prop-typeof",
+        "component-const-callback-child-prop",
         "destructure-default-spread-const-child-prop",
         "destructure-default-spread-inline-child-prop",
         "module-const-inherited-key-child-prop",
@@ -38867,14 +39586,13 @@
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
     },
     "literal-const-method-shorthand-read": {
-      "title": "A method shorthand or getter of a literal const object read on the server",
-      "kind": "silent",
-      "given": "markup or a child prop calling a method shorthand, or reading a getter, of a component-scope object literal const (`const api = { count() { return b.length } }`, `{api.count()}`)",
+      "title": "A method shorthand or getter of a literal const object read by the component",
+      "kind": "refusal",
+      "given": "markup calling a method shorthand, or reading a getter, of a component-scope object literal const (`const api = { count() { return b.length } }`, `{api.count()}`)",
       "expected": "the member runs and its result renders (`1` for `b` of one element)",
-      "actual": "renders the read empty with no diagnostic, or fails the server render",
+      "actual": "the compiler refuses with BF101",
       "fixtures": [
         "literal-const-getter-text",
-        "literal-const-method-shorthand-child-prop",
         "literal-const-method-shorthand-text"
       ],
       "adapters": [
@@ -38887,6 +39605,9 @@
         "pebble",
         "twig",
         "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "loop-row-array-literal-child-prop": {
@@ -40247,6 +40968,29 @@
         "memo-type-mixed-choice-length",
         "memo-type-number-of-includes",
         "memo-type-string-of-filter-join"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "unbound-const-read-handed-on": {
+      "title": "A const no template binds, handed to a child or a context provider",
+      "kind": "silent",
+      "given": "a component-scope const computed by a callback array method, or a method shorthand of a literal const object, passed as a child prop or a context provider value",
+      "expected": "the value is computed and renders where the child or the consumer reads it",
+      "actual": "renders the read empty with no diagnostic, or fails the server render",
+      "fixtures": [
+        "component-const-callback-child-prop",
+        "component-const-callback-provider-value",
+        "literal-const-method-shorthand-child-prop"
       ],
       "adapters": [
         "blade",
