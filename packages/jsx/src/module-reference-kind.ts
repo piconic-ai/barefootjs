@@ -137,15 +137,15 @@ interface AliasMap {
   cache: WeakMap<ts.Expression, References>
   stores: Map<Storage, Map<string | null, Reference[]>>
   sourceFile: ts.SourceFile
-  collections?: CollectionFacts
+  ownMethods?: OwnMethodFacts
 }
 
-/** What the collection proof reads about the file, whichever subtree the reference pass walks. */
-interface CollectionFacts {
-  initializers: Map<Binding, ts.Expression[]>
-  reassigned: Set<Binding>
-  /** Constructions whose instance had a method replaced, or may have. */
-  patched: Set<ts.Node>
+/** What the whole file shows about values, whichever subtree the reference pass walks. */
+interface OwnMethodFacts {
+  /** Initializers, assigned values and class declarations of each binding. */
+  values: Map<Binding, ts.Node[]>
+  /** The collection methods visibly replaced on a value. */
+  replaced: Map<ts.Node, Set<string>>
 }
 
 function isScalar(value: ParsedExpr | undefined): boolean {
@@ -447,109 +447,43 @@ function handlesArgumentInPlace(callee: MemberAccess, arg: ts.Expression, call: 
   const method = memberKey(callee) ?? ''
   const receiver = classifyReference(callee.expression, map)
   if (COLLECTION_SAFE_ARGUMENTS.has(method) && receiver.some(collectionKind) &&
-    isBuiltinCollection(callee.expression, map)) return true
+    !mayRunOwnMethod(callee.expression, method, map)) return true
   if (!isStoreArgument(callee, arg, call)) return false
   // A method on an unproven receiver may invoke code with the argument.
   return receiver.some(ref => ref.literal?.kind === 'array-literal' && !ref.layers.length)
 }
 
 /**
- * A reference's collection kind says one value the receiver MAY take is a
- * collection. Skipping an argument needs more: every value it can take is
- * built by a global collection constructor, and no method was replaced on it.
+ * A reference's collection kind says one value the receiver may take is a
+ * collection. Withdraw the skip when another is visibly able to run its own
+ * `method`: an object literal or class declaring it, or a replaced method.
+ * Every other value, an unknown source included, keeps the skip.
  */
-function isBuiltinCollection(receiver: ts.Expression, map: AliasMap): boolean {
-  const built = new Set<ts.Node>()
-  if (!collectConstructions(receiver, map, built)) return false
-  const { patched } = collectionFacts(map)
-  return ![...built].some(node => patched.has(node))
+function mayRunOwnMethod(receiver: ts.Expression, method: string, map: AliasMap): boolean {
+  const { replaced } = ownMethodFacts(map)
+  return possibleValues(receiver, map).some(value =>
+    replaced.get(value)?.has(method) || declaresMethod(value, method, map))
 }
 
-/**
- * Gathered once per pass, from the whole file: a component-body pass still has
- * to see a module-level declaration, reassignment or method replacement.
- */
-function collectionFacts(map: AliasMap): CollectionFacts {
-  if (map.collections) return map.collections
-  const facts: CollectionFacts = { initializers: new Map(), reassigned: new Set(), patched: new Set() }
-  map.collections = facts
-  const targets: ts.Expression[] = []
-  const visit = (node: ts.Node): void => {
-    recordDeclaration(node, facts, map)
-    const target = patchTarget(node, map)
-    if (target) targets.push(target)
-    ts.forEachChild(node, visit)
-  }
-  visit(map.sourceFile)
-  // Every declaration is recorded by now, so each target resolves in full.
-  for (const target of targets) collectConstructions(target, map, facts.patched)
-  return facts
-}
-
-function recordDeclaration(node: ts.Node, facts: CollectionFacts, map: AliasMap): void {
-  if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
-    const binding = map.binding(node.name)
-    if (!binding) return
-    const initializers = facts.initializers.get(binding)
-    if (initializers) initializers.push(node.initializer)
-    else facts.initializers.set(binding, [node.initializer])
-  } else if (ts.isIdentifier(node) && !isNonReferenceIdentifierPosition(node) && isAssignmentTarget(node)) {
-    const binding = map.binding(node)
-    if (binding) facts.reassigned.add(binding)
-  }
-}
-
-/** The object a write or call replaces a method on; a dynamic key may name one. */
-function patchTarget(node: ts.Node, map: AliasMap): ts.Expression | undefined {
-  if (memberAccess(node) && writesMember(node)) {
-    const key = memberKey(node)
-    return key === null || COLLECTION_SAFE_ARGUMENTS.has(key) ? node.expression : undefined
-  }
-  if (ts.isCallExpression(node) && MUTATING_CALLS.has(globalCalleeName(node, map.scope) ?? '')) {
-    return node.arguments[0]
-  }
-}
-
-/**
- * Adds to `built` the collection constructions `expr` can evaluate to. False
- * when it can also evaluate to something else: a parameter, an import, a
- * member read, a destructured or reassigned binding, a subclass instance.
- */
-function collectConstructions(
-  expr: ts.Expression, map: AliasMap, built: Set<ts.Node>, seen = new Set<Binding>(),
-): boolean {
-  const value = unwrap(expr)
-  // Calling a method on these throws or short-circuits, so nothing receives the argument.
-  if (value.kind === ts.SyntaxKind.NullKeyword || value.kind === ts.SyntaxKind.FalseKeyword) return true
+/** The values `node` can be, as far as this file shows; an unknown binding contributes none. */
+function possibleValues(node: ts.Node, map: AliasMap, seen = new Set<Binding>()): ts.Node[] {
+  if (ts.isClassDeclaration(node)) return [node]
+  const value = unwrap(node as ts.Expression)
   if (ts.isIdentifier(value)) {
-    if (value.text === 'undefined' && !map.scope(value)) return true
     const binding = map.binding(value)
-    const facts = collectionFacts(map)
-    const initializers = binding && facts.initializers.get(binding)
-    if (!initializers || facts.reassigned.has(binding)) return false
-    if (seen.has(binding)) return true
+    if (!binding || seen.has(binding)) return []
     seen.add(binding)
-    return allConstructions(initializers, map, built, seen)
+    const sources = ownMethodFacts(map).values.get(binding) ?? []
+    return sources.flatMap(source => possibleValues(source, map, seen))
   }
-  if (collectionConstructor(value, map.scope)) {
-    built.add(value)
-    return true
-  }
-  const sources = collectionSources(value, map)
-  return !!sources && allConstructions(sources, map, built, seen)
+  const operands = passedThrough(value, map)
+  return operands ? operands.flatMap(operand => possibleValues(operand, map, seen)) : [value]
 }
 
-function allConstructions(
-  sources: readonly ts.Expression[], map: AliasMap, built: Set<ts.Node>, seen: Set<Binding>,
-): boolean {
-  // No short-circuit: a patch target must report every construction it may be.
-  return sources.map(source => collectConstructions(source, map, built, seen)).every(Boolean)
-}
-
-/** The operands `value` passes a collection through from, or `null` when it is not such a form. */
-function collectionSources(value: ts.Expression, map: AliasMap): readonly ts.Expression[] | null {
+/** The operands `value` passes an object through from, or `null` when it is a value of its own. */
+function passedThrough(value: ts.Expression, map: AliasMap): readonly ts.Expression[] | null {
   if (ts.isConditionalExpression(value)) return [value.whenTrue, value.whenFalse]
-  if (ts.isBinaryExpression(value)) return binarySources(value)
+  if (ts.isBinaryExpression(value)) return binaryOperands(value)
   if (!ts.isCallExpression(value)) return null
   if (globalCalleeName(value, map.scope) === 'Object.freeze') return value.arguments.slice(0, 1)
   // The built-in `set` and `add` return their receiver.
@@ -559,7 +493,7 @@ function collectionSources(value: ts.Expression, map: AliasMap): readonly ts.Exp
   return method === 'set' || method === 'add' ? [callee.expression] : null
 }
 
-function binarySources(value: ts.BinaryExpression): readonly ts.Expression[] | null {
+function binaryOperands(value: ts.BinaryExpression): readonly ts.Expression[] | null {
   switch (value.operatorToken.kind) {
     case ts.SyntaxKind.BarBarToken:
     case ts.SyntaxKind.QuestionQuestionToken:
@@ -571,6 +505,122 @@ function binarySources(value: ts.BinaryExpression): readonly ts.Expression[] | n
       return [value.right]
     default:
       return null
+  }
+}
+
+function declaresMethod(value: ts.Node, method: string, map: AliasMap, seen = new Set<ts.Node>()): boolean {
+  if (seen.has(value)) return false
+  seen.add(value)
+  if (ts.isObjectLiteralExpression(value)) {
+    return value.properties.some(property => literalDeclares(property, method, map, seen))
+  }
+  return ts.isNewExpression(value) && possibleValues(value.expression, map)
+    .some(constructor => classDeclares(constructor, method, map, seen))
+}
+
+function literalDeclares(
+  property: ts.ObjectLiteralElementLike, method: string, map: AliasMap, seen: Set<ts.Node>,
+): boolean {
+  // A spread or `__proto__` carries another value's members over.
+  const carried = ts.isSpreadAssignment(property) ? property.expression :
+    ts.isPropertyAssignment(property) && propertyKey(property.name) === '__proto__' ? property.initializer : undefined
+  if (carried) return possibleValues(carried, map).some(value => declaresMethod(value, method, map, seen))
+  return !!property.name && propertyKey(property.name) === method
+}
+
+function classDeclares(value: ts.Node, method: string, map: AliasMap, seen: Set<ts.Node>): boolean {
+  if (!ts.isClassDeclaration(value) && !ts.isClassExpression(value) || seen.has(value)) return false
+  seen.add(value)
+  if (value.members.some(member => memberDeclares(member, method))) return true
+  const base = value.heritageClauses?.find(clause => clause.token === ts.SyntaxKind.ExtendsKeyword)?.types[0]
+  return !!base && possibleValues(base.expression, map)
+    .some(parent => classDeclares(parent, method, map, seen))
+}
+
+/** An instance member named `method`, or a constructor that creates one. */
+function memberDeclares(member: ts.ClassElement, method: string): boolean {
+  if (ts.isConstructorDeclaration(member)) {
+    const assigns = (node: ts.Node): true | undefined =>
+      memberAccess(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword &&
+        memberKey(node) === method && isAssignmentTarget(node) ? true : ts.forEachChild(node, assigns)
+    return !!assigns(member) || member.parameters.some(parameter =>
+      ts.isParameterPropertyDeclaration(parameter, member) && propertyKey(parameter.name) === method)
+  }
+  return !!member.name && propertyKey(member.name) === method &&
+    !(ts.getCombinedModifierFlags(member) & (ts.ModifierFlags.Static | ts.ModifierFlags.Ambient))
+}
+
+/** Gathered once per pass, from the whole file. */
+function ownMethodFacts(map: AliasMap): OwnMethodFacts {
+  if (map.ownMethods) return map.ownMethods
+  const facts: OwnMethodFacts = { values: new Map(), replaced: new Map() }
+  map.ownMethods = facts
+  const writes: ts.Node[] = []
+  const visit = (node: ts.Node): void => {
+    // The scope walk reads a namespace member as a binding of the module.
+    if (ts.isModuleDeclaration(node)) return
+    recordValue(node, facts, map)
+    if (ts.isCallExpression(node) || memberAccess(node) && isAssignmentTarget(node)) writes.push(node)
+    ts.forEachChild(node, visit)
+  }
+  visit(map.sourceFile)
+  // Every value is recorded by now, so each target resolves in full.
+  for (const write of writes) recordReplacement(write, facts, map)
+  return facts
+}
+
+const ASSIGNING_OPERATORS = new Set([
+  ts.SyntaxKind.EqualsToken, ts.SyntaxKind.BarBarEqualsToken,
+  ts.SyntaxKind.QuestionQuestionEqualsToken, ts.SyntaxKind.AmpersandAmpersandEqualsToken,
+])
+
+function recordValue(node: ts.Node, facts: OwnMethodFacts, map: AliasMap): void {
+  const [name, value] = boundValue(node) ?? []
+  const binding = name && map.binding(name)
+  if (!binding) return
+  const values = facts.values.get(binding)
+  if (values) values.push(value!)
+  else facts.values.set(binding, [value!])
+}
+
+/** The name `node` gives a value to. A `case` clause's own declarations are skipped: they bind the switch. */
+function boundValue(node: ts.Node): [ts.Identifier, ts.Node] | undefined {
+  if (ts.isVariableDeclaration(node)) {
+    if (!ts.isIdentifier(node.name) || !node.initializer) return
+    return ts.isCaseOrDefaultClause(node.parent.parent.parent) ? undefined : [node.name, node.initializer]
+  }
+  if (ts.isClassDeclaration(node)) {
+    return node.name && !ts.isCaseOrDefaultClause(node.parent) ? [node.name, node] : undefined
+  }
+  if (ts.isBinaryExpression(node) && ASSIGNING_OPERATORS.has(node.operatorToken.kind)) {
+    const target = unwrap(node.left)
+    return ts.isIdentifier(target) ? [target, node.right] : undefined
+  }
+}
+
+/** A direct member write, or a global call that puts a named member on its target. */
+function recordReplacement(node: ts.Node, facts: OwnMethodFacts, map: AliasMap): void {
+  const mark = (target: ts.Expression, methods: readonly (string | null)[]) => {
+    const names = methods.filter(method => method !== null && COLLECTION_SAFE_ARGUMENTS.has(method)) as string[]
+    if (!names.length) return
+    for (const value of possibleValues(target, map)) {
+      const replaced = facts.replaced.get(value) ?? new Set()
+      names.forEach(name => replaced.add(name))
+      facts.replaced.set(value, replaced)
+    }
+  }
+  if (memberAccess(node)) return mark(node.expression, [memberKey(node)])
+  if (!ts.isCallExpression(node)) return
+  const name = globalCalleeName(node, map.scope)
+  const [target, ...rest] = node.arguments
+  if (!target) return
+  if (name === 'Object.assign' || name === 'Object.setPrototypeOf') {
+    const sources = rest.flatMap(source => possibleValues(source, map))
+    mark(target, [...COLLECTION_SAFE_ARGUMENTS].filter(method =>
+      sources.some(value => declaresMethod(value, method, map))))
+  } else if ((name === 'Object.defineProperty' || name === 'Reflect.set') && rest[0]) {
+    const key = unwrap(rest[0])
+    if (ts.isStringLiteralLike(key)) mark(target, [key.text])
   }
 }
 

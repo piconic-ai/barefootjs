@@ -2,4 +2,4 @@
 "@barefootjs/jsx": patch
 ---
 
-Treat an argument of `get` / `has` / `set` / `add` / `delete` as possibly written unless the receiver is proven to be a built-in `Map`, `Set`, `WeakMap` or `WeakSet`. A custom object that may stand in for the collection, or an instance whose method is replaced by a direct write, could write to the argument while the output kept the value from before the write. Such a read now reports BF101, which `/* @client */` escapes: from the template adapters for a module-level receiver, and from every adapter, Hono included, for a receiver in a component body.
+Treat an argument of `get` / `has` / `set` / `add` / `delete` as possibly written when the receiver can visibly run its own method instead of a built-in collection's: an object literal or class declaring it in one of the receiver's branches or assignments, or a direct replacement on the instance. The output kept the value from before such a write; it now reports BF101, which `/* @client */` escapes. A receiver from a source that is not followed (an import, a parameter, a call result, a container slot) is unchanged.

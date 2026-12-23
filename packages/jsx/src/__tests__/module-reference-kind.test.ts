@@ -225,15 +225,16 @@ const collections = {
   ),
 }
 
-// A read method's argument is left alone only when the receiver is proven to be
-// a built-in collection. Each `custom` stand-in writes to what it is given.
+// A read method's argument is left alone unless the receiver is visibly able to
+// run its own method. Each `custom` stand-in writes to what it is given.
 const custom = '{ get(v: { n: number }) { v.n = 2 } }'
 const pick = 'const cond = false;'
 const filled = 'const base = new Map([[CFG.b, 0]]);'
 const receiver = (setup: string, expected: 'refuse' | 'fold' = 'refuse') => example(`${pick} ${setup}`, expected)
-const subclass = 'class Custom extends Map<unknown, unknown> { get(v: any) { v.n = 2; return 0 } }'
+const customInstance = (declaration: string) => receiver(`${filled} ${declaration}; const recv: any = cond ? base : new Custom(); recv.get(CFG.a)`)
 
 const receivers = {
+  'tracker repro, empty Map branch': receiver(`const recv: any = cond ? new Map() : ${custom}; recv.get(CFG.a)`),
   'ternary receiver': receiver(`const base = new Map(); const recv: any = cond ? base : ${custom}; recv.get(CFG.a)`),
   'ternary receiver over a filled Map': receiver(`const recv: any = cond ? new Map([[CFG.b, 0]]) : ${custom}; recv.get(CFG.a)`),
   '?? receiver': receiver(`${filled} const none: any = null; const recv: any = none ?? (cond ? base : ${custom}); recv.get(CFG.a)`),
@@ -244,42 +245,70 @@ const receivers = {
   'custom add': receiver(`const base = new Set(); const recv: any = cond ? base : { add(v: any) { v.n = 2 } }; recv.add(CFG.a)`),
   'custom delete': receiver(`const base = new Set(); const recv: any = cond ? base : { delete(v: any) { v.n = 2 } }; recv.delete(CFG.a)`),
   'custom size getter': receiver(`const base = new Map(); const recv: any = cond ? base : { get size() { return CFG.a } }; recv.size.n = 2`),
-  'subclass receiver': receiver(`${filled} ${subclass}; const recv: any = cond ? base : new Custom(); recv.get(CFG.a)`),
+  'spread custom object': receiver(`${filled} const other = ${custom}; const recv: any = cond ? base : { ...other }; recv.get(CFG.a)`),
+  'class method': customInstance('class Custom { get(v: any) { v.n = 2 } }'),
+  'class field': customInstance('class Custom { get = (v: any) => { v.n = 2 } }'),
+  'class constructor assignment': customInstance('class Custom { [key: string]: any; constructor() { this.get = (v: any) => { v.n = 2 } } }'),
+  'class expression': customInstance('const Custom = class { get(v: any) { v.n = 2 } }'),
+  'subclass override': customInstance('class Custom extends Map<unknown, unknown> { get(v: any) { v.n = 2; return 0 } }'),
+  'inherited override': customInstance('class Parent extends Map<unknown, unknown> { get(v: any) { v.n = 2; return 0 } }; class Custom extends Parent {}'),
   'shadowed Set receiver': receiver(`${filled} class Set { has(v: any) { v.n = 2 } }; const recv: any = cond ? base : new Set(); recv.has(CFG.a)`),
   'reassigned receiver': receiver(`let recv: any = new Map([[CFG.b, 0]]); recv = ${custom}; recv.get(CFG.a)`),
   'replaced method': receiver('const recv: any = new Map(); recv.get = (v: any) => { v.n = 2 }; recv.get(CFG.a)'),
   'replaced method through an alias': receiver('const recv: any = new Map(); const alias = recv; alias.get = (v: any) => { v.n = 2 }; recv.get(CFG.a)'),
   'replaced method by Object.assign': receiver(`const recv: any = new Map(); Object.assign(recv, ${custom}); recv.get(CFG.a)`),
-  'replaced method by computed key': receiver('const recv: any = new Map(); const key = "get"; recv[key] = (v: any) => { v.n = 2 }; recv.get(CFG.a)'),
-  'object slot receiver': receiver(`${filled} const box: any = cond ? { m: base } : { m: ${custom} }; box.m.get(CFG.a)`),
-  'array slot receiver': receiver(`${filled} const list: any[] = [base, ${custom}]; list[1].get(CFG.a)`),
-  'parameter receiver': receiver(`${filled} const list: any[] = [base, ${custom}]; list.forEach(r => r.get(CFG.a))`),
+  'replaced method by defineProperty': receiver('const recv: any = new Map(); Object.defineProperty(recv, "get", { value: (v: any) => { v.n = 2 } }); recv.get(CFG.a)'),
+  'replaced method by Reflect.set': receiver('const recv: any = new Map(); Reflect.set(recv, "get", (v: any) => { v.n = 2 }); recv.get(CFG.a)'),
 
-  // Built-in at run time, but read through a form that is not followed.
-  'collection in an object slot': receiver('const box = { m: new Map([[CFG.b, 1]]) }; box.m.get(CFG.a)'),
-  'destructured collection': receiver('const { m } = { m: new Map([[CFG.b, 1]]) }; m.get(CFG.a)'),
-  'collection as a callback parameter': receiver('const list = [new Set([CFG.b])]; list.forEach(s => s.has(CFG.a))'),
-  'collection as a for-of binding': receiver('const list = [new Set([CFG.b])]; for (const s of list) s.has(CFG.a)'),
-
+  // Nothing visibly runs its own method, so the argument is left alone.
   'inline collection receiver': receiver('new Set([CFG.b]).has(CFG.a)', 'fold'),
   'const collection receiver': receiver(`${filled} const recv = base; recv.get(CFG.a)`, 'fold'),
-  'unchanged let collection receiver': receiver('let recv = new Map([[CFG.b, 0]]); recv.get(CFG.a)', 'fold'),
   'two built-in branches': receiver(`${filled} const recv = cond ? base : new WeakMap(); recv.get(CFG.a)`, 'fold'),
-  'nullish branch': receiver(`${filled} const recv = cond ? undefined : base; recv?.get(CFG.a)`, 'fold'),
-  'frozen collection receiver': receiver('const recv = Object.freeze(new Map([[CFG.b, 1]])); recv.get(CFG.a)', 'fold'),
-  'collection returned by set': receiver('const recv = new Map([[CFG.b, 1]]).set(1, CFG.b); recv.get(CFG.a)', 'fold'),
+  'void branch': receiver(`${filled} const recv = cond ? base : void 0; recv?.get(CFG.a)`, 'fold'),
+  'function result branch': receiver(`${filled} function make() { return new Map() }; const recv = cond ? base : make(); recv.get(CFG.a)`, 'fold'),
+  'unrelated writes on the instance': receiver(`const recv: any = new Map([[CFG.b, 0]]); const key = String("label"); recv[key] = 1; recv.label = 1; Object.assign(recv, { label: 1 }); Object.defineProperty(recv, "other", { value: 1 }); recv.get(CFG.a)`, 'fold'),
+  'collection in an object slot': receiver('const box = { m: new Map([[CFG.b, 1]]) }; box.m.get(CFG.a)', 'fold'),
+  'destructured collection': receiver('const { m } = { m: new Map([[CFG.b, 1]]) }; m.get(CFG.a)', 'fold'),
+  'collection as a callback parameter': receiver('const list = [new Set([CFG.b])]; list.forEach(s => s.has(CFG.a))', 'fold'),
+  'collection as a for-of binding': receiver('const list = [new Set([CFG.b])]; for (const s of list) s.has(CFG.a)', 'fold'),
 }
 
 testErbOutcome(receivers)
 
-test('a receiver that may be an imported object is not exempt', () => {
+// Each statement calls something only the browser has. Copying it into the
+// server module would throw when that module loads.
+test.each([
+  ['a for-of binding', 'for (const s of sets) if (s.has(CFG.b)) browserOnly.listen()'],
+  ['an object slot, beside an enum', 'enum Mode { On }; const box = { s: new Set([CFG.b]) }; if (box.s.has(CFG.b)) browserOnly.listen(Mode.On)'],
+  ['an object slot, beside a component-like function', 'function Register() { browserOnly.listen() }; const box = { s: new Set([CFG.b]) }; if (box.s.has(CFG.b)) Register()'],
+] as const)('a read through %s stays out of the server module', async (_name, statement) => {
+  const { source } = receiver(`declare const browserOnly: any; const sets = [new Set([CFG.b])]; ${statement}`, 'fold')
+  expect(await loadAndRenderReference(source)).toBe('1')
+  expect(compileErb(source).errors).toEqual([])
+})
+
+// The scope walk reads these declarations as the module's `recv`.
+test.each([
+  ['a namespace member', 'namespace Other { export const recv = { has(v: any) { v.n = 2 } } }'],
+  ['a case clause', 'switch (String(1)) { case "1": const recv = { has(v: any) { v.n = 2 } }; break }'],
+] as const)('%s of the same name is not a value of the receiver', (_name, other) => {
+  const { source } = receiver(`const recv = new Set([CFG.b]); ${other}; recv.has(CFG.a)`, 'fold')
+  expect(compileErb(source).errors).toEqual([])
+})
+
+// ERB only: the Hono reference does not emit the module class here, with or without this rule.
+test('a subclass without the method does not withdraw the exemption', () => {
+  const setup = `${filled} class Sub extends Map<unknown, unknown> {}; const recv = cond ? base : new Sub(); recv.get(CFG.a)`
+  expect(compileErb(receiver(setup).source).errors).toEqual([])
+})
+
+test('an imported value in a branch does not withdraw the exemption', () => {
   const setup = "import { other } from './other'; const base = new Map([[CFG.b, 0]]); const recv = cond ? base : other; recv.get(CFG.a)"
-  const result = compileJSX(receiver(setup).source, 'Example.tsx', { adapter: new ErbAdapter() })
-  expect(result.errors.filter(error => error.severity === 'error').map(error => error.code)).toEqual(['BF101'])
+  expect(compileErb(receiver(setup).source).errors).toEqual([])
 })
 
 test('a refused receiver read is escaped by /* @client */', () => {
-  const { module } = receivers['collection in an object slot']
+  const { module } = receivers['ternary receiver']
   const source = `'use client'\n${module}\nexport function Example() { return <p>{/* @client */ CFG.a.n}</p> }`
   expect(compileJSX(source, 'Example.tsx', { adapter: new ErbAdapter() }).errors).toEqual([])
 })
@@ -302,6 +331,7 @@ test.each([
   ['a module collection in a ?: branch', bodyReceiver(pinned)],
   ['a module collection behind ??', bodyReceiver('(props.pin ? new Set([ROWS[1]]) : undefined) ?? NONE')],
   ['an alias of a module collection', bodyReceiver('props.pin ? new Set([ROWS[1]]) : ALIAS', 'const ALIAS = NONE;')],
+  ['a prop behind ??', bodyReceiver('(props as { ids?: Set<unknown> }).ids ?? new Set([ROWS[1]])')],
 ] as const)('a component body accepts %s', async (_name, source) => {
   expect(await loadAndRenderReference(source)).toBe('2')
   expect(compileErb(source).errors.filter(error => referenceError.test(error.message))).toEqual([])
@@ -309,6 +339,7 @@ test.each([
 
 test.each([
   ['a module-level method patch', bodyReceiver(pinned, 'NONE.has = (v: any) => { v.id = 9; return false };')],
+  ['a custom object branch', bodyReceiver('props.pin ? new Set([ROWS[1]]) : { has(v: any) { v.id = 9 } }')],
   ['a module-level reassignment', bodyReceiver(
     'props.pin ? new Set([ROWS[1]]) : other',
     'let other: any = new Set(); function swap() { other = { has(v: any) { v.id = 9 } } } swap();',
