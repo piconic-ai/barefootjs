@@ -47,6 +47,7 @@ const mountFixtures = new Set([
   'memo-literal-const-method-length',
   'component-const-mapped-join-read',
   'memo-array-const-nullish-mapped-join-length',
+  'memo-array-const-or-mapped-join-length',
   'signal-seed-literal-const-label-beside-method',
   'signal-seed-literal-const-prop-label-beside-method',
   'signal-seed-fallback-call-read-by-memo',
