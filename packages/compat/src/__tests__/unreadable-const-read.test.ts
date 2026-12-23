@@ -53,7 +53,6 @@ const REFUSED: Record<string, string> = {
   'a loop row element': 'return <ul>{props.items.map(s => <li key={s} title={joined}>{s}</li>)}</ul>',
   'the children of a component row': 'return <ul>{props.items.map(s => <Card key={s}><em>{joined}</em></Card>)}</ul>',
   'an element-rooted if branch': 'if (props.show) return <p>none</p>\n  return <div><Card><em>{joined}</em></Card></div>',
-  'text directly in a root fragment': 'return <>{joined}<b>x</b></>',
   'an attribute in an element of a root fragment': 'return <><p title={joined}>t</p><b>x</b></>',
 }
 
@@ -80,6 +79,7 @@ const COMPILES: Record<string, string> = {
   'under a fragment at the root of an if branch':
     "if (props.show) return <p>none</p>\n  return <><div><em>{joined}</em></div></>",
   'text in an element of a root fragment': 'return <><p>{joined}</p><b>x</b></>',
+  'text directly in a root fragment': 'return <>{joined}<b>x</b></>',
   'under a root <Async>': 'return <Async fallback={<p>f</p>}><div>{joined}</div></Async>',
   'a returned ternary': 'return has ? <p>y</p> : <p>n</p>',
   "a loop row's root condition": 'return <ul>{props.items.map(s => has && <li key={s}>{s}</li>)}</ul>',

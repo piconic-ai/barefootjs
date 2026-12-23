@@ -107,16 +107,14 @@ interface Place {
   nestedRowComponent: boolean
   /** In a subtree the client does not wire: no marker in it takes effect. */
   unwired: boolean
-  /** A child of the root fragment, through fragments only. */
+  /** A child of the root fragment or of its elements, through fragments and elements only. */
   inRootFragment: boolean
-  /** In an element of the root fragment, whose text the client cannot claim. */
-  textUnclaimed: boolean
 }
 
 const ROOT_PLACE: Place = {
   marks: false, inElement: false, inLoop: false, rowRoot: false,
   inJsxProp: false, inRowComponent: false, nestedRowComponent: false, unwired: false,
-  inRootFragment: false, textUnclaimed: false,
+  inRootFragment: false,
 }
 
 /**
@@ -129,8 +127,8 @@ const ROOT_PLACE: Place = {
  *  - an `if` branch rooted at anything but an element (a component, a
  *    fragment), a root `<Async>` and a root provider around a fragment, which
  *    the client does not wire;
- *  - text in an element of a root fragment, whose slot the client cannot
- *    claim;
+ *  - text in a root fragment or its elements, whose slot the client may fail
+ *    to claim or may claim over a sibling;
  *  - a loop whose nearest ancestor is no element, or that sits under a
  *    component in a loop row, and everything in its rows, which the client
  *    does not render or wire;
@@ -139,7 +137,7 @@ const ROOT_PLACE: Place = {
  */
 function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
   const ignored = new Set<SourceLocation>()
-  const within = (place: Place): Place => ({ ...place, inRootFragment: false, textUnclaimed: false })
+  const within = (place: Place): Place => ({ ...place, inRootFragment: false })
   const under = (place: Place): Place => ({ ...within(place), marks: true, inElement: false, rowRoot: false })
   walkIR<Place>(root, rootPlace(root), {
     element: ({ node, scope, descend }) => {
@@ -147,10 +145,10 @@ function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
       // place the source can write the marker in.
       if (node.scopeWrapper) return descend(scope)
       if (scope.inJsxProp || scope.nestedRowComponent || scope.unwired) for (const attr of node.attrs) ignored.add(attr.loc)
-      descend({ ...under(scope), inElement: true, textUnclaimed: scope.textUnclaimed || scope.inRootFragment })
+      descend({ ...under(scope), inElement: true, inRootFragment: scope.inRootFragment })
     },
     expression: ({ node, scope }) => {
-      if (!scope.marks || scope.unwired || scope.textUnclaimed) ignored.add(node.loc)
+      if (!scope.marks || scope.unwired || scope.inRootFragment) ignored.add(node.loc)
     },
     conditional: ({ node, scope, descend }) => {
       if (!scope.marks || scope.unwired) ignored.add(node.loc)
