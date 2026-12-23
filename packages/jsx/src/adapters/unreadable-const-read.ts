@@ -103,8 +103,12 @@ interface Place {
   inJsxProp: boolean
   /** Among the children of a component that a loop row holds or is. */
   inRowComponent: boolean
-  /** Under a component nested inside a loop row, whose attributes the row does not wire. */
-  nestedRowComponent: boolean
+  /**
+   * Where the client does not declare a const only a deferred attribute names,
+   * or does not wire the attribute: under a condition, in a nested loop, or
+   * under a component nested inside a loop row.
+   */
+  attrsUnset: boolean
   /** In a subtree the client does not wire: no marker in it takes effect. */
   unwired: boolean
   /** A child of the root fragment or of its elements, through fragments and elements only. */
@@ -113,7 +117,7 @@ interface Place {
 
 const ROOT_PLACE: Place = {
   marks: false, inElement: false, inLoop: false, rowRoot: false,
-  inJsxProp: false, inRowComponent: false, nestedRowComponent: false, unwired: false,
+  inJsxProp: false, inRowComponent: false, attrsUnset: false, unwired: false,
   inRootFragment: false,
 }
 
@@ -133,7 +137,10 @@ const ROOT_PLACE: Place = {
  *    component in a loop row, and everything in its rows, which the client
  *    does not render or wire;
  *  - an attribute inside a JSX prop, or under a component that sits inside a
- *    loop row (not the row itself), which the client may never set.
+ *    loop row (not the row itself), which the client may never set;
+ *  - an attribute under a condition or in a nested loop, and text under a
+ *    component in a loop row, where the client does not declare a const only
+ *    the deferred read names, so its effect throws.
  */
 function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
   const ignored = new Set<SourceLocation>()
@@ -144,15 +151,15 @@ function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
       // The wrapper the compiler adds around an element-less root is not a
       // place the source can write the marker in.
       if (node.scopeWrapper) return descend(scope)
-      if (scope.inJsxProp || scope.nestedRowComponent || scope.unwired) for (const attr of node.attrs) ignored.add(attr.loc)
+      if (scope.inJsxProp || scope.attrsUnset || scope.unwired) for (const attr of node.attrs) ignored.add(attr.loc)
       descend({ ...under(scope), inElement: true, inRootFragment: scope.inRootFragment })
     },
     expression: ({ node, scope }) => {
-      if (!scope.marks || scope.unwired || scope.inRootFragment) ignored.add(node.loc)
+      if (!scope.marks || scope.unwired || scope.inRootFragment || scope.inRowComponent) ignored.add(node.loc)
     },
     conditional: ({ node, scope, descend }) => {
       if (!scope.marks || scope.unwired) ignored.add(node.loc)
-      descend(within(scope))
+      descend({ ...within(scope), attrsUnset: true })
     },
     ifStatement: ({ node, scope, walk }) => {
       const branch = { ...scope, marks: false, inElement: false }
@@ -168,7 +175,7 @@ function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
       const inner = {
         ...under(scope),
         inRowComponent: scope.inRowComponent || scope.inLoop,
-        nestedRowComponent: scope.nestedRowComponent || (scope.inLoop && !scope.rowRoot),
+        attrsUnset: scope.attrsUnset || (scope.inLoop && !scope.rowRoot),
       }
       descend(inner)
       descendJsxChildren({ ...inner, marks: false, inJsxProp: true })
@@ -176,12 +183,12 @@ function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
     loop: ({ node, scope, descend, walk }) => {
       const unwired = scope.unwired || !scope.inElement || scope.inRowComponent
       if (unwired) ignored.add(node.loc)
-      const row = { ...within(scope), marks: false, inElement: false, inLoop: true, rowRoot: true, unwired }
+      const row = { ...within(scope), marks: false, inElement: false, inLoop: true, rowRoot: true, unwired, attrsUnset: scope.attrsUnset || scope.inLoop }
       descend(row)
       const held = { ...under(row), inRowComponent: true }
       for (const child of node.childComponent?.children ?? []) walk(child, held)
       for (const nested of node.nestedComponents ?? []) {
-        for (const child of nested.children) walk(child, { ...held, nestedRowComponent: true })
+        for (const child of nested.children) walk(child, { ...held, attrsUnset: true })
       }
       const segments = [...(node.flatMapCallback?.segments ?? []), ...(node.preamble?.segments ?? [])]
       for (const segment of segments) if (segment.kind === 'jsx') walk(segment.ir, row)

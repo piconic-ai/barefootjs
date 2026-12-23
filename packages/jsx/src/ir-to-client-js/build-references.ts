@@ -301,18 +301,17 @@ export function buildReferencesGraph(ctx: ClientJsContext, irRoot: IRNode): Refe
   const visitor: WalkerVisitor<null> = {
     element: ({ node: el, descend }) => {
       for (const attr of el.attrs) {
+        // `/* @client */` attrs route through `reactiveAttrs` (an
+        // init-body createEffect), not the template closure — the
+        // SSR template skips them entirely. Mirrors the JSX-child
+        // `clientOnly` carve-out below so usage-aware diagnostics
+        // (BF060/BF061) don't false-positive against them.
+        if (attr.clientOnly) continue
         // Only `expression` / `template` / `spread` variants carry a runtime
         // expression worth tracing; literals and boolean attrs reference no
         // identifiers. `attrValueToString` returns null for the latter.
         const v = attrValueToString(attr.value)
-        if (!v || attr.value.kind === 'literal') continue
-        // A `/* @client */` attr is set from an init-body effect, never the
-        // template closure, which the SSR template skips. It is still a read
-        // there: without this edge a const only it names goes undeclared when
-        // the element sits in a conditional branch or a nested row, which no
-        // Phase 1 trace reaches, and the effect throws a ReferenceError. The
-        // context keeps usage-aware diagnostics (BF060/BF061) off it.
-        addExprEdges(ROOT_SOURCE, v, attr.clientOnly ? 'init-body' : 'template-closure')
+        if (v && attr.value.kind !== 'literal') addExprEdges(ROOT_SOURCE, v, 'template-closure')
       }
       for (const ev of el.events) addExprEdges(ROOT_SOURCE, ev.handler, 'init-body')
       // A `ref` callback runs in `initX`'s closure, same context as an event
@@ -338,11 +337,13 @@ export function buildReferencesGraph(ctx: ClientJsContext, irRoot: IRNode): Refe
       descendJsxChildren()
     },
     expression: ({ node: ex }) => {
-      // A `/* @client */` expression runs in `initX`'s closure, never the
-      // template closure, so it is an init-body read (as for attrs above).
-      // `ctx.clientOnlyElements` does not reach one inside a loop row's child
-      // component, where a const only it names would go undeclared.
-      addExprEdges(ROOT_SOURCE, ex.expr, ex.clientOnly ? 'init-body' : 'template-closure')
+      // `/* @client */` expressions route through `ctx.clientOnlyElements`
+      // (collect-elements.ts) and don't reach the regular template
+      // closure — adding a `template-closure` edge here would falsely
+      // mark the referenced names as template-reachable, defeating the
+      // usage-aware BF060/BF061 suppression in `compute-inlinability`.
+      if (ex.clientOnly) return
+      addExprEdges(ROOT_SOURCE, ex.expr, 'template-closure')
     },
     conditional: ({ node: c, descend }) => {
       addExprEdges(ROOT_SOURCE, c.condition, 'template-closure')

@@ -51,7 +51,8 @@ const REFUSED: Record<string, string> = {
   "a child's children": 'return <Card><p>{joined}</p></Card>',
   'a returned fragment': 'return <>{has && <p>y</p>}</>',
   'a loop row element': 'return <ul>{props.items.map(s => <li key={s} title={joined}>{s}</li>)}</ul>',
-  'the children of a component row': 'return <ul>{props.items.map(s => <Card key={s}><em>{joined}</em></Card>)}</ul>',
+  'an attribute on a component row\'s child': 'return <ul>{props.items.map(s => <Card key={s}><em title={joined}>e</em></Card>)}</ul>',
+  'text in a conditional element': 'return <div>{props.show && <p>{joined}</p>}</div>',
   'an element-rooted if branch': 'if (props.show) return <p>none</p>\n  return <div><Card><em>{joined}</em></Card></div>',
   'an attribute in an element of a root fragment': 'return <><p title={joined}>t</p><b>x</b></>',
 }
@@ -72,6 +73,12 @@ const COMPILES: Record<string, string> = {
   'a callback param of the same name': 'return <p>{props.items.map(joined => joined).join()}</p>',
   // Places where `/* @client */` does not defer the read in the browser.
   'a returned condition': 'return has && <p>y</p>',
+  // The client does not declare a const only these deferred reads name.
+  'an attribute in a conditional element': 'return <div>{props.show && <p title={joined}>t</p>}</div>',
+  'an attribute in a ternary branch': 'return <div>{props.show ? <p title={joined}>t</p> : <p>n</p>}</div>',
+  'an attribute in a nested loop row':
+    'return <ul>{props.items.map(s => <li key={s}><ul>{props.items.map(t => <li key={t} title={joined}>{t}</li>)}</ul></li>)}</ul>',
+  'text among the children of a component row': 'return <ul>{props.items.map(s => <Card key={s}><em>{joined}</em></Card>)}</ul>',
   'under a component at the root of an if branch':
     "if (props.items.length === 0) return <p>empty</p>\n  return <Card><em title={joined}>{joined}</em>{has && <b>y</b>}</Card>",
   'under a component returned by the guard itself':
