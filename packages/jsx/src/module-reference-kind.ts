@@ -114,7 +114,6 @@ export function inPlaceWriteRootedAt(
 
 interface Binding {
   root?: Reference
-  initializers?: ts.Expression[]
   reassigned?: true
   aliases: Reference[]
 }
@@ -137,8 +136,16 @@ interface AliasMap {
   scope: (id: ts.Identifier) => ts.Node | undefined
   cache: WeakMap<ts.Expression, References>
   stores: Map<Storage, Map<string | null, Reference[]>>
-  /** Objects on which a method was replaced, or may have been. */
-  patched: ts.Expression[]
+  sourceFile: ts.SourceFile
+  collections?: CollectionFacts
+}
+
+/** What the collection proof reads about the file, whichever subtree the reference pass walks. */
+interface CollectionFacts {
+  initializers: Map<Binding, ts.Expression[]>
+  reassigned: Set<Binding>
+  /** Constructions whose instance had a method replaced, or may have. */
+  patched: Set<ts.Node>
 }
 
 function isScalar(value: ParsedExpr | undefined): boolean {
@@ -454,9 +461,53 @@ function handlesArgumentInPlace(callee: MemberAccess, arg: ts.Expression, call: 
 function isBuiltinCollection(receiver: ts.Expression, map: AliasMap): boolean {
   const built = new Set<ts.Node>()
   if (!collectConstructions(receiver, map, built)) return false
-  const patched = new Set<ts.Node>()
-  for (const target of map.patched) collectConstructions(target, map, patched)
+  const { patched } = collectionFacts(map)
   return ![...built].some(node => patched.has(node))
+}
+
+/**
+ * Gathered once per pass, from the whole file: a component-body pass still has
+ * to see a module-level declaration, reassignment or method replacement.
+ */
+function collectionFacts(map: AliasMap): CollectionFacts {
+  if (map.collections) return map.collections
+  const facts: CollectionFacts = { initializers: new Map(), reassigned: new Set(), patched: new Set() }
+  map.collections = facts
+  const targets: ts.Expression[] = []
+  const visit = (node: ts.Node): void => {
+    recordDeclaration(node, facts, map)
+    const target = patchTarget(node, map)
+    if (target) targets.push(target)
+    ts.forEachChild(node, visit)
+  }
+  visit(map.sourceFile)
+  // Every declaration is recorded by now, so each target resolves in full.
+  for (const target of targets) collectConstructions(target, map, facts.patched)
+  return facts
+}
+
+function recordDeclaration(node: ts.Node, facts: CollectionFacts, map: AliasMap): void {
+  if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+    const binding = map.binding(node.name)
+    if (!binding) return
+    const initializers = facts.initializers.get(binding)
+    if (initializers) initializers.push(node.initializer)
+    else facts.initializers.set(binding, [node.initializer])
+  } else if (ts.isIdentifier(node) && !isNonReferenceIdentifierPosition(node) && isAssignmentTarget(node)) {
+    const binding = map.binding(node)
+    if (binding) facts.reassigned.add(binding)
+  }
+}
+
+/** The object a write or call replaces a method on; a dynamic key may name one. */
+function patchTarget(node: ts.Node, map: AliasMap): ts.Expression | undefined {
+  if (memberAccess(node) && writesMember(node)) {
+    const key = memberKey(node)
+    return key === null || COLLECTION_SAFE_ARGUMENTS.has(key) ? node.expression : undefined
+  }
+  if (ts.isCallExpression(node) && MUTATING_CALLS.has(globalCalleeName(node, map.scope) ?? '')) {
+    return node.arguments[0]
+  }
 }
 
 /**
@@ -473,10 +524,12 @@ function collectConstructions(
   if (ts.isIdentifier(value)) {
     if (value.text === 'undefined' && !map.scope(value)) return true
     const binding = map.binding(value)
-    if (!binding?.initializers || binding.reassigned) return false
+    const facts = collectionFacts(map)
+    const initializers = binding && facts.initializers.get(binding)
+    if (!initializers || facts.reassigned.has(binding)) return false
     if (seen.has(binding)) return true
     seen.add(binding)
-    return allConstructions(binding.initializers, map, built, seen)
+    return allConstructions(initializers, map, built, seen)
   }
   if (collectionConstructor(value, map.scope)) {
     built.add(value)
@@ -586,30 +639,12 @@ function bindingElementValue(element: ts.BindingElement, key: string | null, ref
 function variableEdge(node: ts.VariableDeclaration, edges: AliasEdge[], map: AliasMap): void {
   if (node.initializer) {
     const { initializer } = node
-    recordInitializer(node.name, initializer, map)
     markCollectionBinding(node.name, initializer, map)
     bindPattern(node.name, () => classifyReference(initializer, map), edges, map)
   } else if (ts.isForOfStatement(node.parent.parent)) {
     const { expression } = node.parent.parent
     bindPattern(node.name, () => iterationElements(classifyReference(expression, map), map), edges, map)
   }
-}
-
-function recordInitializer(name: ts.BindingName, initializer: ts.Expression, map: AliasMap): void {
-  if (!ts.isIdentifier(name)) return
-  const binding = map.binding(name)
-  if (binding) (binding.initializers ??= []).push(initializer)
-}
-
-/** A replaced or dynamically keyed method means the instance no longer behaves as built in. */
-function recordPatch(node: ts.Node, map: AliasMap): void {
-  if (memberAccess(node) && writesMember(node)) {
-    const key = memberKey(node)
-    if (key === null || COLLECTION_SAFE_ARGUMENTS.has(key)) map.patched.push(node.expression)
-  }
-  if (!ts.isCallExpression(node)) return
-  const [target] = node.arguments
-  if (target && MUTATING_CALLS.has(globalCalleeName(node, map.scope) ?? '')) map.patched.push(target)
 }
 
 function markCollectionBinding(name: ts.BindingName, initializer: ts.Expression, map: AliasMap): void {
@@ -767,7 +802,7 @@ function bindingTable(
     binding: id => bindingFor(id, scopes, bindings),
     cache: new WeakMap(),
     stores: new Map(),
-    patched: [],
+    sourceFile,
   }
 }
 
@@ -917,7 +952,6 @@ function collectEdges(
   context: WriteContext, isNonReference: (id: ts.Identifier) => boolean,
 ): void {
   if (ts.isVariableDeclaration(node)) variableEdge(node, edges, map)
-  recordPatch(node, map)
   if (ts.isIdentifier(node) && !isNonReference(node)) collectRebinding(node, map, context)
   if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
     assignTarget(node.left, () => classifyReference(node.right, map), edges, stores, map, context.eager(node))

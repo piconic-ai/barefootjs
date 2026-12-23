@@ -68,6 +68,10 @@ const cases = {
   'non-literal initializer escape': example('f(TODAY)', 'fold', `${cfg} const TODAY = new Date();`, 'CFG.a.n + (TODAY ? 0 : 0)'),
 }
 
+function compileErb(source: string) {
+  return compileJSX(source, 'Example.tsx', { adapter: new ErbAdapter() })
+}
+
 function testErbOutcome(rows: Record<string, ReturnType<typeof example>>) {
   for (const [name, { source, expected }] of Object.entries(rows)) {
     test(name, () => {
@@ -278,6 +282,39 @@ test('a refused receiver read is escaped by /* @client */', () => {
   const { module } = receivers['collection in an object slot']
   const source = `'use client'\n${module}\nexport function Example() { return <p>{/* @client */ CFG.a.n}</p> }`
   expect(compileJSX(source, 'Example.tsx', { adapter: new ErbAdapter() }).errors).toEqual([])
+})
+
+// The component-body pass walks only the body, but the receiver it has to prove
+// is often a module-level collection.
+const rowsModule = 'const ROW = { id: 1 }; const ROWS = [ROW, { id: 2 }]; const NONE = new Set();'
+const pinned = 'props.pin ? new Set([ROWS[1]]) : NONE'
+const bodyReceiver = (receiver: string, module = '') => `'use client'
+${rowsModule} ${module}
+export function Example(props: { pin?: boolean }) {
+  const rows = ROWS.filter(r => r.id > 0)
+  const receiver = ${receiver}
+  const first = receiver.has(rows[0])
+  return <p>{rows.length}</p>
+}`
+const referenceError = /can be mutated or observed by reference/
+
+test.each([
+  ['a module collection in a ?: branch', bodyReceiver(pinned)],
+  ['a module collection behind ??', bodyReceiver('(props.pin ? new Set([ROWS[1]]) : undefined) ?? NONE')],
+  ['an alias of a module collection', bodyReceiver('props.pin ? new Set([ROWS[1]]) : ALIAS', 'const ALIAS = NONE;')],
+] as const)('a component body accepts %s', async (_name, source) => {
+  expect(await loadAndRenderReference(source)).toBe('2')
+  expect(compileErb(source).errors.filter(error => referenceError.test(error.message))).toEqual([])
+})
+
+test.each([
+  ['a module-level method patch', bodyReceiver(pinned, 'NONE.has = (v: any) => { v.id = 9; return false };')],
+  ['a module-level reassignment', bodyReceiver(
+    'props.pin ? new Set([ROWS[1]]) : other',
+    'let other: any = new Set(); function swap() { other = { has(v: any) { v.id = 9 } } } swap();',
+  )],
+] as const)('a component body refuses %s', (_name, source) => {
+  expect(compileErb(source).errors.filter(error => referenceError.test(error.message))).not.toEqual([])
 })
 
 for (const setup of [destructuredRows, classEntries]) {
