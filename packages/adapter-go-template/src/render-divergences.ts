@@ -403,8 +403,6 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
-  // #4031: a component const whose fallback calls a module function (`props.children ?? fallback()`) renders empty.
-  'component-const-children-fallback-module-call-server': { limitation: 'children-fallback-module-helper-call' },
   // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
   'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
   'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
@@ -424,7 +422,7 @@ export const renderDivergences: RenderDivergences = {
   // The memo is typed by the `??` fallback, so the string prints `NaN`.
   'memo-type-nullish-over-element': { limitation: 'memo-nullish-fallback-type' },
   // The constructor leaves the object memo nil, so the member read is empty.
-  'memo-object-literal-length-member': { limitation: 'object-memo-member-unseeded' },
+  'memo-object-literal-length-member': { limitation: 'object-memo-spread-call-unseeded' },
   // The filtered array's rows lose their fields in the constructor.
   'memo-filtered-module-array-row-fields': { limitation: 'filtered-module-array-memo-row-fields' },
   // `props.size` types the signal a number, so the passed string does not compile.
@@ -435,6 +433,12 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-concat-includes': { limitation: 'type-guessed-from-inner-operand' },
   // `String()` of the joined rows is typed a boolean, so it renders nothing.
   'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
+  // A member read off a memo returning an object literal (`m().n`) renders its slot empty.
+  'memo-object-literal-member-read-of-seed': { limitation: 'object-memo-spread-call-unseeded' },
+  // A memo ternary testing an array literal is typed as a slice and renders its slot empty.
+  'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-array-literal-length-arithmetic' },
+  // A style object value holding `&`, `<`, `>` or a balanced quote pair is escaped twice.
+  'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

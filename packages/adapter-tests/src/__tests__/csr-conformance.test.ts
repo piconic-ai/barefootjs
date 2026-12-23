@@ -49,6 +49,7 @@ const mountFixtures = new Set([
   'memo-array-const-nullish-mapped-join-length',
   'signal-seed-literal-const-label-beside-method',
   'signal-seed-literal-const-prop-label-beside-method',
+  'signal-seed-fallback-call-read-by-memo',
 ])
 
 describe('CSR Conformance Tests', () => {

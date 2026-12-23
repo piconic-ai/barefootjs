@@ -5,6 +5,7 @@
  * literal. Pure free functions over a {@link GoEmitContext}.
  */
 
+import { signalSeedValueGo } from '../memo/memo-compute.ts'
 import { getterCallName } from '../memo/memo-seed-shape.ts'
 
 import type { ParsedExpr, TypeInfo, JsSourceText } from '@barefootjs/jsx'
@@ -811,10 +812,8 @@ function callbackStepToGo(
     let goExpr: string | null = null
     const freeVarParam = propsParams.find(p => p.name === name)
     if (sig) {
-      goExpr = signalConstructorSeed(ctx, sig, propsParams, propFallbackVars, BOXED_CONSTRUCTOR_VALUE, {
-        lower: (_signal, onDrop) =>
-          getSignalInitialValueAsGo(ctx, sig.initialValue, propsParams, propFallbackVars, sig.type, sig.parsed, onDrop),
-      })
+      // A capture is an evaluator operand, the same read a memo takes.
+      goExpr = signalSeedValueGo(ctx, sig, propsParams, propFallbackVars, sig.type, BOXED_CONSTRUCTOR_VALUE, 'evaluator')
     } else if (freeVarParam) {
       const hoisted = propFallbackVars.get(name)
       goExpr = hoisted ? hoisted.varName : `in.${capitalizeFieldName(freeVarParam.sourceName ?? name)}`

@@ -6827,62 +6827,6 @@
           }
         }
       },
-      "component-const-children-fallback-module-call-server": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "children-fallback-module-helper-call"
-          ]
-        }
-      },
       "component-const-iife-block-body": {
         "blade": {
           "kind": "refusal",
@@ -14820,7 +14764,15 @@
         "go-template": {
           "kind": "render",
           "limitations": [
-            "object-memo-member-unseeded"
+            "object-memo-spread-call-unseeded"
+          ]
+        }
+      },
+      "memo-object-literal-member-read-of-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-memo-spread-call-unseeded"
           ]
         }
       },
@@ -14949,6 +14901,14 @@
             "state": "escapable",
             "twin": "memo-object-literal-spread-unresolved-call-client"
           }
+        }
+      },
+      "memo-ternary-over-array-literal-of-seed": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-array-literal-length-arithmetic"
+          ]
         }
       },
       "memo-type-comparison-length": {
@@ -34156,6 +34116,14 @@
           ]
         }
       },
+      "style-object-markup-seed-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "style-object-markup-value"
+          ]
+        }
+      },
       "style-object-nil-property": {
         "blade": {
           "kind": "render",
@@ -34731,10 +34699,6 @@
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
       },
-      "component-const-children-fallback-module-call-server": {
-        "description": "A server component const whose fallback calls a module function renders the fallback when children…",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-children-fallback-module-call-server.ts"
-      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -35159,6 +35123,10 @@
         "description": "A memo returning an object literal renders its `.length` member",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-length-member.ts"
       },
+      "memo-object-literal-member-read-of-seed": {
+        "description": "A member read off a memo that returns an object literal renders the member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-member-read-of-seed.ts"
+      },
       "memo-object-literal-spread-call": {
         "description": "A memo returning an object literal that spreads a resolvable call renders the spread entries",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-call.ts"
@@ -35166,6 +35134,10 @@
       "memo-object-literal-spread-unresolved-call": {
         "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call.ts"
+      },
+      "memo-ternary-over-array-literal-of-seed": {
+        "description": "A memo ternary testing an array literal renders the chosen string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-ternary-over-array-literal-of-seed.ts"
       },
       "memo-type-comparison-length": {
         "description": "A memo comparing with `.length` is a boolean and renders nothing",
@@ -36130,6 +36102,10 @@
       "string-at-lone-surrogate": {
         "description": "`.at(i)` on half of a surrogate pair keeps the lone surrogate: halves compare different and rejoin…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/string-at-lone-surrogate.ts"
+      },
+      "style-object-markup-seed-value": {
+        "description": "A style object value holding markup characters is escaped once",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/style-object-markup-seed-value.ts"
       },
       "style-object-nil-property": {
         "description": "A null or undefined style object property is dropped",
@@ -37377,27 +37353,6 @@
         "xslate"
       ]
     },
-    "children-fallback-module-helper-call": {
-      "title": "A children fallback that calls a module function",
-      "kind": "silent",
-      "given": "a component const initialized `props.children ?? fallback()`, where `fallback` is a module function returning a string, read in text with the children absent",
-      "expected": "the fallback's string renders, escaped (`&lt;s&gt;missing&lt;/s&gt;`)",
-      "actual": "renders the const empty with no diagnostic, or fails the render",
-      "fixtures": [
-        "component-const-children-fallback-module-call-server"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "children-fallback-reactive-slot": {
       "title": "A children fallback read whose fallback is reactive",
       "kind": "silent",
@@ -38547,13 +38502,14 @@
       ]
     },
     "memo-array-literal-length-arithmetic": {
-      "title": "A memo computing with the length of an array literal",
+      "title": "A memo that starts with an array literal and goes on with an operator or ternary",
       "kind": "silent",
-      "given": "a memo adding to the length of an array literal (`createMemo(() => ['y', 'z'].length + 1)`)",
-      "expected": "the sum (`3`)",
+      "given": "a memo whose body starts with an array literal and goes on with an operator or ternary (`['y', 'z'].length + 1`, `['k', 'x'].includes(a()) ? 'y' : 'n'`), read in text",
+      "expected": "the computed value (`3`, `y`)",
       "actual": "renders the slot empty with no diagnostic",
       "fixtures": [
-        "memo-array-literal-length-arithmetic"
+        "memo-array-literal-length-arithmetic",
+        "memo-ternary-over-array-literal-of-seed"
       ],
       "adapters": [
         "go-template"
@@ -38860,26 +38816,15 @@
         "BF101"
       ]
     },
-    "object-memo-member-unseeded": {
-      "title": "A member of a memo object literal that reads another value",
-      "kind": "silent",
-      "given": "a memo returning an object literal with a computed member, read by member in text (`createMemo(() => ({ count: tags().length }))`, `stats().count`)",
-      "expected": "the read renders the member",
-      "actual": "renders the slot empty with no diagnostic",
-      "fixtures": [
-        "memo-object-literal-length-member"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "object-memo-spread-call-unseeded": {
-      "title": "A memo returning an object literal that spreads a call, on Go",
+      "title": "A member read off a memo that returns an object literal, on Go",
       "kind": "silent",
-      "given": "a memo whose body is an object literal spreading a call to a module function (`createMemo(() => ({ ...mk() }))`), read by member in text (`m().a`)",
-      "expected": "the memo holds the spread entries and the read renders the member (`1`)",
+      "given": "a memo returning an object literal built at render from a signal or a spread of a module function call (`({ n: a() })`, `({ ...mk() })`), read by member in text (`m().n`)",
+      "expected": "the memo holds the entries and the read renders the member",
       "actual": "renders the slot empty with no diagnostic",
       "fixtures": [
+        "memo-object-literal-length-member",
+        "memo-object-literal-member-read-of-seed",
         "memo-object-literal-spread-call"
       ],
       "adapters": [
@@ -39685,6 +39630,19 @@
         "mojolicious",
         "twig",
         "xslate"
+      ]
+    },
+    "style-object-markup-value": {
+      "title": "A style object value holding characters HTML escapes",
+      "kind": "silent",
+      "given": "a `style={{ … }}` object with a dynamic value that holds `&`, `<`, `>` or a balanced quote pair (`style={{ color: a() }}` with `a()` returning `'a&b'` or `'<a/>'`)",
+      "expected": "the value renders escaped once (`color:a&amp;b`, `color:&lt;a/&gt;`)",
+      "actual": "renders each such character escaped twice (`color:a&amp;amp;b`)",
+      "fixtures": [
+        "style-object-markup-seed-value"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "style-object-nil-property": {

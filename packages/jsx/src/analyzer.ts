@@ -3350,8 +3350,10 @@ function collectFunction(
     }
   }
 
-  // Check if function contains JSX
-  const containsJsx = body.includes('<') && (body.includes('/>') || body.includes('</'))
+  // Read from the tree: markup-looking text in a string, template or regex
+  // literal is not JSX, and a function mistaken for a JSX helper is neither
+  // inlined nor refused when a template calls it (#4031).
+  const containsJsx = !!node.body && containsJsxDeep(node.body)
 
   // Store JSX-returning functions for IR-level inlining (#569)
   let isJsxFunction = false
