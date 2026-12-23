@@ -80,6 +80,8 @@ describe('limitation registry', () => {
   // is refused for both reasons, and cites each entry.
   // A child prop fed by a shorthand method is refused on Go's constructor and
   // renders empty on the other template adapters.
+  // A member read of a seed holding the props object is refused on the stash
+  // adapters and renders empty on Go.
   // The compat suite checks that an adapter never declares both outcomes.
   test('defect overlaps match the exact pairs declared across adapters', () => {
     const owners = new Map<string, string[]>()
@@ -118,6 +120,7 @@ describe('limitation registry', () => {
       ['child-prop-typeof', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-child-prop-typeof-out-of-vocabulary', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-extra-static-object-spread-style', ['pebble-spread-object-style', 'settled-intrinsic-spread']],
+      ['memo-props-object-member-read', ['props-object-seed-member-read', 'unbound-name']],
       ['memo-typeof-method-call-prop', ['server-read-unlowered-operator', 'unlowered-method-call']],
     ])
   })

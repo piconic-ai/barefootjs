@@ -15659,6 +15659,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -16813,6 +16831,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -18108,6 +18144,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -19502,6 +19550,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -20695,6 +20761,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -21849,6 +21933,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -23033,6 +23135,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -24214,6 +24334,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -25380,6 +25518,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -28546,6 +28702,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -30162,6 +30336,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -32033,6 +32225,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -34069,6 +34273,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -35730,6 +35952,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -37358,6 +37598,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -39016,6 +39274,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -40644,6 +40920,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -42281,6 +42575,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -44544,6 +44856,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -45836,6 +46154,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -47299,6 +47623,12 @@
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -48963,6 +49293,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -50294,6 +50630,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -51598,6 +51940,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -52932,6 +53280,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -54245,6 +54599,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -55543,6 +55903,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -59908,6 +60274,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -61134,6 +61518,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -62579,6 +62981,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -64123,6 +64537,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -65394,6 +65826,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -66626,6 +67076,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -67906,6 +68374,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -69162,6 +69648,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -70412,6 +70916,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -71384,6 +71906,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -72039,6 +72579,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -72745,6 +73303,18 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -73472,6 +74042,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -74148,6 +74736,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -74803,6 +75409,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -75494,6 +76118,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -76158,6 +76800,24 @@
               ]
             },
             {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-typeof-object-member",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -76813,6 +77473,24 @@
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-child-input-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-member-read",
+              "limitations": [
+                "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -91970,6 +92648,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -92433,6 +93117,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -92941,6 +93631,12 @@
               "fixture": "memo-object-literal-spread-call",
               "limitations": [
                 "object-memo-spread-call-unseeded"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -93494,6 +94190,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -93984,6 +94686,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -94459,6 +95167,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {
@@ -94964,6 +95678,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -95448,6 +96168,12 @@
               ]
             },
             {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -95917,6 +96643,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-props-object-mixed-member-read",
+              "limitations": [
+                "props-object-seed-member-read"
               ]
             },
             {

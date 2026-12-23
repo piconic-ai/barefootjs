@@ -443,6 +443,9 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-join-separator-includes': { limitation: 'type-guessed-from-inner-operand' },
   // The template cannot read a const built by a callback method.
   'const-type-filter-join-read': { limitation: 'component-const-callback-method-read' },
+  // A member read of a seed built from the props object is empty, or fails at render.
+  'memo-props-object-member-read': { limitation: 'props-object-seed-member-read' },
+  'memo-props-object-mixed-member-read': { limitation: 'props-object-seed-member-read' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

@@ -73,6 +73,8 @@ interface Reads {
   /** The expression read, when it has an analyzable tree. */
   expr: ParsedExpr | undefined
   accesses?: ReadonlyMap<string, ReadonlySet<string | undefined>>
+  /** The getters the expression calls and takes a member of (`m().a`). */
+  memberGetters?: ReadonlySet<string>
 }
 
 /** A declaration the walk follows, with the expression its value comes from. */
@@ -100,6 +102,8 @@ export interface ServerReadWalkOptions {
    * a whole binding or dynamic access.
    */
   visitPropAccess?: (name: string, key: string | undefined) => void
+  /** Sees each getter whose value a read takes a member of (`m().a`, `m()[k]`). */
+  visitGetterMember?: (getter: string) => void
   /**
    * Whether the walk goes on into the names `read` reads; every declaration
    * when unset. A walk that stops at some declarations still visits them.
@@ -115,7 +119,7 @@ export interface ServerReadWalkOptions {
 
 /** Visit each declaration the server render of `ir` reads, once. */
 export function walkServerReads(ir: Pick<ComponentIR, 'metadata' | 'root'>, visit: (read: ServerRead, readLoc?: SourceLocation) => void, options: ServerReadWalkOptions = {}): void {
-  const { visitProp, visitPropAccess, followsThrough } = options
+  const { visitProp, visitPropAccess, visitGetterMember, followsThrough } = options
   const ctx = evaluatedWalkContext(ir.metadata, { component: BindingScope.EMPTY, module: BindingScope.EMPTY }, false)
   const { resolve } = ctx
   const seen = new Set<LocalBinding>()
@@ -142,6 +146,7 @@ export function walkServerReads(ir: Pick<ComponentIR, 'metadata' | 'root'>, visi
     for (const key of reads.accesses?.get(name) ?? [undefined]) visitPropAccess(name, key)
   }
   const followReads = (reads: Reads, from: LocalScope, readLoc?: SourceLocation): void => {
+    if (visitGetterMember) for (const getter of reads.memberGetters ?? []) visitGetterMember(getter)
     for (const name of reads.names) {
       const binding = resolve(name, from)
       if (binding?.kind === 'opaque') reportProp(name, reads)
@@ -266,6 +271,7 @@ function readsOf(
   // expression can still evaluate its other children.
   const names = new Set<string>()
   const called = new Set<string>()
+  const memberGetters = new Set<string>()
   const accesses = trackAccesses ? new Map<string, Set<string | undefined>>() : undefined
   walkEvaluated(expr, at, { ...ctx, entered: new Set() }, (e, eAt, _use, parent) => {
     if (e.kind === 'identifier') {
@@ -278,9 +284,12 @@ function readsOf(
     }
     if (e.kind === 'call' && e.args.length === 0 && e.callee.kind === 'identifier' && !eAt.scope.isBound(e.callee.name)) {
       called.add(e.callee.name)
+      if ((parent?.kind === 'member' || parent?.kind === 'index-access') && parent.object === e) {
+        memberGetters.add(e.callee.name)
+      }
     }
   })
-  return { names, called, expr, accesses }
+  return { names, called, expr, accesses, memberGetters }
 }
 
 function addAccess(

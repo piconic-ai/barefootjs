@@ -2234,6 +2234,10 @@ import { fixture as signalSeedHelperTofixedClient } from './signal-seed-helper-t
 import { fixture as memoObjectLiteralSpreadUnresolvedCall } from './memo-object-literal-spread-unresolved-call'
 import { fixture as componentConstChildrenFallbackModuleCallServer } from './component-const-children-fallback-module-call-server'
 import { fixture as memoObjectLiteralSpreadUnresolvedCallClient } from './memo-object-literal-spread-unresolved-call-client'
+import { fixture as memoPropsObjectMemberRead } from './memo-props-object-member-read'
+import { fixture as memoPropsObjectMemberReadClient } from './memo-props-object-member-read-client'
+import { fixture as memoPropsObjectChildInputRead } from './memo-props-object-child-input-read'
+import { fixture as memoPropsObjectMixedMemberRead } from './memo-props-object-mixed-member-read'
 import { fixture as childPropLiteralConstMethodCall } from './child-prop-literal-const-method-call'
 import { fixture as childPropLiteralConstMethodCallClient } from './child-prop-literal-const-method-call-client'
 import { fixture as signalSeedLiteralConstLabelBesideMethod } from './signal-seed-literal-const-label-beside-method'
@@ -4159,6 +4163,10 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralSpreadUnresolvedCall,
   componentConstChildrenFallbackModuleCallServer,
   memoObjectLiteralSpreadUnresolvedCallClient,
+  memoPropsObjectMemberRead,
+  memoPropsObjectMemberReadClient,
+  memoPropsObjectChildInputRead,
+  memoPropsObjectMixedMemberRead,
   childPropLiteralConstMethodCall,
   childPropLiteralConstMethodCallClient,
   signalSeedLiteralConstLabelBesideMethod,
