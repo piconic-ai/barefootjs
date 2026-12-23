@@ -460,4 +460,5 @@ export const conformancePins: ConformancePins = {
   'child-prop-literal-const-method-call': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
   'signal-seed-literal-const-prop-label-beside-method': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'memo-array-const-nullish-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],
+  'memo-array-const-or-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],
 }

@@ -36282,11 +36282,12 @@
     "array-const-mapped-join-fallback-element": {
       "title": "An array const holding a fallback that maps and joins",
       "kind": "refusal",
-      "given": "a memo or signal seed reading the length of a component-scope array const with a `??` element whose left side reads a prop and whose fallback maps and joins (`[props.b ?? ['y'].map(s => s).join(''), 'z']`)",
+      "given": "a memo or signal seed reading the length of a component-scope array const with a `??` or `||` element whose left side reads a prop and whose fallback maps and joins (`[props.b ?? ['y'].map(s => s).join(''), 'z']`)",
       "expected": "the read is the number of elements of the const (`2`)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "memo-array-const-nullish-mapped-join-length"
+        "memo-array-const-nullish-mapped-join-length",
+        "memo-array-const-or-mapped-join-length"
       ],
       "adapters": [
         "blade",
@@ -38486,7 +38487,7 @@
     "prop-member-chain-signal-seed": {
       "title": "Signal seeded through a prop member chain that is not a plain path to an object field",
       "kind": "refusal",
-      "given": "a `createSignal` whose initial value reads a member chain rooted at a prop through an optional object-typed prop (`{ initial }: { initial?: State }`, `createSignal(initial?.label ?? 'none')`), through an array or primitive member (including the length of a filtered prop array) (`createSignal(initial.items.length)`), or inside a larger expression (`createSignal(initial.count + 1)`), rendered as text",
+      "given": "a `createSignal` whose initial value reads a member chain rooted at a prop through an optional object-typed prop (`{ initial }: { initial?: State }`, `createSignal(initial?.label ?? 'none')`), through an array or primitive member (including the length of a filtered prop array) (`createSignal(initial.items.length)`, or `createSignal(b.length)` over an array prop `{ b = ['y'] }`), or inside a larger expression (`createSignal(initial.count + 1)`), rendered as text",
       "expected": "the server HTML renders the seeded value: the member the caller passed (the fallback when the prop is absent), the array's length, or the computed expression",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
@@ -38494,7 +38495,8 @@
         "optional-object-prop-member-signal-seed",
         "prop-member-length-signal-seed",
         "server-value-signal-seed-filter-length",
-        "server-value-signal-seed-length"
+        "server-value-signal-seed-length",
+        "signal-seed-param-default-array-prop-length"
       ],
       "adapters": [
         "go-template"
