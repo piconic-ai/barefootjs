@@ -15,7 +15,7 @@ const PRELUDE = `
   const joined = props.items.map(s => s).join()
   const kept = props.items.map(s => s)
   const has = props.items.some(s => s === 'a')
-  const api = { label: 'L', count() { return props.items.length }, get size() { return props.items.length }, reset() {} }`
+  const api = { label: 'L', count() { return props.items.length }, join() { return props.items.length }, get size() { return props.items.length }, reset() {} }`
 
 const component = (body: string, directive = `'use client'`) => `${directive}
 export function C(props: { items: string[]; show?: boolean }) {${PRELUDE}
@@ -45,6 +45,7 @@ const REFUSED: Record<string, string> = {
   'loop source': 'return <ul>{kept.slice(0, 1).map(s => <li key={s}>{s}</li>)}</ul>',
   'loop filter': 'return <ul>{props.items.filter(s => kept.includes(s)).map(s => <li key={s}>{s}</li>)}</ul>',
   'method call': 'return <p>{api.count()}</p>',
+  'a method named like an array method': 'return <p>{api.join()}</p>',
   getter: 'return <p>{api.size}</p>',
   "a child's children": 'return <Card><p>{joined}</p></Card>',
 }

@@ -157,19 +157,22 @@ function isCallbackComputed(constant: ConstantInfo): boolean {
 /** Which unbound const `expr` itself reads, in the scope of a position. */
 function readsAt({ callbacks, objects }: UnboundConsts, scope: BindingScope | undefined): ReadOf {
   const isLocal = (name: string, enclosing: ReadonlySet<string>) => enclosing.has(name) || !!scope?.isBound(name)
-  const member = (expr: ParsedExpr, enclosing: ReadonlySet<string>) => {
-    if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
-    if (expr.object.kind !== 'identifier' || isLocal(expr.object.name, enclosing)) return undefined
-    const key = expr.kind === 'member' ? expr.property : staticIndexKey(expr.index)
-    return key === null ? undefined : objects.get(expr.object.name)?.get(key)
+  const member = (object: ParsedExpr, key: string | null, enclosing: ReadonlySet<string>) => {
+    if (object.kind !== 'identifier' || isLocal(object.name, enclosing)) return undefined
+    return key === null ? undefined : objects.get(object.name)?.get(key)
   }
+  const access = (expr: ParsedExpr, enclosing: ReadonlySet<string>) => {
+    if (expr.kind === 'member') return member(expr.object, expr.property, enclosing)
+    if (expr.kind === 'index-access') return member(expr.object, staticIndexKey(expr.index), enclosing)
+    return undefined
+  }
+  const method = (read: ReturnType<typeof member>) => read?.kind === 'method' ? read : undefined
   return (expr, enclosing) => {
     if (expr.kind === 'identifier') return isLocal(expr.name, enclosing) ? undefined : callbacks.get(expr.name)
-    if (expr.kind === 'call') {
-      const called = member(expr.callee, enclosing)
-      return called?.kind === 'method' ? called : undefined
-    }
-    const read = member(expr, enclosing)
+    if (expr.kind === 'call') return method(access(expr.callee, enclosing))
+    // A method named like an array method (`api.join()`) parses as that method.
+    if (expr.kind === 'array-method') return method(member(expr.object, expr.method, enclosing))
+    const read = access(expr, enclosing)
     return read?.kind === 'getter' ? read : undefined
   }
 }
