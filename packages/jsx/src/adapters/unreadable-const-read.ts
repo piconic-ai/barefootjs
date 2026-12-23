@@ -11,8 +11,9 @@
  * component's own markup where `/* @client *\/` works, so a value handed to
  * a child or a provider, an element spread, an early `return` condition, a
  * loop preamble initializer, a `key` and the children of a raw-text host
- * (`<textarea>`) are not read here; neither is a server component, which
- * cannot carry the marker (BF006).
+ * (`<textarea>`) are not read here, nor are the places
+ * {@link markerIgnored} finds; neither is a server component, which cannot
+ * carry the marker (BF006).
  *
  * As text, a value that JavaScript shows nothing for (`some()`'s boolean)
  * renders like an unbound name, so only a read whose result the syntax shows
@@ -28,7 +29,8 @@ import { isServerComponent } from '../server-component.ts'
 import { hasStableRenderValue } from '../stable-render-binding.ts'
 import { staticIndexKey } from '../static-const-member.ts'
 import { walkTemplatePositions, type TemplatePosition } from '../template-position-walk.ts'
-import type { CompilerError, ComponentIR, ConstantInfo, ObjectAccessor } from '../types.ts'
+import { walkIR } from '../ir-to-client-js/walker.ts'
+import type { CompilerError, ComponentIR, ConstantInfo, IRNode, ObjectAccessor, SourceLocation } from '../types.ts'
 
 /** A read of an unbound const, and whether its value shows as text. */
 interface UnboundRead {
@@ -62,8 +64,9 @@ export function refuseUnreadableConstReads(
   const consts = unboundConsts(ir)
   if (consts.callbacks.size === 0 && consts.objects.size === 0) return
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
+  const ignored = markerIgnored(ir.root)
   walkTemplatePositions(ir.root, position => {
-    if (!hasClientEscape(position)) return
+    if (ignored.has(position.loc) || !hasClientEscape(position)) return
     const readOf = readsAt(consts, position.scope)
     const read = firstRead(position.expr, readOf)
     if (!read) return
@@ -88,6 +91,90 @@ function hasClientEscape({ role, childProp, rawTextChild, attrName, host }: Temp
   return attrName === undefined || (attrName !== 'key' && attrName !== 'ref' && !isEventHandlerName(attrName))
 }
 
+/** Where a node sits, for whether a `/* @client *\/` there takes effect. */
+interface Place {
+  /** The node is written where `{/* @client *\/ …}` reaches it. */
+  marks: boolean
+  /** The nearest ancestor other than a condition or a fragment is an element. */
+  inElement: boolean
+  inLoop: boolean
+  /** A direct child of a loop row, through fragments only. */
+  rowRoot: boolean
+  inJsxProp: boolean
+  /** Among the children of a component that a loop row holds or is. */
+  inRowComponent: boolean
+  /** Under a component nested inside a loop row, whose attributes the row does not wire. */
+  nestedRowComponent: boolean
+  /** In the rows of a loop whose rows the client does not wire. */
+  unwired: boolean
+}
+
+const ROOT_PLACE: Place = {
+  marks: false, inElement: false, inLoop: false, rowRoot: false,
+  inJsxProp: false, inRowComponent: false, nestedRowComponent: false, unwired: false,
+}
+
+/**
+ * The locations (of a node, or of an element's attribute) where the marker
+ * does not defer the read, so no refusal is offered there:
+ *
+ *  - a returned expression or condition, a loop row's root, and the root of a
+ *    JSX prop, where the compiler drops the marker;
+ *  - a row-root fragment's children, whose client row fails to build;
+ *  - a loop whose nearest ancestor is no element, or that sits under a
+ *    component in a loop row, and everything in its rows, which the client
+ *    does not render or wire;
+ *  - an attribute inside a JSX prop, or under a component that sits inside a
+ *    loop row (not the row itself), which the client may never set.
+ */
+function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
+  const ignored = new Set<SourceLocation>()
+  const under = (place: Place): Place => ({ ...place, marks: true, inElement: false, rowRoot: false })
+  walkIR<Place>(root, ROOT_PLACE, {
+    element: ({ node, scope, descend }) => {
+      // The wrapper the compiler adds around an element-less root is not a
+      // place the source can write the marker in.
+      if (node.scopeWrapper) return descend(scope)
+      if (scope.inJsxProp || scope.nestedRowComponent || scope.unwired) for (const attr of node.attrs) ignored.add(attr.loc)
+      descend({ ...under(scope), inElement: true })
+    },
+    expression: ({ node, scope }) => {
+      if (!scope.marks || scope.unwired) ignored.add(node.loc)
+    },
+    conditional: ({ node, scope, descend }) => {
+      if (!scope.marks || scope.unwired) ignored.add(node.loc)
+      descend()
+    },
+    ifStatement: ({ scope, descend }) => descend({ ...scope, marks: false, inElement: false }),
+    fragment: ({ scope, descend }) => descend({ ...scope, marks: !scope.rowRoot }),
+    provider: ({ scope, descend }) => descend(under(scope)),
+    async: ({ scope, descend }) => descend(under(scope)),
+    component: ({ scope, descend, descendJsxChildren }) => {
+      const inner = {
+        ...under(scope),
+        inRowComponent: scope.inRowComponent || scope.inLoop,
+        nestedRowComponent: scope.nestedRowComponent || (scope.inLoop && !scope.rowRoot),
+      }
+      descend(inner)
+      descendJsxChildren({ ...inner, marks: false, inJsxProp: true })
+    },
+    loop: ({ node, scope, descend, walk }) => {
+      const unwired = scope.unwired || !scope.inElement || scope.inRowComponent
+      if (unwired) ignored.add(node.loc)
+      const row = { ...scope, marks: false, inElement: false, inLoop: true, rowRoot: true, unwired }
+      descend(row)
+      const held = { ...under(row), inRowComponent: true }
+      for (const child of node.childComponent?.children ?? []) walk(child, held)
+      for (const nested of node.nestedComponents ?? []) {
+        for (const child of nested.children) walk(child, { ...held, nestedRowComponent: true })
+      }
+      const segments = [...(node.flatMapCallback?.segments ?? []), ...(node.preamble?.segments ?? [])]
+      for (const segment of segments) if (segment.kind === 'jsx') walk(segment.ir, row)
+    },
+  })
+  return ignored
+}
+
 function diagnostic({ loc }: TemplatePosition, read: UnboundRead): CompilerError {
   return {
     code: 'BF101',
@@ -95,7 +182,7 @@ function diagnostic({ loc }: TemplatePosition, read: UnboundRead): CompilerError
     message: `${read.subject}, which no template evaluates. The server render would show this read empty, or fail.`,
     loc,
     suggestion: {
-      message: 'Compute the value in the backend and pass it as a prop, or defer the read to the client with /* @client */.',
+      message: 'Compute the value in the backend and pass it as a prop, or defer the read to the client with /* @client */ at the start of the enclosing `{…}`.',
       escape: [{ kind: 'client-directive' }],
     },
   }

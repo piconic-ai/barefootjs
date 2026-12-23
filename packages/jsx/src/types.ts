@@ -470,6 +470,11 @@ export interface IRElement {
    */
   rawTextHost?: true
   /**
+   * The compiler's own `<div style="display:contents">` around a root that has
+   * no element: the source wrote no JSX element or `{…}` around its child.
+   */
+  scopeWrapper?: true
+  /**
    * The complete text of an HTML-namespace `<style>` / `<script>`: its text
    * and expression children in source order, fragments flattened (#3934).
    * The HTML parser decodes no character reference in such an element, so

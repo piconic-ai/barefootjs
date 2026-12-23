@@ -48,6 +48,9 @@ const REFUSED: Record<string, string> = {
   'a method named like an array method': 'return <p>{api.join()}</p>',
   getter: 'return <p>{api.size}</p>',
   "a child's children": 'return <Card><p>{joined}</p></Card>',
+  'a returned fragment': 'return <>{has && <p>y</p>}</>',
+  'a loop row element': 'return <ul>{props.items.map(s => <li key={s} title={joined}>{s}</li>)}</ul>',
+  'the children of a component row': 'return <ul>{props.items.map(s => <Card key={s}><em>{joined}</em></Card>)}</ul>',
 }
 
 const COMPILES: Record<string, string> = {
@@ -64,12 +67,22 @@ const COMPILES: Record<string, string> = {
   'a filter count': "const n = props.items.filter(s => s === 'a').length\n  return <p>{n}</p>",
   'a static list': "const R = ['q']\n  const x = R.map(s => s).join()\n  return <p>{x}</p>",
   'a callback param of the same name': 'return <p>{props.items.map(joined => joined).join()}</p>',
+  // Places where `/* @client */` does not defer the read in the browser.
+  'a returned condition': 'return has && <p>y</p>',
+  'a returned ternary': 'return has ? <p>y</p> : <p>n</p>',
+  "a loop row's root condition": 'return <ul>{props.items.map(s => has && <li key={s}>{s}</li>)}</ul>',
+  "a loop row's root fragment": 'return <ul>{props.items.map(s => <>{joined}</>)}</ul>',
+  'an attribute in a JSX prop': 'return <Card header={<p title={joined}>t</p>} />',
+  'an attribute under a component inside a loop row':
+    'return <ul>{props.items.map(s => <li key={s}><Card><p title={joined}>t</p></Card></li>)}</ul>',
+  'a loop directly in a root fragment': 'return <>{kept.slice(0, 1).map(s => <p key={s}>{s}</p>)}</>',
+  'the rows of a loop directly in a component': 'return <Card>{props.items.map(s => <p key={s} title={joined}>{s}</p>)}</Card>',
 }
 
 // go-template refuses this predicate on its own, so the check adds nothing there.
 const REFUSED_EARLIER: Record<string, string[] | undefined> = { 'loop filter': ['go-template'] }
 
-const CARD = `function Card(props: { label?: string; children?: any }) { return <div>{props.label}{props.children}</div> }`
+const CARD = `function Card(props: { label?: string; header?: any; children?: any }) { return <div>{props.header}{props.label}{props.children}</div> }`
 
 describe('server reads of a const no template binds', () => {
   for (const [name, body] of Object.entries(REFUSED)) {

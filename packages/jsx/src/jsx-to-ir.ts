@@ -2343,6 +2343,7 @@ function wrapInScopeElement(node: IRNode): IRElement {
     children: [node],
     slotId: null,
     needsScope: true,
+    scopeWrapper: true,
     loc: node.loc,
   }
 }
