@@ -14255,6 +14255,48 @@
         "text"
       ]
     },
+    "memo-array-const-or-mapped-join-length": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:string",
+        "logical:||"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-array-const-or-mapped-join-length-client": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unsupported"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:string",
+        "logical:||"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-array-literal-length-arithmetic": {
       "kinds": [
         "array-literal",
@@ -29617,6 +29659,36 @@
         "binary:*",
         "literal:number",
         "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "signal-seed-param-default-array-prop-length": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "signal-seed-param-default-array-prop-length-client": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
       ],
       "contexts": [
         "text"

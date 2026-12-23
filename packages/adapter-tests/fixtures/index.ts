@@ -2216,6 +2216,8 @@ import { fixture as memoLiteralConstMethodLength } from './memo-literal-const-me
 import { fixture as signalSeedStringLiteralIndex } from './signal-seed-string-literal-index'
 import { fixture as signalSeedHelperTofixed } from './signal-seed-helper-tofixed'
 import { fixture as signalSeedDefaultedArrayPropLength } from './signal-seed-defaulted-array-prop-length'
+import { fixture as signalSeedParamDefaultArrayPropLength } from './signal-seed-param-default-array-prop-length'
+import { fixture as signalSeedParamDefaultArrayPropLengthClient } from './signal-seed-param-default-array-prop-length-client'
 import { fixture as signalSeedArrayConstOverPropLength } from './signal-seed-array-const-over-prop-length'
 import { fixture as memoStringConstLength } from './memo-string-const-length'
 import { fixture as memoArrayConstMappedJoinLength } from './memo-array-const-mapped-join-length'
@@ -2247,6 +2249,8 @@ import { fixture as literalConstGetterText } from './literal-const-getter-text'
 import { fixture as componentConstMappedJoinRead } from './component-const-mapped-join-read'
 import { fixture as memoArrayConstNullishMappedJoinLength } from './memo-array-const-nullish-mapped-join-length'
 import { fixture as memoArrayConstNullishMappedJoinLengthClient } from './memo-array-const-nullish-mapped-join-length-client'
+import { fixture as memoArrayConstOrMappedJoinLength } from './memo-array-const-or-mapped-join-length'
+import { fixture as memoArrayConstOrMappedJoinLengthClient } from './memo-array-const-or-mapped-join-length-client'
 import { fixture as literalConstMethodShorthandChildPropClient } from './literal-const-method-shorthand-child-prop-client'
 import { fixture as memoTypeConcatLength } from './memo-type-concat-length'
 import { fixture as memoTypeFilterIncludesJoin } from './memo-type-filter-includes-join'
@@ -4137,6 +4141,8 @@ export const jsxFixtures: JSXFixture[] = [
   signalSeedStringLiteralIndex,
   signalSeedHelperTofixed,
   signalSeedDefaultedArrayPropLength,
+  signalSeedParamDefaultArrayPropLength,
+  signalSeedParamDefaultArrayPropLengthClient,
   signalSeedArrayConstOverPropLength,
   memoStringConstLength,
   memoArrayConstMappedJoinLength,
@@ -4168,6 +4174,8 @@ export const jsxFixtures: JSXFixture[] = [
   componentConstMappedJoinRead,
   memoArrayConstNullishMappedJoinLength,
   memoArrayConstNullishMappedJoinLengthClient,
+  memoArrayConstOrMappedJoinLength,
+  memoArrayConstOrMappedJoinLengthClient,
   literalConstMethodShorthandChildPropClient,
   memoTypeConcatLength,
   memoTypeFilterIncludesJoin,

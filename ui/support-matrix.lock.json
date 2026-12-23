@@ -436,6 +436,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -939,6 +945,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -1494,6 +1506,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-array-literal-length-arithmetic",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -1725,6 +1743,12 @@
               "fixture": "signal-seed-array-literal-length-arithmetic",
               "limitations": [
                 "signal-seed-array-literal-length-arithmetic"
+              ]
+            },
+            {
+              "fixture": "signal-seed-param-default-array-prop-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
               ]
             },
             {
@@ -2122,6 +2146,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -2666,6 +2696,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -3169,6 +3205,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -3712,6 +3754,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -4250,6 +4298,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -4759,6 +4813,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -5096,6 +5156,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -5239,6 +5305,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -5393,6 +5465,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -5702,6 +5780,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -5874,6 +5958,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -6017,6 +6107,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -6188,6 +6284,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -6354,6 +6456,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -6497,6 +6605,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -6838,6 +6952,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -7316,6 +7436,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -7812,6 +7938,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -8355,6 +8487,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -8869,6 +9007,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -9342,6 +9486,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -9861,6 +10011,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -10375,6 +10531,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -10860,6 +11022,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -15431,6 +15599,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -16577,6 +16751,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -17841,6 +18021,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-array-literal-length-arithmetic",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -18736,6 +18922,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-param-default-array-prop-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -19245,6 +19437,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -20437,6 +20635,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -21583,6 +21787,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -22763,6 +22973,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -23938,6 +24154,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -25096,6 +25318,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -28258,6 +28486,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -29866,6 +30100,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -31706,6 +31946,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-array-literal-length-arithmetic",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -32931,6 +33177,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-param-default-array-prop-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -33752,6 +34004,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -35412,6 +35670,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -37032,6 +37296,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -38686,6 +38956,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -40306,6 +40582,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -41937,6 +42219,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -44214,6 +44502,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -45498,6 +45792,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -46930,6 +47230,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-array-literal-length-arithmetic",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -47987,6 +48293,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-param-default-array-prop-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-seed-uninlinable-local-function-hides-module-function",
               "limitations": [
                 "uninlinable-local-function-call"
@@ -48604,6 +48916,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -49934,6 +50252,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -51230,6 +51554,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -52555,6 +52885,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -53867,6 +54203,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -55162,6 +55504,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -56320,6 +56668,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -56571,6 +56925,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -56911,6 +57271,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -57304,6 +57670,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -57590,6 +57962,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -57847,6 +58225,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -58138,6 +58522,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -58412,6 +58802,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -58669,6 +59065,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -59441,6 +59843,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -60664,6 +61072,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -62078,6 +62492,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-array-literal-length-arithmetic",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -62991,6 +63411,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-param-default-array-prop-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -63632,6 +64058,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -64902,6 +65334,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -66126,6 +66564,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -67402,6 +67846,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -68655,6 +69105,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -69891,6 +70347,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -78090,6 +78552,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -78455,6 +78923,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -78815,6 +79289,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -79203,6 +79683,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -79586,6 +80072,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -79952,6 +80444,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -80340,6 +80838,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -80723,6 +81227,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -81083,6 +81593,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -82232,6 +82748,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -82338,6 +82860,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -82439,6 +82967,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -82574,6 +83108,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -82704,6 +83244,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -82805,6 +83351,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -82929,6 +83481,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -83064,6 +83622,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -83165,6 +83729,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -96237,6 +96807,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-local-chain-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -97209,6 +97785,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -98311,6 +98893,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-array-literal-length-arithmetic",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -99128,6 +99716,12 @@
               ]
             },
             {
+              "fixture": "signal-seed-param-default-array-prop-length",
+              "limitations": [
+                "prop-member-chain-signal-seed"
+              ]
+            },
+            {
               "fixture": "some-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -99649,6 +100243,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -100661,6 +101261,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-local-chain-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -101633,6 +102239,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -102645,6 +103257,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-local-chain-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -103640,6 +104258,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "memo-block-local-chain-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -104612,6 +105236,12 @@
             },
             {
               "fixture": "memo-array-const-nullish-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
               ]
@@ -108122,6 +108752,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
@@ -108135,6 +108771,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
               ]
             },
             {
@@ -108160,6 +108802,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
@@ -108179,6 +108827,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
               ]
             },
             {
@@ -108204,6 +108858,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
@@ -108223,6 +108883,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
               ]
             },
             {
@@ -108254,6 +108920,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
@@ -108276,6 +108948,12 @@
               ]
             },
             {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
@@ -108295,6 +108973,12 @@
               "fixture": "component-const-iife-returns-function",
               "limitations": [
                 "const-iife-unlowered"
+              ]
+            },
+            {
+              "fixture": "memo-array-const-or-mapped-join-length",
+              "limitations": [
+                "array-const-mapped-join-fallback-element"
               ]
             },
             {

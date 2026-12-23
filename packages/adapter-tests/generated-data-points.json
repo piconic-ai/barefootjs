@@ -12809,6 +12809,46 @@
       }
     }
   ],
+  "memo-array-const-or-mapped-join-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "memo-array-const-or-mapped-join-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
   "memo-block-called-function-reads-typeof-const": [
     {
       "name": "gen:x:empty",
@@ -25918,6 +25958,22 @@
       "name": "gen:b:large",
       "props": {
         "b": 1234567890
+      }
+    }
+  ],
+  "signal-seed-param-default-array-prop-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "signal-seed-param-default-array-prop-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
       }
     }
   ],
