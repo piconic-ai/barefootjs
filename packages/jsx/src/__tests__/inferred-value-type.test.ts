@@ -1,8 +1,8 @@
 /**
- * The type of an untyped signal seed, memo body or const (#4159): guessed
- * from the ends of its text, and overridden with `string` only where the
- * parsed tree proves a `number` guess wrong, or a `boolean` guess for a
- * `.join()` call.
+ * The type of an untyped signal seed or memo body (#4159): guessed from the
+ * ends of its text, and overridden with `string` only where the parsed tree
+ * proves a `number` guess wrong, or a `boolean` guess for a
+ * `.filter(…).join(…)` call. A local const keeps the guess.
  */
 
 import { describe, expect, test } from 'bun:test'
@@ -43,16 +43,19 @@ describe('a proven string replaces a number guess', () => {
   })
 })
 
-describe('a `.join()` call replaces a boolean guess', () => {
+describe('a `.filter(…).join(…)` call replaces a boolean guess', () => {
   typesOf({
     "tags().filter(t => tags().includes(t)).join('|')": 'string',
     "tags().filter(t => tags().some(u => u === t)).join('|')": 'string',
-    "tags().join(tags().includes('x') ? '+' : '-')": 'string',
+    "(tags().filter(t => tags().includes(t))).join()": 'string',
   })
 })
 
-describe('a boolean guess is kept for anything but a `.join()` call', () => {
+describe('a boolean guess is kept for anything but a `.filter(…).join(…)` call', () => {
   typesOf({
+    "[tags().includes('x')].join('|')": 'boolean',
+    "tags().map(t => tags().includes(t)).join('|')": 'boolean',
+    "tags().join(tags().includes('x') ? '+' : '-')": 'boolean',
     "String(tags().includes('x'))": 'boolean',
     "'' + tags().every(t => t === 'x')": 'boolean',
     "'has=' + tags().includes('x')": 'boolean',
@@ -90,6 +93,14 @@ describe('every other guess is kept', () => {
 })
 
 describe('the guess is kept wherever it is read', () => {
+  test('a local const, even over a proven string', () => {
+    const { localConstants } = analyze(`  const joined = tags().filter(t => tags().includes(t)).join('|')
+  const counted = 'n=' + tags().length`)
+    const typeOf = (constant: string) => name(localConstants.find(c => c.name === constant)?.type)
+    expect(typeOf('joined')).toBe('boolean')
+    expect(typeOf('counted')).toBe('number')
+  })
+
   test('a local function and a value const', () => {
     const { localConstants } = analyze(`  const has = () => tags().includes('x')
   const fixed = !tags() ? undefined : tags().includes('x')`)

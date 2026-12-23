@@ -8175,6 +8175,62 @@
           }
         }
       },
+      "const-type-filter-join-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        }
+      },
       "const-typeof-prop": {
         "blade": {
           "kind": "refusal",
@@ -15124,7 +15180,7 @@
           }
         }
       },
-      "memo-type-joined-booleans": {
+      "memo-type-filtered-booleans-join": {
         "mojolicious": {
           "kind": "render",
           "limitations": [
@@ -15135,6 +15191,62 @@
           "kind": "render",
           "limitations": [
             "boolean-string-concatenation"
+          ]
+        }
+      },
+      "memo-type-join-separator-includes": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
           ]
         }
       },
@@ -34755,6 +34867,10 @@
         "description": "an object literal const is the same object at an attribute, text, loop rows and child props",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-literal-identity-positions.ts"
       },
+      "const-type-filter-join-read": {
+        "description": "A const joining a `.filter()` whose predicate calls `.includes()` renders the joined rows",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-type-filter-join-read.ts"
+      },
       "const-typeof-prop": {
         "description": "A const initialized from typeof of a prop renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-typeof-prop.ts"
@@ -35155,9 +35271,13 @@
         "description": "A memo joining a `.filter()` whose predicate calls `.some()` renders the joined rows",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filter-some-join.ts"
       },
-      "memo-type-joined-booleans": {
-        "description": "A memo concatenating a memo that joins an `.includes()` result spells the boolean",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-joined-booleans.ts"
+      "memo-type-filtered-booleans-join": {
+        "description": "A memo joining filtered `.includes()` results spells the boolean when read through `String()`",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filtered-booleans-join.ts"
+      },
+      "memo-type-join-separator-includes": {
+        "description": "A memo passing an `.includes()` result to `.join()` renders the joined string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-join-separator-includes.ts"
       },
       "memo-type-mixed-choice-length": {
         "description": "A memo choosing between a string and `.length` renders the chosen string",
@@ -37146,13 +37266,13 @@
       ]
     },
     "boolean-string-concatenation": {
-      "title": "A joined boolean read back through a memo",
+      "title": "Filtered booleans joined and read back through a memo",
       "kind": "silent",
-      "given": "a memo joining a boolean method result (`[list.includes(x)].join('|')`) that another memo concatenates",
+      "given": "a memo joining a `.filter()` of boolean method results (`[list.includes(x)].filter(Boolean).join('|')`) that is read back as text (`String(v())`)",
       "expected": "the boolean is spelled `true` / `false`",
       "actual": "renders `1` for `true`",
       "fixtures": [
-        "memo-type-joined-booleans"
+        "memo-type-filtered-booleans-join"
       ],
       "adapters": [
         "mojolicious",
@@ -37518,13 +37638,14 @@
       ]
     },
     "component-const-callback-method-read": {
-      "title": "A component const running a callback array method over a prop",
+      "title": "A component const running a callback array method over a prop or signal",
       "kind": "silent",
-      "given": "a component-body const whose initializer runs a callback array method on a prop (`map`, `some`, `every`, `find`, `findIndex`, `findLast`, `reduce`, `flatMap`, `toSorted`, or a `filter` whose result is kept or joined rather than counted with `.length`), read in markup (`const joined = b.map(s => s).join('')`)",
+      "given": "a component-body const whose initializer runs a callback array method on a prop or signal (`map`, `some`, `every`, `find`, `findIndex`, `findLast`, `reduce`, `flatMap`, `toSorted`, or a `filter` whose result is kept or joined rather than counted with `.length`), read in markup (`const joined = b.map(s => s).join('')`)",
       "expected": "the const holds the computed value and the read renders it (`y`)",
       "actual": "renders the read empty with no diagnostic, or fails the server render",
       "fixtures": [
-        "component-const-mapped-join-read"
+        "component-const-mapped-join-read",
+        "const-type-filter-join-read"
       ],
       "adapters": [
         "blade",
@@ -39706,13 +39827,14 @@
     "type-guessed-from-inner-operand": {
       "title": "A value typed by a `.length` or `.includes()` inside it",
       "kind": "silent",
-      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a comparison, a choice with one string arm, `Number()` or `String()` of it, a concatenation ending in it, a `.filter()` using it",
+      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a comparison, a choice with one string arm, `Number()` or `String()` of it, a concatenation ending in it, a `.filter()` or `.join()` argument using it",
       "expected": "the value renders by what it is",
       "actual": "renders it as the guessed type: a boolean as text, a number as nothing, a string as `NaN`, or Go that does not compile",
       "fixtures": [
         "memo-type-comparison-length",
         "memo-type-concat-includes",
         "memo-type-filter-rows-in-components",
+        "memo-type-join-separator-includes",
         "memo-type-mixed-choice-length",
         "memo-type-number-of-includes",
         "memo-type-string-of-filter-join"

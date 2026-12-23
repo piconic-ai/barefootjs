@@ -9,14 +9,17 @@
 
 import ts from 'typescript'
 
-function isJoinCall(node: ts.Expression): boolean {
-  if (ts.isParenthesizedExpression(node)) return isJoinCall(node.expression)
-  return ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'join'
+/** The receiver of `node` when it is a call of the method `name`, else null. */
+function methodReceiver(node: ts.Expression, name: string): ts.Expression | null {
+  if (ts.isParenthesizedExpression(node)) return methodReceiver(node.expression, name)
+  return ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === name
+    ? node.expression.expression
+    : null
 }
 
 function isProvenString(node: ts.Expression): boolean {
   if (ts.isParenthesizedExpression(node)) return isProvenString(node.expression)
-  if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || isJoinCall(node)) return true
+  if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || methodReceiver(node, 'join')) return true
   if (ts.isBinaryExpression(node)) {
     return node.operatorToken.kind === ts.SyntaxKind.PlusToken && (isProvenString(node.left) || isProvenString(node.right))
   }
@@ -29,12 +32,13 @@ function holdsOptionalChain(node: ts.Node): boolean {
 }
 
 /**
- * For the expression `js` (a seed, body or initializer with its types
+ * For the expression `js` (a signal seed or memo body with its types
  * stripped) whose guessed type is `guess`.
  *
- * A `boolean` guess is overridden only for a `.join()` call itself. The
+ * A `boolean` guess is overridden only for a `.filter(…).join(…)` call. The
  * template adapters that print a boolean as `true` / `false` rely on the
- * guess, so `String(list.includes(x))` or `'' + list.every(f)` keeps it.
+ * guess, so `String(list.includes(x))`, `'' + list.every(f)` or
+ * `[list.includes(x)].join()` keeps it.
  */
 export function disprovesTypeGuess(js: string, guess: 'number' | 'boolean'): boolean {
   const sourceFile = ts.createSourceFile('__type__.tsx', `(${js})`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
@@ -42,5 +46,7 @@ export function disprovesTypeGuess(js: string, guess: 'number' | 'boolean'): boo
   if (statement === undefined || !ts.isExpressionStatement(statement)) return false
   const { expression } = statement
   if (holdsOptionalChain(expression)) return false
-  return guess === 'boolean' ? isJoinCall(expression) : isProvenString(expression)
+  if (guess === 'number') return isProvenString(expression)
+  const joined = methodReceiver(expression, 'join')
+  return joined !== null && methodReceiver(joined, 'filter') !== null
 }

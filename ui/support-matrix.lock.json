@@ -220,6 +220,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -451,6 +457,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -752,6 +764,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -939,6 +957,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -1236,6 +1260,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -1515,6 +1545,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -1870,6 +1906,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -2101,6 +2143,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -2402,6 +2450,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -2633,6 +2687,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -2934,6 +2994,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -3126,9 +3192,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -3436,6 +3508,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -3655,6 +3733,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -3950,6 +4034,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -4181,6 +4271,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -4482,6 +4578,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -4686,9 +4788,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -4922,6 +5030,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -4991,6 +5105,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -5082,6 +5202,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -5119,6 +5245,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -5212,6 +5344,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -5281,6 +5419,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -5492,6 +5636,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -5561,6 +5711,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -5652,6 +5808,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -5721,6 +5883,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -5812,6 +5980,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -5854,9 +6028,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -5942,6 +6122,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -6011,6 +6197,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -6096,6 +6288,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -6165,6 +6363,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -6256,6 +6460,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -6304,9 +6514,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -6492,6 +6708,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -7003,6 +7225,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -7466,6 +7694,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -7989,6 +8223,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -8494,6 +8734,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -9005,6 +9251,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -9110,6 +9362,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-filtered-booleans-join",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -9468,6 +9726,12 @@
               "fixture": "component-const-render-reference-identity",
               "limitations": [
                 "component-const-render-reference"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -9979,6 +10243,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -10487,6 +10757,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -10610,6 +10886,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-filtered-booleans-join",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -13248,12 +13530,6 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
-              "limitations": [
-                "boolean-string-concatenation"
-              ]
-            },
-            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -14448,12 +14724,6 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
-              "limitations": [
-                "boolean-string-concatenation"
-              ]
-            },
-            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -14927,6 +15197,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -15224,6 +15500,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -16102,6 +16384,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -16355,6 +16643,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -17277,6 +17571,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -17652,6 +17952,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -18710,6 +19016,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -19007,6 +19319,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -19885,6 +20203,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -20182,6 +20506,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -21060,6 +21390,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -21318,9 +21654,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -22193,6 +22535,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -22484,6 +22832,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -23350,6 +23704,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -23647,6 +24007,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -24525,6 +24891,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -24801,9 +25173,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -25623,6 +26001,12 @@
               ]
             },
             {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -25774,6 +26158,12 @@
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -25934,6 +26324,12 @@
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -26115,6 +26511,12 @@
               ]
             },
             {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -26287,6 +26689,12 @@
               ]
             },
             {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -26438,6 +26846,12 @@
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -26613,6 +27027,12 @@
               ]
             },
             {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -26785,6 +27205,12 @@
               ]
             },
             {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -26936,6 +27362,12 @@
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -27508,6 +27940,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -27889,6 +28327,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -29151,6 +29595,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -29482,6 +29932,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -30782,6 +31238,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -31355,6 +31817,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -32971,6 +33439,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -33352,6 +33826,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -34614,6 +35094,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -34995,6 +35481,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -36263,6 +36755,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -36605,9 +37103,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -37876,6 +38380,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -38245,6 +38755,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -39477,6 +39993,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -39858,6 +40380,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -41126,6 +41654,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "const-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -41480,9 +42014,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -43410,6 +43950,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -43719,6 +44265,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -44717,6 +45269,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -44988,6 +45546,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -46048,6 +46612,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -46453,6 +47023,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -47769,6 +48345,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -48078,6 +48660,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -49082,6 +49670,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -49391,6 +49985,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -50401,6 +51001,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -50677,9 +51283,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -51696,6 +52308,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -51993,6 +52611,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -52979,6 +53603,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -53288,6 +53918,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -54292,6 +54928,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -54574,9 +55216,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -58504,6 +59152,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -59763,6 +60417,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -61001,6 +61661,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -62677,6 +63343,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -63933,6 +64605,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -65201,6 +65879,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -65504,6 +66188,12 @@
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-filtered-booleans-join",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -66421,6 +67111,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -67662,6 +68358,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -68930,6 +69632,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -69251,6 +69959,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-filtered-booleans-join",
+              "limitations": [
+                "boolean-string-concatenation"
               ]
             },
             {
@@ -80967,6 +81681,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -80986,6 +81706,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -81007,7 +81733,19 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -81029,6 +81767,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -81042,6 +81786,12 @@
             },
             {
               "fixture": "memo-type-filter-rows-in-components",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -81063,6 +81813,12 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -81082,6 +81838,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -81103,6 +81865,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -81122,6 +81890,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -81143,15 +81917,27 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81170,6 +81956,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
             {
               "fixture": "data-table",
               "limitations": [
@@ -81190,6 +81982,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -81211,6 +82009,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -81235,6 +82039,12 @@
               ]
             },
             {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -81251,15 +82061,27 @@
         "xslate": {
           "gaps": [
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81344,6 +82166,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -81407,6 +82235,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81462,6 +82296,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -81495,6 +82335,12 @@
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81550,6 +82396,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -81595,6 +82447,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81650,6 +82508,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -81713,6 +82577,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81768,6 +82638,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -81831,6 +82707,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81886,6 +82768,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -81922,9 +82810,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -81971,6 +82865,12 @@
               "fixture": "computed-const-read-unlowerable",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -82037,6 +82937,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -82092,6 +82998,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -82158,6 +83070,12 @@
               ]
             },
             {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -82210,6 +83128,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "fill-unsupported",
               "limitations": [
                 "array-fill"
@@ -82252,9 +83176,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -84947,12 +85877,6 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
-              "limitations": [
-                "boolean-string-concatenation"
-              ]
-            },
-            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -85316,12 +86240,6 @@
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
-              ]
-            },
-            {
-              "fixture": "memo-type-joined-booleans",
-              "limitations": [
-                "boolean-string-concatenation"
               ]
             },
             {
@@ -95085,6 +96003,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -95352,6 +96276,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -96080,6 +97010,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -96309,6 +97245,12 @@
             },
             {
               "fixture": "memo-type-concat-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
               ]
@@ -97087,6 +98029,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -97438,6 +98386,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -98466,6 +99420,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -98733,6 +99693,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -99461,6 +100427,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -99728,6 +100700,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -100456,6 +101434,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -100690,9 +101674,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -101433,6 +102423,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -101688,6 +102684,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -102404,6 +103406,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -102671,6 +103679,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -103399,6 +104413,12 @@
               ]
             },
             {
+              "fixture": "const-type-filter-join-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
@@ -103639,9 +104659,15 @@
               ]
             },
             {
-              "fixture": "memo-type-joined-booleans",
+              "fixture": "memo-type-filtered-booleans-join",
               "limitations": [
                 "boolean-string-concatenation"
+              ]
+            },
+            {
+              "fixture": "memo-type-join-separator-includes",
+              "limitations": [
+                "type-guessed-from-inner-operand"
               ]
             },
             {

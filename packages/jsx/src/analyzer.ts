@@ -4570,7 +4570,9 @@ function collectConstant(
   if (node.type) {
     type = typeNodeToTypeInfo(node.type, ctx.sourceFile)
   } else if (value) {
-    type = inferTypeFromValue(value)
+    // The guess alone: a local const typed a string is emitted as a template
+    // variable, which nothing declares for one the adapter cannot lower.
+    type = guessTypeFromText(value)
   }
 
   const freeIdentifiers = initializer
@@ -5268,7 +5270,7 @@ function findTypeDeclaration(
 // =============================================================================
 
 /**
- * The type of an untyped signal seed, memo body or const: what
+ * The type of an untyped signal seed or memo body: what
  * {@link guessTypeFromText} reads off the ends of its text, except where the
  * parsed tree proves that wrong. `'n=' + tags().length` is guessed a number
  * and `rows().filter(r => tags().includes(r)).join()` a boolean, from an

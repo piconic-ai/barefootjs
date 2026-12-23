@@ -198,6 +198,10 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-concat-includes': { limitation: 'type-guessed-from-inner-operand' },
   // `String()` of the joined rows is typed a boolean, so it renders nothing.
   'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
+  // The join is typed a boolean, so it renders nothing.
+  'memo-type-join-separator-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // The template cannot read a const built by a callback method.
+  'const-type-filter-join-read': { limitation: 'component-const-callback-method-read' },
 }
 
 /**

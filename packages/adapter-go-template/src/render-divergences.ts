@@ -439,6 +439,10 @@ export const renderDivergences: RenderDivergences = {
   'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-array-literal-length-arithmetic' },
   // A style object value holding `&`, `<`, `>` or a balanced quote pair is escaped twice.
   'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
+  // The join is typed a boolean, so it renders nothing.
+  'memo-type-join-separator-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // The template cannot read a const built by a callback method.
+  'const-type-filter-join-read': { limitation: 'component-const-callback-method-read' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

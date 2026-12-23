@@ -5216,6 +5216,25 @@
         "condition"
       ]
     },
+    "const-type-filter-join-read": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:includes",
+        "array-method:join",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "const-typeof-prop": {
       "kinds": [
         "identifier",
@@ -15473,24 +15492,6 @@
         "text"
       ]
     },
-    "memo-type-call-argument": {
-      "kinds": [
-        "array-literal",
-        "array-method",
-        "call",
-        "conditional",
-        "identifier",
-        "literal"
-      ],
-      "axes": [
-        "array-method:includes",
-        "array-method:join",
-        "literal:string"
-      ],
-      "contexts": [
-        "text"
-      ]
-    },
     "memo-type-comparison-length": {
       "kinds": [
         "array-literal",
@@ -15618,6 +15619,43 @@
       "axes": [
         "array-method:join",
         "binary:===",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-type-filtered-booleans-join": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:includes",
+        "array-method:join",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-type-join-separator-includes": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "call",
+        "conditional",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "array-method:includes",
+        "array-method:join",
         "literal:string"
       ],
       "contexts": [

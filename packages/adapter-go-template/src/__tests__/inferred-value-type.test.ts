@@ -42,3 +42,22 @@ test('a mapped memo holding an .includes() is not refused', () => {
   const result = compile("  const v = createMemo(() => items().map(r => tags().includes(r.id) ? { ...r, name: 'sel' } : r))")
   expect(result.errors).toEqual([])
 })
+
+// A const typed a string is emitted as a template variable; nothing declares
+// one for a value the adapter cannot lower, and the render fails on it.
+for (const initializer of ["tags().filter(t => tags().includes(t)).join(', ')", "'n=' + tags().length"]) {
+  test(`a local const of ${initializer} is not read as a field`, () => {
+    const result = compileFixtureJSX(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function C() {
+  const [tags] = createSignal(['x'])
+  const label = ${initializer}
+  return <p>{label}</p>
+}
+`, 'component.tsx', { adapter: new GoTemplateAdapter() })
+    const template = result.files.find(file => file.type === 'markedTemplate')?.content ?? ''
+    expect(template).toContain('<p')
+    expect(template).not.toContain('.Label')
+  })
+}

@@ -2,6 +2,6 @@
 "@barefootjs/jsx": patch
 ---
 
-Template adapters no longer render a string memo or signal empty or `NaN` because it was typed from an operand inside it.
+Template adapters no longer render a memo or signal such as `'n=' + tags().length` or `rows().filter(r => tags().includes(r)).join('|')` as empty or `NaN`.
 
-`'n=' + tags().length` was typed a number and `rows().filter(r => tags().includes(r)).join('|')` a boolean. Both are now typed strings, so go-template generates a `string` field for them. Every other inferred type is unchanged.
+Their type was guessed from an operand inside them. A memo or signal guessed `number` is now typed a string when its expression proves it is one, and one guessed `boolean` when it is a `.filter(…).join(…)` call. On go-template the generated field of such a value becomes `string`. Local constants are unchanged.

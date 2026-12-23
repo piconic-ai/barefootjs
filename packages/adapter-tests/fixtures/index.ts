@@ -2255,7 +2255,6 @@ import { fixture as memoTypeFilterSomeJoinClient } from './memo-type-filter-some
 import { fixture as memoTypeConcatIncludes } from './memo-type-concat-includes'
 import { fixture as memoTypeObjectLiteralChain } from './memo-type-object-literal-chain'
 import { fixture as memoTypeTernaryLength } from './memo-type-ternary-length'
-import { fixture as memoTypeCallArgument } from './memo-type-call-argument'
 import { fixture as memoTypeComparisonLength } from './memo-type-comparison-length'
 import { fixture as memoTypeFilterRowsInComponents } from './memo-type-filter-rows-in-components'
 import { fixture as memoTypeNullishLengthFallback } from './memo-type-nullish-length-fallback'
@@ -2266,6 +2265,9 @@ import { fixture as arrayConcatStringArgument } from './array-concat-string-argu
 import { fixture as memoObjectLiteralLengthMember } from './memo-object-literal-length-member'
 import { fixture as memoFilteredModuleArrayRowFields } from './memo-filtered-module-array-row-fields'
 import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
+import { fixture as memoTypeJoinSeparatorIncludes } from './memo-type-join-separator-includes'
+import { fixture as constTypeFilterJoinRead } from './const-type-filter-join-read'
+import { fixture as memoTypeFilteredBooleansJoin } from './memo-type-filtered-booleans-join'
 import { fixture as memoTypeStringOfFilterJoin } from './memo-type-string-of-filter-join'
 import { fixture as memoTypeBooleanSpelledThroughMemo } from './memo-type-boolean-spelled-through-memo'
 import { fixture as memoTypeJoinedBooleans } from './memo-type-joined-booleans'
@@ -4174,7 +4176,6 @@ export const jsxFixtures: JSXFixture[] = [
   memoTypeConcatIncludes,
   memoTypeObjectLiteralChain,
   memoTypeTernaryLength,
-  memoTypeCallArgument,
   memoTypeComparisonLength,
   memoTypeFilterRowsInComponents,
   memoTypeNullishLengthFallback,
@@ -4185,6 +4186,9 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralLengthMember,
   memoFilteredModuleArrayRowFields,
   signalSeedStringPropNamedSize,
+  memoTypeJoinSeparatorIncludes,
+  constTypeFilterJoinRead,
+  memoTypeFilteredBooleansJoin,
   memoTypeStringOfFilterJoin,
   memoTypeBooleanSpelledThroughMemo,
   memoTypeJoinedBooleans,
