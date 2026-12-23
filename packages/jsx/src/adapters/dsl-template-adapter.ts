@@ -35,6 +35,7 @@ import type {
 import { refuseNonPrimitiveStrictEquality, type NonPrimitiveEqualitySink } from './non-primitive-equality.ts'
 import { refuseUnboundModuleReads } from './unbound-module-read.ts'
 import { refuseSettledSeeds } from './refuse-settled-seeds.ts'
+import { propsObjectSeeds, refuseUnboundPropsObjectReads } from './unbound-props-object.ts'
 import { collectImportedLoopChildComponentErrors } from './component-tree.ts'
 import { computedConstContext, type ComputedConstContext } from './computed-const.ts'
 import { searchParamsLocalNames } from './env-signal.ts'
@@ -56,10 +57,17 @@ export function emitDerivedSeedAssignments<Lowered extends { text: string }>(
 ): string {
   const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
   const getterNames = new Set(plan.steps.filter(step => step.kind !== 'env-reader').map(step => step.name))
+  const fromPropsObject = propsObjectSeeds(ir.metadata.propsObjectName, plan.steps).dependents
   const lines: string[] = []
   for (const step of plan.steps) {
     if (step.kind === 'static' && stashAlias) lines.push(stashAlias(step.name))
     if (step.kind !== 'derived') continue
+    // Nothing binds the props object, so its lowering can fail at render
+    // time. A seed the server never reads is not worth that risk.
+    if (!step.serverRead && fromPropsObject.has(step.name)) {
+      if (stashAlias) lines.push(stashAlias(step.name))
+      continue
+    }
 
     const before = errors.length
     const lowered = lower(step, getterNames)
@@ -526,6 +534,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.operandTyping, this.errorSink())
     refuseSettledSeeds(ir, { ...this.errorSink(), settlements: this.serverValueSettlements })
+    refuseUnboundPropsObjectReads(ir, { ...this.errorSink(), settlements: this.serverValueSettlements })
   }
 }
 

@@ -15078,6 +15078,224 @@
           }
         }
       },
+      "memo-props-object-child-input-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        }
+      },
+      "memo-props-object-member-read": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-props-object-member-read-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-props-object-member-read-client"
+          }
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-props-object-member-read-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-props-object-member-read-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-props-object-member-read-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-props-object-member-read-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-props-object-member-read-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "unbound-name"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-props-object-member-read-client"
+          }
+        }
+      },
+      "memo-props-object-mixed-member-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "props-object-seed-member-read"
+          ]
+        }
+      },
       "memo-ternary-over-array-literal-of-seed": {
         "go-template": {
           "kind": "render",
@@ -35389,6 +35607,18 @@
         "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call.ts"
       },
+      "memo-props-object-child-input-read": {
+        "description": "A child input reading a member of a memo holding the props object receives the prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-props-object-child-input-read.ts"
+      },
+      "memo-props-object-member-read": {
+        "description": "A member read of a memo holding the props object renders the prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-props-object-member-read.ts"
+      },
+      "memo-props-object-mixed-member-read": {
+        "description": "A literal spreading the props object beside another entry renders both",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-props-object-mixed-member-read.ts"
+      },
       "memo-ternary-over-array-literal-of-seed": {
         "description": "A memo ternary testing an array literal renders the chosen string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-ternary-over-array-literal-of-seed.ts"
@@ -36620,6 +36850,10 @@
       "memo-object-literal-spread-unresolved-call-client": {
         "description": "The client-directive escape of a memo spreading a call the static evaluator cannot resolve",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call-client.ts"
+      },
+      "memo-props-object-member-read-client": {
+        "description": "The client-directive escape of a member read of a memo holding the props object",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-props-object-member-read-client.ts"
       },
       "memo-type-filter-some-join-client": {
         "description": "The client-directive escape of memo-type-filter-some-join",
@@ -39376,6 +39610,29 @@
         "xslate"
       ]
     },
+    "props-object-seed-member-read": {
+      "title": "A member read of a seed built from the whole props object",
+      "kind": "silent",
+      "given": "a signal or memo built from the whole props object (`props`, `({ ...props })`, `({ ...props, n: 1 })`), read by member where no refusal is raised",
+      "expected": "the read renders the prop",
+      "actual": "renders the read empty with no diagnostic, or fails at render",
+      "fixtures": [
+        "memo-props-object-child-input-read",
+        "memo-props-object-member-read",
+        "memo-props-object-mixed-member-read"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "props-spread-element-in-signal-loop-row": {
       "title": "The props object spread onto an element of a signal-array loop row",
       "kind": "silent",
@@ -40006,11 +40263,12 @@
     "unbound-name": {
       "title": "Unbound names in a server-read initializer",
       "kind": "refusal",
-      "given": "a server-read initializer depends on a name with no template binding, such as an imported helper, provider value or unresolved module const",
+      "given": "a server-read initializer depends on a name with no template binding, such as an imported helper, provider value, unresolved module const or the whole props object",
       "expected": "the initial value computed using the JavaScript binding",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "memo-object-literal-spread-unresolved-call",
+        "memo-props-object-member-read",
         "module-const-array-spread-unresolved",
         "server-value-extra-module-loose-array-equality",
         "server-value-extra-module-object-getter-alias",

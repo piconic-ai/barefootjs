@@ -15264,6 +15264,57 @@
         "text"
       ]
     },
+    "memo-props-object-child-input-read": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-props-object-member-read": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-props-object-member-read-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-props-object-mixed-member-read": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-reduce-map-prop-seed": {
       "kinds": [
         "arrow",

@@ -13744,6 +13744,78 @@
       }
     }
   ],
+  "memo-props-object-member-read": [
+    {
+      "name": "gen:title:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
+      }
+    }
+  ],
+  "memo-props-object-member-read-client": [
+    {
+      "name": "gen:title:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
+      }
+    }
+  ],
+  "memo-props-object-mixed-member-read": [
+    {
+      "name": "gen:title:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
+      }
+    }
+  ],
   "memo-reduce-map-prop-seed": [
     {
       "name": "gen:items:empty",
