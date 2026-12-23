@@ -105,13 +105,18 @@ interface Place {
   inRowComponent: boolean
   /** Under a component nested inside a loop row, whose attributes the row does not wire. */
   nestedRowComponent: boolean
-  /** In the rows of a loop whose rows the client does not wire. */
+  /** In a subtree the client does not wire: no marker in it takes effect. */
   unwired: boolean
+  /** A child of the root fragment, through fragments only. */
+  inRootFragment: boolean
+  /** In an element of the root fragment, whose text the client cannot claim. */
+  textUnclaimed: boolean
 }
 
 const ROOT_PLACE: Place = {
   marks: false, inElement: false, inLoop: false, rowRoot: false,
   inJsxProp: false, inRowComponent: false, nestedRowComponent: false, unwired: false,
+  inRootFragment: false, textUnclaimed: false,
 }
 
 /**
@@ -121,6 +126,11 @@ const ROOT_PLACE: Place = {
  *  - a returned expression or condition, a loop row's root, and the root of a
  *    JSX prop, where the compiler drops the marker;
  *  - a row-root fragment's children, whose client row fails to build;
+ *  - an `if` branch rooted at anything but an element (a component, a
+ *    fragment), a root `<Async>` and a root provider around a fragment, which
+ *    the client does not wire;
+ *  - text in an element of a root fragment, whose slot the client cannot
+ *    claim;
  *  - a loop whose nearest ancestor is no element, or that sits under a
  *    component in a loop row, and everything in its rows, which the client
  *    does not render or wire;
@@ -129,23 +139,30 @@ const ROOT_PLACE: Place = {
  */
 function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
   const ignored = new Set<SourceLocation>()
-  const under = (place: Place): Place => ({ ...place, marks: true, inElement: false, rowRoot: false })
-  walkIR<Place>(root, ROOT_PLACE, {
+  const within = (place: Place): Place => ({ ...place, inRootFragment: false, textUnclaimed: false })
+  const under = (place: Place): Place => ({ ...within(place), marks: true, inElement: false, rowRoot: false })
+  walkIR<Place>(root, rootPlace(root), {
     element: ({ node, scope, descend }) => {
       // The wrapper the compiler adds around an element-less root is not a
       // place the source can write the marker in.
       if (node.scopeWrapper) return descend(scope)
       if (scope.inJsxProp || scope.nestedRowComponent || scope.unwired) for (const attr of node.attrs) ignored.add(attr.loc)
-      descend({ ...under(scope), inElement: true })
+      descend({ ...under(scope), inElement: true, textUnclaimed: scope.textUnclaimed || scope.inRootFragment })
     },
     expression: ({ node, scope }) => {
-      if (!scope.marks || scope.unwired) ignored.add(node.loc)
+      if (!scope.marks || scope.unwired || scope.textUnclaimed) ignored.add(node.loc)
     },
     conditional: ({ node, scope, descend }) => {
       if (!scope.marks || scope.unwired) ignored.add(node.loc)
-      descend()
+      descend(within(scope))
     },
-    ifStatement: ({ scope, descend }) => descend({ ...scope, marks: false, inElement: false }),
+    ifStatement: ({ node, scope, walk }) => {
+      const branch = { ...scope, marks: false, inElement: false }
+      for (const child of [node.consequent, node.alternate]) {
+        if (!child) continue
+        walk(child, child.type === 'if-statement' || isElementRooted(child) ? branch : { ...branch, unwired: true })
+      }
+    },
     fragment: ({ scope, descend }) => descend({ ...scope, marks: !scope.rowRoot }),
     provider: ({ scope, descend }) => descend(under(scope)),
     async: ({ scope, descend }) => descend(under(scope)),
@@ -161,7 +178,7 @@ function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
     loop: ({ node, scope, descend, walk }) => {
       const unwired = scope.unwired || !scope.inElement || scope.inRowComponent
       if (unwired) ignored.add(node.loc)
-      const row = { ...scope, marks: false, inElement: false, inLoop: true, rowRoot: true, unwired }
+      const row = { ...within(scope), marks: false, inElement: false, inLoop: true, rowRoot: true, unwired }
       descend(row)
       const held = { ...under(row), inRowComponent: true }
       for (const child of node.childComponent?.children ?? []) walk(child, held)
@@ -173,6 +190,24 @@ function markerIgnored(root: IRNode): ReadonlySet<SourceLocation> {
     },
   })
   return ignored
+}
+
+/** Where the walk of {@link markerIgnored} starts, by the shape of the root. */
+function rootPlace(root: IRNode): Place {
+  const node = root.type === 'element' && root.scopeWrapper ? root.children[0] : root
+  if (node?.type === 'fragment') return { ...ROOT_PLACE, inRootFragment: true }
+  if (node?.type === 'async' || (node?.type === 'provider' && node.children.some(child => child.type === 'fragment'))) {
+    return { ...ROOT_PLACE, unwired: true }
+  }
+  return ROOT_PLACE
+}
+
+/** Whether an `if` branch renders an element at its root, under any providers and conditions. */
+function isElementRooted(node: IRNode): boolean {
+  if (node.type === 'element') return true
+  if (node.type === 'provider') return node.children.length > 0 && node.children.every(isElementRooted)
+  if (node.type === 'conditional') return isElementRooted(node.whenTrue) && isElementRooted(node.whenFalse)
+  return false
 }
 
 function diagnostic({ loc }: TemplatePosition, read: UnboundRead): CompilerError {

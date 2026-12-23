@@ -18,6 +18,7 @@ const PRELUDE = `
   const api = { label: 'L', count() { return props.items.length }, join() { return props.items.length }, get size() { return props.items.length }, reset() {} }`
 
 const component = (body: string, directive = `'use client'`) => `${directive}
+import { Async } from '@barefootjs/client'
 export function C(props: { items: string[]; show?: boolean }) {${PRELUDE}
   ${body}
 }
@@ -51,6 +52,9 @@ const REFUSED: Record<string, string> = {
   'a returned fragment': 'return <>{has && <p>y</p>}</>',
   'a loop row element': 'return <ul>{props.items.map(s => <li key={s} title={joined}>{s}</li>)}</ul>',
   'the children of a component row': 'return <ul>{props.items.map(s => <Card key={s}><em>{joined}</em></Card>)}</ul>',
+  'an element-rooted if branch': 'if (props.show) return <p>none</p>\n  return <div><Card><em>{joined}</em></Card></div>',
+  'text directly in a root fragment': 'return <>{joined}<b>x</b></>',
+  'an attribute in an element of a root fragment': 'return <><p title={joined}>t</p><b>x</b></>',
 }
 
 const COMPILES: Record<string, string> = {
@@ -69,6 +73,14 @@ const COMPILES: Record<string, string> = {
   'a callback param of the same name': 'return <p>{props.items.map(joined => joined).join()}</p>',
   // Places where `/* @client */` does not defer the read in the browser.
   'a returned condition': 'return has && <p>y</p>',
+  'under a component at the root of an if branch':
+    "if (props.items.length === 0) return <p>empty</p>\n  return <Card><em title={joined}>{joined}</em>{has && <b>y</b>}</Card>",
+  'under a component returned by the guard itself':
+    "if (props.show) return <Card><em>{joined}</em></Card>\n  return <p>none</p>",
+  'under a fragment at the root of an if branch':
+    "if (props.show) return <p>none</p>\n  return <><div><em>{joined}</em></div></>",
+  'text in an element of a root fragment': 'return <><p>{joined}</p><b>x</b></>',
+  'under a root <Async>': 'return <Async fallback={<p>f</p>}><div>{joined}</div></Async>',
   'a returned ternary': 'return has ? <p>y</p> : <p>n</p>',
   "a loop row's root condition": 'return <ul>{props.items.map(s => has && <li key={s}>{s}</li>)}</ul>',
   "a loop row's root fragment": 'return <ul>{props.items.map(s => <>{joined}</>)}</ul>',
