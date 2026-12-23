@@ -10,5 +10,6 @@ export default defineLimitation({
   fixtures: [
     'memo-object-literal-spread-call',
     'memo-object-literal-member-read-of-seed',
+    'memo-object-literal-length-member',
   ],
 })

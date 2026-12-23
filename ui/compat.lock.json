@@ -4472,6 +4472,56 @@
   "fixtureDivergences": {
     "note": "Render-conformance section: the shared conformance corpus (packages/adapter-tests) is rendered through every adapter’s REAL backend and byte-compared against the Hono reference. This answers, per fixture and per adapter, whether the construct WORKS — not just whether it compiles. A construct works either as written (✓) or with a documented `/* @client */` comment (✓†, a verified, supported escape — most refusals have one). Fixtures absent from the table below work on every adapter — most as written, some via that documented escape; the headline says how many of each. Listed fixtures need attention somewhere: a bare diagnostic code is still-open debt with no escape yet, a code led by ✗ owes no escape at all (by design), and ≠ means the fixture compiles clean but its rendered output diverges from the reference.",
     "fixtures": {
+      "array-concat-string-argument": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "array-concat-non-array-argument"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "array-concat-non-array-argument"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-concat-non-array-argument"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "array-concat-non-array-argument"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "array-concat-non-array-argument"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "array-concat-non-array-argument"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "array-concat-non-array-argument"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "array-concat-non-array-argument"
+          ]
+        }
+      },
       "array-text-child": {
         "blade": {
           "kind": "render",
@@ -8123,6 +8173,62 @@
             "state": "escapable",
             "twin": "strict-equality-reference-rewrite"
           }
+        }
+      },
+      "const-type-filter-join-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-method-read"
+          ]
         }
       },
       "const-typeof-prop": {
@@ -14464,6 +14570,14 @@
           }
         }
       },
+      "memo-filtered-module-array-row-fields": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "filtered-module-array-memo-row-fields"
+          ]
+        }
+      },
       "memo-literal-const-method-length": {
         "blade": {
           "kind": "refusal",
@@ -14821,6 +14935,14 @@
           }
         }
       },
+      "memo-object-literal-length-member": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-memo-spread-call-unseeded"
+          ]
+        }
+      },
       "memo-object-literal-member-read-of-seed": {
         "go-template": {
           "kind": "render",
@@ -14961,6 +15083,425 @@
           "kind": "render",
           "limitations": [
             "memo-array-literal-length-arithmetic"
+          ]
+        }
+      },
+      "memo-type-comparison-length": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
+      "memo-type-concat-includes": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
+      "memo-type-filter-rows-in-components": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
+      "memo-type-filter-some-join": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "nested-callback-in-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-type-filter-some-join-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "nested-callback-in-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-type-filter-some-join-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "nested-callback-in-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-type-filter-some-join-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "nested-callback-in-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-type-filter-some-join-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "nested-callback-in-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-type-filter-some-join-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "nested-callback-in-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-type-filter-some-join-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "nested-callback-in-filter-predicate"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-type-filter-some-join-client"
+          }
+        }
+      },
+      "memo-type-filtered-booleans-join": {
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "boolean-string-concatenation"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "boolean-string-concatenation"
+          ]
+        }
+      },
+      "memo-type-join-separator-includes": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
+      "memo-type-mixed-choice-length": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
+      "memo-type-nullish-length-fallback": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-nullish-fallback-type"
+          ]
+        }
+      },
+      "memo-type-nullish-over-element": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-nullish-fallback-type"
+          ]
+        }
+      },
+      "memo-type-number-of-includes": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        }
+      },
+      "memo-type-string-of-filter-join": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "type-guessed-from-inner-operand"
           ]
         }
       },
@@ -30907,6 +31448,14 @@
           }
         }
       },
+      "signal-seed-string-prop-named-size": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "size-named-prop-typed-number"
+          ]
+        }
+      },
       "signal-seed-typeof-prop": {
         "blade": {
           "kind": "refusal",
@@ -34252,6 +34801,10 @@
       }
     },
     "docs": {
+      "array-concat-string-argument": {
+        "description": "Concatenating a string onto an array keeps the appended element",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-concat-string-argument.ts"
+      },
       "array-text-child": {
         "description": "An array in child position renders its items one after another",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child.ts"
@@ -34447,6 +35000,10 @@
       "const-literal-identity-positions": {
         "description": "an object literal const is the same object at an attribute, text, loop rows and child props",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-literal-identity-positions.ts"
+      },
+      "const-type-filter-join-read": {
+        "description": "A const joining a `.filter()` whose predicate calls `.includes()` renders the joined rows",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/const-type-filter-join-read.ts"
       },
       "const-typeof-prop": {
         "description": "A const initialized from typeof of a prop renders the type name (#3981)",
@@ -34800,6 +35357,10 @@
         "description": "A memo applying ** and ~ to a prop renders the computed numbers (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-exponent-operator.ts"
       },
+      "memo-filtered-module-array-row-fields": {
+        "description": "Rows of a memo filtering a module array render their fields",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-filtered-module-array-row-fields.ts"
+      },
       "memo-literal-const-method-length": {
         "description": "A memo calling a literal const method that reads a defaulted destructured array prop renders its…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-literal-const-method-length.ts"
@@ -34811,6 +35372,10 @@
       "memo-object-body-reads-typeof-const": {
         "description": "A memo reading a const member that applies typeof renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const.ts"
+      },
+      "memo-object-literal-length-member": {
+        "description": "A memo returning an object literal renders its `.length` member",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-length-member.ts"
       },
       "memo-object-literal-member-read-of-seed": {
         "description": "A member read off a memo that returns an object literal renders the member",
@@ -34827,6 +35392,50 @@
       "memo-ternary-over-array-literal-of-seed": {
         "description": "A memo ternary testing an array literal renders the chosen string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-ternary-over-array-literal-of-seed.ts"
+      },
+      "memo-type-comparison-length": {
+        "description": "A memo comparing with `.length` is a boolean and renders nothing",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-comparison-length.ts"
+      },
+      "memo-type-concat-includes": {
+        "description": "A memo concatenating a string with an `.includes()` result renders the text",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-concat-includes.ts"
+      },
+      "memo-type-filter-rows-in-components": {
+        "description": "Rows of a memo filtering with `.includes()` render through row components",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filter-rows-in-components.ts"
+      },
+      "memo-type-filter-some-join": {
+        "description": "A memo joining a `.filter()` whose predicate calls `.some()` renders the joined rows",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filter-some-join.ts"
+      },
+      "memo-type-filtered-booleans-join": {
+        "description": "A memo joining filtered `.includes()` results spells the boolean when read through `String()`",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filtered-booleans-join.ts"
+      },
+      "memo-type-join-separator-includes": {
+        "description": "A memo passing an `.includes()` result to `.join()` renders the joined string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-join-separator-includes.ts"
+      },
+      "memo-type-mixed-choice-length": {
+        "description": "A memo choosing between a string and `.length` renders the chosen string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-mixed-choice-length.ts"
+      },
+      "memo-type-nullish-length-fallback": {
+        "description": "A memo falling back from a string read to `.length` renders the string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-length-fallback.ts"
+      },
+      "memo-type-nullish-over-element": {
+        "description": "A memo falling back from an element read to a negated `.length` renders the element",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-over-element.ts"
+      },
+      "memo-type-number-of-includes": {
+        "description": "A memo passing an `.includes()` result to `Number()` renders the number",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-number-of-includes.ts"
+      },
+      "memo-type-string-of-filter-join": {
+        "description": "A memo passing a joined `.filter()` to `String()` renders the joined rows",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-string-of-filter-join.ts"
       },
       "memo-typeof-block-return": {
         "description": "A block memo returning typeof of a prop renders the type name (#3981)",
@@ -35588,6 +36197,10 @@
         "description": "A signal seed reading a const member that applies typeof renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-reads-typeof-const.ts"
       },
+      "signal-seed-string-prop-named-size": {
+        "description": "A signal seeded from a string prop named `size` renders the passed string",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-string-prop-named-size.ts"
+      },
       "signal-seed-typeof-prop": {
         "description": "A signal seeded from typeof of a prop renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-typeof-prop.ts"
@@ -36007,6 +36620,10 @@
       "memo-object-literal-spread-unresolved-call-client": {
         "description": "The client-directive escape of a memo spreading a call the static evaluator cannot resolve",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call-client.ts"
+      },
+      "memo-type-filter-some-join-client": {
+        "description": "The client-directive escape of memo-type-filter-some-join",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-filter-some-join-client.ts"
       },
       "memo-typeof-block-return-client": {
         "description": "The client-directive escape of a block memo returning typeof of a prop",
@@ -36429,6 +37046,26 @@
       ],
       "reason": "The zero-argument form resolves against the runtime environment ambient locale (ICU/CLDR data, `LC_*`), which is not knowable at build time and differs across every backend language and between the server and the browser. Any lowering would be a silent SSR/CSR divergence; a Hono carve-out was tried and rejected because hydration re-evaluates the expression against a JSON-de-riched receiver. The literal-locale and named-timezone forms are lowered instead."
     },
+    "array-concat-non-array-argument": {
+      "title": "An array `.concat()` of a non-array argument",
+      "kind": "silent",
+      "given": "an `.concat()` call whose argument is not an array (`rows().concat(tags().join('+'))`)",
+      "expected": "the argument is appended as one element",
+      "actual": "drops the appended element",
+      "fixtures": [
+        "array-concat-string-argument"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "twig",
+        "xslate"
+      ]
+    },
     "array-const-mapped-join-fallback-element": {
       "title": "An array const holding a fallback that maps and joins",
       "kind": "refusal",
@@ -36777,6 +37414,20 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "boolean-string-concatenation": {
+      "title": "Filtered booleans joined into a string",
+      "kind": "silent",
+      "given": "a signal or memo joining a `.filter()` of booleans (`[list.includes(x), list.some(f)].filter(Boolean).join('|')`, `a || b` elements too), read through a string coercion: a concatenation, a template literal, `String()`, a `class` or `title` value, a local const, a loop row",
+      "expected": "each boolean is spelled `true` / `false`",
+      "actual": "renders `1` for `true`",
+      "fixtures": [
+        "memo-type-filtered-booleans-join"
+      ],
+      "adapters": [
+        "mojolicious",
+        "xslate"
       ]
     },
     "brace-delimiter-in-contextual-escape": {
@@ -37138,13 +37789,14 @@
       ]
     },
     "component-const-callback-method-read": {
-      "title": "A component const running a callback array method over a prop",
+      "title": "A component const running a callback array method over a prop or signal",
       "kind": "silent",
-      "given": "a component-body const whose initializer runs a callback array method on a prop (`map`, `some`, `every`, `find`, `findIndex`, `findLast`, `reduce`, `flatMap`, `toSorted`, or a `filter` whose result is kept or joined rather than counted with `.length`), read in markup (`const joined = b.map(s => s).join('')`)",
+      "given": "a component-body const whose initializer runs a callback array method on a prop or signal (`map`, `some`, `every`, `find`, `findIndex`, `findLast`, `reduce`, `flatMap`, `toSorted`, or a `filter` whose result is kept or joined rather than counted with `.length`), read in markup (`const joined = b.map(s => s).join('')`)",
       "expected": "the const holds the computed value and the read renders it (`y`)",
       "actual": "renders the read empty with no diagnostic, or fails the server render",
       "fixtures": [
-        "component-const-mapped-join-read"
+        "component-const-mapped-join-read",
+        "const-type-filter-join-read"
       ],
       "adapters": [
         "blade",
@@ -37630,6 +38282,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "filtered-module-array-memo-row-fields": {
+      "title": "Plain-element rows of a memo that filters an array of objects",
+      "kind": "silent",
+      "given": "a memo returning `.filter()` of a typed array of objects, rendered with `.map()` to plain elements (`const rows = createMemo(() => orders.filter(o => o.amount > 0))`)",
+      "expected": "each row renders its fields",
+      "actual": "renders every row with its fields and key empty",
+      "fixtures": [
+        "memo-filtered-module-array-row-fields"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "foreign-rcdata-dynamic-child": {
@@ -38146,6 +38811,20 @@
         "BF101"
       ]
     },
+    "memo-nullish-fallback-type": {
+      "title": "A memo typed by its `??` fallback over a value of another type",
+      "kind": "silent",
+      "given": "a memo `a ?? b` whose fallback ends in `.length` and whose left side holds a string (`createMemo(() => name() ?? tags().length)`)",
+      "expected": "the memo holds the left value and renders it",
+      "actual": "renders `NaN`",
+      "fixtures": [
+        "memo-type-nullish-length-fallback",
+        "memo-type-nullish-over-element"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "module-let-reassigned-const-read": {
       "title": "Markup reads a module value changed during module initialization",
       "kind": "refusal",
@@ -38269,7 +38948,8 @@
       "fixtures": [
         "filter-nested-callback-predicate",
         "filter-nested-callback-reads-outer-param",
-        "filter-nested-find-predicate"
+        "filter-nested-find-predicate",
+        "memo-type-filter-some-join"
       ],
       "adapters": [
         "blade",
@@ -38415,6 +39095,7 @@
       "expected": "the memo holds the entries and the read renders the member",
       "actual": "renders the slot empty with no diagnostic",
       "fixtures": [
+        "memo-object-literal-length-member",
         "memo-object-literal-member-read-of-seed",
         "memo-object-literal-spread-call"
       ],
@@ -39038,6 +39719,19 @@
         "BF101"
       ]
     },
+    "size-named-prop-typed-number": {
+      "title": "A string prop named `size` or `length` seeding a signal",
+      "kind": "silent",
+      "given": "a signal or memo whose value is a read of a non-collection prop named `size` or `length` (`createSignal(props.size)` with `size?: string`)",
+      "expected": "the value renders as the passed string",
+      "actual": "emits a props constructor that does not compile, since the value is typed a number",
+      "fixtures": [
+        "signal-seed-string-prop-named-size"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "spread-bag-boolean-value": {
       "title": "A boolean spread bag value for a key outside the boolean attribute set",
       "kind": "silent",
@@ -39280,6 +39974,33 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "type-guessed-from-inner-operand": {
+      "title": "A value typed by a `.length` or `.includes()` inside it",
+      "kind": "silent",
+      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a comparison, a choice with one string arm, `Number()` or `String()` of it, a concatenation ending in it, a `.filter()` or `.join()` argument using it",
+      "expected": "the value renders by what it is",
+      "actual": "renders it as the guessed type: a boolean as text, a number as nothing, a string as `NaN`, or Go that does not compile",
+      "fixtures": [
+        "memo-type-comparison-length",
+        "memo-type-concat-includes",
+        "memo-type-filter-rows-in-components",
+        "memo-type-join-separator-includes",
+        "memo-type-mixed-choice-length",
+        "memo-type-number-of-includes",
+        "memo-type-string-of-filter-join"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "unbound-name": {

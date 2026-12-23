@@ -2252,6 +2252,31 @@ import { fixture as memoArrayConstNullishMappedJoinLengthClient } from './memo-a
 import { fixture as memoArrayConstOrMappedJoinLength } from './memo-array-const-or-mapped-join-length'
 import { fixture as memoArrayConstOrMappedJoinLengthClient } from './memo-array-const-or-mapped-join-length-client'
 import { fixture as literalConstMethodShorthandChildPropClient } from './literal-const-method-shorthand-child-prop-client'
+import { fixture as memoTypeConcatLength } from './memo-type-concat-length'
+import { fixture as memoTypeFilterIncludesJoin } from './memo-type-filter-includes-join'
+import { fixture as memoTypeFilterSomeJoin } from './memo-type-filter-some-join'
+import { fixture as memoTypeFilterSomeJoinClient } from './memo-type-filter-some-join-client'
+import { fixture as memoTypeConcatIncludes } from './memo-type-concat-includes'
+import { fixture as memoTypeObjectLiteralChain } from './memo-type-object-literal-chain'
+import { fixture as memoTypeTernaryLength } from './memo-type-ternary-length'
+import { fixture as memoTypeComparisonLength } from './memo-type-comparison-length'
+import { fixture as memoTypeFilterRowsInComponents } from './memo-type-filter-rows-in-components'
+import { fixture as memoTypeNullishLengthFallback } from './memo-type-nullish-length-fallback'
+import { fixture as memoTypeMixedChoiceLength } from './memo-type-mixed-choice-length'
+import { fixture as memoTypeNumberOfIncludes } from './memo-type-number-of-includes'
+import { fixture as memoTypeBooleanReadsRenderNothing } from './memo-type-boolean-reads-render-nothing'
+import { fixture as arrayConcatStringArgument } from './array-concat-string-argument'
+import { fixture as memoObjectLiteralLengthMember } from './memo-object-literal-length-member'
+import { fixture as memoFilteredModuleArrayRowFields } from './memo-filtered-module-array-row-fields'
+import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
+import { fixture as memoTypeJoinSeparatorIncludes } from './memo-type-join-separator-includes'
+import { fixture as constTypeFilterJoinRead } from './const-type-filter-join-read'
+import { fixture as memoTypeFilteredBooleansJoin } from './memo-type-filtered-booleans-join'
+import { fixture as memoTypeStringOfFilterJoin } from './memo-type-string-of-filter-join'
+import { fixture as memoTypeBooleanSpelledThroughMemo } from './memo-type-boolean-spelled-through-memo'
+import { fixture as memoTypeJoinedBooleans } from './memo-type-joined-booleans'
+import { fixture as memoTypeOptionalJoin } from './memo-type-optional-join'
+import { fixture as memoTypeNullishOverElement } from './memo-type-nullish-over-element'
 import { fixture as moduleCallMarkupStringPositions } from './module-call-markup-string-positions'
 import { fixture as moduleCallMarkupStringSeed } from './module-call-markup-string-seed'
 import { fixture as signalSeedFallbackCallReadByMemo } from './signal-seed-fallback-call-read-by-memo'
@@ -4152,6 +4177,31 @@ export const jsxFixtures: JSXFixture[] = [
   memoArrayConstOrMappedJoinLength,
   memoArrayConstOrMappedJoinLengthClient,
   literalConstMethodShorthandChildPropClient,
+  memoTypeConcatLength,
+  memoTypeFilterIncludesJoin,
+  memoTypeFilterSomeJoin,
+  memoTypeFilterSomeJoinClient,
+  memoTypeConcatIncludes,
+  memoTypeObjectLiteralChain,
+  memoTypeTernaryLength,
+  memoTypeComparisonLength,
+  memoTypeFilterRowsInComponents,
+  memoTypeNullishLengthFallback,
+  memoTypeMixedChoiceLength,
+  memoTypeNumberOfIncludes,
+  memoTypeBooleanReadsRenderNothing,
+  arrayConcatStringArgument,
+  memoObjectLiteralLengthMember,
+  memoFilteredModuleArrayRowFields,
+  signalSeedStringPropNamedSize,
+  memoTypeJoinSeparatorIncludes,
+  constTypeFilterJoinRead,
+  memoTypeFilteredBooleansJoin,
+  memoTypeStringOfFilterJoin,
+  memoTypeBooleanSpelledThroughMemo,
+  memoTypeJoinedBooleans,
+  memoTypeOptionalJoin,
+  memoTypeNullishOverElement,
   moduleCallMarkupStringPositions,
   moduleCallMarkupStringSeed,
   signalSeedFallbackCallReadByMemo,

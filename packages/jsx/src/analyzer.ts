@@ -52,6 +52,7 @@ import { isNonReferenceIdentifierPosition } from './value-references.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
+import { disprovesTypeGuess } from './proven-string.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
@@ -4569,7 +4570,9 @@ function collectConstant(
   if (node.type) {
     type = typeNodeToTypeInfo(node.type, ctx.sourceFile)
   } else if (value) {
-    type = inferTypeFromValue(value)
+    // The guess alone: a local const typed a string is emitted as a template
+    // variable, which nothing declares for one the adapter cannot lower.
+    type = guessTypeFromText(value)
   }
 
   const freeIdentifiers = initializer
@@ -5266,13 +5269,30 @@ function findTypeDeclaration(
 // Helpers
 // =============================================================================
 
+/**
+ * The type of an untyped signal seed or memo body: what
+ * {@link guessTypeFromText} reads off the ends of its text, except where the
+ * parsed tree proves that wrong. `'n=' + tags().length` is guessed a number
+ * and `rows().filter(r => tags().includes(r)).join()` a boolean, from an
+ * inner operand; both are strings (#4159).
+ *
+ * The guess is kept everywhere else, right or not: a type changes how the
+ * template adapters lower the value, so only a proven contradiction overrides
+ * it.
+ */
 function inferTypeFromValue(value: string): TypeInfo {
+  const guess = guessTypeFromText(value)
+  if (guess.primitive !== 'number' && guess.primitive !== 'boolean') return guess
+  return disprovesTypeGuess(value, guess.primitive) ? { kind: 'primitive', raw: 'string', primitive: 'string' } : guess
+}
+
+function guessTypeFromText(value: string): TypeInfo {
   const trimmed = value.trim()
 
   // Handle ?? fallback: infer type from the right-hand side
   const nullishMatch = trimmed.match(/^.+\?\?\s*(.+)$/)
   if (nullishMatch) {
-    return inferTypeFromValue(nullishMatch[1])
+    return guessTypeFromText(nullishMatch[1])
   }
 
   // Trailing method/property accesses that transform the operand type.
