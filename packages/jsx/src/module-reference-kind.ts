@@ -974,12 +974,25 @@ function closeModuleWrites(
     }
     visit(statement)
   }
+  // A captured loop already runs its header declarations. Emitting one again
+  // after the loop would re-run its initializer.
+  for (const unit of captured) {
+    if (ts.isVariableDeclaration(unit) && captured.has(unit.parent.parent)) captured.delete(unit)
+  }
   return captured
 }
 
 function captureUnit(node: ts.Node, sourceFile: ts.SourceFile): ts.Node | undefined {
   return ts.findAncestor(node, ancestor => ancestor.parent === sourceFile ||
-    ts.isVariableDeclaration(ancestor) && ancestor.parent.parent.parent === sourceFile)
+    ts.isVariableDeclaration(ancestor) && ancestor.parent.parent.parent === sourceFile && parsesAlone(ancestor))
+}
+
+/**
+ * `var [a]` from a `for-of` / `for-in` header or a `catch` binding is not a
+ * statement, so the enclosing statement is the unit there.
+ */
+function parsesAlone(declaration: ts.VariableDeclaration): boolean {
+  return ts.isIdentifier(declaration.name) || declaration.initializer !== undefined
 }
 
 function moduleBindingDeclarations(sourceFile: ts.SourceFile, scopeOf: ScopeOf): Map<string, Set<ts.Node>> {
