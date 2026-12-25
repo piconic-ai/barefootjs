@@ -18,6 +18,9 @@ const BRACE_ACTION = escapeGoStaticText('{')
 /** The keyword of an action that opens, splits or closes a block. */
 const BLOCK_KEYWORD = /^\{\{-?\s*(if|with|range|else|end)\b/
 
+/** An `else` that takes every remaining case, unlike `{{else if …}}`. */
+const PLAIN_ELSE = /^\{\{-?\s*else\s*-?\}\}$/
+
 /** A final `$` that no `\` escapes. */
 const FINAL_DOLLAR = /(?<!\\)(?:\\\\)*\$$/
 
@@ -54,27 +57,48 @@ export function keepHandlerBraces(name: string, rendered: string): string {
     .join('')
 }
 
+/** An open block on the way from a run to the text rendered next after it. */
+interface OpenBlock {
+  /** Whether some path gets to the block with no text rendered. */
+  readonly entered: boolean
+  /** Whether some path gets through a branch already read with no text rendered. */
+  readonly passed: boolean
+  /** Whether one of the branches is always taken. */
+  readonly hasElse: boolean
+}
+
+/** A block the run itself stands in: its other branches are never rendered with the run. */
+const ENCLOSING_BLOCK: OpenBlock = { entered: false, passed: false, hasElse: true }
+
 /**
  * Whether the text rendered next after `runs[from]` may be a run that starts
- * with a brace. The text of a block opened on the way may be left out; the
- * other branches of a block `from` stands in are never rendered with it.
+ * with a brace, on some path through the blocks between the two. An action
+ * that prints a value counts as no text.
  */
 function braceMayFollow(runs: readonly string[], actions: readonly string[], from: number): boolean {
   // A loop repeats its text, so any run in the attribute may be next.
   if (actions.some(action => blockKeyword(action) === 'range')) return runs.some(opensBrace)
-  // Blocks opened since `from`, and not closed.
-  let opened = 0
-  let otherBranch = false
+  const blocks: OpenBlock[] = []
+  // Whether some path gets here with no text rendered since `runs[from]`.
+  let reached = true
   for (let i = from; i < actions.length; i++) {
     const keyword = blockKeyword(actions[i])
-    if (keyword === 'if' || keyword === 'with') opened++
-    else if (keyword === 'else' && opened === 0) otherBranch = true
-    else if (keyword === 'end' && opened > 0) opened--
-    else if (keyword === 'end') otherBranch = false
+    if (keyword === 'if' || keyword === 'with') {
+      blocks.push({ entered: reached, passed: false, hasElse: false })
+    } else if (keyword !== undefined) {
+      const block = blocks.pop() ?? ENCLOSING_BLOCK
+      const passed: boolean = block.passed || reached
+      if (keyword === 'end') {
+        reached = passed || (block.entered && !block.hasElse)
+      } else {
+        blocks.push({ ...block, passed, hasElse: block.hasElse || PLAIN_ELSE.test(actions[i]) })
+        reached = block.entered
+      }
+    }
     const run = runs[i + 1]
-    if (otherBranch || run === '') continue
-    if (opensBrace(run)) return true
-    if (opened === 0) return false
+    if (run === '') continue
+    if (reached && opensBrace(run)) return true
+    reached = false
   }
   return false
 }

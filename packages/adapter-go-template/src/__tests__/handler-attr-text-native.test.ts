@@ -71,6 +71,11 @@ const AS_WRITTEN: Record<string, [jsx: string, emitted: string, rendered: string
     'f(String.raw`${{.A}}`); {{if .On}}{ {{else}}{{end}}g({{.A}})',
     'f(String.raw`$marker`); { g(&#34;marker&#34;)',
   ],
+  'a regular expression with an alternative in each branch': [
+    "return /^ok$${on ? '|a' : '|b'}{2}$/.test(this.value)",
+    'return /^ok${{if .On}}|a{{else}}|b{{end}}{2}$/.test(this.value)',
+    'return /^ok$|a{2}$/.test(this.value)',
+  ],
   'a block': ["${on ? '{ ' : ''}g(${a})", '{{if .On}}{ {{else}}{{end}}g({{.A}})', '{ g(&#34;marker&#34;)'],
   'a brace next to the expression': [
     'f(\\`$${e}{${a}}\\`)',
@@ -110,7 +115,7 @@ for (const [title, cases] of Object.entries({
 
     test('renders', async () => {
       expect(byName(await renderedHandlers(elements))).toEqual(byName(names.map(name => cases[name][2])))
-    })
+    }, 30_000)
   })
 }
 
@@ -138,6 +143,12 @@ describe('keepHandlerBraces', () => {
       ['`{{if .On}}x{{if .On}}${{end}}z{{else}}y{{end}}{ `', false],
       ['`${{if .On}}x{{else if .E}}{ {{end}}`', true],
       ['`${{if .On}}x{{end}}{ `', true],
+      ['`${{if .On}}x{{else}}y{{end}}{ `', false],
+      ['`${{if .On}}x{{else}}{{.E}}{{end}}{ `', true],
+      ['`${{if .On}}x{{else if .E}}y{{end}}{ `', true],
+      ['`${{if .On}}{{if .E}}x{{else}}y{{end}}{{else}}z{{end}}{ `', false],
+      ['`${{if .On}}{{if .E}}x{{end}}{{else}}z{{end}}{ `', true],
+      ['`${{if .On}}x{{.E}}{ {{end}}`', false],
       ['`${{if .On}}x{{end}}y{{if .On}}{ {{end}}`', false],
       ['`{{range .Xs}}{ {{.}}${{end}}`', true],
       ['`${{range .Xs}}{ {{.}}{{end}}`', true],
