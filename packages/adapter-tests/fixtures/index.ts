@@ -1036,6 +1036,9 @@ import { fixture as atSignBeforeDynamicTextPropsObject } from './at-sign-before-
 import { fixture as atSignBesideBrace } from './at-sign-beside-brace'
 import { fixture as templateDelimiterStaticText } from './template-delimiter-static-text'
 import { fixture as templateDelimiterContextualEscape } from './template-delimiter-contextual-escape'
+import { fixture as templateDelimiterContextualEscapePositions } from './template-delimiter-contextual-escape-positions'
+import { fixture as templateDelimiterContextualEscapeBranch } from './template-delimiter-contextual-escape-branch'
+import { fixture as contextualEscapeDynamicValue } from './contextual-escape-dynamic-value'
 import { fixture as styleScriptTextDynamic } from './style-script-text-dynamic'
 import { fixture as rawTextHostDynamic } from './raw-text-host-dynamic'
 import { fixture as rawTextHostStyleScript } from './raw-text-host-style-script'
@@ -3192,6 +3195,9 @@ export const jsxFixtures: JSXFixture[] = [
   atSignBesideBrace,
   templateDelimiterStaticText,
   templateDelimiterContextualEscape,
+  templateDelimiterContextualEscapePositions,
+  templateDelimiterContextualEscapeBranch,
+  contextualEscapeDynamicValue,
   styleScriptTextDynamic,
   rawTextHostDynamic,
   rawTextHostStyleScript,

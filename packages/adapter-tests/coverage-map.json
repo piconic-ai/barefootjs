@@ -5511,6 +5511,16 @@
         "text"
       ]
     },
+    "contextual-escape-dynamic-value": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "controlled-checkbox-checked": {
       "kinds": [
         "call",
@@ -32693,6 +32703,31 @@
       "axes": [],
       "contexts": [
         "attribute"
+      ]
+    },
+    "template-delimiter-contextual-escape-branch": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "template-delimiter-contextual-escape-positions": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop"
       ]
     },
     "template-delimiter-static-text": {

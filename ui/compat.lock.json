@@ -8930,6 +8930,14 @@
           ]
         }
       },
+      "contextual-escape-dynamic-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "dynamic-value-contextual-escape"
+          ]
+        }
+      },
       "dangerous-inner-html-script-type-non-ascii": {
         "go-template": {
           "kind": "refusal",
@@ -35421,14 +35429,6 @@
           }
         }
       },
-      "template-delimiter-contextual-escape": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "brace-delimiter-in-contextual-escape"
-          ]
-        }
-      },
       "unlowered-global-call": {
         "blade": {
           "kind": "refusal",
@@ -35896,6 +35896,10 @@
       "context-provider-component-children": {
         "description": "A consumer passed as children to a component that provides the context reads the provided value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
+      },
+      "contextual-escape-dynamic-value": {
+        "description": "A dynamic value in a URL or style attribute is HTML-escaped only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts"
       },
       "dangerous-inner-html-script-type-non-ascii": {
         "description": "A dynamic dangerouslySetInnerHTML on a <script> whose type holds a BOM or a NEL prints the value as…",
@@ -37277,10 +37281,6 @@
         "description": "flatMap block-body tag list — hydration adoption, in-place leaf patch, add, and remove",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/tag-cloud.ts"
       },
-      "template-delimiter-contextual-escape": {
-        "description": "A tag-opening brace in a template-literal URL attribute and in style element text prints as written",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape.ts"
-      },
       "unlowered-global-call": {
         "description": "A zero-arg call on a JavaScript global refuses (BF101) instead of rendering a member read (#3505)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-global-call.ts"
@@ -38358,19 +38358,6 @@
         "xslate"
       ]
     },
-    "brace-delimiter-in-contextual-escape": {
-      "title": "A tag-opening brace where the template engine escapes output by context",
-      "kind": "silent",
-      "given": "a `{` that would open a template tag, in a template-literal value of a URL, event-handler or style attribute (`href={`/p{${a}}`}`)",
-      "expected": "the brace as written (`href=\"/p{x}\"`)",
-      "actual": "renders the brace escaped for the context, since it is printed through an output action: `%7b` in a URL attribute",
-      "fixtures": [
-        "template-delimiter-contextual-escape"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "brace-in-script-text-with-non-ascii-type": {
       "title": "A tag-opening brace in the text of a `<script>` whose type holds a character outside ASCII",
       "kind": "refusal",
@@ -39234,6 +39221,20 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "dynamic-value-contextual-escape": {
+      "title": "A dynamic value where the template engine escapes output by context",
+      "kind": "silent",
+      "given": "an expression in a URL or style attribute (`href={`/p/${a}`}`) whose value holds a character the context escapes: outside ASCII, a space, a brace or a quote in a URL, a brace or a quote in a style",
+      "expected": "the value HTML-escaped only (`href=\"/p/é {x}\"`)",
+      "actual": "renders the value escaped for the context: percent-encoded in a URL (`/p/%c3%a9%20%7bx%7d`), replaced by a placeholder in a style (`ZgotmplZ`)",
+      "fixtures": [
+        "contextual-escape-dynamic-value",
+        "template-delimiter-contextual-escape"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "filtered-module-array-memo-row-fields": {

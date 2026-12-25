@@ -215,13 +215,9 @@ export const renderDivergences: RenderDivergences = {
   // lone surrogate, so it returns U+FFFD (halves compare equal, and
   // rejoining them renders `��` instead of the emoji).
   'string-at-lone-surrogate': { limitation: 'string-at-lone-surrogate' },
-  // A `{` that would open an action is printed through `{{"{"}}`, which
-  // html/template escapes by context: `%7b` in a template-literal URL
-  // attribute. A literal attribute value goes through `bf_attr` and prints
-  // as written; a template literal keeps the attribute's contextual
-  // escaping for its dynamic part. (The fixture's `<style>` text prints as
-  // written, through a typed `bf_raw_text_literal`.)
-  'template-delimiter-contextual-escape': { limitation: 'brace-delimiter-in-contextual-escape' },
+  // A value in a URL or style attribute keeps html/template's contextual
+  // escaping: percent-encoded in the URL, `ZgotmplZ` in the style.
+  'contextual-escape-dynamic-value': { limitation: 'dynamic-value-contextual-escape' },
   // A const reading a signal getter (`const b = count()`) read in a loop row
   // that binds the getter's name (`rows.map(count => …{b}…)`): the template
   // reads `b` as a variable that is never set.
@@ -469,6 +465,10 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'spread-body-rest-repeated-omitted:gen:id:empty': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:markup': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:multibyte': { limitation: 'closed-rest-repeated' },
+
+  // The value after the brace is percent-encoded in the URL.
+  'template-delimiter-contextual-escape:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'template-delimiter-contextual-escape:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the destructure default applied to an explicit `null`. It now applies

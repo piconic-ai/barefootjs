@@ -10,14 +10,25 @@ import { arithmeticHelper, BindingScope, EMPTY_OPERAND_TYPING, escapeBraceDelimi
 import { capitalize } from "./go-naming.ts"
 
 /**
+ * A literal `{` with nothing after it for the Go lexer to read as `{{`. The
+ * brace stays template text; the comment action after it prints nothing, and
+ * its left trim marker drops the space that keeps the brace apart from it.
+ * Text, not an output action (`{{"{"}}`): html/template prints text as
+ * written, and escapes an action's output for the context it lands in, so
+ * the brace would come out as `%7b` in a URL attribute, `ZgotmplZ` in a
+ * `style` and a quoted JS string in a handler (#4008).
+ */
+const GO_BRACE = '{ {{- /**/}}'
+
+/**
  * Keep static template text (a text run or attribute text, already
  * HTML-escaped) from opening a Go action: each `{` before another `{`, or at
- * the end of the text where the adapter may write an action next, prints
- * through `{{"{"}}`, so text that decodes to `{{ 1 }}` renders as written
- * instead of running the action (#3767).
+ * the end of the text where the adapter may write an action next, is spelled
+ * `GO_BRACE`, so text that decodes to `{{ 1 }}` renders as written instead
+ * of running the action (#3767).
  */
 export function escapeGoStaticText(s: string): string {
-  return escapeBraceDelimiters(s, '{', '{{"{"}}')
+  return escapeBraceDelimiters(s, '{', GO_BRACE)
 }
 
 /**

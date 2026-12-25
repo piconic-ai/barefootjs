@@ -363,14 +363,11 @@ export function emitSpreadAttr(host: ElementAttrHost, value: SpreadAttr): string
 }
 
 /**
- * A literal attribute value (`title="…"`). A brace in it that would open a Go
- * action prints through `{{"{"}}` (#3767), but html/template escapes that
- * action by the attribute's context, unlike literal text: `{` comes out as
- * `%7b` in a URL attribute (`href`, `src`), as a JS string in a handler and
- * as `\7b ` in `style`. Such a value is emitted whole as one `bf_attr`
- * action instead, which html/template does not classify and which only
- * HTML-escapes it, as Hono does. The value is a compile-time constant, so no
- * contextual sanitizing is skipped for data.
+ * A literal attribute value (`title="…"`). One with a brace that would open
+ * a Go action (#3767) is emitted whole as one `bf_attr` action, which
+ * html/template does not classify and which only HTML-escapes it, as Hono
+ * does. The value is a compile-time constant, so no contextual sanitizing is
+ * skipped for data.
  */
 export function emitLiteralAttr(name: string, value: string): string {
   const html = escapeHtml(value)
@@ -380,7 +377,61 @@ export function emitLiteralAttr(name: string, value: string): string {
 
 /** A template-literal attribute value (`class={`a ${b}`}`). */
 export function emitTemplateAttr(host: ElementAttrHost, value: TemplateAttr, name: string): string {
-  return `${host.valueAttrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts)}"`
+  const nameToken = host.valueAttrNameToken(name)
+  const pieces = value.parts.map(part => lowerTemplatePart(host, part))
+  // html/template reads the type of a `<script>` off the text that ends the
+  // value, which a value written once per arm would change. It escapes a
+  // `type` as plain text, so an arm's brace needs no more there.
+  if (name.toLowerCase() === 'type') return `${nameToken}="${pieces.map(inlinePiece).join('')}"`
+  return printTemplateAttr(nameToken, '', pieces)
+}
+
+/** A lowered template part: template text, or the static arms of a `{{if}}` chain. */
+type TemplatePiece = string | TemplateArms
+
+interface TemplateArms {
+  /** Actions the conditions read, written before the chain. */
+  readonly preamble: string
+  /** Each arm's `{{if …}}` / `{{else if …}}` / `{{else}}` and its escaped text. */
+  readonly arms: readonly { readonly head: string; readonly text: string }[]
+  /** Whether the arms end in an `{{else}}`. */
+  readonly exhaustive: boolean
+  /** Whether an arm holds a `{` that `escapeGoStaticText` guarded. */
+  readonly guardsBrace: boolean
+}
+
+function templateArms(preamble: string, exhaustive: boolean, arms: { head: string; value: string }[]): TemplateArms {
+  return {
+    preamble,
+    arms: arms.map(({ head, value }) => ({ head, text: escapeAttrText(value) })),
+    exhaustive,
+    guardsBrace: arms.some(({ value }) => escapeGoStaticText(value) !== value),
+  }
+}
+
+function inlinePiece(piece: TemplatePiece): string {
+  if (typeof piece === 'string') return piece
+  return `${piece.preamble}${piece.arms.map(arm => arm.head + arm.text).join('')}{{end}}`
+}
+
+/**
+ * `name="…"` over the lowered parts, `value` being the text before them. An
+ * `{{if}}` chain with a guarded brace in an arm wraps the whole attribute
+ * (`{{if c}}href="{…"{{else}}href="…"{{end}}`) instead of standing inside
+ * the value. The brace is text html/template reads, so inside the value the
+ * arms could end in different contexts (a URL that has begun in one and not
+ * in the other), and html/template refuses to escape an action after such a
+ * chain. A whole attribute leaves every arm in the same context, and keeps
+ * the brace in one text with what precedes it (`$` in a JS template literal).
+ */
+function printTemplateAttr(nameToken: string, value: string, pieces: readonly TemplatePiece[]): string {
+  const at = pieces.findIndex(piece => typeof piece !== 'string' && piece.guardsBrace)
+  if (at === -1) return `${nameToken}="${value}${pieces.map(inlinePiece).join('')}"`
+  const chain = pieces[at] as TemplateArms
+  const before = value + pieces.slice(0, at).map(inlinePiece).join('')
+  const arms = chain.exhaustive ? chain.arms : [...chain.arms, { head: '{{else}}', text: '' }]
+  const printed = arms.map(arm => arm.head + printTemplateAttr(nameToken, before + arm.text, pieces.slice(at + 1)))
+  return `${chain.preamble}${printed.join('')}{{end}}`
 }
 
 /**
@@ -440,17 +491,20 @@ function escapeAttrText(s: string): string {
     .replace(/>/g, '&gt;'))
 }
 
-function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[]): string {
-  let output = ''
-  for (const part of parts) {
-    if (part.type === 'string') {
-      output += escapeAttrText(part.value)
-    } else if (part.type === 'expression') {
-      output += renderTemplateExpression(host, part.expr, part.parsed)
-    } else if (part.type === 'ternary') {
+function lowerTemplatePart(host: ElementAttrHost, part: IRTemplatePart): TemplatePiece {
+  switch (part.type) {
+    case 'string':
+      return escapeAttrText(part.value)
+    case 'expression':
+      return renderTemplateExpression(host, part.expr, part.parsed)
+    case 'ternary': {
       const { condition: goCond, preamble } = host.ctx.convertConditionToGo(part.condition, part.parsedCondition)
-      output += `${preamble}{{if ${goCond}}}${escapeAttrText(part.whenTrue)}{{else}}${escapeAttrText(part.whenFalse)}{{end}}`
-    } else if (part.type === 'lookup') {
+      return templateArms(preamble, true, [
+        { head: `{{if ${goCond}}}`, value: part.whenTrue },
+        { head: '{{else}}', value: part.whenFalse },
+      ])
+    }
+    case 'lookup': {
       // `${MAP[KEY]}` against a Record<T, string> literal — emit a chained
       // `{{if eq .Key "<case>"}}<value>{{else if ...}}{{end}}` so the right
       // case lights up at SSR time. Empty when no case matches; consumers
@@ -464,19 +518,17 @@ function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart
       // `or`.
       const keyExpr = /\s/.test(rawKeyExpr) ? `(${rawKeyExpr})` : rawKeyExpr
       const caseEntries = Object.entries(part.cases)
-      if (caseEntries.length === 0) continue
-      const branches = caseEntries.map(([k, v], i) => {
-        const head = i === 0 ? '{{if' : '{{else if'
-        // The case value is a static Record<T,string> literal emitted straight
-        // into attribute-value text, so HTML-escape it like `string` parts
-        // (via escapeAttrText). Otherwise UnoCSS
-        // tokens like `has-[>svg]:px-2.5` would leak a raw `>`.
-        return `${head} eq ${keyExpr} ${JSON.stringify(k)}}}${escapeAttrText(v)}`
-      })
-      output += branches.join('') + '{{end}}'
+      if (caseEntries.length === 0) return ''
+      // Each case value is a static Record<T,string> literal emitted straight
+      // into attribute-value text, so it is HTML-escaped like `string` parts
+      // (`escapeAttrText`). Otherwise UnoCSS tokens like `has-[>svg]:px-2.5`
+      // would leak a raw `>`.
+      return templateArms('', false, caseEntries.map(([k, value], i) => ({
+        head: `${i === 0 ? '{{if' : '{{else if'} eq ${keyExpr} ${JSON.stringify(k)}}}`,
+        value,
+      })))
     }
   }
-  return output
 }
 
 /** `undefined` or `null`, written as such. */

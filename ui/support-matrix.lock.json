@@ -32678,6 +32678,12 @@
               ]
             },
             {
+              "fixture": "contextual-escape-dynamic-value",
+              "limitations": [
+                "dynamic-value-contextual-escape"
+              ]
+            },
+            {
               "fixture": "dangerous-inner-html-script-type-non-ascii",
               "limitations": [
                 "raw-html-in-script-with-non-ascii-type"
@@ -34632,12 +34638,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "template-delimiter-contextual-escape",
-              "limitations": [
-                "brace-delimiter-in-contextual-escape"
               ]
             },
             {
@@ -79995,6 +79995,12 @@
               ]
             },
             {
+              "fixture": "contextual-escape-dynamic-value",
+              "limitations": [
+                "dynamic-value-contextual-escape"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -80040,12 +80046,6 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "template-delimiter-contextual-escape",
-              "limitations": [
-                "brace-delimiter-in-contextual-escape"
               ]
             }
           ]
@@ -80507,10 +80507,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L193"
       },
       "example": {
-        "fixture": "raw-text-script-computed-type-data-body",
-        "description": "The literal text of a <script> with a computed non-JavaScript type prints as written",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-script-computed-type-data-body.ts",
-        "code": "`${prefix}text/plain`"
+        "fixture": "contextual-escape-dynamic-value",
+        "description": "A dynamic value in a URL or style attribute is HTML-escaped only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts",
+        "code": "`/p/${a}`"
       }
     },
     "unary": {

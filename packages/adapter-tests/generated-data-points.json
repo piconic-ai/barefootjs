@@ -4645,6 +4645,26 @@
       }
     }
   ],
+  "contextual-escape-dynamic-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": ""
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語"
+      }
+    }
+  ],
   "controlled-signal": [
     {
       "name": "gen:value:zero",
@@ -28728,6 +28748,26 @@
       "name": "gen:a:multibyte",
       "props": {
         "a": "日本語"
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-branch": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "kind": "open"
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-positions": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "items": []
       }
     }
   ],
