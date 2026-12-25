@@ -91,11 +91,7 @@ describe('GoTemplateAdapter - a value after a literal brace keeps its contextual
   })
 })
 
-describe('GoTemplateAdapter - a literal brace in a handler never completes a `${` around a value (#4008)', () => {
-  // html/template reads `${` in a JS template literal only when both
-  // characters stand in one run of template text. Here an expression or a
-  // chain stands between them and may print nothing, so the browser would
-  // run the value as code while html/template escapes it as literal text.
+describe('GoTemplateAdapter - a literal brace in a handler stays an output action (#4008)', () => {
   const HANDLERS = {
     emptyValue: '<button onclick={`f(\\`$${e}{${a}}\\`)`} />',
     ternary: "<button onclick={`f(\\`${on ? '$' : ''}{${a}}\\`)`} />",

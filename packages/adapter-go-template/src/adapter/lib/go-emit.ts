@@ -38,10 +38,8 @@ export type GoBraceContext = 'url' | 'style' | null
 
 /**
  * The context of a URL or `style` attribute html/template classifies by name.
- * Everything else is `null`, an event handler on purpose. A `{` is syntax
- * there, and an expression can hide the `$` before it from html/template: in
- * a JS template literal holding `$`, an empty value, `{` and a value `a`, it
- * would escape `a` as literal text where the browser runs it as code.
+ * Everything else is `null`, an event handler on purpose: a `{` is syntax
+ * there, so it always prints through an action.
  */
 export function goBraceContext(name: string): GoBraceContext {
   const lower = name.toLowerCase()
@@ -54,9 +52,8 @@ export function goBraceContext(name: string): GoBraceContext {
  * render of the value prints before it (`null` when that is not known):
  * html/template is then in the same context after the brace as before it.
  *
- * In a URL that takes earlier text that is not blank. A `{` that starts the
- * URL would start it for html/template too, which then no longer filters the
- * scheme of the value after it. A `style` value gives a `{` no meaning,
+ * In a URL that takes earlier text that is not blank, since html/template
+ * escapes a value at the start of a URL differently. A `style` value gives a `{` no meaning,
  * except in a string or a `url(…)`, which html/template reads like a URL, so
  * there the text after the last delimiter must not be blank. A style with an
  * escape or a comment is not decided. An earlier brace counts as blank, since

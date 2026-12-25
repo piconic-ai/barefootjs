@@ -2,9 +2,7 @@ import { createFixture } from '../src/types'
 
 /**
  * A tag-opening brace in the JavaScript template literal of a string event
- * handler. An engine that escapes the expression for JavaScript must know
- * whether the browser reads `${` there: a value before the brace may end in
- * `$`, or be empty after a literal one.
+ * handler.
  */
 export const fixture = createFixture({
   id: 'template-delimiter-contextual-escape-handler',

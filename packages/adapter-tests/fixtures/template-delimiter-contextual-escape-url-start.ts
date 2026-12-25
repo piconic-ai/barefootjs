@@ -2,8 +2,7 @@ import { createFixture } from '../src/types'
 
 /**
  * A tag-opening brace that starts a URL, written in the literal text and in a
- * ternary arm. An engine that filters the scheme of a value at the start of a
- * URL (`javascript:`) must keep doing so for the expression after the brace.
+ * ternary arm.
  */
 export const fixture = createFixture({
   id: 'template-delimiter-contextual-escape-url-start',
