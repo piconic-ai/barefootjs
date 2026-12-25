@@ -8007,14 +8007,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private renderPortalComponent(comp: IRComponent): string {
     const markup = { needsAction: false }
-    const errorCount = this.state.errors.length
-    const defineCount = this.state.pendingChildrenDefines.length
     let children = this.withVerbatimMarkup(markup, () => this.renderChildren(comp.children))
-    // Dynamic content is parsed as a template, where literal raw text may need an action.
+    // Dynamic content is parsed as a template, where literal raw text may need
+    // an action. The second render differs in that text only, and the first
+    // one has reported every refusal: some are reported once per prop, so the
+    // second render is the one whose reports are dropped.
     if (markup.needsAction && children.includes('{{')) {
-      this.state.errors.length = errorCount
-      this.state.pendingChildrenDefines.length = defineCount
+      const errorCount = this.state.errors.length
       children = this.withVerbatimMarkup(null, () => this.renderChildren(comp.children))
+      this.state.errors.length = errorCount
     }
 
     // Escape for a Go double-quoted string literal.

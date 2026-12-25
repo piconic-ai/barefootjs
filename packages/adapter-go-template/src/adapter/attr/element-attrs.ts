@@ -236,9 +236,7 @@ function consequentText(host: ElementAttrHost, name: string, consequent: ParsedE
     }
     return templateLiteralText(host, name, consequent)
   }
-  const go = host.renderParsedExpr(consequent)
-  // A result that holds its own actions is not wrapped in another `{{…}}`.
-  return host.isTemplateFragment(go, consequent.kind) ? go : `{{${host.numericTextExpression(go, consequent)}}}`
+  return valueAction(host, host.renderParsedExpr(consequent), consequent)
 }
 
 function plainInterpolationScope(host: ElementAttrHost): Parameters<typeof hasPlainInterpolations>[1] {
@@ -478,14 +476,16 @@ function tryLowerStyleObject(host: ElementAttrHost, value: ExpressionAttr): stri
 
 function renderTemplateExpression(host: ElementAttrHost, expr: JsSourceText, parsed: ParsedExpr): string {
   if (parsed.kind === 'template-literal') {
-    return parsed.parts.map(part => {
-      if (part.type === 'string') return escapeAttrText(part.value)
-      const rendered = host.renderParsedExpr(part.expr)
-      return host.isTemplateFragment(rendered, part.expr.kind) ? rendered : '{{' + rendered + '}}'
-    }).join('')
+    return parsed.parts
+      .map(part => (part.type === 'string' ? escapeAttrText(part.value) : valueAction(host, host.renderParsedExpr(part.expr), part.expr)))
+      .join('')
   }
-  const rendered = host.ctx.convertExpressionToGo(expr, undefined, parsed)
-  return host.isTemplateFragment(rendered, parsed.kind) ? rendered : '{{' + rendered + '}}'
+  return valueAction(host, host.ctx.convertExpressionToGo(expr, undefined, parsed), parsed)
+}
+
+/** A lowered value as an output action that spells a number as JS does (`1234567890`, not `1.23456789e+09`). */
+function valueAction(host: ElementAttrHost, go: string, parsed: ParsedExpr): string {
+  return host.isTemplateFragment(go, parsed.kind) ? go : `{{${host.numericTextExpression(go, parsed)}}}`
 }
 
 /**

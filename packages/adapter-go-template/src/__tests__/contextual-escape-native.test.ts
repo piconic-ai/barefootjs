@@ -215,6 +215,24 @@ export function Card({ children, header }: { children?: any; header?: any }) {
     })
   }
 
+  test('a refusal inside a portal is reported once, whatever raw text stands beside it', () => {
+    const compile = (body: string): string[] => {
+      const source = `
+'use client'
+import { createSignal } from '@barefootjs/client'
+import { Portal } from './portal'
+function Head({ header }: { header: any }) { return <div>{header}</div> }
+export function T() {
+  const [items] = createSignal(['a', 'b'])
+  return <div><Portal>${body}<ul>{items().map(x => <li key={x}><Head header={<i>{x}</i>} /></li>)}</ul></Portal></div>
+}
+`
+      return compileJSX(source, 'test.tsx', { adapter: new GoTemplateAdapter(), outputIR: false }).errors.map(e => e.code)
+    }
+    expect(compile('')).toEqual(['BF101'])
+    expect(compile(SCRIPT)).toEqual(['BF101'])
+  })
+
   test('markup html/template does not parse holds no action', () => {
     const template = (body: string): string => {
       const source = `

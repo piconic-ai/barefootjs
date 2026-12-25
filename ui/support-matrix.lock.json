@@ -28259,6 +28259,12 @@
               ]
             },
             {
+              "fixture": "attr-null-first-ternary-arm",
+              "limitations": [
+                "null-first-ternary-arm-attribute"
+              ]
+            },
+            {
               "fixture": "attr-omitted-literal-choice-of-text",
               "limitations": [
                 "omitted-template-literal-choice-of-text"
@@ -33197,6 +33203,12 @@
               "fixture": "attr-nested-ternary-omitted",
               "limitations": [
                 "omitting-ternary-nullish-value"
+              ]
+            },
+            {
+              "fixture": "attr-null-first-ternary-arm",
+              "limitations": [
+                "null-first-ternary-arm-attribute"
               ]
             },
             {
@@ -49405,6 +49417,12 @@
               "fixture": "attr-nested-ternary-omitted",
               "limitations": [
                 "omitting-ternary-nullish-value"
+              ]
+            },
+            {
+              "fixture": "attr-null-first-ternary-arm",
+              "limitations": [
+                "null-first-ternary-arm-attribute"
               ]
             },
             {
@@ -96009,6 +96027,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "attr-null-first-ternary-arm",
+              "limitations": [
+                "null-first-ternary-arm-attribute"
+              ]
+            },
             {
               "fixture": "component-const-callback-position-reads",
               "limitations": [

@@ -1311,6 +1311,19 @@
         "attribute"
       ]
     },
+    "attr-null-first-ternary-arm": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:null"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "attr-omitted-literal-choice-of-text": {
       "kinds": [
         "conditional",
@@ -34537,6 +34550,23 @@
         "object-literal"
       ],
       "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "url-attr-branch-number-value": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number",
         "literal:string"
       ],
       "contexts": [

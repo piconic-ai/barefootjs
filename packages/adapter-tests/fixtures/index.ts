@@ -1062,6 +1062,7 @@ import { fixture as templateDelimiterContextualEscape } from './template-delimit
 import { fixture as templateDelimiterContextualEscapePositions } from './template-delimiter-contextual-escape-positions'
 import { fixture as templateDelimiterContextualEscapeBranch } from './template-delimiter-contextual-escape-branch'
 import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-value'
+import { fixture as urlAttrBranchNumberValue } from './url-attr-branch-number-value'
 import { fixture as attrOmittedLiteralChoiceOfText } from './attr-omitted-literal-choice-of-text'
 import { fixture as attrOmittedLiteralChoiceOfTextClient } from './attr-omitted-literal-choice-of-text-client'
 import { fixture as urlAttrManyBranchesBeforeValue } from './url-attr-many-branches-before-value'
@@ -1073,6 +1074,7 @@ import { fixture as bareAttributeValue } from './bare-attribute-value'
 import { fixture as styleUrlBranchBeforeValue } from './style-url-branch-before-value'
 import { fixture as dangerousInnerHtmlLiteralComment } from './dangerous-inner-html-literal-comment'
 import { fixture as attrNestedTernaryOmitted } from './attr-nested-ternary-omitted'
+import { fixture as attrNullFirstTernaryArm } from './attr-null-first-ternary-arm'
 import { fixture as templateDelimiterContextualEscapeUrlStart } from './template-delimiter-contextual-escape-url-start'
 import { fixture as templateDelimiterContextualEscapeHandler } from './template-delimiter-contextual-escape-handler'
 import { fixture as templateDelimiterContextualEscapeUrlNames } from './template-delimiter-contextual-escape-url-names'
@@ -3265,6 +3267,7 @@ export const jsxFixtures: JSXFixture[] = [
   templateDelimiterContextualEscapePositions,
   templateDelimiterContextualEscapeBranch,
   urlAttrBranchBeforeValue,
+  urlAttrBranchNumberValue,
   attrOmittedLiteralChoiceOfText,
   attrOmittedLiteralChoiceOfTextClient,
   urlAttrManyBranchesBeforeValue,
@@ -3276,6 +3279,7 @@ export const jsxFixtures: JSXFixture[] = [
   styleUrlBranchBeforeValue,
   dangerousInnerHtmlLiteralComment,
   attrNestedTernaryOmitted,
+  attrNullFirstTernaryArm,
   templateDelimiterContextualEscapeUrlStart,
   templateDelimiterContextualEscapeHandler,
   templateDelimiterContextualEscapeUrlNames,

@@ -123,6 +123,8 @@ export const renderDivergences: RenderDivergences = {
   'dangerous-inner-html-literal-comment': { limitation: 'literal-inner-html-retokenized' },
   // The taken arm of an omitting ternary is itself nullish.
   'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
+  // A `null` first arm is lowered to an empty string.
+  'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },

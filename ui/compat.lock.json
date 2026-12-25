@@ -4961,6 +4961,14 @@
           ]
         }
       },
+      "attr-null-first-ternary-arm": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "null-first-ternary-arm-attribute"
+          ]
+        }
+      },
       "attr-omitted-literal-choice-of-text": {
         "go-template": {
           "kind": "refusal",
@@ -36230,6 +36238,10 @@
         "description": "An attribute is omitted when the taken arm of an omitting ternary is itself undefined",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-nested-ternary-omitted.ts"
       },
+      "attr-null-first-ternary-arm": {
+        "description": "An attribute is omitted when the first arm of its ternary is null and is taken",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-null-first-ternary-arm.ts"
+      },
       "attr-omitted-literal-choice-of-text": {
         "description": "A URL or style template literal in an omitting ternary renders the text its own ternary, lookup or…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-omitted-literal-choice-of-text.ts"
@@ -40700,6 +40712,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "null-first-ternary-arm-attribute": {
+      "title": "An attribute whose ternary omits it on the first arm, written `null`",
+      "kind": "silent",
+      "given": "an attribute whose value is a ternary with `null` as its first arm (`href={on ? null : url}`), when that arm is taken; `undefined` there, or `null` as the second arm, is not affected",
+      "expected": "no attribute",
+      "actual": "renders the attribute with an empty value (`href=\"\"`)",
+      "fixtures": [
+        "attr-null-first-ternary-arm"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "object-array-literal-child-prop": {

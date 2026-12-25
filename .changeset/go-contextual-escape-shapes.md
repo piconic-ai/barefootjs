@@ -10,3 +10,5 @@ Render branches in URL attributes, template literals in an omitting ternary, lit
 - An attribute written without a value renders `true` as the JSX reference does (`<script type>` is `type="true"`), unless it is a boolean attribute (`disabled`). It rendered the name alone.
 
 Literal text holding `{{` in a `<script>` whose literal `type` is empty or holds a character outside ASCII, or whose `type` is a `/* @client */` value, was refused with BF101. It now renders too.
+
+A large number in a template literal beside a ternary or a `Record` lookup (`` `${on ? '/x/' : ''}${id}` ``) prints as JavaScript spells it. It printed `1.23456789e+09` for `1234567890`.
