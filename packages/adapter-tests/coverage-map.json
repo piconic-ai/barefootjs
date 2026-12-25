@@ -23110,6 +23110,16 @@
         "attribute"
       ]
     },
+    "raw-text-script-overridable-type-data-body": {
+      "kinds": [
+        "identifier",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "raw-text-script-runtime-type-data-body": {
       "kinds": [
         "conditional",

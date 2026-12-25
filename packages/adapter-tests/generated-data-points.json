@@ -21324,6 +21324,29 @@
       }
     }
   ],
+  "raw-text-script-overridable-type-data-body": [
+    {
+      "name": "gen:json:empty",
+      "props": {
+        "json": "",
+        "id": "spread"
+      }
+    },
+    {
+      "name": "gen:json:markup",
+      "props": {
+        "json": "<b>&\"'</b>",
+        "id": "spread"
+      }
+    },
+    {
+      "name": "gen:json:multibyte",
+      "props": {
+        "json": "日本語",
+        "id": "spread"
+      }
+    }
+  ],
   "raw-text-script-runtime-type-data-body": [
     {
       "name": "gen:maybe:absent",

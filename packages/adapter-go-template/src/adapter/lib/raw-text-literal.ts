@@ -91,7 +91,8 @@ export function printsRawTextAsAction(element: IRElement, encoded: string): bool
 
 /**
  * Whether `element` is a `<script>` whose `type` only the render knows: a
- * dynamic `type`, or a spread that may hold one. html/template reads no type
+ * dynamic `type`, a literal one a spread may replace, or a spread that may
+ * hold one. html/template reads no type
  * there, so it parses the body as JavaScript whatever the type turns out to
  * be, and drops the comments of literal text, or fails at render time on text
  * that ends inside a comment or a string (`https://example.test`).
@@ -139,9 +140,11 @@ export function goRawTextContext(tag: RawTextTag, attrs: IRElement['attrs']): Go
  * name it can read.
  */
 function scriptTypeContext(attr: IRElement['attrs'][number]): GoRawTextContext | 'unread' | null {
-  // A value a spread may replace prints under a condition, and a
-  // `/* @client */` one is left out of the template.
-  if (attr.spreadOverridable || attr.clientOnly) return null
+  // A `/* @client */` value is left out of the template.
+  if (attr.clientOnly) return null
+  // A value a spread may replace prints under a condition, its name written
+  // through an action (`ElementAttrHost.attrNameToken`).
+  if (attr.spreadOverridable) return 'unread'
   const value = attr.value
   if (value.kind === 'literal') return typeTextContext(value.value)
   if (value.kind === 'boolean-attr') return typeTextContext('')
