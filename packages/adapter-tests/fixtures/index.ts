@@ -2304,6 +2304,11 @@ import { fixture as memoObjectLiteralOverMemo } from './memo-object-literal-over
 import { fixture as memoObjectLiteralMemberRows } from './memo-object-literal-member-rows'
 import { fixture as memoObjectLiteralArithmeticMember } from './memo-object-literal-arithmetic-member'
 import { fixture as memoObjectLiteralRecordChildProp } from './memo-object-literal-record-child-prop'
+import { fixture as memoObjectLiteralWholeUse } from './memo-object-literal-whole-use'
+import { fixture as memoObjectLiteralWholeUseClient } from './memo-object-literal-whole-use-client'
+import { fixture as memoObjectLiteralRowText } from './memo-object-literal-row-text'
+import { fixture as memoObjectLiteralTypedChildProp } from './memo-object-literal-typed-child-prop'
+import { fixture as memoObjectLiteralUntypedPropMember } from './memo-object-literal-untyped-prop-member'
 import { fixture as memoObjectLiteralWholeChildProp } from './memo-object-literal-whole-child-prop'
 import { fixture as memoObjectLiteralArrayMemberText } from './memo-object-literal-array-member-text'
 import { fixture as memoObjectLiteralArrayMemberAttribute } from './memo-object-literal-array-member-attribute'
@@ -4260,6 +4265,11 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralMemberRows,
   memoObjectLiteralArithmeticMember,
   memoObjectLiteralRecordChildProp,
+  memoObjectLiteralWholeUse,
+  memoObjectLiteralWholeUseClient,
+  memoObjectLiteralRowText,
+  memoObjectLiteralTypedChildProp,
+  memoObjectLiteralUntypedPropMember,
   memoObjectLiteralWholeChildProp,
   memoObjectLiteralArrayMemberText,
   memoObjectLiteralArrayMemberAttribute,

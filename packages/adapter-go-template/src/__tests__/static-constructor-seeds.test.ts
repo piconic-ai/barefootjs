@@ -222,7 +222,7 @@ test.each([
 })
 
 test.each([
-  ['prop-derived', 'props.title', 'props: { title: string }', '"props": map[string]any{"title": in.Title}', ['(bf_get_exact .Value "title")', '(bf_get_exact .Identity "title")']],
+  ['prop-derived', 'props.title', 'props: { title: string }', '"Title": in.Title,', ['.Value.Title', '.Identity.Title']],
   ['static', "'x'", '', '{"title": "x"}', ['(bf_get_exact .Value "title")', '(bf_get_exact .Identity "title")']],
 ])('reads members using the computed memo map representation (%s)', (_label, title, params, seed, reads) => {
   const result = compile(`

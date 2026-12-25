@@ -644,6 +644,8 @@ export const conformancePins: ConformancePins = {
   'signal-seed-module-helper-const-member': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   // #4077: a memo spreading a call the static seed evaluator cannot resolve reads a name no template binds.
   'memo-object-literal-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // The child reads Go fields, which the source keys of an evaluated object are not.
+  'memo-object-literal-whole-use': [{ code: 'BF101', severity: 'error', limitation: 'object-memo-whole-use' }],
   // #4007: a number format call through a local helper has no constructor lowering.
   'signal-seed-helper-tofixed': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-helper-number-format' }],
   // A server read of a const no template binds.

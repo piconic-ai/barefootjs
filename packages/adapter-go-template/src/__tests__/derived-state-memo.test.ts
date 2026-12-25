@@ -3,7 +3,7 @@
  *
  * Capability A: an object-returning block-body memo that derives from
  * `searchParams()` must compute a NON-nil `map[string]interface{}` in
- * `NewXxxProps`, so the template's `bf_get_exact .Params "sort"`
+ * `NewXxxProps`, so the template's `.Params.Sort` / `.Params.Tag` field
  * accesses resolve at execute time instead of reading a nil map.
  */
 import { describe, test, expect } from 'bun:test'
@@ -46,10 +46,10 @@ export function P() {
     expect(types).toContain('Params: map[string]interface{}{')
   })
 
-  test('object keys are the source keys the template reads', () => {
+  test('object keys are capitalized to match template field access', () => {
     const { types } = generate(SRC)
-    expect(types).toContain('"sort":')
-    expect(types).toContain('"tag":')
+    expect(types).toContain('"Sort":')
+    expect(types).toContain('"Tag":')
   })
 
   test('searchParams().get is lowered to the SSR SearchParams field', () => {
@@ -63,10 +63,10 @@ export function P() {
     expect(types).toContain('bf.Includes([]string{"date", "title", "tag"}')
   })
 
-  test('template reads the map by its source keys', () => {
+  test('template still reads .Params.Sort / .Params.Tag (unchanged field access)', () => {
     const { template } = generate(SRC)
-    expect(template).toContain('bf_get_exact .Params "sort"')
-    expect(template).toContain('bf_get_exact .Params "tag"')
+    expect(template).toContain('.Params.Sort')
+    expect(template).toContain('.Params.Tag')
   })
 
   // A ternary whose condition is string-valued (`sp.get('tag') ? … : …`) is
@@ -134,10 +134,10 @@ export function P() {
     const { template } = generate(src)
     expect(template).not.toContain('.SortClass')
     // The inlined ternary lowers to the pipeline `bf_ternary` (#2335), not an
-    // `{{if}}…{{end}}` fragment. `params().sort` is interface{} (a map value),
+    // `{{if}}…{{end}}` fragment. `.Params.Sort` is interface{} (a map value),
     // so `eq` coerces it via `bf_string` before comparing to the string literal.
     expect(template).toContain(
-      'class="{{(bf_ternary (bf_eq (bf_string (bf_get_exact .Params "sort")) "date") "sort on" "sort")}}"',
+      'class="{{(bf_ternary (bf_eq (bf_string .Params.Sort) "date") "sort on" "sort")}}"',
     )
   })
 
@@ -159,7 +159,7 @@ export function P(props: { tags: string[] }) {
     expect(template).not.toContain('.TagClass')
     // params() is a root memo (→ $.Params) and t is the loop var (→ .); the
     // inlined ternary lowers to the pipeline `bf_ternary` (#2335).
-    expect(template).toContain('{{(bf_ternary (bf_eq (bf_get_exact $.Params "tag") .) "tag on" "tag")}}')
+    expect(template).toContain('{{(bf_ternary (bf_eq $.Params.Tag .) "tag on" "tag")}}')
   })
 
   test('a helper that delegates to a non-URL-builder local helper is not inlined', () => {
@@ -494,7 +494,7 @@ export function PostList() {
 }
 `)
     expect(types).toContain('map[string]interface{}{')
-    expect(types).toContain('"tag":')
+    expect(types).toContain('"Tag":')
     expect(types).toContain('in.SearchParams.Get("tag")')
   })
 

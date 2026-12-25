@@ -79,8 +79,10 @@ export interface MemberAndMethodsHost {
   isMapRootedPropChain(node: ParsedExpr): boolean
   /** The accessor required by the receiver's settled storage. */
   seedMemberGetter(node: ParsedExpr): GoGetter | undefined
-  /** {@link seedMemberGetter} for an element of the array `node` reads. */
-  seedElementGetter(node: ParsedExpr): GoGetter | undefined
+  /** Whether `node` reads a value inside an evaluated object memo. */
+  readsInsideObjectMemo(node: ParsedExpr): boolean
+  /** Whether the rows of the array `node` reads are values inside an evaluated object memo, keyed as the source spells them. */
+  hasEvaluatedRows(node: ParsedExpr): boolean
   /** A static `Const.key` / `Const["key"]` / `Const[0]` lookup on a module literal const, or null. */
   resolveStaticConstMember(objectName: string, key: string): string | null
   /** The compile-time value of a literal const member read (`undefined` for a key the literal lacks), as a typed `ParsedExpr`, or null. */
@@ -155,8 +157,9 @@ function renderHigherOrderMemberRead(
 
   // find().property / findLast().property → {{with bf_find ...}}{{.Property}}{{end}}
   if (objHO && (objHO.method === 'find' || objHO.method === 'findLast')) {
-    const getter = host.seedElementGetter(objHO.object)
-    const read = getter ? `bf_display (bf_text (${renderGoGet('.', JSON.stringify(property), getter)}))` : `.${goFieldNameForKey(property)}`
+    const read = host.hasEvaluatedRows(objHO.object)
+      ? `bf_display (bf_text (${renderGoGet('.', JSON.stringify(property))}))`
+      : `.${goFieldNameForKey(property)}`
     const findResult = host.renderHigherOrderExpr(objHO, emit)
     if (findResult) return `{{with ${findResult}}}{{${read}}}{{end}}`
     const templateBlock = host.renderFindTemplateBlock(objHO, emit, read)
@@ -324,7 +327,8 @@ function renderFieldMemberRead(
   if (optional || keyRead || readsThroughIndex(object) || host.isMapRootedPropChain(object) || getter) {
     return renderGoGet(obj, JSON.stringify(property), getter)
   }
-  return host.optFieldRead(object, property, `${obj}.${goFieldNameForKey(property)}`)
+  const receiver = host.readsInsideObjectMemo(object) ? wrapIfMultiToken(obj) : obj
+  return host.optFieldRead(object, property, `${receiver}.${goFieldNameForKey(property)}`)
 }
 
 
@@ -427,7 +431,7 @@ function renderValueCallback(
     const evalForm = emitSortEval(recv, body, params, emit, propsObjectIdentifier(host.ctx.state.propsObjectName), host.ctx.operandTyping())
     if (evalForm !== null) return evalForm
     const cmp = sortComparatorFromArrow(arrow)
-    if (cmp !== null) return emitBfSort(recv, cmp, host.seedElementGetter(object) !== undefined)
+    if (cmp !== null) return emitBfSort(recv, cmp, host.hasEvaluatedRows(object))
     return pushCallbackBF101(host, method)
   }
 

@@ -218,8 +218,10 @@ import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals, settleGetterAliases } from "./props/ctor-field-inits.ts"
 import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
-import { BOXED_CONSTRUCTOR_VALUE, isSourceMapField, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
+import { BOXED_CONSTRUCTOR_VALUE, isSourceKeyedRow, refuseConstructorValue, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
+import { handsOnSourceKeys, printsObjectMemo } from "./memo/memo-value.ts"
+import { isRowsFieldLoop } from "./lib/nested-rows-field.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
 import { PREDICATE_METHODS, renderArrayMethod, renderCallbackMethod, renderMember, type MemberAndMethodsHost } from "./expr/member-and-methods.ts"
@@ -1891,47 +1893,47 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   /**
-   * Whether `expr` can be a member read off a constructor-built object that
-   * proves no type for it (`reflective`: a member the runtime evaluator
-   * computed, or one the object lacks). Its value may be a boolean, which
-   * text renders as nothing, or nullish, which omits an attribute, so both
-   * sinks decide at render time.
+   * Whether `expr` can be a value inside an object memo the runtime evaluator
+   * computes, or a member the object lacks. No type is proven for it: it may
+   * be a boolean, which text renders as nothing, or nullish, which omits an
+   * attribute, so both sinks decide at render time.
    */
   private readsUnprovenMember(expr: ParsedExpr): boolean {
     if (expr.kind === 'logical') return this.readsUnprovenMember(expr.left) || this.readsUnprovenMember(expr.right)
     if (expr.kind === 'conditional') return this.readsUnprovenMember(expr.consequent) || this.readsUnprovenMember(expr.alternate)
-    // A prop read whole is spelled by its own field.
-    if (expr.kind === 'identifier' && !this.scope.isBound(expr.name)) return false
-    if (propsObjectKeyRead(this.state.propsObjectName, expr) !== null) return false
-    return this.seedShapeOf(expr)?.kind === 'reflective'
+    return this.seedShapeOf(expr)?.kind === 'evaluated'
+  }
+
+  /**
+   * Refuse an object memo in a position that would lose its value without a
+   * diagnostic: printed whole, or read through an expression whose shape is
+   * not followed into it (`(on ? m() : n()).k`).
+   */
+  private refuseObjectMemoUse(refused: boolean, expr: ParsedExpr, loc = this.makeLoc()): void {
+    if (!refused) return
+    refuseConstructorValue(this.emitCtx, loc,
+      `The Go template adapter cannot render '${stringifyParsedExpr(expr)}': an object memo is only read by member.`)
+  }
+
+  /** Whether `value` holds part of an object memo and its shape is not followed there, so a read off it misses the keys. */
+  private losesObjectMemo(value: ParsedExpr): boolean {
+    if (value.kind === 'array-literal') return this.printsObjectMemo(value)
+    return this.seedShapeOf(value) === undefined && handsOnSourceKeys(this.emitCtx, value)
+  }
+
+  private printsObjectMemo(expr: ParsedExpr): boolean {
+    return printsObjectMemo(this.emitCtx, expr, read => this.seedShapeOf(read))
   }
 
   private seedRootShape(node: ParsedExpr): SeedShape | undefined {
     if (node.kind === 'identifier') {
       const hit = this.scope.lookup(node.name)
-      return hit ? this.seedRowBindings.get(hit.frame)?.get(node.name) : this.propRootShape(node.name)
+      return hit ? this.seedRowBindings.get(hit.frame)?.get(node.name) : undefined
     }
     const getter = getterCallName(node)
     return getter !== null && !this.scope.isBound(getter)
       ? getterFieldRepresentation(this.emitCtx, getter)?.shape
       : undefined
-  }
-
-  /**
-   * The shape of the props object, or of a destructured prop `name`: an
-   * untyped prop (`any`, `Record`, a type with no Go struct) is `reflective`.
-   * It holds what the parent passes, a source-keyed object or a Go struct, so
-   * no Go field name spells its members.
-   */
-  private propRootShape(name: string): SeedShape | undefined {
-    const untyped = this.state.currentPropsParams.filter(param =>
-      !param.isRest && !isChildrenPropParam(param) && isSourceMapField(typeInfoToGo(this.emitCtx, param.type)))
-    if (this.state.propsObjectName === null) {
-      return untyped.some(param => param.name === name) ? { kind: 'reflective' } : undefined
-    }
-    if (name !== this.state.propsObjectName) return undefined
-    const members = new Map(untyped.map(param => [param.sourceName ?? param.name, { kind: 'reflective' as const }]))
-    return { kind: 'object', access: 'field', members }
   }
 
   /**
@@ -4814,6 +4816,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   emitProvider(node: IRProvider, _ctx: GoRenderCtx, _emit: EmitIRNode<GoRenderCtx>): string {
+    const { value, clientOnly, loc } = node.valueProp
+    const parsed = value.kind === 'expression' && !clientOnly ? value.parsed : undefined
+    // Only an object literal without a spread reaches the consumer (`extendProviderContext`).
+    const delivered = parsed?.kind === 'object-literal' && parsed.properties.every(prop => prop.kind !== 'spread')
+    if (parsed && !delivered) this.refuseObjectMemoUse(handsOnSourceKeys(this.emitCtx, parsed), parsed, loc)
     return this.renderChildren(node.children)
   }
 
@@ -5117,6 +5124,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const goExpr = this.convertExpressionToGo(expr.expr, classify, expr.parsed)
     // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`).
     const displayParsed = expr.parsed ?? classify.parsed
+    const printed = classify.parsed ?? displayParsed
+    if (printed) this.refuseObjectMemoUse(this.printsObjectMemo(printed), printed, expr.loc)
     const display = displayParsed ? planTextDisplay(displayParsed, this.primitives.typing()) : 'plain'
     if (display === 'empty') return expr.slotId ? `{{bfTextStart "${expr.slotId}"}}{{bfTextEnd}}` : ''
 
@@ -5422,6 +5431,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private isCurrentLoopRecord(name: string): boolean {
     if (!this.isCurrentLoopItem(name) || this.scalarWrapperRowCallSite) return false
     const shape = this.seedShapeOf({ kind: 'identifier', name })
+    if (shape?.kind === 'evaluated') return shape.host === true
     return shape ? shape.kind === 'object' && shape.access === 'field' : !this.isScalarRowItem(name)
   }
 
@@ -5818,6 +5828,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     emit: (e: ParsedExpr) => string,
     _plan: PrimitivePlan | null,
   ): string {
+    const throughBranch = object.kind === 'conditional' || object.kind === 'logical' || object.kind === 'index-access'
+    this.refuseObjectMemoUse(throughBranch && property !== 'length' && this.losesObjectMemo(object), object)
     return renderMember(this.memberAndMethodsHost, object, property, computed, optional, emit)
   }
 
@@ -7370,6 +7382,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
   /** Render a `.map()` loop as a Go `{{range}}` (`loop/render-loop.ts`). */
   renderLoop(loop: IRLoop): string {
+    const { arrayParsed } = loop
+    if (arrayParsed && !loop.clientOnly) {
+      // The constructor builds the rows of a row component, from Go fields.
+      const buildsRows = isRowsFieldLoop(loop, this.scope) && handsOnSourceKeys(this.emitCtx, arrayParsed)
+      this.refuseObjectMemoUse(buildsRows || this.losesObjectMemo(arrayParsed), arrayParsed, loop.loc)
+    }
     return renderLoopWithHost(this.loopRenderHost, loop)
   }
 
@@ -8071,6 +8089,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       const unparsed = emitStyleOrPresenceAttr(this.elementAttrHost, value, name)
       if (unparsed !== null) return unparsed
       const parsed = value.parsed ?? parseExpression(value.expr.trim())
+      this.refuseObjectMemoUse(this.printsObjectMemo(parsed), parsed)
       // The bare reads for the nil-guarded omission paths
       // (`attr/element-attrs.ts`) stay here, next to the parse above. A
       // props-object access (`props.id` / `props['id']`, #3776) is normalized
@@ -8184,7 +8203,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     isMapRootedContextChain: (node) => this.isMapRootedContextChain(node),
     isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
     seedMemberGetter: (node) => seedMemberGetter(this.seedShapeOf(node)),
-    seedElementGetter: (node) => seedMemberGetter(seedMember(this.seedShapeOf(node), null)),
+    readsInsideObjectMemo: (node) => this.seedShapeOf(node)?.kind === 'evaluated',
+    hasEvaluatedRows: (node) => isSourceKeyedRow(seedMember(this.seedShapeOf(node), null)),
     resolveStaticConstMember: (objectName, key) => this.resolveStaticConstMember(objectName, key),
     staticConstMember: (object, key) => this.staticConstMember(object, key),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),

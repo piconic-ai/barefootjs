@@ -43,10 +43,11 @@ import { emitBfSort, emitSortEval, renderGoGet, wrapIfMultiToken } from '../lib/
 import { capitalizeFieldName, goFieldNameForKey } from '../lib/go-naming.ts'
 import { isFieldlessRowType } from '../lib/loop-row-path.ts'
 import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
-import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
+import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, takesOnlyScalars, type ChildComponentShape } from '../lib/types.ts'
+import { handsOnEvaluated } from '../memo/memo-value.ts'
 import { loopRowType } from '../type/number-read.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
-import { seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
+import { isInsideEvaluatedObject, isSourceKeyedRow, refuseConstructorValue, seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
 import { derivedFieldReading } from '../props/derived-field-delivery.ts'
 
@@ -339,7 +340,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // cleanup above, so the captured-free-var env renders in the outer scope.
   if (loop.sortComparator) {
     const row = loop.arrayParsed && seedMember(host.seedShapeOf(loop.arrayParsed), null)
-    goArray = sortedLoopArray(host, loop.sortComparator, goArray, seedMemberGetter(row) !== undefined)
+    goArray = sortedLoopArray(host, loop.sortComparator, goArray, isSourceKeyedRow(row))
   }
 
   const rowValueDecl = scalarWrapperRowValueDecl(host, loop, rangeValue)
@@ -477,6 +478,7 @@ function renderLoopRow(
       const value = d.valueParsed.kind === 'template-literal'
         ? lowerTemplateLiteralValue(host.ctx, d.valueParsed.parts)
         : host.renderParsedExpr(d.valueParsed)
+      registerEvaluatedLocal(host, d.name, d.valueParsed)
       return `{{$${d.name} := ${value}}}`
     })
     .join('')
@@ -534,6 +536,14 @@ function registerSeedRow(host: LoopRenderHost, loop: IRLoop, shape: SeedShape): 
     if (member) bindings.set(binding.name, member)
   }
   host.seedRowBindings.set(hit.frame, bindings)
+}
+
+/** Follow a preamble local that holds a value inside an evaluated object memo (`const d = m().deep`). */
+function registerEvaluatedLocal(host: LoopRenderHost, name: string, value: ParsedExpr): void {
+  const shape = host.seedShapeOf(value)
+  const frame = host.scope().lookup(name)?.frame
+  if (!frame || !shape || !isInsideEvaluatedObject(shape)) return
+  host.seedRowBindings.set(frame, new Map([...(host.seedRowBindings.get(frame) ?? []), [name, shape]]))
 }
 
 /**
@@ -1131,6 +1141,14 @@ function lowerLoopRowChildProp(
   const value = rowPropValue(host, prop, childShape)
   if (!value) return null
   const { expr, free } = value
+  if (expr.parsed && !takesOnlyScalars(childShape, prop.name) && handsOnEvaluated(expr.parsed, read => host.seedShapeOf(read))) {
+    // The child reads the value's members as Go fields; its keys are the source's.
+    if (!escaped) {
+      refuseConstructorValue(host.ctx, prop.loc,
+        `Prop '${prop.name}' on <${comp.name}> passes a value inside an object memo, which the Go template adapter can only pass to a prop declared as a scalar or an array of scalars.`)
+    }
+    return null
+  }
   const isRestBag = routesToRestBag(childShape, prop.name)
   // `rowItemOnly` (a wrapper-slice row's forwarded-children define): the
   // define runs as its own template with the row wrapper as its data, so

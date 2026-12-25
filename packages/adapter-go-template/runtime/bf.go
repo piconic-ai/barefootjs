@@ -3730,12 +3730,6 @@ func mapValue(v reflect.Value, fieldStr string, retry mapKeyRetry) any {
 			return r
 		}
 	}
-	// A whole-word initialism is a Go field in capitals (`id` → `ID`).
-	if _, ok := goInitialisms[strings.ToLower(fieldStr)]; ok {
-		if r, ok := lookupMapKey(v, strings.ToUpper(fieldStr)); ok {
-			return r
-		}
-	}
 	if retry != retryAllCases {
 		return Undefined
 	}

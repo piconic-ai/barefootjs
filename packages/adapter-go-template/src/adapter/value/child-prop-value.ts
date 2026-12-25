@@ -19,9 +19,8 @@ import type { GoEmitContext } from '../emit-context.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import type { ChildComponentShape, PropFallbackVar } from '../lib/types.ts'
 import { routesToRestBag } from '../lib/types.ts'
-import { evalExprGo, evaluatedAsGoType, objectAsDestination } from '../memo/memo-compute.ts'
-import { objectResultShape, seedShapeAt, type ConstructorDestination } from './static-constructor-value.ts'
-import { getterCallName } from '../memo/memo-seed-shape.ts'
+import { evalExprGo, evaluatedAsGoType } from '../memo/memo-compute.ts'
+import { type ConstructorDestination } from './static-constructor-value.ts'
 import { getterFieldRepresentation } from '../type/state-fields.ts'
 import { unboxToGoScalar } from './value-lowering.ts'
 
@@ -156,7 +155,7 @@ export function evaluateUntypedChildPropValue(
   // prop would otherwise read the prop and drop the const's default.
   return evalExprGo(
     ctx, inlineComputedConsts(value, ctx.state.computedConsts), ir.metadata.signals,
-    ir.metadata.propsParams, propFallbackVars, new Set(),
+    ir.metadata.propsParams, propFallbackVars, new Set(), true,
   )
 }
 
@@ -181,12 +180,7 @@ export function evaluateChildPropValue(
   if (evaluated === null) return null
   if (routesToRestBag(childShape, propName) || childShape?.nillableParamNames.has(propName)) return evaluated
   const goType = childShape?.paramGoTypes.get(propName)
-  if (goType === undefined) return null
-  const destination = childShape?.constructorInputs.get(propName)
-  const getterShape = (getter: string) => getterFieldRepresentation(ctx, getter)?.shape
-  const shape = destination && (objectResultShape(value, getterShape) ??
-    seedShapeAt(value, root => getterShape(getterCallName(root) ?? '')))
-  return (shape ? objectAsDestination(evaluated, shape, destination) : null) ?? evaluatedAsGoType(evaluated, goType)
+  return goType === undefined ? null : evaluatedAsGoType(evaluated, goType)
 }
 
 /** Forward a local getter through the representation of the field holding its value. */

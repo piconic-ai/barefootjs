@@ -15553,6 +15553,24 @@
         "text"
       ]
     },
+    "memo-object-literal-row-text": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "memo-object-literal-spread-absent-untyped-member": {
       "kinds": [
         "call",
@@ -15641,6 +15659,33 @@
         "text"
       ]
     },
+    "memo-object-literal-typed-child-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-untyped-prop-member": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-literal-whole-child-prop": {
       "kinds": [
         "call",
@@ -15651,10 +15696,50 @@
         "object-literal"
       ],
       "axes": [
+        "literal:null",
         "literal:number",
-        "logical:&&"
+        "logical:&&",
+        "logical:??"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-whole-use": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "memo-object-literal-whole-use-client": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
         "text"
       ]
     },

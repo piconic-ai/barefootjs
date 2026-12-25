@@ -8,6 +8,7 @@ import type { ChildReadFacts } from '@barefootjs/jsx'
 
 import { collectContextConsumers, type IRMetadata } from '@barefootjs/jsx'
 import type { ChildInputDestination } from '../value/static-constructor-value.ts'
+import { SCALAR_ROW_GO_TYPES } from './constants.ts'
 import { capitalizeFieldName } from './go-naming.ts'
 import type {
   BindingScope,
@@ -222,6 +223,11 @@ export interface ChildComponentShape {
    * untyped `[]interface{}` Go would refuse to assign.
    */
   scalarArrayParamTypes: ReadonlyMap<string, TypeInfo>
+}
+
+/** Whether the child declares its prop `name` as a scalar or an array of scalars, so it reads no member of the value. */
+export function takesOnlyScalars(shape: ChildComponentShape | undefined, name: string): boolean {
+  return SCALAR_ROW_GO_TYPES.has(shape?.paramGoTypes.get(name) ?? '') || (shape?.scalarArrayParamTypes.has(name) ?? false)
 }
 
 /** An array whose element is one scalar family: `string[]`, `number[]`, `boolean[]`. */

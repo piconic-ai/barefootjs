@@ -2422,8 +2422,8 @@ func NewPostListProps(input PostListInput) PostListProps {
 		Tags: in.Tags,
 		Base: in.Base,
 		Params: map[string]interface{}{
-		"sort": func() string { if bf.Includes([]string{"date", "title", "tag"}, in.SearchParams.Get("sort")) { return in.SearchParams.Get("sort") }; return "date" }(),
-		"tag": in.SearchParams.Get("tag"),
+		"Sort": func() string { if bf.Includes([]string{"date", "title", "tag"}, in.SearchParams.Get("sort")) { return in.SearchParams.Get("sort") }; return "date" }(),
+		"Tag": in.SearchParams.Get("tag"),
 	},
 		Visible: nil,
 	}

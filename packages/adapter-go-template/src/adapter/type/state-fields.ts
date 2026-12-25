@@ -29,7 +29,7 @@ import type { PropFallbackVar } from '../lib/types.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
-import { objectMemoSeed, resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
+import { handsOnSourceKeys, objectMemoReadShape, objectMemoSeed, resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
 import { computeMemoInitialValue, computeMemoInitialValueOrNull, evaluatedAsGoType, isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, defaultedBindingGo, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
@@ -437,7 +437,7 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
   return {
     name: memo.name,
     goType: aggregate?.goType ?? goType,
-    shape: aggregate?.shape ?? (isSourceMapField(goType) ? objectMemoSeed(ctx, memo)?.shape : undefined),
+    shape: aggregate?.shape ?? sourceKeyedShape(ctx, memo, goType),
     aggregate,
     seed: (fallbacks, record = false) => step && aggregate !== undefined
       ? aggregateSeed(ctx, step, goType, aggregate, record)
@@ -450,6 +450,17 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
           computeMemoInitialValueOrNull(ctx, memo, signals, props, fallbacks, new Set([memo.name]), target),
         { record: false, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
   }
+}
+
+/** How a template reads a memo whose object the constructor keys as the source does. */
+function sourceKeyedShape(
+  ctx: GoEmitContext,
+  memo: ComponentIR['metadata']['memos'][number],
+  goType: string,
+): SeedShape | undefined {
+  const seed = isSourceMapField(goType) ? objectMemoSeed(ctx, memo, 'field') : null
+  if (seed) return seed.keys === 'source' ? seed.shape : undefined
+  return objectMemoReadShape(ctx, memo)
 }
 
 /** Re-encode a represented aggregate for the child's distinct Input storage. */
@@ -724,10 +735,13 @@ export function signalConstructorSeed(
 ): string | null {
   const signal: StateSignal = { ...input, type: input.type ?? { kind: 'unknown', raw: 'unknown' } }
   const roundNumber = signal.parsed?.kind === 'binary' && freeIdentifiers(signal.parsed)?.size === 0
+  // A signal's members are read as Go fields, which an object memo's source keys are not.
+  const refused = signal.parsed !== undefined && !SCALAR_ROW_GO_TYPES.has(destinationGoType(destination)) &&
+    handsOnSourceKeys(ctx, signal.parsed)
   return constructorSeed(
     ctx, 'signal', signal.getter, destination,
-    onDrop => lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, destination, lowering, onDrop),
-    { record: lowering.record ?? false, roundNumber, fallbacks: propFallbackVars, resolving: lowering.resolving, evaluate: !lowering.literalOnly },
+    onDrop => refused ? null : lowerSignalSeed(ctx, signal, propsParams, propFallbackVars, destination, lowering, onDrop),
+    { record: lowering.record ?? false, roundNumber, fallbacks: propFallbackVars, resolving: lowering.resolving, evaluate: !refused && !lowering.literalOnly },
   )
 }
 

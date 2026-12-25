@@ -419,6 +419,7 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
+  'memo-object-literal-row-text': { limitation: 'object-text-child' },
   // The CSR template has no value for a module binding written during initialization.
   'module-let-reassigned-const-read-attribute': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-chain': { limitation: 'csr-module-initialization-write' },

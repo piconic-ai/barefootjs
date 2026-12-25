@@ -411,6 +411,12 @@ export const renderDivergences: RenderDivergences = {
   'memo-object-literal-hyphen-text-member': { limitation: 'object-memo-typed-as-scalar' },
   // The `.join()` types the whole object memo a string, with the same result.
   'memo-object-literal-join-member': { limitation: 'object-memo-typed-as-scalar' },
+  // The child reads its prop by Go field name, which the object's source keys do not spell.
+  'memo-object-literal-row-text': { limitation: 'object-text-child' },
+  'memo-object-literal-record-child-prop': { limitation: 'object-memo-whole-child-prop' },
+  'memo-object-literal-typed-child-prop': { limitation: 'object-memo-whole-child-prop' },
+  // A member of an untyped prop is a Go field read, which finds no source key.
+  'memo-object-literal-untyped-prop-member': { limitation: 'untyped-prop-source-key-member' },
   // An array prints in Go's notation (`[a b]`).
   'memo-object-literal-array-member-text': { limitation: 'array-text-child' },
   'memo-object-literal-array-member-attribute': { limitation: 'array-attribute-value' },

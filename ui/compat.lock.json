@@ -471,6 +471,7 @@
               "nested-loop-row-child-own-child-no-rebuild",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
@@ -1085,6 +1086,7 @@
               "nested-loop-row-child-own-child-no-rebuild",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
@@ -1827,6 +1829,7 @@
               "nested-loop-row-child-own-child-no-rebuild",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
@@ -3587,6 +3590,7 @@
               "nested-loop-row-child-own-child-no-rebuild",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
@@ -4183,6 +4187,7 @@
               "nested-loop-row-child-own-child-no-rebuild",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
@@ -15698,6 +15703,70 @@
           ]
         }
       },
+      "memo-object-literal-record-child-prop": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-memo-whole-child-prop"
+          ]
+        }
+      },
+      "memo-object-literal-row-text": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "object-text-child"
+          ]
+        }
+      },
       "memo-object-literal-spread-absent-untyped-member": {
         "go-template": {
           "kind": "render",
@@ -15835,6 +15904,37 @@
           "escape": {
             "state": "escapable",
             "twin": "memo-object-literal-spread-unresolved-call-client"
+          }
+        }
+      },
+      "memo-object-literal-typed-child-prop": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-memo-whole-child-prop"
+          ]
+        }
+      },
+      "memo-object-literal-untyped-prop-member": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "untyped-prop-source-key-member"
+          ]
+        }
+      },
+      "memo-object-literal-whole-use": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "object-memo-whole-use"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-whole-use-client"
           }
         }
       },
@@ -36379,6 +36479,14 @@
         "description": "A negated number member of an object memo renders",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-negated-member.ts"
       },
+      "memo-object-literal-record-child-prop": {
+        "description": "A child reads a member of an object memo passed as a Record prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-record-child-prop.ts"
+      },
+      "memo-object-literal-row-text": {
+        "description": "A row object of an object memo printed as text renders nothing",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-row-text.ts"
+      },
       "memo-object-literal-spread-absent-untyped-member": {
         "description": "An absent optional member of a spread prop does not replace the entry before it",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-absent-untyped-member.ts"
@@ -36386,6 +36494,18 @@
       "memo-object-literal-spread-unresolved-call": {
         "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call.ts"
+      },
+      "memo-object-literal-typed-child-prop": {
+        "description": "A child reads a member of an object memo passed as a prop with a named type",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-typed-child-prop.ts"
+      },
+      "memo-object-literal-untyped-prop-member": {
+        "description": "A member of an untyped prop renders, read directly and through an object memo",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-untyped-prop-member.ts"
+      },
+      "memo-object-literal-whole-use": {
+        "description": "A child reads the members of an object memo passed whole beside a loop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-whole-use.ts"
       },
       "memo-props-object-child-input-read": {
         "description": "A child input reading a member of a memo holding the props object receives the prop",
@@ -37662,6 +37782,10 @@
       "memo-object-literal-spread-unresolved-call-client": {
         "description": "The client-directive escape of a memo spreading a call the static evaluator cannot resolve",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call-client.ts"
+      },
+      "memo-object-literal-whole-use-client": {
+        "description": "The client-directive escape of an object memo passed whole to a child",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-whole-use-client.ts"
       },
       "memo-props-object-member-read-client": {
         "description": "The client-directive escape of a member read of a memo holding the props object",
@@ -40193,6 +40317,36 @@
         "go-template"
       ]
     },
+    "object-memo-whole-child-prop": {
+      "title": "An object memo passed whole to a child that reads it as Go fields",
+      "kind": "silent",
+      "given": "the object of a memo such as `({ label: a() })`, or an object inside it, passed to a child whose prop is typed `any`, `Record` or with a named object type, and read there by member (`props.data.label`)",
+      "expected": "the child renders the member",
+      "actual": "renders the slot empty with no diagnostic",
+      "fixtures": [
+        "memo-object-literal-record-child-prop",
+        "memo-object-literal-typed-child-prop"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "object-memo-whole-use": {
+      "title": "An object memo used whole",
+      "kind": "refusal",
+      "given": "the object of a memo such as `({ label: a() })`, or an object or row inside it, used other than by member read: passed to a child prop not declared as a scalar or an array of scalars, given to a context provider or a signal, looped over with a component as the row, or printed",
+      "expected": "the use receives the object, and a member read of it there renders the member",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "memo-object-literal-whole-use"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "object-prop-member-boolean-text-child": {
       "title": "Boolean member of an object-typed prop as a text child",
       "kind": "silent",
@@ -40274,6 +40428,28 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "object-text-child": {
+      "title": "An object value in child position",
+      "kind": "silent",
+      "given": "an object interpolated as a child, whose type the compiler cannot prove: a row of a memo's object (`{m().rows.map(row => <li>{row}</li>)}`)",
+      "expected": "the object renders nothing",
+      "actual": "renders the object stringified, in the runtime's own notation (`[object Object]`, `map[id:v]`)",
+      "fixtures": [
+        "memo-object-literal-row-text"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "off-subset-callback-body": {
@@ -41324,6 +41500,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "untyped-prop-source-key-member": {
+      "title": "A member of an untyped prop that holds source keys",
+      "kind": "silent",
+      "given": "a prop typed `any` or `Record` that holds an object keyed as the source spells it, read by member directly (`props.data.label`) or through a memo that holds the prop (`({ data: props.data })`)",
+      "expected": "the read renders the member",
+      "actual": "renders the slot empty: the read is a Go field read, which finds a struct field, a method or a Go-cased key",
+      "fixtures": [
+        "memo-object-literal-untyped-prop-member"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "whole-props-spread-undeclared-prop": {
