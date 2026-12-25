@@ -125,7 +125,7 @@ import {
   planTextDisplay,
   rawTextChildError,
 } from '@barefootjs/jsx'
-import { BF_REGION, BF_PORTAL_OWNER, escapeHtml, isRawTextTag as isSharedRawTextTag, resolveJsxChildrenProp, unitTag, unsendableCrossingMessage } from '@barefootjs/shared'
+import { BF_REGION, BF_PORTAL_OWNER, escapeHtml, isRawTextTag as isSharedRawTextTag, type RawTextTag, resolveJsxChildrenProp, unitTag, unsendableCrossingMessage } from '@barefootjs/shared'
 
 import {
   capitalize,
@@ -169,7 +169,7 @@ import {
   goAttrNameToken,
   renderGoGet,
 } from "./lib/go-emit.ts"
-import { emitRawTextLiteral, emitRawValue, goRawTextContext, isRuntimeTypedScript, literalRawText, printsRawTextAsAction, printsScriptBodyAsAction } from './lib/raw-text-literal.ts'
+import { emitRawTextLiteral, emitRawValue, goLiteralTextContext, isUnsettledType, literalRawText, printsRawTextAsAction, printsScriptBodyAsAction } from './lib/raw-text-literal.ts'
 import type {
   GoRenderCtx,
   HigherOrderShape,
@@ -221,7 +221,7 @@ import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSig
 import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
 import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
-import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
+import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitBareAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
 import { PREDICATE_METHODS, renderArrayMethod, renderCallbackMethod, renderMember, type MemberAndMethodsHost } from "./expr/member-and-methods.ts"
 import { loopRowChildPropOverrides, rangedRowKeyArgs, renderLoop as renderLoopWithHost, type LoopRenderHost } from "./loop/render-loop.ts"
@@ -4170,7 +4170,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (children.every(c => c.type === 'text')) return null
     // Speculative: the result is used only when it carries no action, so no
     // row variable read here ever reaches a define (`wrapperRowReads`).
-    const html = this.withoutWrapperRowReads(() => this.renderChildren(children))
+    const html = this.withVerbatimMarkup({ needsAction: false }, () =>
+      this.withoutWrapperRowReads(() => this.renderChildren(children)))
     if (html.includes('{{')) return null
     return html
   }
@@ -4285,7 +4286,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     let html: string
     try {
       // Speculative, like `extractHtmlChildren`'s render.
-      html = this.withoutWrapperRowReads(() => this.renderChildren(children))
+      html = this.withVerbatimMarkup({ needsAction: false }, () =>
+        this.withoutWrapperRowReads(() => this.renderChildren(children)))
     } finally {
       this.bakingStaticChildren = prevBaking
     }
@@ -4837,28 +4839,43 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * text through one `escapeRawText` (`IRElement.rawTextContent`, #3934): it
    * is not HTML-escaped, and an end tag spelled across text nodes
    * (`</sty` + `le>`) is still rewritten. An expression part was refused by
-   * `refuseDynamicRawText`, so it contributes nothing here. A `{` the Go
-   * lexer would read as an action, or a <script> type only the render knows,
-   * prints the whole text through one typed action instead, in foreign
-   * content too (`raw-text-literal.ts`, #3967, #4008).
+   * `refuseDynamicRawText`, so it contributes nothing here. Text
+   * html/template would not print as written goes through one typed action
+   * instead, in foreign content too (`raw-text-literal.ts`, #3967, #4008).
    */
   private renderElementContent(element: IRElement): string {
     const tag = element.tag
     const literal = isSharedRawTextTag(tag) ? literalRawText(element, tag) : null
     if (literal === null) return this.renderChildren(element.children)
-    if (!printsRawTextAsAction(element, literal.text)) return literal.text
-    const context = goRawTextContext(literal.tag, element.attrs)
-    if (context) return emitRawTextLiteral(context, literal.text)
-    this.state.errors.push({
-      code: 'BF101',
-      severity: 'error',
-      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a /* @client */ value, an empty value, or a value with a character outside ASCII), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently depending on the Go patch release.`,
-      loc: element.loc,
-      suggestion: {
-        message: 'Write the script `type` as a non-empty ASCII string literal, or as an expression.',
-      },
-    })
-    return ''
+    return this.renderLiteralRawText(element, literal.tag, literal.text)
+  }
+
+  /** `text`, the whole literal text of a `<style>` / `<script>`, as template text or as one typed action. */
+  private renderLiteralRawText(element: IRElement, tag: RawTextTag, text: string): string {
+    if (printsRawTextAsAction(element, tag, text, this.verbatimMarkup === null)) {
+      return emitRawTextLiteral(goLiteralTextContext(tag, element.attrs), text)
+    }
+    if (this.verbatimMarkup && printsRawTextAsAction(element, tag, text, true)) this.verbatimMarkup.needsAction = true
+    return text
+  }
+
+  /**
+   * Set while rendering markup that stays a plain string, which html/template
+   * prints whole and never parses (children baked into a Go value, an async
+   * fallback, the static content of a `<Portal>`). Literal raw text stands in
+   * it as written. `needsAction`: some of that text would print as an action
+   * in a template.
+   */
+  private verbatimMarkup: { needsAction: boolean } | null = null
+
+  private withVerbatimMarkup<T>(markup: { needsAction: boolean } | null, render: () => T): T {
+    const previous = this.verbatimMarkup
+    this.verbatimMarkup = markup
+    try {
+      return render()
+    } finally {
+      this.verbatimMarkup = previous
+    }
   }
 
   renderElement(element: IRElement): string {
@@ -4867,7 +4884,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const foreignRcdata = element.foreignRawTextTag === true && !isRawTextTag(tag)
     if (foreignRcdata) this.refuseForeignRcdataMarkup(element)
     this.attrsOnScript = tag.toLowerCase() === 'script'
-    this.scriptBodyIsAction = this.attrsOnScript && printsScriptBodyAsAction(element)
+    this.scriptBodyIsAction = this.attrsOnScript && printsScriptBodyAsAction(element, this.verbatimMarkup === null)
     let attrs: string
     try {
       attrs = renderElementAttributes(element, this.elementAttrEmitter)
@@ -5056,10 +5073,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       )
       return ''
     })
-    // A literal `__html` is template text, so it prints as the literal text
-    // of a <script> does where only the render knows the type.
-    const literal = html && resolveDangerousInnerHtml(element)?.kind === 'static' && isRuntimeTypedScript(element)
-    return literal ? emitRawTextLiteral('js', html) : html
+    // A literal `__html` is template text, so in a `<style>` / `<script>` it
+    // prints as the element's literal text does.
+    const tag = element.tag
+    if (!html || !isSharedRawTextTag(tag) || resolveDangerousInnerHtml(element)?.kind !== 'static') return html
+    return this.renderLiteralRawText(element, tag, html)
   }
 
   renderExpression(expr: IRExpression): string {
@@ -7574,7 +7592,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * they do in the calling template.
    */
   private queueRangeRowChildrenDefine(name: string, children: IRNode[]): void {
-    const { free, body } = freeTemplateVars(this.renderChildren(children), '__bfRoot')
+    const { free, body } = freeTemplateVars(this.withVerbatimMarkup(null, () => this.renderChildren(children)), '__bfRoot')
     const prelude = ['{{$__bfRoot := index . "root"}}', ...free.map(v => `{{$${v} := index . "${v}"}}`)].join('')
     this.state.pendingChildrenDefines.push({ name, content: `${prelude}{{range index . "dot"}}${body}{{end}}` })
     this.rangeRowDefineData.set(name, `(bf_portal_scope $ .${free.map(v => ` "${v}" $${v}`).join('')})`)
@@ -7624,7 +7642,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     let content: string
     let rootRead: boolean
     try {
-      content = this.renderChildren(children)
+      content = this.withVerbatimMarkup(null, () => this.renderChildren(children))
       rootRead = this.wrapperRowRootRead
     } finally {
       this.wrapperRowReads = wasReads
@@ -7973,7 +7991,16 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * the template string with the provided data).
    */
   private renderPortalComponent(comp: IRComponent): string {
-    const children = this.renderChildren(comp.children)
+    const markup = { needsAction: false }
+    const errorCount = this.state.errors.length
+    const defineCount = this.state.pendingChildrenDefines.length
+    let children = this.withVerbatimMarkup(markup, () => this.renderChildren(comp.children))
+    // Dynamic content is parsed as a template, where literal raw text may need an action.
+    if (markup.needsAction && children.includes('{{')) {
+      this.state.errors.length = errorCount
+      this.state.pendingChildrenDefines.length = defineCount
+      children = this.withVerbatimMarkup(null, () => this.renderChildren(comp.children))
+    }
 
     // Escape for a Go double-quoted string literal.
     const escapedContent = children
@@ -8022,7 +8049,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   override renderAsync(node: IRAsync): string {
-    const fallback = this.renderNode(node.fallback)
+    const fallback = this.withVerbatimMarkup({ needsAction: false }, () => this.renderNode(node.fallback))
     const children = this.renderChildren(node.children)
     // Go templates use the OOS protocol: render a placeholder with fallback,
     // the StreamRenderer resolves boundaries and streams replacement chunks.
@@ -8039,7 +8066,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * doesn't share a contract with the intrinsic-attribute one.
    */
   private readonly elementAttrEmitter: AttrValueEmitter = withHandlerBraces({
-    emitLiteral: (value, name) => emitLiteralAttr(name, value.value),
+    emitLiteral: (value, name) =>
+      emitLiteralAttr(name, value.value, isUnsettledType(name, value.value) ? this.elementAttrHost.valueAttrNameToken(name) : name),
     emitExpression: (source, name) => {
       // A computed const reads as its initializer (#3494).
       const value = inlineComputedConstAttr(source, this.state.computedConsts)
@@ -8064,7 +8092,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         restKeyRead,
       })
     },
-    emitBooleanAttr: (_value, name) => name,
+    emitBooleanAttr: (_value, name) => emitBareAttr(name),
     emitSpread: (value) => emitSpreadAttr(this.elementAttrHost, value),
     emitTemplate: (value, name) => emitTemplateAttr(this.elementAttrHost, value, name),
     // Neither variant is legal on intrinsic elements.

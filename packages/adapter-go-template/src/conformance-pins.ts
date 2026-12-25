@@ -116,7 +116,6 @@ export const conformancePins: ConformancePins = {
   // html/template trims and lower-cases a `<script type>` with Go's Unicode
   // rules (a BOM kept, U+0085 dropped), which the compiler does not mirror
   // outside ASCII (#3967).
-  'raw-text-brace-delimiter-script-type-non-ascii': [{ code: 'BF101', severity: 'error', limitation: 'brace-in-script-text-with-non-ascii-type', unescapable: true }],
   // The same reading for a dynamic `dangerouslySetInnerHTML` value, which
   // prints typed for the body's context (#4008).
   'dangerous-inner-html-script-type-non-ascii': [{ code: 'BF101', severity: 'error', limitation: 'raw-html-in-script-with-non-ascii-type' }],

@@ -35,6 +35,10 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // refuses loudly with BF101 instead of silently rendering empty — see
 // `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // An attribute written without a value prints its name alone.
+  'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
+  // The taken arm of an omitting ternary is itself nullish.
+  'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },

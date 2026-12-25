@@ -892,6 +892,22 @@
       }
     }
   ],
+  "attr-nested-ternary-omitted": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false,
+        "deep": false
+      }
+    },
+    {
+      "name": "gen:deep:true",
+      "props": {
+        "on": true,
+        "deep": true
+      }
+    }
+  ],
   "attr-spread-key-overlap": [
     {
       "name": "gen:label:absent",
@@ -922,6 +938,56 @@
         "label": "日本語",
         "title": "from-spread",
         "lang": null
+      }
+    }
+  ],
+  "attr-template-literal-omitted-by-ternary": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "a": "x",
+        "n": 0,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "a": "x",
+        "n": -7,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "a": "x",
+        "n": 1234567890,
+        "on": true
       }
     }
   ],
@@ -21510,6 +21576,26 @@
       }
     }
   ],
+  "raw-text-literal-comment-children": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": ""
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語"
+      }
+    }
+  ],
   "raw-text-script-computed-type-data-body": [
     {
       "name": "gen:prefix:markup",
@@ -28997,6 +29083,36 @@
       }
     }
   ],
+  "style-url-branch-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "z",
+        "on": false
+      }
+    }
+  ],
   "switch": [
     {
       "name": "gen:defaultChecked:true",
@@ -30533,6 +30649,40 @@
       "name": "gen:order:large",
       "props": {
         "order": 1234567890
+      }
+    }
+  ],
+  "url-attr-branch-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "z",
+        "on": false,
+        "kind": "docs"
       }
     }
   ]

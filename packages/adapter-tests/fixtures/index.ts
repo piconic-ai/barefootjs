@@ -1038,6 +1038,14 @@ import { fixture as templateDelimiterStaticText } from './template-delimiter-sta
 import { fixture as templateDelimiterContextualEscape } from './template-delimiter-contextual-escape'
 import { fixture as templateDelimiterContextualEscapePositions } from './template-delimiter-contextual-escape-positions'
 import { fixture as templateDelimiterContextualEscapeBranch } from './template-delimiter-contextual-escape-branch'
+import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-value'
+import { fixture as attrTemplateLiteralOmittedByTernary } from './attr-template-literal-omitted-by-ternary'
+import { fixture as rawTextLiteralComment } from './raw-text-literal-comment'
+import { fixture as rawTextLiteralCommentChildren } from './raw-text-literal-comment-children'
+import { fixture as bareAttributeValue } from './bare-attribute-value'
+import { fixture as styleUrlBranchBeforeValue } from './style-url-branch-before-value'
+import { fixture as dangerousInnerHtmlLiteralComment } from './dangerous-inner-html-literal-comment'
+import { fixture as attrNestedTernaryOmitted } from './attr-nested-ternary-omitted'
 import { fixture as templateDelimiterContextualEscapeUrlStart } from './template-delimiter-contextual-escape-url-start'
 import { fixture as templateDelimiterContextualEscapeHandler } from './template-delimiter-contextual-escape-handler'
 import { fixture as templateDelimiterContextualEscapeUrlNames } from './template-delimiter-contextual-escape-url-names'
@@ -3206,6 +3214,14 @@ export const jsxFixtures: JSXFixture[] = [
   templateDelimiterContextualEscape,
   templateDelimiterContextualEscapePositions,
   templateDelimiterContextualEscapeBranch,
+  urlAttrBranchBeforeValue,
+  attrTemplateLiteralOmittedByTernary,
+  rawTextLiteralComment,
+  rawTextLiteralCommentChildren,
+  bareAttributeValue,
+  styleUrlBranchBeforeValue,
+  dangerousInnerHtmlLiteralComment,
+  attrNestedTernaryOmitted,
   templateDelimiterContextualEscapeUrlStart,
   templateDelimiterContextualEscapeHandler,
   templateDelimiterContextualEscapeUrlNames,

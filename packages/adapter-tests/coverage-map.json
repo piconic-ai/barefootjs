@@ -1013,6 +1013,19 @@
         "text"
       ]
     },
+    "attr-nested-ternary-omitted": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "attr-spread-key-overlap": {
       "kinds": [
         "call",
@@ -1027,6 +1040,21 @@
       "contexts": [
         "attribute",
         "text"
+      ]
+    },
+    "attr-template-literal-omitted-by-ternary": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal",
+        "template-literal"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
       ]
     },
     "attr-ternary-title": {
@@ -1062,6 +1090,11 @@
         "attribute",
         "text"
       ]
+    },
+    "bare-attribute-value": {
+      "kinds": [],
+      "axes": [],
+      "contexts": []
     },
     "bare-text-optional-scalar": {
       "kinds": [
@@ -5847,6 +5880,18 @@
         "object-literal"
       ],
       "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "dangerous-inner-html-literal-comment": {
+      "kinds": [
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
       "contexts": [
         "attribute"
       ]
@@ -23110,6 +23155,27 @@
         "text"
       ]
     },
+    "raw-text-literal-comment": {
+      "kinds": [
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "raw-text-literal-comment-children": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "raw-text-script-computed-type-data-body": {
       "kinds": [
         "identifier",
@@ -32580,6 +32646,16 @@
         "text"
       ]
     },
+    "style-url-branch-before-value": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
     "svg-attribute-names": {
       "kinds": [
         "call",
@@ -34052,6 +34128,20 @@
         "condition",
         "loop",
         "text"
+      ]
+    },
+    "url-attr-branch-before-value": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition"
       ]
     },
     "void-elements": {

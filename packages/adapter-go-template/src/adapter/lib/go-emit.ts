@@ -45,6 +45,33 @@ export function isGoUrlAttrName(name: string): boolean {
 }
 
 /**
+ * Whether html/template reads the attribute as a URL or a `srcset`: every
+ * name its `attrType` does, by a part of the name included (`image-url`,
+ * `xlink:href`). A `data-…` name of that kind is written through an action,
+ * which html/template does not read (`goAttrNameToken`).
+ */
+export function isGoUrlContextAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  if (lower.startsWith('data-')) return false
+  if (lower.startsWith('xmlns:')) return true
+  const local = goLocalAttrName(lower)
+  return local !== 'style' && !local.startsWith('on') && isGoNonPlainAttrName(local)
+}
+
+/**
+ * Whether html/template escapes a value in the URL attribute `name` by the
+ * part of the URL it stands in. A `srcset` has one escape for every place.
+ */
+export function escapesByUrlPart(name: string): boolean {
+  return goLocalAttrName(name.toLowerCase()) !== 'srcset'
+}
+
+/** The name html/template classifies: what stands after the namespace prefix. */
+function goLocalAttrName(lower: string): string {
+  return lower.slice(lower.indexOf(':') + 1)
+}
+
+/**
  * The index of the first character of `text` that begins a URL for
  * html/template, or -1. A `{` before it is not left as text, since
  * html/template escapes a value at the start of a URL differently. After it a
@@ -436,10 +463,14 @@ const GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME: ReadonlySet<string> = new Set
 export function isGoNonPlainDataAttrName(name: string): boolean {
   const lower = name.toLowerCase()
   if (!lower.startsWith('data-')) return false
-  const rest = lower.slice(5)
-  if (GO_NON_PLAIN_ATTR_TYPES.has(rest)) return true
-  if (GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME.has(rest)) return false
-  return rest.startsWith('on') || rest.includes('src') || rest.includes('uri') || rest.includes('url')
+  return isGoNonPlainAttrName(lower.slice(5))
+}
+
+/** `isGoNonPlainDataAttrName` for the lower-case `name` without its `data-` prefix. */
+function isGoNonPlainAttrName(name: string): boolean {
+  if (GO_NON_PLAIN_ATTR_TYPES.has(name)) return true
+  if (GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME.has(name)) return false
+  return name.startsWith('on') || name.includes('src') || name.includes('uri') || name.includes('url')
 }
 
 /**
