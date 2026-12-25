@@ -721,9 +721,9 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   }
 
   /**
-   * The Ruby value an `items` display prints: escaped, except that a
-   * `children` prop typed as an array still holds the captured markup when
-   * the caller nested its children, and that prints as it is.
+   * The Ruby value an `items` display prints. A `children` prop typed as an
+   * array holds an array only when it was passed as one; otherwise it takes
+   * the same output as any other read of the children.
    */
   private itemsOutput(ruby: string, isChildrenRead: boolean): string {
     const items = `bf.h(bf.child_text(${ruby}))`

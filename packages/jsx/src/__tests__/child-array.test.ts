@@ -136,6 +136,11 @@ describe('a child that is no known array keeps its display', () => {
     expect(display('{props.ids.map(TAGS => <i key={TAGS}>{TAGS}</i>)}', '{ ids: string[] }')).toBe('plain')
   })
 
+  test('a const whose initializer only starts with an array literal', () => {
+    expect(display('{k}', '{ s: string }', "const k = ['a', 'b'].includes(props.s) ? 'known' : 'other'")).toBe('plain')
+    expect(display('{n()}', '{ n: number }', 'const n = createMemo(() => [1, 2].length + props.n)')).toBe('plain')
+  })
+
   test('a component const shadows an array module const of its name', () => {
     expect(display('{TAGS}', '{ s: string }', 'const TAGS = props.s')).toBe('plain')
   })

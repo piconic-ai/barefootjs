@@ -141,14 +141,19 @@ function constantOf(name: string, { metadata, inModule }: Site) {
   return (inModule ? undefined : named.find(c => !c.isModule)) ?? named.find(c => c.isModule)
 }
 
-/** A stored value's declared type and what its initializer holds. */
+/**
+ * A stored value's declared type and what its initializer holds. An array type
+ * with no element type is not a declaration: the analyzer reads it off the
+ * start of an initializer's text, so `['a'].includes(x) ? 'y' : 'n'` has it
+ * too. The initializer itself answers there.
+ */
 function storedValues(key: string, type: TypeInfo | null, initializer: ParsedExpr | undefined, inModule: boolean, site: Site): readonly Value[] {
   const id = inModule ? `module ${key}` : key
   const known = site.stored.get(id)
   if (known) return known
   site.stored.set(id, [])
   const values = [
-    ...typeValues(type, site.metadata),
+    ...(type?.kind === 'array' && !type.elementType ? [] : typeValues(type, site.metadata)),
     ...(initializer ? valuesOf(initializer, componentSite(site, inModule)) : []),
   ]
   const distinct = [...new Map(values.map(value => ['literal' in value ? value.literal : value.type, value])).values()]
