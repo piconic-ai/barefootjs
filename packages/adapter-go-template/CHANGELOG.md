@@ -1,5 +1,42 @@
 # @barefootjs/go-template
 
+## 0.46.0
+
+### Minor Changes
+
+- e03d3d1: Template adapters no longer render a memo or signal such as `'n=' + tags().length` or `rows().filter(r => tags().includes(r)).join('|')` as empty or `NaN`.
+  
+  Their type was guessed from an operand inside them. A memo or signal guessed `number` is now typed a string when its expression proves it is one, and one guessed `boolean` when it is a `.filter(…).join(…)` call. Local constants are unchanged.
+  
+  On Mojolicious and Xslate, booleans filtered and joined into such a string are now spelled `1`, not `true`, wherever the string is concatenated, interpolated or passed to `String()`.
+  
+  **Breaking.** On go-template the field of such a value on the generated `Props` struct (not `Input`) becomes `string`. Hand-written code assigning a number or bool to it stops compiling; assign a string instead.
+- 74a7380: The template adapters now report BF101 when a `"use client"` component's own markup reads a const that no template can compute: one built by an array method with a callback, or a method or getter of an object literal.
+  
+  For example, `const joined = props.items.map(s => s.toUpperCase()).join(', ')` read as `{joined}`, or `{api.count()}` with `const api = { count() { return props.items.length } }`. Before, such a read rendered empty, took the wrong branch, or failed the server render.
+  
+  **Breaking.** A component that compiled before can now fail to compile. To keep it, compute the value in your backend and pass it as a prop, or defer the read to the client with `/* @client */` at the start of the enclosing `{…}`. One exception: for a condition or ternary inside a loop row that is a component, where the array is a module, local or inline array, or a prop reached through `!`, `??` or `as`, the marker compiles but can render nothing (it does when the loop is not itself under a condition or inside another row). Pass the value as a prop there.
+  
+  This includes reads that used to render correctly: one behind a condition that is false on the server (such as `{open() && <b>{joined}</b>}` in a closed menu or dialog), one in a loop over an empty list, one inside a child's children that the child does not render, and one whose server value happened to match the empty result (a false condition or boolean attribute, the `.length` of an empty list).
+  
+  Reads in places where `/* @client */` was seen not to work are not refused. These include an attribute on an element under a condition (`{open && <p title={joined}>t</p>}`) or in a nested loop, and text under a component inside a loop row, where the client does not declare the const; anything under a component returned from an `if` branch (the final return after a guard included); text in a root fragment or its elements; and returned conditions or the condition at a loop row's root. Also not refused: values passed to a child component or a context provider, element spreads, early `return` conditions, `key`, the content of `<textarea>`, HTML `<title>` and `<style>`, server components (no `"use client"`), and reads through a second const (`const b = joined + '!'`). Text whose kind the syntax does not show is not refused either: a `find()` result read as `{found}`, or a method that returns a prop, still renders empty without a diagnostic on Blade, ERB, Jinja, MiniJinja, Pebble, Twig and Xslate.
+
+### Patch Changes
+
+- 48c54fc: Apply default callback parameters when statically evaluating array transformations for server rendering.
+- 9be551c: Report BF101 when rendering would lose an assignment that a destructured prop default makes to an earlier binding.
+- 6983a44: Render child props from component-local object and array literals that read signals or memos, including nested const references and object spreads. Report BF101 when the template cannot access a binding required to build the value. Allow Go type generation to consume serialized IR for client-only memos that read these literals.
+- 37676b6: Allow a capitalized `Children` data prop to render both its computed destructuring default and its raw value in Go templates. The reserved JSX children field continues to report BF101 when its value can arrive after the constructor.
+- 500c079: Fix Go template rendering when a signal uses a destructured `children` default and the component also reads the original `props.children`.
+- 1b86875: Convert computed destructuring defaults to the destination Go type when they seed signals, preserving explicitly supplied empty strings, zeros, and false values.
+- 1c6c553: Compute a memo from a signal's `??` / `||` fallback when the fallback is a function call or a const, instead of from the absent prop.
+  
+  `createSignal(props.value ?? fallback())` read through a memo, or captured by a `.map()` / `.filter()` callback in one, rendered `undefined`, an empty string, a wrong count or a wrong comparison with no diagnostic. A number fallback read that way failed the Go build.
+- 31a6e80: Preserve the caller's prop value in Go templates when a signal is seeded by a same-name destructured binding with a computed default.
+- 190d925: Report BF101 for server reads that require both the raw and defaulted values of a reserved Go prop field or seed a signal from its computed default binding. Parent-supplied children can arrive after the Go props constructor, so a constructor-derived value can be stale.
+- 31f9d46: Preserve outer props captured by filter predicates in client templates and during hydration, allow repeatable calls to the shared evaluator's global built-ins, and report BF101 when a server template cannot evaluate a non-synchronous array callback.
+- @barefootjs/shared@0.46.0
+
 ## 0.45.0
 
 ### Minor Changes

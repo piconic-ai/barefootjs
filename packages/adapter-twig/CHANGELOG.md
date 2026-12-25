@@ -1,5 +1,13 @@
 # @barefootjs/twig
 
+## 0.46.0
+
+### Patch Changes
+
+- 9be551c: Report BF101 when rendering would lose an assignment that a destructured prop default makes to an earlier binding.
+- 8f5064f: Remove the compatibility exception for a signal seeded by a module string's `.at()` call on the left of `||`.
+- @barefootjs/shared@0.46.0
+
 ## 0.45.0
 
 ### Patch Changes
