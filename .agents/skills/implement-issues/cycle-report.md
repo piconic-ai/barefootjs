@@ -32,6 +32,12 @@ header; a changed definition breaks every earlier comparison.
 - **Review round trip:** one review (Pullfrog or a person, counted separately)
   that raised a finding, followed by a push that answered it.
 - **Rework count:** pushes to the PR branch after PR creation.
+- **Person wait:** per decision, time answered minus time queued.
+- **Standstill:** time in which no job, CI run or review was in progress and at least
+  one decision was unanswered (overlapping decisions counted once). It is the number
+  the loop exists to bring to zero. First measurement, 2026-12-21 15:44 to 12-25
+  06:20 UTC: about 40 of 87 hours.
+- **Idle tick:** a tick that dispatched, pushed, merged and reviewed nothing.
 
 ## Per tick
 
@@ -44,7 +50,9 @@ header; a changed definition breaks every earlier comparison.
 | Review round trips per PR, by reviewer | GitHub reviews + commits |
 | Long commands: count, total time, share, by kind | session event log |
 | Stops: each with reason, start, end | below |
-| Decisions queued and answered, with the time each waited | decision queue |
+| Decisions queued and answered, with the person wait of each | decision queue |
+| Standstill since the last report, and the running total | stops below, session event log |
+| Idle ticks in a row, and why nothing else could be taken | this tick, step 3 |
 | Merges: PR, time the final gate first held, time merged | GitHub |
 | Quality: reverts of loop merges, minutes `main` was red, drift failures after merge | GitHub |
 
@@ -60,7 +68,9 @@ Every interval in which an item made no progress gets exactly one reason:
 - `infra`: rate limit, reclaimed machine, tool outage; say which.
 
 `between-ticks` and `human-*` are the intervals the loop exists to remove; the
-report must keep them visible rather than folded into "other".
+report must keep them visible rather than folded into "other". Consecutive idle
+ticks share one line, updated with the count and the hours, instead of one section
+each.
 
 ## Improvement hand-off
 
