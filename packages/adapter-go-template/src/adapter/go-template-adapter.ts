@@ -224,7 +224,7 @@ import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSig
 import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
 import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
-import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitBareAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
+import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitBareAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost, type LoweredValue } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
 import { PREDICATE_METHODS, renderArrayMethod, renderCallbackMethod, renderMember, type MemberAndMethodsHost } from "./expr/member-and-methods.ts"
 import { loopRowChildPropOverrides, rangedRowKeyArgs, renderLoop as renderLoopWithHost, type LoopRenderHost } from "./loop/render-loop.ts"
@@ -6378,18 +6378,26 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         // in it would open an action (#3767).
         result += escapeGoStaticText(escapeHtml(part.value))
       } else {
-        // A nested ternary emits a complete `{{if …}}…{{end}}` action chain (see
-        // `conditional` above) — wrapping it again produces `{{{{if …}}` and a
-        // template parse error. Same `isTemplateFragment` guard as
-        // `renderExpression`.
-        const e = emit(part.expr)
-        if (this.isTemplateFragment(e, part.expr.kind)) result += e
-        // Each part prints as JS ToString does (`bf_to_string`) unless its
-        // plan proves it a string (#3824 step 4).
-        else result += needsToString(plans[i] ?? null) ? `{{bf_to_string ${wrapIfMultiToken(e)}}}` : `{{${e}}}`
+        result += this.templatePartText(emit(part.expr), part.expr.kind, plans[i] ?? null)
       }
     })
     return result
+  }
+
+  /**
+   * One lowered value as it stands in a template literal's text. `kind` is
+   * the kind of the expression `go` was emitted from, absent when `go` is a
+   * value the lowering resolved itself.
+   */
+  private templatePartText(go: string, kind: ParsedExpr['kind'] | undefined, plan: PrimitivePlan | null): string {
+    // A nested ternary emits a complete `{{if …}}…{{end}}` action chain (see
+    // `conditional` above) — wrapping it again produces `{{{{if …}}` and a
+    // template parse error. Same `isTemplateFragment` guard as
+    // `renderExpression`.
+    if (this.isTemplateFragment(go, kind)) return go
+    // A value prints as JS ToString does (`bf_to_string`) unless its plan
+    // proves it a string (#3824 step 4).
+    return needsToString(plan) ? `{{bf_to_string ${wrapIfMultiToken(go)}}}` : `{{${go}}}`
   }
 
   /**
@@ -6398,13 +6406,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * {@link templateLiteral} do each part of a literal, so a literal split
    * into attribute parts prints a value as a whole one does.
    */
-  private templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => string): string {
+  private templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue): string {
     const typing = this.primitives.typing()
     const value = inlineComputedConsts(expr, this.state.computedConsts)
     const read = rewriteNilReadings({ kind: 'template-literal', parts: [{ type: 'expression', expr: value }] }, typing)
-    const { parts } = read as Extract<ParsedExpr, { kind: 'template-literal' }>
-    const plans = parts.map(p => (p.type === 'expression' ? planToString(p.expr, typing, this.primitives.nativeSafe) : null))
-    return this.templateLiteral(parts, lower, plans)
+    const [part] = (read as Extract<ParsedExpr, { kind: 'template-literal' }>).parts
+    const readValue = (part as Extract<TemplatePart, { type: 'expression' }>).expr
+    const { go, kind } = lower(readValue)
+    return this.templatePartText(go, kind, planToString(readValue, typing, this.primitives.nativeSafe))
   }
 
   arrow(params: string[], _body: ParsedExpr, _emit: (e: ParsedExpr) => string): string {

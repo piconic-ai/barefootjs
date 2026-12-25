@@ -25,6 +25,9 @@ async function render(name: string, body: string): Promise<string[]> {
 const BASE: Record<'docs' | 'blog', string> = { docs: '/x/', blog: '/y/' }
 export function T({ int, float, neg, flag, on, kind, rows, str, num }: { int: number; float: number; neg: number; flag: boolean; on: boolean; kind: 'docs' | 'blog'; rows: { id: string; n: number; d?: string }[]; str?: string; num?: number }) {
   const double = (x: number) => x * 2
+  const suffix = \`\${2}x\`
+  const prefix = \`x\${2}\`
+  const items = [{ label: 'a' }]
   return ${body}
 }
 `,
@@ -81,6 +84,17 @@ describe('GoTemplateAdapter - a value beside a branch in a template-literal attr
     expect(await render('title', `<ul>{rows.map(row => <li key={row.id} title={\`\${on ? 'a' : 'b'}\${row.n}-\${row.d}\`} />)}</ul>`))
       .toEqual(['a1234567890-undefined'])
   })
+
+  // An unrolled loop row folds the const to a Go value, which has to stay
+  // inside an action. Outside one, the const's literal is template text.
+  for (const [element, attr] of [['a', 'href'], ['p', 'title']]) {
+    test(`a const holding a template literal, in an unrolled loop row and outside one (\`${attr}\`)`, async () => {
+      const value = "\`\${on ? 'a' : 'b'}-\${suffix}-\${prefix}\`"
+      const row = `<li key={item.label}><${element} ${attr}={${value}} /></li>`
+      expect(await render(attr, `<div><ul>{items.map(item => ${row})}</ul><${element} ${attr}={${value}} /></div>`))
+        .toEqual(['a-2x-x2', 'a-2x-x2'])
+    })
+  }
 
   // The literal is an expression there, and its ternary a value of it.
   test('a branch in a ternary that omits the attribute', async () => {

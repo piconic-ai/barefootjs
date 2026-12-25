@@ -44,6 +44,13 @@ import {
 import { hasPlainInterpolations } from './plain-interpolation.ts'
 import { joinUrlPieces, writeBranch, type UrlPiece, type UrlValueStep } from './url-template.ts'
 
+/** A lowered value: its Go form, and the kind of the expression that form was emitted from. */
+export interface LoweredValue {
+  readonly go: string
+  /** Absent when the lowering resolved the value itself (a folded static loop row, an inlined literal). */
+  readonly kind: ParsedExpr['kind'] | undefined
+}
+
 /**
  * What the attribute emission needs from the adapter beyond the shared
  * {@link GoEmitContext}: the recursive `ParsedExpr` renderer, the loop/scope
@@ -69,7 +76,7 @@ export interface ElementAttrHost {
    * `expr` as one value of a template literal, its Go form given by `lower`:
    * read and converted to text as a literal without a branch does it.
    */
-  templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => string): string
+  templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue): string
   /** The JS number spelling of a value printed as text (`bf_text` / `bf_string`). */
   numericTextExpression(goExpr: string, expr: ParsedExpr | undefined): string
   /** The root field of the nillable prop `propName` names, or null. */
@@ -494,19 +501,24 @@ function tryLowerStyleObject(host: ElementAttrHost, value: ExpressionAttr): stri
  * else it is printed as Go holds it.
  */
 function renderTemplateExpression(host: ElementAttrHost, expr: JsSourceText, parsed: ParsedExpr, converts: boolean): string {
-  const print = (value: ParsedExpr, lower: (value: ParsedExpr) => string): string => {
+  const print = (value: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue): string => {
     if (converts) return host.templateValueText(value, lower)
-    const rendered = lower(value)
-    return host.isTemplateFragment(rendered, value.kind) ? rendered : '{{' + rendered + '}}'
+    const { go } = lower(value)
+    return host.isTemplateFragment(go, value.kind) ? go : '{{' + go + '}}'
   }
   if (parsed.kind === 'template-literal') {
     return parsed.parts.map(part => part.type === 'string'
       ? escapeAttrText(part.value)
-      : print(part.expr, value => host.renderParsedExpr(value))).join('')
+      : print(part.expr, value => ({ go: host.renderParsedExpr(value), kind: value.kind }))).join('')
   }
-  // The source text stands for the value only while nothing has rewritten it.
-  return print(parsed, value =>
-    host.ctx.convertExpressionToGo(value === parsed ? expr : stringifyParsedExpr(value), undefined, value))
+  return print(parsed, value => {
+    const out: { parsed?: ParsedExpr } = {}
+    // The source text stands for the value only while nothing has rewritten it.
+    const go = host.ctx.convertExpressionToGo(value === parsed ? expr : stringifyParsedExpr(value), out, value)
+    // An unrolled loop row folds a value to a Go literal, which is no template
+    // text even when a template literal was folded (`out.parsed` unset).
+    return { go, kind: out.parsed?.kind }
+  })
 }
 
 /**
