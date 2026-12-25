@@ -15,7 +15,7 @@
  */
 
 import { asCallbackMethodCall, isSupported, type ParsedExpr } from '../expression-parser.ts'
-import { mayBeArrayChild } from './child-array.ts'
+import { mayBeChildOf } from './child-array.ts'
 import { inlineArrayConsts, type ComputedConstContext } from './computed-const.ts'
 import { PROPS_OBJECT_IDENTIFIER, type BindingScope } from '../scope/binding-scope.ts'
 import {
@@ -755,9 +755,11 @@ export function booleanValueSites(expr: ParsedExpr, target: NativeSafeTable): Re
  *
  * - `empty`: Phase 1 proves the value is a boolean or nil, so the child
  *   renders nothing (its markers stay).
- * - `display`: the value may be a boolean among other types, so the runtime's
- *   `display` helper blanks a boolean at render time.
- * - `items`: the value is or may be an array (`mayBeArrayChild`), so the
+ * - `display`: the value may be a boolean among other types, or is declared
+ *   one where `operandFacts` types nothing (a member of an object-typed prop,
+ *   `mayBeChildOf`), so the runtime's `display` helper blanks a boolean at
+ *   render time.
+ * - `items`: the value is or may be an array (`mayBeChildOf`), so the
  *   runtime's `child_text` prints it: an array's items one after another, any
  *   other value as the child rules print it. It replaces the whole text sink.
  * - `plain`: the value is never a boolean (or Phase 1 proves nothing), so the
@@ -773,17 +775,25 @@ function hasBooleanAlternative(expr: ParsedExpr): boolean {
 }
 
 export function planTextDisplay(expr: ParsedExpr, typing: ScopedOperandTyping): TextDisplay {
-  if (mayBeArrayChild(expr, typing)) return 'items'
+  if (mayBeChildOf('array', expr, typing)) return 'items'
   const facts = operandFacts(expr, typing)
   const types = facts.types.has('unknown') ? typing.settledReadTypes?.(expr) : facts.types
-  if (!types || types.has('unknown')) return hasBooleanAlternative(expr) ? 'display' : 'plain'
-  if (!types.has('boolean')) return 'plain'
+  if (!types?.has('boolean')) {
+    const mayBeBoolean = hasBooleanAlternative(expr) || mayBeChildOf('boolean', expr, typing)
+    return mayBeBoolean ? 'display' : 'plain'
+  }
   return [...types].every(t => t === 'boolean' || t === 'nil') ? 'empty' : 'display'
 }
 
 /** How a text child displays its value, and the expression the target lowers for it. */
 export interface TextChildPlan {
   readonly display: TextDisplay
+  /**
+   * The value is or may be declared a number, so a target whose own number
+   * spelling differs from JS (Perl prints `Inf`) prints it through its
+   * runtime's `child_text`.
+   */
+  readonly mayBeNumber: boolean
   readonly parsed: ParsedExpr
 }
 
@@ -796,9 +806,10 @@ export interface TextChildPlan {
  */
 export function planTextChild(expr: ParsedExpr, typing: ScopedOperandTyping, consts: ComputedConstContext | null): TextChildPlan {
   const display = planTextDisplay(expr, typing)
-  if (display !== 'items') return { display, parsed: expr }
+  const mayBeNumber = mayBeChildOf('number', expr, typing)
+  if (display !== 'items') return { display, mayBeNumber, parsed: expr }
   const inlined = inlineArrayConsts(expr, consts)
-  return { display, parsed: isSupported(inlined).supported || !isSupported(expr).supported ? inlined : expr }
+  return { display, mayBeNumber, parsed: isSupported(inlined).supported || !isSupported(expr).supported ? inlined : expr }
 }
 
 /** The inputs an emitter supplies for the plans it receives (`ParsedExprEmitter.primitives`). */

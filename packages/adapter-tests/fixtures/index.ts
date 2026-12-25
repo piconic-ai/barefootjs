@@ -2334,6 +2334,10 @@ import { fixture as signalSeedFallbackCallCapturedByCallback } from './signal-se
 import { fixture as memoObjectLiteralMemberReadOfSeed } from './memo-object-literal-member-read-of-seed'
 import { fixture as memoTernaryOverArrayLiteralOfSeed } from './memo-ternary-over-array-literal-of-seed'
 import { fixture as styleObjectMarkupSeedValue } from './style-object-markup-seed-value'
+import { fixture as objectPropMemberTextChildShapes } from './object-prop-member-text-child-shapes'
+import { fixture as booleanTextChildUnresolvedType } from './boolean-text-child-unresolved-type'
+import { fixture as memoTypeNullishBooleanFallback } from './memo-type-nullish-boolean-fallback'
+import { fixture as memoTypeNullishBooleanMemberConcat } from './memo-type-nullish-boolean-member-concat'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4309,4 +4313,8 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralMemberReadOfSeed,
   memoTernaryOverArrayLiteralOfSeed,
   styleObjectMarkupSeedValue,
+  objectPropMemberTextChildShapes,
+  booleanTextChildUnresolvedType,
+  memoTypeNullishBooleanFallback,
+  memoTypeNullishBooleanMemberConcat,
 ]

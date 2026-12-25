@@ -1,6 +1,7 @@
 /**
- * `planTextDisplay` over arrays (#3824): which JSX children the compiler
- * tells every adapter to print as items. One component per case, so each
+ * `planTextDisplay` and `planTextChild` over what a child's declaration says
+ * (#3824): which JSX children the compiler tells every adapter to print as
+ * items, as a value that may be a boolean, or as one that may be a number. One component per case, so each
  * read goes through the metadata the analyzer really collects.
  */
 import { describe, expect, test } from 'bun:test'
@@ -171,5 +172,53 @@ describe('planTextChild', () => {
 
   test('a const no template can print keeps its name instead of refusing', () => {
     expect(lowered('{OBJECTS}')).toBe('OBJECTS')
+  })
+})
+
+describe('a boolean or number the operand facts do not type (#3824)', () => {
+  const PROPS = '{ cfg: { on?: boolean; max: number; label: string; mixed: string | boolean; any: any; inner: { on: boolean; max: number }; flags: Record<string, boolean>; rows: { id: string; on: boolean; max: number }[] } }'
+  const plan = (child: string, body = '') => {
+    const { expr, typing } = textChild(child, PROPS, body)
+    const { display, mayBeNumber } = planTextChild(expr, typing, null)
+    return { display, mayBeNumber }
+  }
+
+  test.each([
+    ['a member', '{props.cfg.on}', ''],
+    ['a union member', '{props.cfg.mixed}', ''],
+    ['a nested member', '{props.cfg.inner.on}', ''],
+    ['a ?? operand', "{props.cfg.on ?? 'none'}", ''],
+    ['a || operand', "{props.cfg.on || 'none'}", ''],
+    ['the left of &&', '{(props.cfg.on && props.cfg.label) ?? props.cfg.label}', ''],
+    ['a component const', '{on}', 'const on = props.cfg.on'],
+    ['a destructured object', '{cfg.on}', 'const { cfg } = props'],
+    ['a signal', '{s()}', 'const [s, setS] = createSignal(props.cfg.on)'],
+    ['a memo typed by its fallback', '{m()}', "const m = createMemo(() => props.cfg.on ?? 'none')"],
+  ])('%s that may be a boolean displays by value', (_name, child, body) => {
+    expect(plan(child, body)).toEqual({ display: 'display', mayBeNumber: false })
+  })
+
+  test.each([
+    ['a member', '{props.cfg.max}', ''],
+    ['a nested member', '{props.cfg.inner.max}', ''],
+    ['a ?? operand', "{props.cfg.max ?? 'none'}", ''],
+    ['a memo typed by its fallback', '{m()}', "const m = createMemo(() => props.cfg.max ?? 'none')"],
+    ['a row field', '{props.cfg.rows.map(r => <i key={r.id}>{r.max}</i>)}', ''],
+  ])('%s that may be a number says so', (_name, child, body) => {
+    expect(plan(child, body)).toEqual({ display: 'plain', mayBeNumber: true })
+  })
+
+  test.each([
+    ['a string member', '{props.cfg.label}'],
+    ['an untyped member', '{props.cfg.any}'],
+    ['a member of an untyped member', '{props.cfg.any.on}'],
+    ['a Record value', '{props.cfg.flags.on}'],
+    ['the object itself', '{props.cfg.inner}'],
+  ])('%s keeps its text sink', (_name, child) => {
+    expect(plan(child)).toEqual({ display: 'plain', mayBeNumber: false })
+  })
+
+  test('a row parameter shadows the prop of its name', () => {
+    expect(plan('{props.cfg.rows.map(cfg => <i key={cfg.id}>{cfg.id}</i>)}', 'const { cfg } = props').display).toBe('plain')
   })
 })

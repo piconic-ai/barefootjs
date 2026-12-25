@@ -591,7 +591,8 @@ export function C(props: { no?: boolean | string; label?: string; n: number; on?
   test('a declared type and an unprovable initializer keep the analyzer type', () => {
     expect(types('annotated')).toEqual(['string'])
     expect(types('typed')).toEqual(['boolean', 'string'])
-    // The operand typing proves nothing about a member of an object prop.
+    // The operand typing proves nothing about a member of an object prop, so
+    // no operator over it is planned differently.
     expect(types('deep')).toEqual(['string'])
     expect(types('opaque')).toEqual(['string'])
   })
@@ -605,7 +606,9 @@ export function C(props: { no?: boolean | string; label?: string; n: number; on?
     expect(signalType('seeded')).toBe('string | boolean')
     expect(signalType('text')).toBe('string')
     expect(memoType('count')).toBe('number')
-    expect(memoType('deep')).toBe('string')
+    // The declared member may be a boolean, which a `string` field would print.
+    expect(memoType('deep')).toBe('string | boolean')
+    expect(memoType('opaque')).toBe('string')
     expect(proven.memos.find(m => m.name === 'count')).toBe(analyzed.memos.find(m => m.name === 'count'))
   })
 

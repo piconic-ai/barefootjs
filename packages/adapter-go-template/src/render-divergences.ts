@@ -399,6 +399,12 @@ export const renderDivergences: RenderDivergences = {
   'array-text-child-unresolved-type': { limitation: 'array-text-child' },
   'array-text-child-asserted-type': { limitation: 'array-text-child' },
   'array-text-child-mapped-element': { limitation: 'array-text-child' },
+  // A boolean the compiler cannot tell from its type (a `Record` value, a
+  // member of an `any`), as a text child: prints where JSX renders nothing.
+  'boolean-text-child-unresolved-type': { limitation: 'boolean-text-child-unresolved-type' },
+  // A memo typed by its `??` fallback over a member of an object-typed prop: a
+  // string over `false` renders nothing.
+  'memo-type-nullish-boolean-fallback': { limitation: 'memo-nullish-fallback-type' },
   // A const array holding the result of a callback array method: no template
   // binds the const, and the result cannot be read in its place.
   'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
@@ -406,9 +412,6 @@ export const renderDivergences: RenderDivergences = {
   // required `string`: the field cannot hold the rendered markup as markup.
   'array-typed-children-prop': { limitation: 'array-typed-children-prop' },
   'string-typed-children-prop': { limitation: 'array-typed-children-prop' },
-  // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
-  // prints the boolean where JSX renders nothing.
-  'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },
   // A closed rest declaring `tabIndex` and `tabindex`, then a later
   // `tabindex`: the rest's `tabIndex` still renders, first.
   'spread-closed-rest-both-cases-later-write': { limitation: 'closed-rest-both-cases-later-write' },

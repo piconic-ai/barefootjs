@@ -15,6 +15,7 @@ import type { IRMetadata, SourceLocation, TypeInfo } from '../types.ts'
 import type { ParsedExpr } from '../expression-parser.ts'
 import { decodeUndefinedMembers } from '../ssr-defaults.ts'
 import { staticIndexKey } from '../static-const-member.ts'
+import { mayBeChildOf } from './child-array.ts'
 import {
   BindingScope,
   PROPS_OBJECT_IDENTIFIER,
@@ -295,7 +296,7 @@ export interface ScopedOperandTyping {
   name(name: string): OperandFacts
   /** Possible types of a settled data read in JSX text position. */
   settledReadTypes?(expr: ParsedExpr): ReadonlySet<OperandType> | undefined
-  /** The metadata this typing was collected from, for `mayBeArrayChild`; absent when it types no component. */
+  /** The metadata this typing was collected from, for `mayBeChildOf`; absent when it types no component. */
   readonly metadata?: TypingMetadata
   /** The literal `props.<key>` read. */
   prop(key: string): OperandFacts
@@ -571,15 +572,24 @@ function typeProvenByFacts(type: TypeInfo, facts: OperandFacts): TypeInfo {
  * it ({@link typeProvenByFacts}), for a target that derives a typed field
  * from that type: a field typed by the last operand alone would coerce the
  * other operand's value into it. `metadata` itself when every type holds.
+ *
+ * A boolean the facts do not name, because it is a member of an object
+ * (`props.cfg.off ?? 'none'`, `mayBeChildOf`), counts too: coerced to text it
+ * would print where JSX renders nothing.
  */
 export function withProvenStoredTypes<M extends TypingMetadata>(metadata: M): M {
   const typing = collectOperandTyping(metadata).at(BindingScope.EMPTY)
+  const provenType = (type: TypeInfo, getter: string): TypeInfo => {
+    const facts = typing.name(getter)
+    const read: ParsedExpr = { kind: 'call', callee: { kind: 'identifier', name: getter }, args: [], optional: false }
+    return typeProvenByFacts(type, mayBeChildOf('boolean', read, typing) ? unionFacts(facts, factsOf('boolean')) : facts)
+  }
   const signals = metadata.signals.map(signal => {
-    const type = typeProvenByFacts(signal.type, typing.name(signal.getter))
+    const type = provenType(signal.type, signal.getter)
     return type === signal.type ? signal : { ...signal, type }
   })
   const memos = (metadata.memos ?? []).map(memo => {
-    const type = typeProvenByFacts(memo.type, typing.name(memo.name))
+    const type = provenType(memo.type, memo.name)
     return type === memo.type ? memo : { ...memo, type }
   })
   const changed = signals.some((s, i) => s !== metadata.signals[i]) || memos.some((m, i) => m !== metadata.memos[i])
