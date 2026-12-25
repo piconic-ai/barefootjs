@@ -45,6 +45,7 @@ import {
   type TemplateSections,
   type ParsedExprEmitter,
   type PrimitivePlan,
+  type TextDisplay,
   type NilTestHelper,
   type PrimitiveInputs,
   collectOperandTyping,
@@ -110,6 +111,7 @@ import {
   renderElementAttributes,
   renderFragmentScope,
   renderDangerousInnerHtml,
+  resolveDangerousInnerHtml,
   matchSearchParamsMethodCall,
   isUnloweredCall,
   unloweredCallRefusal,
@@ -121,6 +123,7 @@ import {
   planTest,
   planPrimitive,
   operandFacts,
+  planTextChild,
   planTextDisplay,
   rawTextChildError,
 } from '@barefootjs/jsx'
@@ -168,7 +171,7 @@ import {
   goAttrNameToken,
   renderGoGet,
 } from "./lib/go-emit.ts"
-import { emitRawTextLiteral, emitRawValue, goRawTextContext, literalRawText, needsRawTextLiteralAction, printsScriptBodyAsAction } from './lib/raw-text-literal.ts'
+import { emitRawTextLiteral, emitRawValue, goRawTextContext, isRuntimeTypedScript, literalRawText, printsRawTextAsAction, printsScriptBodyAsAction } from './lib/raw-text-literal.ts'
 import type {
   GoRenderCtx,
   HigherOrderShape,
@@ -228,6 +231,7 @@ import { PREDICATE_METHODS, renderArrayMethod, renderCallbackMethod, renderMembe
 import { loopRowChildPropOverrides, rangedRowKeyArgs, renderLoop as renderLoopWithHost, type LoopRenderHost } from "./loop/render-loop.ts"
 import { collectBodyChildInstances, collectStaticChildInstances, type StaticChildrenHost } from "./children/static-children.ts"
 import { ensureCrossFileChildShapes, type CrossFileChildShapeHost } from './lib/cross-file-child-shapes.ts'
+import { withHandlerBraces } from "./lib/handler-attr-text.ts"
 import { buildLocalTypeTables, resolveNestedLoopItemTypes, synthesizeStructsFromElements, synthSliceTypeInfo, untypedSignalSeedRows, type TypeSynthesisHost } from "./type/type-synthesis.ts"
 
 export type { GoTemplateAdapterOptions } from "./lib/types.ts"
@@ -317,6 +321,16 @@ function isGoConstant(goExpr: string): boolean {
   } catch {
     return false
   }
+}
+
+/**
+ * The action a text child prints: `bf_child_text` over the lowered value
+ * itself when it is or may be an array, `bf_display` over the text sink when
+ * it may be a boolean, the text sink otherwise.
+ */
+function textDisplaySink(display: TextDisplay, goExpr: string, sinkExpr: string): string {
+  if (display === 'items') return `bf_child_text ${wrapIfMultiToken(goExpr)}`
+  return display === 'display' ? `bf_display ${wrapIfMultiToken(sinkExpr)}` : sinkExpr
 }
 
 /**
@@ -1895,8 +1909,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   /**
    * Whether `expr` can be a value inside an object memo the runtime evaluator
    * computes, or a member the object lacks. No type is proven for it: it may
-   * be a boolean, which text renders as nothing, or nullish, which omits an
-   * attribute, so both sinks decide at render time.
+   * be a boolean, which text renders as nothing, an array, whose items it
+   * renders, or nullish, which omits an attribute, so both sinks decide at
+   * render time.
    */
   private readsUnprovenMember(expr: ParsedExpr): boolean {
     if (expr.kind === 'logical') return this.readsUnprovenMember(expr.left) || this.readsUnprovenMember(expr.right)
@@ -1919,6 +1934,17 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private losesObjectMemo(value: ParsedExpr): boolean {
     if (value.kind === 'array-literal') return this.printsObjectMemo(value)
     return this.seedShapeOf(value) === undefined && handsOnSourceKeys(this.emitCtx, value)
+  }
+
+  /**
+   * The display of a text child that may read into an object memo. A value
+   * inside one has no proven type, and `items` prints an array and blanks a
+   * boolean at render time. The object printed whole is refused.
+   */
+  private objectMemoTextDisplay(planned: TextDisplay, printed: ParsedExpr | undefined, loc: SourceLocation): TextDisplay {
+    if (!printed) return planned
+    this.refuseObjectMemoUse(this.printsObjectMemo(printed), printed, loc)
+    return planned !== 'empty' && this.readsUnprovenMember(printed) ? 'items' : planned
   }
 
   private printsObjectMemo(expr: ParsedExpr): boolean {
@@ -4876,20 +4902,21 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * is not HTML-escaped, and an end tag spelled across text nodes
    * (`</sty` + `le>`) is still rewritten. An expression part was refused by
    * `refuseDynamicRawText`, so it contributes nothing here. A `{` the Go
-   * lexer would read as an action prints the whole text through one typed
-   * action instead, in foreign content too (`raw-text-literal.ts`, #3967).
+   * lexer would read as an action, or a <script> type only the render knows,
+   * prints the whole text through one typed action instead, in foreign
+   * content too (`raw-text-literal.ts`, #3967, #4008).
    */
   private renderElementContent(element: IRElement): string {
     const tag = element.tag
     const literal = isSharedRawTextTag(tag) ? literalRawText(element, tag) : null
     if (literal === null) return this.renderChildren(element.children)
-    if (!needsRawTextLiteralAction(literal.text)) return literal.text
+    if (!printsRawTextAsAction(element, literal.text)) return literal.text
     const context = goRawTextContext(literal.tag, element.attrs)
     if (context) return emitRawTextLiteral(context, literal.text)
     this.state.errors.push({
       code: 'BF101',
       severity: 'error',
-      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a value a spread can replace, a /* @client */ value, an empty value, or a value with a character outside ASCII), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on.`,
+      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a /* @client */ value, an empty value, or a value with a character outside ASCII), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently depending on the Go patch release.`,
       loc: element.loc,
       suggestion: {
         message: 'Write the script `type` as a non-empty ASCII string literal, or as an expression.',
@@ -5054,7 +5081,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * a non-`null` string (possibly `''`) replaces the children outright.
    */
   private renderDangerousInnerHtml(element: IRElement): string | null {
-    return renderDangerousInnerHtml(element, this.errors, this.name, (valueExpr, valueParsed, loc) => {
+    const html = renderDangerousInnerHtml(element, this.errors, this.name, (valueExpr, valueParsed, loc) => {
       // Lower the `__html` expression and emit it through the `bf_raw_html`
       // runtime helper, which returns a `template.HTML` value so
       // html/template's contextual escaper emits it verbatim (the one raw
@@ -5088,11 +5115,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         dangerousInnerHtmlDiagnostic(
           `{ __html: ${valueExpr} }`,
           loc,
-          'on a <script> whose `type` html/template may read either way (a value a spread can replace, a /* @client */ value, an empty value, or a value with a character outside ASCII), the Go adapter has no print that is right in both: html/template escapes the value as JS or prints it as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on',
+          'on a <script> whose `type` html/template may read either way (a /* @client */ value, an empty value, or a value with a character outside ASCII), the Go adapter has no print that is right in both: html/template escapes the value as JS or prints it as HTML depending on how it reads that attribute, and reads an empty type differently depending on the Go patch release',
         ),
       )
       return ''
     })
+    // A literal `__html` is template text, so it prints as the literal text
+    // of a <script> does where only the render knows the type.
+    const literal = html && resolveDangerousInnerHtml(element)?.kind === 'static' && isRuntimeTypedScript(element)
+    return literal ? emitRawTextLiteral('js', html) : html
   }
 
   renderExpression(expr: IRExpression): string {
@@ -5121,12 +5152,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // resolves via early returns (`null`/`undefined`, inlined consts) on the
     // `bf build` hot path.
     const classify: { parsed?: ParsedExpr } = {}
-    const goExpr = this.convertExpressionToGo(expr.expr, classify, expr.parsed)
-    // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`).
-    const displayParsed = expr.parsed ?? classify.parsed
-    const printed = classify.parsed ?? displayParsed
-    if (printed) this.refuseObjectMemoUse(this.printsObjectMemo(printed), printed, expr.loc)
-    const display = displayParsed ? planTextDisplay(displayParsed, this.primitives.typing()) : 'plain'
+    // A boolean text child renders nothing, an array its items one after
+    // another (#3824, `planTextDisplay`).
+    const plan = expr.parsed && planTextChild(expr.parsed, this.primitives.typing(), this.state.computedConsts)
+    const source = plan && plan.parsed !== expr.parsed ? stringifyParsedExpr(plan.parsed) : expr.expr
+    const goExpr = this.convertExpressionToGo(source, classify, plan?.parsed)
+    const planned = plan?.display ?? (classify.parsed ? planTextDisplay(classify.parsed, this.primitives.typing()) : 'plain')
+    const display = this.objectMemoTextDisplay(planned, classify.parsed ?? expr.parsed, expr.loc)
     if (display === 'empty') return expr.slotId ? `{{bfTextStart "${expr.slotId}"}}{{bfTextEnd}}` : ''
 
     // If the lowered expression is already template text, don't wrap it again
@@ -5167,9 +5199,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         : this.textNillablePropNameOf(classify.parsed) !== null
           ? `bf_string ${wrapIfMultiToken(goExpr)}`
           : this.numericTextExpression(goExpr, classify.parsed ?? expr.parsed)
-    // One that may be a boolean is blanked at render time by `bf_display`.
-    const mayBeBoolean = display === 'display' || (displayParsed !== undefined && this.readsUnprovenMember(displayParsed))
-    const finalExpr = mayBeBoolean ? `bf_display ${wrapIfMultiToken(sinkExpr)}` : sinkExpr
+    const finalExpr = textDisplaySink(display, goExpr, sinkExpr)
 
     // Mark expressions with slotId using comment nodes for client JS to find.
     // This includes reactive expressions AND loop-param-dependent expressions.
@@ -6436,9 +6466,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // heterogeneous element types (string, signal call, prop reference) without
     // coercion. Elements get parens so a nested call doesn't run together with
     // its arguments (`bf_arr .A (bf_filter ...) .B`). Empty `[]` is `bf_arr` with
-    // no args.
+    // no args. A template literal is an operand here (`emitOperand`), not the
+    // literal text and `{{…}}` actions it renders as on its own.
     if (elements.length === 0) return 'bf_arr'
     const parts = elements.map(el => {
+      if (el.kind === 'template-literal') return this.emitOperand(el, emit)
       const rendered = emit(el)
       // Wrap multi-token results (calls, dotted paths with args) in parens;
       // simple identifiers / literals stay bare.
@@ -8081,7 +8113,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `collectStaticChildInstances`), not as string-emitted markup, so that path
    * doesn't share a contract with the intrinsic-attribute one.
    */
-  private readonly elementAttrEmitter: AttrValueEmitter = {
+  private readonly elementAttrEmitter: AttrValueEmitter = withHandlerBraces({
     emitLiteral: (value, name) => emitLiteralAttr(name, value.value),
     emitExpression: (source, name) => {
       // A computed const reads as its initializer (#3494).
@@ -8114,7 +8146,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Neither variant is legal on intrinsic elements.
     emitBooleanShorthand: () => '',
     emitJsxChildren: () => '',
-  }
+  })
 
   /**
    * True while the attributes of a `<script>` element are being rendered, so a

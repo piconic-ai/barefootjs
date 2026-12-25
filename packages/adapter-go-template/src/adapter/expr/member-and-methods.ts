@@ -158,7 +158,7 @@ function renderHigherOrderMemberRead(
   // find().property / findLast().property → {{with bf_find ...}}{{.Property}}{{end}}
   if (objHO && (objHO.method === 'find' || objHO.method === 'findLast')) {
     const read = host.hasEvaluatedRows(objHO.object)
-      ? `bf_display (bf_text (${renderGoGet('.', JSON.stringify(property))}))`
+      ? `bf_child_text (${renderGoGet('.', JSON.stringify(property))})`
       : `.${goFieldNameForKey(property)}`
     const findResult = host.renderHigherOrderExpr(objHO, emit)
     if (findResult) return `{{with ${findResult}}}{{${read}}}{{end}}`

@@ -193,6 +193,8 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // `type` and `id` arrive through its `{...rest}` spread. Per-adapter
   // render conformance pins the SSR contract the fixture exists for.
   'raw-text-brace-delimiter-script-spread',
+  'raw-text-script-spread-type-data-body',
+  'raw-text-script-overridable-type-data-body',
   // Same `applyRestAttrs`-not-modeled harness class: every bag reaches its
   // element only through a spread, which the harness stubs as a noop, so the
   // template shows the literal each spread overrides. The per-adapter render
@@ -420,6 +422,11 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
   'memo-object-literal-row-text': { limitation: 'object-text-child' },
+  // The client prints markup inside an array child as text.
+  'array-text-child-markup-item': { limitation: 'markup-item-in-client-array-child' },
+  'array-text-child-children-item': { limitation: 'markup-item-in-client-array-child' },
+  // The client prints a plain object item as `[object Object]`.
+  'array-text-child-object-item': { limitation: 'object-item-in-client-array-child' },
   // The CSR template has no value for a module binding written during initialization.
   'module-let-reassigned-const-read-attribute': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-chain': { limitation: 'csr-module-initialization-write' },

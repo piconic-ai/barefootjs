@@ -166,9 +166,15 @@ export const renderDivergences: RenderDivergences = {
   // declare, so the spread leaves out `tone`.
   'open-body-rest-spread-child-omits-keys': { limitation: 'open-body-rest-declared-key' },
   'open-body-rest-spread-element': { limitation: 'open-body-rest-declared-key' },
-  // An array in child position: the template prints the array stringified
-  // where JSX renders its items one after another.
-  'array-text-child': { limitation: 'array-text-child' },
+  // An array the compiler cannot tell from its type, in child position: the template prints the
+  // array stringified where JSX renders its items one after another.
+  'array-text-child-untyped': { limitation: 'array-text-child' },
+  'array-text-child-unresolved-type': { limitation: 'array-text-child' },
+  'array-text-child-asserted-type': { limitation: 'array-text-child' },
+  'array-text-child-mapped-element': { limitation: 'array-text-child' },
+  // A const array holding the result of a callback array method: no template
+  // binds the const, and the result cannot be read in its place.
+  'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
   'memo-object-literal-array-member-text': { limitation: 'array-text-child' },
   'memo-object-literal-row-text': { limitation: 'object-text-child' },
   // An array attribute value prints Perl's reference notation.

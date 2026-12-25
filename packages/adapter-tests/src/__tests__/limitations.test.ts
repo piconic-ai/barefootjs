@@ -97,6 +97,7 @@ describe('limitation registry', () => {
       ['destructure-default-spread-const-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
       ['literal-const-method-shorthand-child-prop', ['child-prop-literal-const-method-call', 'unbound-const-read-handed-on']],
       ['component-const-callback-find-read', ['component-const-callback-element-read', 'component-const-callback-method-read']],
+      ['component-const-filter-read', ['component-const-callback-element-read', 'component-const-callback-method-read']],
       ['module-const-inherited-key-child-prop', ['const-literal-inherited-key', 'go-constructor-child-prop']],
       ['module-let-pushed-array-loop', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-array-loop', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],

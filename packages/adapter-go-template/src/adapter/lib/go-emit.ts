@@ -17,7 +17,57 @@ import { capitalize } from "./go-naming.ts"
  * instead of running the action (#3767).
  */
 export function escapeGoStaticText(s: string): string {
-  return escapeBraceDelimiters(s, '{', '{{"{"}}')
+  return escapeBraceDelimiters(s, '{', GO_ACTION_BRACE)
+}
+
+/** A `{` as an output action, which html/template escapes for the context it lands in. */
+export const GO_ACTION_BRACE = '{{"{"}}'
+
+/**
+ * A `{` left as template text, with nothing after it for the Go lexer to read
+ * as `{{`: the comment action prints nothing, and its left trim marker drops
+ * the space before it. html/template prints text as written, where it escapes
+ * `GO_ACTION_BRACE` (`%7b` in a URL, #4008), but it also reads the text to
+ * decide the context of what follows. Only for a place where a `{` cannot
+ * change that (`escapeGoUrlText`).
+ */
+export const GO_TEXT_BRACE = '{ {{- /**/}}'
+
+/**
+ * Whether html/template reads the attribute as a URL (or a `srcset`) by its
+ * name. A brace is left as text only in these: a `style` or an event handler
+ * gives it a meaning, or keeps state that literal text can change, so there
+ * it always prints through an action.
+ */
+export function isGoUrlAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  return lower !== 'style' && GO_NON_PLAIN_ATTR_TYPES.has(lower)
+}
+
+/**
+ * The index of the first character of `text` that begins a URL for
+ * html/template, or -1. A `{` before it is not left as text, since
+ * html/template escapes a value at the start of a URL differently. After it a
+ * `{` changes nothing, whatever stands between them: only a `?` or a `#` moves
+ * a URL that has begun to another context. A brace itself does not count,
+ * since it may print through an action.
+ */
+export function urlTextStart(text: string): number {
+  return text.search(/[^\s{]/)
+}
+
+/**
+ * Keep literal text of a URL attribute (already HTML-escaped) from opening a
+ * Go action, as `escapeGoStaticText` does. `begun` says whether every render
+ * prints text before it that begins the URL (`urlTextStart`): the braces after
+ * such text stay text, and the ones before it print through an action.
+ */
+export function escapeGoUrlText(s: string, begun: boolean): string {
+  // The first character of the URL goes with the braces before it, so the last
+  // of them is not taken for the end of the text. 0 when nothing begins it.
+  const split = begun ? 0 : urlTextStart(s) + 1
+  if (!begun && split === 0) return escapeGoStaticText(s)
+  return escapeGoStaticText(s.slice(0, split)) + escapeBraceDelimiters(s.slice(split), '{', GO_TEXT_BRACE)
 }
 
 /**

@@ -62,7 +62,8 @@ describe('GoTemplateAdapter - a literal brace under each <script type> spelling,
     // Go's `strings.ToLower` maps a dotted capital I to `i`, JS to `i` and a
     // combining dot: Go reads it as `application/javascript`.
     'a non-ASCII letter that lower-cases differently': 'type="application/javascr\u0130pt"',
-    // Go 1.25 reads an empty type as text, Go 1.26 as JavaScript.
+    // Some Go patch releases read an empty type as text, later ones as
+    // JavaScript.
     'an empty type': 'type=""',
     'a type of ASCII spaces': 'type="  "',
     // Both trim a no-break space, but no text outside ASCII is read.

@@ -301,7 +301,6 @@ import {
   isAriaBooleanAttr,
   isBooleanResultExpr,
   planTest,
-  planTextDisplay,
   planTestOfSource,
   isExplicitStringCall,
   hasClientInteractivity,
@@ -764,11 +763,14 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     // resolved bare-identifier `.map`/`.filter`/… callback
     // (`resolveCallbackMethodFunctionReferences`, #2206) isn't lost to a
     // fresh, unresolved re-parse of the raw string.
-    // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`).
-    const display = expr.parsed ? planTextDisplay(expr.parsed, this.operandTypingAt()) : 'plain'
-    const converted = this.convertExpressionToBlade(expr.expr, expr.parsed)
+    // A boolean text child renders nothing, an array its items one after
+    // another (#3824, `planTextDisplay`).
+    const { display, parsed } = expr.parsed ? this.textChildPlan(expr.parsed) : { display: 'plain', parsed: undefined }
+    const converted = this.convertExpressionToBlade(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `{!! $bf->text_start("${expr.slotId}") !!}{!! $bf->text_end() !!}` : ''
-    const bladeExpr = `$bf->string(${display === 'display' ? `$bf->display(${converted})` : converted})`
+    const bladeExpr = display === 'items'
+      ? `$bf->child_text(${converted}${rawTextPart ? ', true' : ''})`
+      : `$bf->string(${display === 'display' ? `$bf->display(${converted})` : converted})`
     if (rawTextPart) return bladeExpr
 
     if (expr.slotId) {

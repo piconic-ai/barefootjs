@@ -160,7 +160,7 @@ export function stripUnion(type: TypeInfo | null): TypeInfo | null {
  * reference, which `typeNodeToTypeInfo` intentionally resolves to
  * `{ kind: 'interface', raw }` with no member walk of its own.
  */
-export function derefNamedType(type: TypeInfo, meta: EvidenceMetadata): TypeInfo {
+export function derefNamedType(type: TypeInfo, meta: DefinitionTables): TypeInfo {
   if (type.inherits) {
     // An inline intersection (the props type of `props: Base & {...}`, or a
     // member typed `A & B`): its constituents are carried on the type itself,

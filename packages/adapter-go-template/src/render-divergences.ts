@@ -215,13 +215,21 @@ export const renderDivergences: RenderDivergences = {
   // lone surrogate, so it returns U+FFFD (halves compare equal, and
   // rejoining them renders `��` instead of the emoji).
   'string-at-lone-surrogate': { limitation: 'string-at-lone-surrogate' },
-  // A `{` that would open an action is printed through `{{"{"}}`, which
-  // html/template escapes by context: `%7b` in a template-literal URL
-  // attribute. A literal attribute value goes through `bf_attr` and prints
-  // as written; a template literal keeps the attribute's contextual
-  // escaping for its dynamic part. (The fixture's `<style>` text prints as
-  // written, through a typed `bf_raw_text_literal`.)
-  'template-delimiter-contextual-escape': { limitation: 'brace-delimiter-in-contextual-escape' },
+  // A `{` prints through `{{"{"}}`, which html/template escapes by context,
+  // wherever leaving it as text could change how the next value is escaped:
+  // with no literal text before it in a URL, in a `style`, in a handler, and in a template
+  // literal lowered to one value (`escapeGoUrlText`).
+  'template-delimiter-contextual-escape-url-start': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-handler': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-url-names': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-style': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-nested': { limitation: 'brace-delimiter-in-contextual-escape' },
+  // html/template percent-encodes a value in a URL attribute.
+  'contextual-escape-dynamic-value': { limitation: 'dynamic-value-contextual-escape' },
+  // Its filters for a style value and a URL scheme are allow-lists, which
+  // `rgb(…)`, `var(…)`, `1/2` and `tel:` are not on. A `srcset` takes no space
+  // in a URL.
+  'contextual-escape-filtered-value': { limitation: 'harmless-value-replaced-by-context-filter' },
   // A const reading a signal getter (`const b = count()`) read in a loop row
   // that binds the getter's name (`rows.map(count => …{b}…)`): the template
   // reads `b` as a variable that is never set.
@@ -385,9 +393,19 @@ export const renderDivergences: RenderDivergences = {
   // row renders without the keys the caller passed.
   'element-spread-props-in-signal-loop-row': { limitation: 'props-spread-element-in-signal-loop-row' },
   'element-spread-props-loop-row-live': { limitation: 'props-spread-element-in-signal-loop-row' },
-  // An array in child position: the template prints the array stringified
-  // where JSX renders its items one after another.
-  'array-text-child': { limitation: 'array-text-child' },
+  // An array the compiler cannot tell from its type, in child position: the template prints the
+  // array stringified where JSX renders its items one after another.
+  'array-text-child-untyped': { limitation: 'array-text-child' },
+  'array-text-child-unresolved-type': { limitation: 'array-text-child' },
+  'array-text-child-asserted-type': { limitation: 'array-text-child' },
+  'array-text-child-mapped-element': { limitation: 'array-text-child' },
+  // A const array holding the result of a callback array method: no template
+  // binds the const, and the result cannot be read in its place.
+  'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
+  // Children nested in a component whose `children` prop is a `string[]` or a
+  // required `string`: the field cannot hold the rendered markup as markup.
+  'array-typed-children-prop': { limitation: 'array-typed-children-prop' },
+  'string-typed-children-prop': { limitation: 'array-typed-children-prop' },
   // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
   // prints the boolean where JSX renders nothing.
   'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },
@@ -418,8 +436,7 @@ export const renderDivergences: RenderDivergences = {
   'memo-object-literal-typed-child-prop': { limitation: 'object-memo-whole-child-prop' },
   // A member of an untyped prop is a Go field read, which finds no source key.
   'memo-object-literal-untyped-prop-member': { limitation: 'untyped-prop-source-key-member' },
-  // An array prints in Go's notation (`[a b]`).
-  'memo-object-literal-array-member-text': { limitation: 'array-text-child' },
+  // An array attribute value prints in Go's notation (`[a b]`).
   'memo-object-literal-array-member-attribute': { limitation: 'array-attribute-value' },
   // The spread struct or Go-keyed map keeps the memo's reads on Go field names.
   'memo-object-literal-spread-prop': { limitation: 'object-memo-spread-go-value' },
@@ -481,6 +498,10 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'spread-body-rest-repeated-omitted:gen:id:empty': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:markup': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:multibyte': { limitation: 'closed-rest-repeated' },
+
+  // The value after the brace is percent-encoded in the URL.
+  'template-delimiter-contextual-escape:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'template-delimiter-contextual-escape:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the destructure default applied to an explicit `null`. It now applies

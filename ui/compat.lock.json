@@ -4617,7 +4617,63 @@
           ]
         }
       },
-      "array-text-child": {
+      "array-const-callback-item": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        }
+      },
+      "array-text-child-asserted-type": {
         "blade": {
           "kind": "render",
           "limitations": [
@@ -4670,6 +4726,182 @@
           "kind": "render",
           "limitations": [
             "array-text-child"
+          ]
+        }
+      },
+      "array-text-child-mapped-element": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        }
+      },
+      "array-text-child-unresolved-type": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        }
+      },
+      "array-text-child-untyped": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        }
+      },
+      "array-typed-children-prop": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-typed-children-prop"
           ]
         }
       },
@@ -7230,6 +7462,76 @@
           ]
         }
       },
+      "component-const-filter-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        }
+      },
       "component-const-iife-block-body": {
         "blade": {
           "kind": "refusal",
@@ -8932,6 +9234,22 @@
           "kind": "render",
           "limitations": [
             "context-consumer-in-provider-component-children"
+          ]
+        }
+      },
+      "contextual-escape-dynamic-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "dynamic-value-contextual-escape"
+          ]
+        }
+      },
+      "contextual-escape-filtered-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "harmless-value-replaced-by-context-filter"
           ]
         }
       },
@@ -15626,12 +15944,6 @@
           ]
         },
         "erb": {
-          "kind": "render",
-          "limitations": [
-            "array-text-child"
-          ]
-        },
-        "go-template": {
           "kind": "render",
           "limitations": [
             "array-text-child"
@@ -27078,6 +27390,34 @@
           ]
         }
       },
+      "raw-text-array-child": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "dynamic-text-in-style-script-element"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
+      "raw-text-array-markup-item": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "dynamic-text-in-style-script-element"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
       "raw-text-backslash-escape": {
         "go-template": {
           "kind": "refusal",
@@ -35426,6 +35766,14 @@
           ]
         }
       },
+      "string-typed-children-prop": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-typed-children-prop"
+          ]
+        }
+      },
       "style-object-markup-seed-value": {
         "go-template": {
           "kind": "render",
@@ -35617,7 +35965,39 @@
           }
         }
       },
-      "template-delimiter-contextual-escape": {
+      "template-delimiter-contextual-escape-handler": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
+      "template-delimiter-contextual-escape-nested": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
+      "template-delimiter-contextual-escape-style": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
+      "template-delimiter-contextual-escape-url-names": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
+      "template-delimiter-contextual-escape-url-start": {
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -35869,9 +36249,29 @@
         "description": "Concatenating a string onto an array keeps the appended element",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-concat-string-argument.ts"
       },
-      "array-text-child": {
-        "description": "An array in child position renders its items one after another",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child.ts"
+      "array-const-callback-item": {
+        "description": "An array const holding a found element renders it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-const-callback-item.ts"
+      },
+      "array-text-child-asserted-type": {
+        "description": "An array typed by an assertion or a return type renders its items one after another",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-asserted-type.ts"
+      },
+      "array-text-child-mapped-element": {
+        "description": "An element of a mapped array that is itself an array renders its items",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-mapped-element.ts"
+      },
+      "array-text-child-unresolved-type": {
+        "description": "An array of a generic alias or utility type renders its items one after another",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-unresolved-type.ts"
+      },
+      "array-text-child-untyped": {
+        "description": "An untyped array in child position renders its items one after another",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-untyped.ts"
+      },
+      "array-typed-children-prop": {
+        "description": "Children nested in a component that types them as a string array render in place",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-typed-children-prop.ts"
       },
       "attr-spread-key-overlap": {
         "description": "a key written by an open spread and by an expression, template or later attribute renders once,…",
@@ -36025,6 +36425,10 @@
         "description": "A callback-computed component const handed to a context provider renders in a consumer",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-provider-value.ts"
       },
+      "component-const-filter-read": {
+        "description": "A component const holding a filtered array renders its items",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-filter-read.ts"
+      },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-iife-block-body.ts"
@@ -36092,6 +36496,14 @@
       "context-provider-component-children": {
         "description": "A consumer passed as children to a component that provides the context reads the provided value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
+      },
+      "contextual-escape-dynamic-value": {
+        "description": "A dynamic value in a URL attribute is HTML-escaped only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts"
+      },
+      "contextual-escape-filtered-value": {
+        "description": "A harmless CSS function, ratio, file name or tel: link in a style or URL attribute prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-filtered-value.ts"
       },
       "dangerous-inner-html-script-type-non-ascii": {
         "description": "A dynamic dangerouslySetInnerHTML on a <script> whose type holds a BOM or a NEL prints the value as…",
@@ -36989,6 +37401,14 @@
         "description": "A props object named p types its string, number and boolean props in +, || and attribute positions",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/props-object-non-props-name-operand-typing.ts"
       },
+      "raw-text-array-child": {
+        "description": "An array inside a <style> prints its items one after another",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-array-child.ts"
+      },
+      "raw-text-array-markup-item": {
+        "description": "A string beside markup in the text of a <style> prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-array-markup-item.ts"
+      },
       "raw-text-backslash-escape": {
         "description": "A backslash before a rewritten < / & in <style> / <script> keeps the text it spelled",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-backslash-escape.ts"
@@ -37501,6 +37921,10 @@
         "description": "`.at(i)` on half of a surrogate pair keeps the lone surrogate: halves compare different and rejoin…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/string-at-lone-surrogate.ts"
       },
+      "string-typed-children-prop": {
+        "description": "Children nested in a component that types them as a string render in place",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/string-typed-children-prop.ts"
+      },
       "style-object-markup-seed-value": {
         "description": "A style object value holding markup characters is escaped once",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/style-object-markup-seed-value.ts"
@@ -37517,9 +37941,25 @@
         "description": "flatMap block-body tag list — hydration adoption, in-place leaf patch, add, and remove",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/tag-cloud.ts"
       },
-      "template-delimiter-contextual-escape": {
-        "description": "A tag-opening brace in a template-literal URL attribute and in style element text prints as written",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape.ts"
+      "template-delimiter-contextual-escape-handler": {
+        "description": "A tag-opening brace in a template-literal event-handler attribute prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-handler.ts"
+      },
+      "template-delimiter-contextual-escape-nested": {
+        "description": "A tag-opening brace in a conditional or nested template literal of a URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-nested.ts"
+      },
+      "template-delimiter-contextual-escape-style": {
+        "description": "A tag-opening brace in a template-literal style attribute prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-style.ts"
+      },
+      "template-delimiter-contextual-escape-url-names": {
+        "description": "A tag-opening brace in an attribute whose name only looks like a URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-url-names.ts"
+      },
+      "template-delimiter-contextual-escape-url-start": {
+        "description": "A tag-opening brace with no literal text before it in a template-literal URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-url-start.ts"
       },
       "unlowered-global-call": {
         "description": "A zero-arg call on a JavaScript global refuses (BF101) instead of rendering a member read (#3505)",
@@ -37552,6 +37992,10 @@
       "component-const-callback-position-reads-client": {
         "description": "The client-directive escape of callback-computed const reads in an attribute, a condition and a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-position-reads-client.ts"
+      },
+      "component-const-filter-read-client": {
+        "description": "A client-only read of a component const holding a filtered array compiles",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-filter-read-client.ts"
       },
       "component-const-iife-block-body-client": {
         "description": "The client-directive escape of component-const-iife-block-body",
@@ -38385,13 +38829,16 @@
       ]
     },
     "array-text-child": {
-      "title": "An array value in child position",
+      "title": "An array the compiler cannot tell from its type, in child position",
       "kind": "silent",
-      "given": "an array interpolated as a child: a prop (`<p>{xs}</p>` with `xs: string[]`), or an array member of a memo's object (`{m().list}`)",
+      "given": "an array interpolated as a child whose type is `any`, or declared through a type the compiler does not resolve: a generic alias, a utility type such as `Pick`, the value of an `Object.entries` row, the rest element of a destructured row, a type assertion, one element of a `.map()` result, the declared return type of a function, or a member of a memo's object (`<p>{xs}</p>` with `xs: any`)",
       "expected": "the items render one after another, with no separator (`ab`)",
       "actual": "renders the array stringified: its items joined with commas (`a,b`), or the template runtime's own notation for an array",
       "fixtures": [
-        "array-text-child",
+        "array-text-child-asserted-type",
+        "array-text-child-mapped-element",
+        "array-text-child-unresolved-type",
+        "array-text-child-untyped",
         "memo-object-literal-array-member-text"
       ],
       "adapters": [
@@ -38404,6 +38851,20 @@
         "pebble",
         "twig",
         "xslate"
+      ]
+    },
+    "array-typed-children-prop": {
+      "title": "Markup nested in a component whose `children` prop is declared `string` or `string[]`",
+      "kind": "silent",
+      "given": "a component declaring `children: string` or `children: string[]` as a required prop, and a caller that nests an element or an expression in it (`<Box><b>{label}</b></Box>`)",
+      "expected": "the nested children render in place, as they do for any other `children` type",
+      "actual": "renders the nested markup as text (`children: string`), or fails the render (`children: string[]`, or an element with no expression in it): the generated `children` field is typed a string or a slice of strings",
+      "fixtures": [
+        "array-typed-children-prop",
+        "string-typed-children-prop"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "attr-spread-key-overlap": {
@@ -38619,13 +39080,17 @@
       ]
     },
     "brace-delimiter-in-contextual-escape": {
-      "title": "A tag-opening brace where the template engine escapes output by context",
+      "title": "A tag-opening brace where it could change how the template engine escapes what follows",
       "kind": "silent",
-      "given": "a `{` that would open a template tag, in a template-literal value of a URL, event-handler or style attribute (`href={`/p{${a}}`}`)",
-      "expected": "the brace as written (`href=\"/p{x}\"`)",
-      "actual": "renders the brace escaped for the context, since it is printed through an output action: `%7b` in a URL attribute",
+      "given": "a `{` that would open a template tag, in a template-literal value where no literal text stands before it in a URL (`href={`{${a}}`}`, or after an expression or a ternary, `href={`${base}{${a}}`}`), stands in a style (`style={`--v:{${a}}`}`) or an event handler (`onclick={`f({${a}})`}`), stands in an attribute the engine takes for a URL by a part of its name (`xlink:href`, or a name holding `src`, `uri` or `url` such as `image-url`), or belongs to a conditional or nested template literal (`href={on ? `/p{${a}` : a}`)",
+      "expected": "the brace as written (`href=\"{x}\"`)",
+      "actual": "renders the brace escaped for the context, since it is printed through an output action: `%7b` in a URL attribute, `ZgotmplZ` in a style, `\\u007b` in a JavaScript template literal",
       "fixtures": [
-        "template-delimiter-contextual-escape"
+        "template-delimiter-contextual-escape-handler",
+        "template-delimiter-contextual-escape-nested",
+        "template-delimiter-contextual-escape-style",
+        "template-delimiter-contextual-escape-url-names",
+        "template-delimiter-contextual-escape-url-start"
       ],
       "adapters": [
         "go-template"
@@ -38979,17 +39444,21 @@
     "component-const-callback-element-read": {
       "title": "A component const holding a found element, read as text",
       "kind": "silent",
-      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`), read as text",
+      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`, `const tags = xs.filter(x => x)`), or an array const holding such a result (`[b.find(s => s)]`), read as text",
       "expected": "the found value renders (`y`)",
-      "actual": "renders the read empty with no diagnostic",
+      "actual": "renders the read empty with no diagnostic, or fails the server render",
       "fixtures": [
-        "component-const-callback-find-read"
+        "array-const-callback-item",
+        "component-const-callback-find-read",
+        "component-const-filter-read"
       ],
       "adapters": [
         "blade",
         "erb",
+        "go-template",
         "jinja",
         "minijinja",
+        "mojolicious",
         "pebble",
         "twig",
         "xslate"
@@ -39004,6 +39473,7 @@
       "fixtures": [
         "component-const-callback-find-read",
         "component-const-callback-position-reads",
+        "component-const-filter-read",
         "component-const-mapped-join-read",
         "const-type-filter-join-read"
       ],
@@ -39475,6 +39945,8 @@
       "expected": "the value as written inside the element",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
+        "raw-text-array-child",
+        "raw-text-array-markup-item",
         "raw-text-backslash-escape",
         "raw-text-backslash-reactive",
         "raw-text-foreign-content",
@@ -39495,6 +39967,21 @@
       "diagnostics": [
         "BF101"
       ]
+    },
+    "dynamic-value-contextual-escape": {
+      "title": "Percent-encoding of a dynamic value in a URL attribute",
+      "kind": "by-design",
+      "given": "an expression in a URL attribute (`href={`/p/${a}`}`) whose value holds a character outside ASCII, a brace, a parenthesis, a quote or an angle bracket, or a space (in a URL attribute other than `srcset`)",
+      "expected": "the value HTML-escaped only (`href=\"/p/é {x}\"`)",
+      "actual": "renders those characters percent-encoded (`href=\"/p/%c3%a9%20%7bx%7d\"`) (by design)",
+      "fixtures": [
+        "contextual-escape-dynamic-value",
+        "template-delimiter-contextual-escape"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "reason": "The engine percent-encodes every value it prints in a URL, one marked as a trusted URL included: that mark only skips the check of its scheme. Printing the bytes as written takes marking the whole attribute as trusted markup, which removes the filter against `javascript:` URLs with it, so matching the reference would mean trusting user data."
     },
     "filtered-module-array-memo-row-fields": {
       "title": "Plain-element rows of a memo that filters an array of objects",
@@ -39715,6 +40202,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "harmless-value-replaced-by-context-filter": {
+      "title": "A harmless dynamic value that the context filter of the template engine replaces",
+      "kind": "silent",
+      "given": "an expression in a template-literal `style` whose value holds a parenthesis or a slash (`rgb(1, 2, 3)`, `var(--brand)`, `calc(100% - 2px)`, `1/2`), one in a `srcset` whose value holds a space (`my photo.png` in `srcSet={`/p/${a} 1x`}`), or one that starts a URL with a scheme other than `http`, `https` and `mailto` (`tel:+15551234`)",
+      "expected": "the value as written (`style=\"color:rgb(1, 2, 3)\"`, `href=\"tel:+15551234\"`)",
+      "actual": "renders a placeholder in its place (`style=\"color:ZgotmplZ\"`, `srcset=\"/p/#ZgotmplZ 1x\"`, `href=\"#ZgotmplZ\"`)",
+      "fixtures": [
+        "contextual-escape-filtered-value"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "imported-child-unused-const-prop": {
@@ -39977,6 +40477,29 @@
         "const-getter-read-loop-shadowed"
       ],
       "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "markup-item-in-client-array-child": {
+      "title": "Markup inside an array child, rendered by the client",
+      "kind": "silent",
+      "given": "an array literal in child position that holds a JSX-valued prop (`<p>{[title, 1]}</p>` with `title={<b>x</b>}`) or the children (`<p>{[props.children, 1]}</p>`)",
+      "expected": "the item renders as markup beside the other items (`<b>x</b>1`)",
+      "actual": "renders the item as text on the client: a JSX-valued prop as `[object Object]`, the children with their tags spelled out",
+      "fixtures": [
+        "array-text-child-children-item",
+        "array-text-child-markup-item"
+      ],
+      "adapters": [
+        "hono",
         "blade",
         "erb",
         "go-template",
@@ -40301,6 +40824,28 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "object-item-in-client-array-child": {
+      "title": "A plain object among the items of an array child, rendered by the client",
+      "kind": "silent",
+      "given": "an array child one of whose items is a plain object (`<p>{xs}</p>` with `xs: any[]` holding `[{ a: 1 }, 'b']`)",
+      "expected": "the object renders nothing, and the other items render (`b`)",
+      "actual": "renders the object stringified on the client (`[object Object]b`)",
+      "fixtures": [
+        "array-text-child-object-item"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "object-memo-spread-go-value": {

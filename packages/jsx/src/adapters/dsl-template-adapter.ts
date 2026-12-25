@@ -36,7 +36,7 @@ import { refuseNonPrimitiveStrictEquality, type NonPrimitiveEqualitySink } from 
 import { refuseUnboundModuleReads } from './unbound-module-read.ts'
 import { refuseSettledSeeds } from './refuse-settled-seeds.ts'
 import { refuseUnreadableConstReads } from './unreadable-const-read.ts'
-import { planTextDisplay } from './primitive-plan.ts'
+import { planTextChild, planTextDisplay, type TextChildPlan } from './primitive-plan.ts'
 import { propsObjectSeeds, refuseUnboundPropsObjectReads } from './unbound-props-object.ts'
 import { collectImportedLoopChildComponentErrors } from './component-tree.ts'
 import { computedConstContext, type ComputedConstContext } from './computed-const.ts'
@@ -302,6 +302,11 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
   /** The component's operand typing at `scope` (the emission site's, by default). */
   protected operandTypingAt(scope: BindingScope = this.scope): ScopedOperandTyping {
     return this.operandTyping.at(scope)
+  }
+
+  /** {@link planTextChild} at the current scope, over the component's constants. */
+  protected textChildPlan(parsed: ParsedExpr): TextChildPlan {
+    return planTextChild(parsed, this.operandTypingAt(), this.computedConsts)
   }
 
   /** `render()` under `scope`, the current scope restored afterwards. */

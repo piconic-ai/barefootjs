@@ -33,7 +33,14 @@ import {
 import { escapeHtml } from '@barefootjs/shared'
 import type { GoEmitContext } from '../emit-context.ts'
 import { lowerRegisteredAttrCall } from '../expr/url-builder.ts'
-import { escapeGoStaticText, escapeGoString, wrapIfMultiToken } from '../lib/go-emit.ts'
+import {
+  escapeGoStaticText,
+  escapeGoString,
+  escapeGoUrlText,
+  isGoUrlAttrName,
+  urlTextStart,
+  wrapIfMultiToken,
+} from '../lib/go-emit.ts'
 
 /**
  * What the attribute emission needs from the adapter beyond the shared
@@ -132,8 +139,13 @@ export function emitParsedExpressionAttr(
   // as a `bf_attr_name` action so the value below is escaped as plain text.
   if (parsed.kind === 'conditional') return emitConditionalAttr(host, name, parsed)
   if (parsed.kind === 'template-literal') {
-    // Inline Go template syntax with embedded `{{...}}` actions.
-    return `${host.valueAttrNameToken(name)}="${host.renderParsedExpr(parsed)}"`
+    // Inline Go template syntax with embedded `{{...}}` actions. Each
+    // expression renders as a one-part literal, which spells it the same.
+    const text = isGoUrlAttrName(name)
+      ? joinUrlTemplateParts(parsed.parts, escapeHtml, (part, literal) =>
+          part.type === 'string' ? literal(part.value) : host.renderParsedExpr({ ...parsed, parts: [part] }))
+      : host.renderParsedExpr(parsed)
+    return `${host.valueAttrNameToken(name)}="${text}"`
   }
   // #2743: a `query` guard-list value (queryHref) emits the WHOLE
   // attribute via `bf_attr` (template.HTMLAttr) so html/template's
@@ -388,7 +400,7 @@ export function emitLiteralAttr(name: string, value: string): string {
 
 /** A template-literal attribute value (`class={`a ${b}`}`). */
 export function emitTemplateAttr(host: ElementAttrHost, value: TemplateAttr, name: string): string {
-  return `${host.valueAttrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts)}"`
+  return `${host.valueAttrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts, isGoUrlAttrName(name))}"`
 }
 
 /**
@@ -439,26 +451,60 @@ function renderTemplateExpression(host: ElementAttrHost, expr: JsSourceText, par
  * HTML5 permits both inside double-quoted attrs, but Go's `html/template`
  * lexer is contextual, so escape them too.
  */
-function escapeAttrText(s: string): string {
-  return escapeGoStaticText(s
+function escapeAttrHtml(s: string): string {
+  return s
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;'))
+    .replace(/>/g, '&gt;')
 }
 
-function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[]): string {
+function escapeAttrText(s: string): string {
+  return escapeGoStaticText(escapeAttrHtml(s))
+}
+
+/** Escapes literal text of one template part for the place it stands in. */
+type LiteralWriter = (text: string) => string
+
+/**
+ * The parts of a template literal in a URL attribute, printed by `print` and
+ * joined. The writer `print` gets for a part's literal text knows whether the
+ * text before it that every render prints, that of the `string` parts alone,
+ * has begun the URL (`escapeGoUrlText`). `escape` is the HTML escape.
+ */
+function joinUrlTemplateParts<P extends { type: string; value?: string }>(
+  parts: readonly P[],
+  escape: (text: string) => string,
+  print: (part: P, literal: LiteralWriter) => string,
+): string {
   let output = ''
+  let begun = false
   for (const part of parts) {
-    if (part.type === 'string') {
-      output += escapeAttrText(part.value)
-    } else if (part.type === 'expression') {
-      output += renderTemplateExpression(host, part.expr, part.parsed)
-    } else if (part.type === 'ternary') {
+    const known = begun
+    output += print(part, text => escapeGoUrlText(escape(text), known))
+    begun ||= part.type === 'string' && urlTextStart(part.value ?? '') !== -1
+  }
+  return output
+}
+
+function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[], isUrl: boolean): string {
+  return isUrl
+    ? joinUrlTemplateParts(parts, escapeAttrHtml, (part, literal) => renderTemplatePart(host, part, literal))
+    : parts.map(part => renderTemplatePart(host, part, escapeAttrText)).join('')
+}
+
+function renderTemplatePart(host: ElementAttrHost, part: IRTemplatePart, literal: LiteralWriter): string {
+  switch (part.type) {
+    case 'string':
+      return literal(part.value)
+    case 'expression':
+      return renderTemplateExpression(host, part.expr, part.parsed)
+    case 'ternary': {
       const { condition: goCond, preamble } = host.ctx.convertConditionToGo(part.condition, part.parsedCondition)
-      output += `${preamble}{{if ${goCond}}}${escapeAttrText(part.whenTrue)}{{else}}${escapeAttrText(part.whenFalse)}{{end}}`
-    } else if (part.type === 'lookup') {
+      return `${preamble}{{if ${goCond}}}${literal(part.whenTrue)}{{else}}${literal(part.whenFalse)}{{end}}`
+    }
+    case 'lookup': {
       // `${MAP[KEY]}` against a Record<T, string> literal — emit a chained
       // `{{if eq .Key "<case>"}}<value>{{else if ...}}{{end}}` so the right
       // case lights up at SSR time. Empty when no case matches; consumers
@@ -472,19 +518,18 @@ function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart
       // `or`.
       const keyExpr = /\s/.test(rawKeyExpr) ? `(${rawKeyExpr})` : rawKeyExpr
       const caseEntries = Object.entries(part.cases)
-      if (caseEntries.length === 0) continue
+      if (caseEntries.length === 0) return ''
       const branches = caseEntries.map(([k, v], i) => {
         const head = i === 0 ? '{{if' : '{{else if'
         // The case value is a static Record<T,string> literal emitted straight
-        // into attribute-value text, so HTML-escape it like `string` parts
-        // (via escapeAttrText). Otherwise UnoCSS
-        // tokens like `has-[>svg]:px-2.5` would leak a raw `>`.
-        return `${head} eq ${keyExpr} ${JSON.stringify(k)}}}${escapeAttrText(v)}`
+        // into attribute-value text, so HTML-escape it like `string` parts.
+        // Otherwise UnoCSS tokens like `has-[>svg]:px-2.5` would leak a raw
+        // `>`.
+        return `${head} eq ${keyExpr} ${JSON.stringify(k)}}}${literal(v)}`
       })
-      output += branches.join('') + '{{end}}'
+      return branches.join('') + '{{end}}'
     }
   }
-  return output
 }
 
 /** `undefined` or `null`, written as such. */

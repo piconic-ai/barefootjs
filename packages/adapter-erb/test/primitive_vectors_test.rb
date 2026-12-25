@@ -22,6 +22,8 @@ class PrimitiveVectorsTest < Minitest::Test
     'truthy' => ->(v) { BF.truthy?(v) },
     'to_number' => ->(v) { BF.to_number(v) },
     'to_string' => ->(v) { BF.to_string(v) },
+    # `child_text` leaves a lone value to the sink that prints it (`h`).
+    'child_text' => ->(v) { BF.string(BF.child_text(v)) },
     'get' => ->(r, k) { BF.get(r, k) },
     'strict_eq' => ->(a, b) { BF.strict_eq(a, b) },
     'lt' => ->(a, b) { BF.lt(a, b) },
