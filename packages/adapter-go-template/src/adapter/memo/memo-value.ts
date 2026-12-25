@@ -8,22 +8,22 @@
  *     object-returning memo to a Go `map[string]interface{}` literal, reading
  *     the analyzer-carried `parsedBlock` and `state.searchParamsLocals` and
  *     delegating value lowering to `lowerCtorExpr`.
- *   - `evaluatedMemoShape` decides which object memos the runtime evaluator
- *     computes with the source keys, and how a template reads them.
+ *   - `followedMemoShape` decides which object memos a template reads by
+ *     their source keys, and with which accessors.
  */
 
 import { asCallbackMethodCall, bareGetterCallName, foldBlockToExpr } from '@barefootjs/jsx'
-import type { ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
+import type { MemoInfo, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import type { CtorLowerEnv } from '../lib/types.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { propsObjectKeyRead } from '../lib/compile-state.ts'
-import { getterFieldRepresentation } from '../type/state-fields.ts'
+import { getterFieldRepresentation, memoGoType } from '../type/state-fields.ts'
 import { typeInfoToGo } from '../type/type-codegen.ts'
-import { isInsideEvaluatedObject, isSourceMapField, objectResultShape, seedShapeAt, type SeedShape } from '../value/static-constructor-value.ts'
+import { isSourceMapField, objectResultShape, seedShapeAt, type SeedShape } from '../value/static-constructor-value.ts'
 import { lowerCtorExpr } from './ctor-lowering.ts'
-import { areScalars, type KnownValues } from './printed-value.ts'
+import { readsAreProven } from './memo-read-gate.ts'
 
 type GuardConstResult = {
   constName: string
@@ -209,9 +209,7 @@ export function computeObjectMemoInitialValue(
 /**
  * The access shape of a memo whose object literal the runtime evaluator
  * computes: a map keyed as the source spells the keys, which a template reads
- * with `bf_get_exact .M "n"`. The one decision the constructor and every
- * template read consult, so the keys written and the keys read cannot
- * disagree.
+ * with `bf_get_exact .M "n"`.
  *
  * Undefined, which leaves the memo and its reads as Go fields, for a memo the
  * constructor lowers itself ({@link computeObjectMemoInitialValue}, whose Go
@@ -219,7 +217,7 @@ export function computeObjectMemoInitialValue(
  * spreads anything but objects of known source keys: a Go struct has no
  * members for the evaluator to spread, and such a memo's keys are Go names.
  */
-export function evaluatedMemoShape(
+function objectMemoShape(
   ctx: GoEmitContext,
   memo: { name: string; parsed?: ParsedExpr; parsedBlock?: ParsedStatement[]; parsedBlockComplete?: boolean },
 ): SeedShape | undefined {
@@ -229,16 +227,30 @@ export function evaluatedMemoShape(
   if (!body) return undefined
   // Each getter is resolved once, so a chain of spreads stays linear.
   const shapes = new Map<string, SeedShape | undefined>()
-  const reads = {
-    getter: (getter: string) => {
-      if (!shapes.has(getter)) shapes.set(getter, earlierMemoShape(ctx, memo.name, getter))
-      return shapes.get(getter)
-    },
-    host: (value: ParsedExpr) => mayBeHostValue(ctx, value) || insideObjectMemo(ctx, memo.name, value)?.host === true,
+  const getterShape = (getter: string) => {
+    if (!shapes.has(getter)) shapes.set(getter, earlierMemoShape(ctx, memo.name, getter))
+    return shapes.get(getter)
   }
   const followed = (operand: ParsedExpr) =>
-    (operand.kind === 'identifier' && operand.name === ctx.state.propsObjectName) || objectResultShape(operand, reads) !== undefined
-  return spreadOperands(body).every(followed) ? objectResultShape(body, reads) : undefined
+    (operand.kind === 'identifier' && operand.name === ctx.state.propsObjectName) || objectResultShape(operand, getterShape) !== undefined
+  return spreadOperands(body).every(followed) ? objectResultShape(body, getterShape) : undefined
+}
+
+/**
+ * The shape a template reads the memo by, when `readsAreProven` hands out its
+ * source keys. Undefined leaves the memo to Go field reads, and one the
+ * constructor cannot store in its Go field to the refusal. The constructor
+ * and every template read consult this one answer.
+ */
+export function followedMemoShape(ctx: GoEmitContext, memo: MemoInfo): SeedShape | undefined {
+  const { followedMemos } = ctx.state
+  if (!followedMemos.has(memo.name)) {
+    // The answer while it is being decided, which ends a cycle.
+    followedMemos.set(memo.name, undefined)
+    const shape = (isSourceMapField(memoGoType(ctx, memo)) ? objectMemoShape(ctx, memo) : undefined) ?? objectMemoReadShape(ctx, memo)
+    followedMemos.set(memo.name, shape && readsAreProven(ctx, memo.name, other => followedMemoShape(ctx, other) !== undefined) ? shape : undefined)
+  }
+  return followedMemos.get(memo.name)
 }
 
 /** The operand of every object spread anywhere in `node`. */
@@ -254,7 +266,7 @@ function spreadOperands(node: unknown): ParsedExpr[] {
  * (`() => m().rows.filter(cb)`): `evaluated` when its value comes from inside
  * the evaluated object, else undefined.
  */
-export function objectMemoReadShape(ctx: GoEmitContext, memo: { name: string; parsed?: ParsedExpr }): SeedShape | undefined {
+function objectMemoReadShape(ctx: GoEmitContext, memo: { name: string; parsed?: ParsedExpr }): SeedShape | undefined {
   const step = ctx.state.seedStep('memo', memo.name)
   const body = step?.kind === 'derived' ? step.parsed : memo.parsed
   return body && insideObjectMemo(ctx, memo.name, body)
@@ -277,139 +289,7 @@ function earlierMemoShape(ctx: GoEmitContext, reader: string, getter: string): S
   const memos = ctx.state.currentMemos
   const index = memos.findIndex(m => m.name === getter)
   if (index < 0 || index >= memos.findIndex(m => m.name === reader)) return undefined
-  return evaluatedMemoShape(ctx, memos[index]) ?? getterFieldRepresentation(ctx, getter)?.shape
-}
-
-/**
- * Whether a value may be what the host passed for an untyped prop (`any`,
- * `Record`, a type with no Go struct): the prop, something inside it, or a
- * signal or memo that hands it on. A prop of an inline object type is none:
- * its map holds the source keys.
- */
-function mayBeHostValue(ctx: GoEmitContext, value: ParsedExpr, seen: ReadonlySet<string> = new Set()): boolean {
-  const { state } = ctx
-  const recurse = (expr: ParsedExpr) => mayBeHostValue(ctx, expr, seen)
-  const getter = bareGetterCallName(value)
-  if (getter !== null) {
-    const source = [...state.currentSignals, ...state.currentMemos.map(m => ({ ...m, getter: m.name }))].find(s => s.getter === getter)
-    return source?.parsed !== undefined && !seen.has(getter) && mayBeHostValue(ctx, source.parsed, new Set([...seen, getter]))
-  }
-  const prop = propsObjectKeyRead(state.propsObjectName, value) ??
-    (value.kind === 'identifier' && state.propsObjectName === null ? value.name : null)
-  if (prop !== null) {
-    const param = state.currentPropsParams.find(p => (p.sourceName ?? p.name) === prop || p.name === prop)
-    return param !== undefined && !state.objectTypedPropNames.has(param.name) && isSourceMapField(typeInfoToGo(ctx, param.type))
-  }
-  switch (value.kind) {
-    case 'member':
-    case 'index-access':
-    case 'array-method':
-      return recurse(value.object)
-    case 'conditional':
-      return recurse(value.consequent) || recurse(value.alternate)
-    case 'logical':
-      return recurse(value.left) || recurse(value.right)
-    default: {
-      const callback = asCallbackMethodCall(value)
-      return callback !== null && recurse(callback.object)
-    }
-  }
-}
-
-/**
- * The reads and calls whose own value `expr` may hold, whole or inside a
- * literal. An operator's scalar result (`m().n + 1`) holds none.
- */
-function handedOnValues(expr: ParsedExpr): ParsedExpr[] {
-  switch (expr.kind) {
-    case 'literal':
-    case 'binary':
-    case 'unary':
-    case 'template-literal':
-      return []
-    case 'conditional':
-      return [...handedOnValues(expr.consequent), ...handedOnValues(expr.alternate)]
-    case 'logical':
-      return [...handedOnValues(expr.left), ...handedOnValues(expr.right)]
-    case 'array-literal':
-      return expr.elements.flatMap(handedOnValues)
-    case 'object-literal':
-      return expr.properties.flatMap(prop => handedOnValues(prop.kind === 'spread' ? prop.expr : prop.value))
-    default:
-      return [expr]
-  }
-}
-
-/**
- * Whether `value` hands on something from an evaluated object memo whose
- * field is a Go map: the object, a part of it, or its rows. Its keys are the
- * source's, and only a read the template or the evaluator follows into the
- * memo finds them, so a use that hands the value elsewhere has to refuse it.
- * A memo of unknown type (an `interface{}` field) is not covered: it compiles
- * without a refusal and such a use renders empty
- * (`object-memo-whole-child-prop`).
- */
-export function handsOnSourceKeys(ctx: GoEmitContext, value: ParsedExpr, seen: ReadonlySet<string> = new Set()): boolean {
-  return handedOnValues(value).some(read => {
-    const getter = rootGetter(read)
-    const memo = getter === null || seen.has(getter) ? undefined : ctx.state.currentMemos.find(m => m.name === getter)
-    if (!memo) return false
-    const step = ctx.state.seedStep('memo', memo.name)
-    if (step?.kind === 'static') return false
-    const isMap = getterFieldRepresentation(ctx, memo.name)?.goType.startsWith('map[') ?? false
-    if (isMap && evaluatedMemoShape(ctx, memo) !== undefined) return true
-    const body = step?.kind === 'derived' ? step.parsed : memo.parsed
-    return body !== undefined && handsOnSourceKeys(ctx, body, new Set([...seen, memo.name]))
-  })
-}
-
-/** Whether `value` hands on something a template position reads inside an evaluated object (`shapeOf`), a loop row included. */
-export function handsOnEvaluated(value: ParsedExpr, shapeOf: (read: ParsedExpr) => SeedShape | undefined): boolean {
-  return handedOnValues(value).some(read => {
-    const shape = shapeOf(read)
-    return shape !== undefined && isInsideEvaluatedObject(shape)
-  })
-}
-
-/**
- * Whether text or an attribute would print, in the template runtime's
- * notation, an array or object of such a memo. `valuesOf` answers what a read
- * of one can be, undefined for any other read. A text child prints the items
- * of an array; an attribute or a string holds scalars only.
- */
-export function printsObjectMemo(
-  value: ParsedExpr,
-  valuesOf: (read: ParsedExpr) => KnownValues | undefined,
-  prints: (values: KnownValues) => boolean,
-): boolean {
-  if (value.kind === 'template-literal') {
-    return value.parts.some(part => part.type === 'expression' && printsObjectMemo(part.expr, valuesOf, areScalars))
-  }
-  if (value.kind === 'binary' && value.op === '+') {
-    return printsObjectMemo(value.left, valuesOf, areScalars) || printsObjectMemo(value.right, valuesOf, areScalars)
-  }
-  return handedOnValues(value).some(read => {
-    const values = valuesOf(read)
-    return values !== undefined && !prints(values)
-  })
-}
-
-/** The getter a chain of member reads and array methods starts from, if any. */
-function rootGetter(read: ParsedExpr): string | null {
-  const object = chainObject(read)
-  return object ? rootGetter(object) : bareGetterCallName(read)
-}
-
-/** The value a member read or an array method reads from. None for `.length`: a number is no part of it. */
-function chainObject(read: ParsedExpr): ParsedExpr | null {
-  if (read.kind === 'member' && read.property === 'length') return null
-  if (read.kind === 'member' || read.kind === 'index-access' || read.kind === 'array-method') return read.object
-  return asCallbackMethodCall(read)?.object ?? null
-}
-
-/** The name a chain of member reads and array methods starts from, if any. */
-export function rootIdentifier(read: ParsedExpr): string | null {
-  if (read.kind === 'identifier') return read.name
-  const object = chainObject(read)
-  return object && rootIdentifier(object)
+  const memo = memos[index]
+  return objectMemoShape(ctx, memo) ?? objectMemoReadShape(ctx, memo) ??
+    (ctx.state.seedStep('memo', getter)?.kind === 'static' ? getterFieldRepresentation(ctx, getter)?.shape : undefined)
 }

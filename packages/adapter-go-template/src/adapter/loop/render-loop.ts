@@ -43,12 +43,10 @@ import { emitBfSort, emitSortEval, renderGoGet, wrapIfMultiToken } from '../lib/
 import { capitalizeFieldName, goFieldNameForKey } from '../lib/go-naming.ts'
 import { isFieldlessRowType } from '../lib/loop-row-path.ts'
 import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
-import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, takesOnlyScalars, type ChildComponentShape } from '../lib/types.ts'
-import { handsOnEvaluated } from '../memo/memo-value.ts'
-import { valuesAt, type KnownValues } from '../memo/printed-value.ts'
+import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
-import { isInsideEvaluatedObject, isSourceKeyedRow, refuseConstructorValue, seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
+import { isInsideEvaluatedObject, seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
 import { derivedFieldReading } from '../props/derived-field-delivery.ts'
 
@@ -101,10 +99,6 @@ export interface LoopRenderHost {
   /** The representation of a settled loop source or row read. */
   seedShapeOf(node: ParsedExpr): SeedShape | undefined
   readonly seedRowBindings: WeakMap<ScopeFrame, ReadonlyMap<string, SeedShape>>
-  /** What a read into an object memo that refuses other uses can be, undefined for any other read. */
-  objectMemoValues(read: ParsedExpr): KnownValues | undefined
-  /** Bind a row name to its values inside an object memo, at the current scope. */
-  bindObjectMemoRow(name: string, values: KnownValues): void
   /** `accessor` (of the row binding `name`) as its JS value (`bf_js`) when it may read a `bf.Opt[T]` row field. */
   optBindingRead(name: string, accessor: string): string
   /** Whether `expr` reads a generated struct's `bf.Opt[T]` field (a row's `r.tags`, or a destructured binding of one). */
@@ -345,7 +339,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // cleanup above, so the captured-free-var env renders in the outer scope.
   if (loop.sortComparator) {
     const row = loop.arrayParsed && seedMember(host.seedShapeOf(loop.arrayParsed), null)
-    goArray = sortedLoopArray(host, loop.sortComparator, goArray, isSourceKeyedRow(row))
+    goArray = sortedLoopArray(host, loop.sortComparator, goArray, row?.kind === 'evaluated')
   }
 
   const rowValueDecl = scalarWrapperRowValueDecl(host, loop, rangeValue)
@@ -436,10 +430,8 @@ function renderLoopRow(
   const prevScope = host.scope()
   const rowsLoop = isRowsFieldLoop(loop, prevScope)
   const seedRow = rowsLoop ? undefined : loopSourceRowShape(host, loop.arrayParsed, rowType)
-  const memoRows = loop.arrayParsed && host.objectMemoValues(loop.arrayParsed)
   host.setScope(prevScope.enterLoopRow(scopeLoop))
   if (seedRow) registerSeedRow(host, loop, seedRow)
-  if (memoRows !== undefined) bindObjectMemoRows(host, loop, memoRows)
   // Track Go template loop variables. The range *index* variable needs
   // `$name` notation and goes on `loopVarRefCount` (the range *value*
   // variable's dot-context resolution now comes from `scope` above).
@@ -545,20 +537,8 @@ function registerSeedRow(host: LoopRenderHost, loop: IRLoop, shape: SeedShape): 
   host.seedRowBindings.set(hit.frame, bindings)
 }
 
-/** Bind the row names of a loop over an object memo's array to what they can be. A row that is no plain element can't be told. */
-function bindObjectMemoRows(host: LoopRenderHost, loop: IRLoop, rows: KnownValues): void {
-  const plain = loop.iterationShape === undefined && !loop.objectIteration
-  if (!loop.paramBindings?.length) host.bindObjectMemoRow(loop.param, plain ? valuesAt(host.ctx, rows, ['0']) : null)
-  for (const binding of loop.paramBindings ?? []) {
-    const path = binding.rest ? undefined : binding.segments?.map(segment => segment.kind === 'field' ? segment.key : String(segment.index))
-    host.bindObjectMemoRow(binding.name, plain && path ? valuesAt(host.ctx, rows, ['0', ...path]) : null)
-  }
-}
-
 /** Follow a preamble local that holds a value inside an evaluated object memo (`const d = m().deep`). */
 function registerEvaluatedLocal(host: LoopRenderHost, name: string, value: ParsedExpr): void {
-  const values = host.objectMemoValues(value)
-  if (values !== undefined) host.bindObjectMemoRow(name, values)
   const shape = host.seedShapeOf(value)
   const frame = host.scope().lookup(name)?.frame
   if (!frame || !shape || !isInsideEvaluatedObject(shape)) return
@@ -1160,14 +1140,6 @@ function lowerLoopRowChildProp(
   const value = rowPropValue(host, prop, childShape)
   if (!value) return null
   const { expr, free } = value
-  if (expr.parsed && !takesOnlyScalars(childShape, prop.name) && handsOnEvaluated(expr.parsed, read => host.seedShapeOf(read))) {
-    // The child reads the value's members as Go fields; its keys are the source's.
-    if (!escaped) {
-      refuseConstructorValue(host.ctx, prop.loc,
-        `Prop '${prop.name}' on <${comp.name}> passes a value inside an object memo, which the Go template adapter can only pass to a prop declared as a scalar or an array of scalars.`)
-    }
-    return null
-  }
   const isRestBag = routesToRestBag(childShape, prop.name)
   // `rowItemOnly` (a wrapper-slice row's forwarded-children define): the
   // define runs as its own template with the row wrapper as its data, so

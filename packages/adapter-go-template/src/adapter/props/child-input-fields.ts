@@ -29,7 +29,6 @@ import {
   childInputIsFunction,
   classifyEventNamedChildInput,
   inlineChildPropConst,
-  inlineComputedConsts,
   isEventHandlerName,
   isFullyStaticLiteral,
   seedServerReads,
@@ -51,8 +50,7 @@ import { goLiteral } from '../lib/go-emit.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { rowItemPath, rowReadGoAccessor, rowReadGoValue, type LoopRowBinding, type LoopRowShape } from '../lib/loop-row-path.ts'
 import type { ChildComponentShape, NestedComponentInfo, ObjectBakeTarget, PropFallbackVar } from '../lib/types.ts'
-import { hasNoInputSlot, objectBakeTargetFor, routesToRestBag, takesOnlyScalars } from '../lib/types.ts'
-import { handsOnSourceKeys } from '../memo/memo-value.ts'
+import { hasNoInputSlot, objectBakeTargetFor, routesToRestBag } from '../lib/types.ts'
 import { evaluateChildPropValue, evaluateUntypedChildPropValue, resolveLocalGetterAsGo, templatePartsToGoCode, unboxNillablePropRef } from '../value/child-prop-value.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { objectLiteralToGoComposite, unboxToGoScalar } from '../value/value-lowering.ts'
@@ -291,7 +289,6 @@ function lowerExpressionChildProp(
   const exprText = value.kind === 'template' ? '' : value.expr
   if (!exprText) return false
   const parsedValue = value.kind === 'expression' ? value.parsed : undefined
-  if (parsedValue && handsObjectMemoToChild(site, prop.name, parsedValue)) return false
   if (parsedValue?.kind === 'conditional' && routesToRestBag(site.childShape, prop.name)) {
     const ternary = restBagTernaryValue(site, parsedValue)
     if (ternary !== null) {
@@ -331,11 +328,6 @@ function lowerExpressionChildProp(
   }
   if (parsedValue && emitKnownChildLiteral(site, prop.name, parsedValue)) return true
   return lowerResolvedChildProp(site, prop, exprText, parsedValue) || emitMaterializedChildProp(site, prop.name, parsedValue)
-}
-
-/** Whether the value comes out of an object memo keyed by source names (`handsOnSourceKeys`) and the child may read members of it. */
-function handsObjectMemoToChild({ host: { ctx }, childShape }: ChildCallSite, name: string, value: ParsedExpr): boolean {
-  return !takesOnlyScalars(childShape, name) && handsOnSourceKeys(ctx, inlineComputedConsts(value, ctx.state.computedConsts))
 }
 
 /** Send an evaluated aggregate through the same Input conversion as a spread prop. */

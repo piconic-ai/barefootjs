@@ -79,8 +79,6 @@ export interface MemberAndMethodsHost {
   isMapRootedPropChain(node: ParsedExpr): boolean
   /** The accessor required by the receiver's settled storage. */
   seedMemberGetter(node: ParsedExpr): GoGetter | undefined
-  /** Whether `node` reads a value inside an evaluated object memo. */
-  readsInsideObjectMemo(node: ParsedExpr): boolean
   /** Whether the rows of the array `node` reads are values inside an evaluated object memo, keyed as the source spells them. */
   hasEvaluatedRows(node: ParsedExpr): boolean
   /** A static `Const.key` / `Const["key"]` / `Const[0]` lookup on a module literal const, or null. */
@@ -327,8 +325,7 @@ function renderFieldMemberRead(
   if (optional || keyRead || readsThroughIndex(object) || host.isMapRootedPropChain(object) || getter) {
     return renderGoGet(obj, JSON.stringify(property), getter)
   }
-  const receiver = host.readsInsideObjectMemo(object) ? wrapIfMultiToken(obj) : obj
-  return host.optFieldRead(object, property, `${receiver}.${goFieldNameForKey(property)}`)
+  return host.optFieldRead(object, property, `${obj}.${goFieldNameForKey(property)}`)
 }
 
 

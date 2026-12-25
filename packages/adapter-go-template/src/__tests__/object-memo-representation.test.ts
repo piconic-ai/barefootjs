@@ -95,7 +95,7 @@ import { createContext, createMemo, createSignal, useContext } from '@barefootjs
 const Ctx = createContext<any>({ k: 'default' })
 function Reader() { const value = useContext(Ctx); return <i>{value.k}</i> }
 function Any(props: { d: any }) { return <i>{props.d.k}</i> }
-function Text(props: { d: string; list?: string[] }) { return <i>{props.d}</i> }
+function Text(props: { d: string }) { return <i>{props.d}</i> }
 export function C(props: { x: string; u?: any }) {${MEMOS}
   ${more}
   return <div>${jsx}${ROWS}</div>
@@ -112,6 +112,9 @@ export function C(props: { x: string; u?: any }) {${MEMOS}
     ['a row passed to a child', '<ol>{m().rows.map(r => <li key={r.k}><Any d={r} /></li>)}</ol>', ''],
     ['rows of a row component', '{m().rows.map(r => <Any key={r.k} d={r} />)}', ''],
     ['given to a context provider', '<Ctx.Provider value={m()}><Reader /></Ctx.Provider>', ''],
+    ['a member given to a context provider in a literal', '<Ctx.Provider value={{ k: m().k }}><Reader /></Ctx.Provider>', ''],
+    ['a scalar passed to an untyped child prop', '<Any d={m().k} />', ''],
+    ['a number passed to a string prop', '<Text d={m().tags.length as any} />', ''],
     ['given to a signal', '<p>{s().k}</p>', 'const [s] = createSignal(m())'],
     ['printed as text', '<p>{m()}</p>', ''],
     ['printed in an attribute', '<p title={m().deep}>t</p>', ''],
@@ -131,13 +134,12 @@ export function C(props: { x: string; u?: any }) {${MEMOS}
   })
 
   test.each([
-    ['a member passed to a scalar prop', '<Text d={m().k} list={m().tags} />', ''],
+    ['a member passed to a scalar prop', '<Text d={m().k} />', ''],
     ['a row member passed to a scalar prop', '<ol>{m().rows.map(r => <li key={r.k}><Text d={r.k} /></li>)}</ol>', ''],
     ['a scalar member printed in an attribute', '<p title={m().k} class={`a ${m().deep.k}`}>t</p>', ''],
     ['a row member printed as text and in an attribute', '<ol>{m().rows.map(r => <li key={r.k} title={r.k}>{r.k}</li>)}</ol>', ''],
     ['scalar rows printed', '<ol>{m().tags.map(t => <li key={t} title={t}>{t}</li>)}</ol>', ''],
     ['an array member as text', '<p>{m().tags}</p>', ''],
-    ['a member given to a context provider in a literal', '<Ctx.Provider value={{ k: m().k }}><Reader /></Ctx.Provider>', ''],
     ['read through a local of the loop body', '<ol>{m().rows.map(r => { const d = m().deep; return <li key={r.k}>{d.k}</li> })}</ol>', ''],
   ])('%s compiles', (_label, jsx, more) => {
     expect(refusals(source(jsx, more))).toEqual([])
@@ -150,21 +152,42 @@ export function C(props: { x: string; u?: any }) {${MEMOS}
   })
 })
 
-// A host may pass a Go value with methods, or a map with Go-cased keys, for an
-// untyped prop. Only a field read (`.Name`) finds those.
-describe('a value the host passed for an untyped prop is read as a Go field', () => {
-  const PROPS = 'props: { d: any; rows: any }'
+// One read whose value is not proven leaves every read of the memo as a Go
+// field read, whatever the Go type of its field.
+describe('an object memo with a read that is not proven', () => {
+  const PROPS = 'props: { d: any; rows: any; item: Item }'
+  const MEMO = "const [a] = createSignal('v'); const m = createMemo(() => ({ k: a(), tags: [a()], deep: { k: a() }, item: props.d, struct: props.item }))"
   test.each([
-    ['held by an object memo', 'const m = createMemo(() => ({ item: props.d }))', '<p>{m().item.name}</p>', '(bf_get_exact .M "item").Name'],
-    ['held through a signal', `const [d] = createSignal(props.d)
-  const m = createMemo(() => ({ item: d() }))`, '<p>{m().item.name}</p>', '(bf_get_exact .M "item").Name'],
-    ['held by a block-body memo', 'const m = createMemo(() => { const d = props.d; return { item: d } })', '<p>{m().item.name}</p>', '.M.Item.Name'],
-    ['chosen over an object literal', "const m = createMemo(() => props.d || { name: 'z' })", '<p>{m().name}</p>', '.M.Name'],
-    ['rows held by an object memo', 'const m = createMemo(() => ({ rows: props.rows }))', '<ul>{m().rows.map((q: any) => <li key={q.name}>{q.name === "x" ? "y" : "n"}</li>)}</ul>', 'data-key="{{bf_text .Name}}"'],
-  ])('%s', (_label, declarations, jsx, read) => {
-    expect(compile(component(`
-  ${declarations}
-  return ${jsx}`, PROPS)).template).toContain(read)
+    ['a member of an untyped prop', '<p>{m().k}{m().item.name}</p>', '.M.Item.Name'],
+    ['an untyped prop as text', '<p>{m().k}{m().item}</p>', '.M.Item'],
+    ['an array in an attribute', '<p title={m().tags}>{m().k}</p>', '.M.Tags'],
+    ['an object as text', '<p>{m().k}{m().deep}</p>', '.M.Deep'],
+    ['a string in a boolean attribute', '<p hidden={m().k}>{m().k}</p>', '.M.K'],
+    ['a style value', '<p style={m().k}>{m().k}</p>', '.M.K'],
+  ])('%s', (_label, jsx, read) => {
+    const { template } = compile(component(`
+  ${MEMO}
+  return ${jsx}`, PROPS))
+    expect(template).toContain(read)
+    expect(template).toContain('.M.K')
+    expect(template).not.toContain('bf_get')
+  })
+
+  test('a memo built from it does not change that', () => {
+    const { template } = compile(component(`
+  ${MEMO}
+  const more = createMemo(() => ({ ...m(), z: 1 }))
+  return <p title={more().tags}>{m().k}{more().k}</p>`, PROPS))
+    expect(template).toContain('.M.K')
+    expect(template).toContain('.More.K')
+    expect(template).not.toContain('bf_get')
+  })
+
+  test('a handler or a client-only read of it is no server read', () => {
+    const { template } = compile(component(`
+  ${MEMO}
+  return <p title={/* @client */ m().tags} onClick={() => console.log(m())}>{m().k}</p>`, PROPS))
+    expect(template).toContain('bf_get_exact .M "k"')
   })
 })
 

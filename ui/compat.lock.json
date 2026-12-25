@@ -38738,7 +38738,7 @@
       "kind": "silent",
       "given": "an array read as an attribute value (`title={m().list}`)",
       "expected": "the attribute holds the items joined with commas (`a,b`)",
-      "actual": "renders the template runtime's own notation for an array",
+      "actual": "renders the template runtime's own notation for an array, or an empty attribute",
       "fixtures": [
         "memo-object-literal-array-member-attribute"
       ],
@@ -40964,10 +40964,10 @@
       ]
     },
     "object-memo-whole-use": {
-      "title": "An object memo used whole",
+      "title": "An object memo with a read whose value is not known to print",
       "kind": "refusal",
-      "given": "the object of a memo such as `({ label: a() })`, or an object or row inside it, used other than by member read: passed to a child prop not declared as a scalar or an array of scalars, given to a context provider or a signal, looped over with a component as the row, printed, or read as an array in an attribute (`title={m().list}`)",
-      "expected": "the use receives the object, and a member read of it there renders the member",
+      "given": "a memo such as `({ label: a(), list: list() })` in a component with a loop, where one server read of it is not known to print as JSX does: the object, a row or an array of it handed on whole (a child prop, a context value, a signal), an array in an attribute, an object as text, a member of unknown type, or a form the adapter does not follow",
+      "expected": "every read of the memo renders its member",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "memo-object-literal-printed-whole",
@@ -41039,7 +41039,7 @@
       "kind": "silent",
       "given": "an object interpolated as a child, whose type the compiler cannot prove: a row of a memo's object (`{m().rows.map(row => <li>{row}</li>)}`)",
       "expected": "the object renders nothing",
-      "actual": "renders the object stringified, in the runtime's own notation (`[object Object]`, `map[id:v]`)",
+      "actual": "renders the object stringified, in the runtime's own notation (`[object Object]`), or no row at all",
       "fixtures": [
         "memo-object-literal-printed-whole",
         "memo-object-literal-row-text"
