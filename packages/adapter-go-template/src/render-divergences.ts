@@ -125,6 +125,8 @@ export const renderDivergences: RenderDivergences = {
   'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // A `null` first arm is lowered to an empty string.
   'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
+  // Each value of the literal is converted to a string first, which html/template quotes.
+  'handler-literal-number-argument': { limitation: 'handler-literal-value-as-string' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },

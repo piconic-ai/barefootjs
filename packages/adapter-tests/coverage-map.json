@@ -10457,6 +10457,16 @@
         "text"
       ]
     },
+    "handler-literal-number-argument": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "handler-written-locals": {
       "kinds": [
         "array-literal",

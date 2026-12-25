@@ -127,3 +127,25 @@ export function withHandlerBraces(emitter: AttrValueEmitter): AttrValueEmitter {
     emitTemplate: (value, name) => keepHandlerBraces(name, emitter.emitTemplate(value, name)),
   }
 }
+
+/** The quote of the JavaScript string (or template literal) a place in handler text stands in, or '' in code. */
+export type JsQuote = '' | '"' | "'" | '`'
+
+/**
+ * `quote` after literal handler text. It chooses only how a value is spelled,
+ * never whether html/template escapes it: in code html/template writes a value
+ * as a JavaScript literal of its Go type, so a number has to stay a number,
+ * and in a string it prints Go's own text of the value, so a number has to be
+ * spelled as JavaScript does first. Comments and regular expressions are not
+ * read.
+ */
+export function quoteAfter(quote: JsQuote, text: string): JsQuote {
+  let current = quote
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (ch === '\\') i++
+    else if (current !== '') current = ch === current ? '' : current
+    else if (ch === '"' || ch === "'" || ch === '`') current = ch
+  }
+  return current
+}

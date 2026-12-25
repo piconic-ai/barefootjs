@@ -13493,6 +13493,14 @@
           ]
         }
       },
+      "handler-literal-number-argument": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "handler-literal-value-as-string"
+          ]
+        }
+      },
       "imported-child-unused-const-prop": {
         "mojolicious": {
           "kind": "render",
@@ -36670,6 +36678,10 @@
         "description": "An authored formatDate(...) call refuses with BF056 on every adapter",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/format-date.ts"
       },
+      "handler-literal-number-argument": {
+        "description": "A number in the template literal of a string event handler is written as a number",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/handler-literal-number-argument.ts"
+      },
       "imported-child-unused-const-prop": {
         "description": "a child imported from another file renders without reading a non-literal const prop",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/imported-child-unused-const-prop.ts"
@@ -40139,6 +40151,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "handler-literal-value-as-string": {
+      "title": "A number or a boolean in the template literal of a string event handler",
+      "kind": "silent",
+      "given": "a string event-handler attribute whose whole value is a template literal without a ternary or a `Record` lookup in it, with a number or a boolean as an interpolation (`onclick={`f(${n})`}`)",
+      "expected": "the value as a JavaScript number or boolean (`f(42)`)",
+      "actual": "renders it as a JavaScript string (`f(\"42\")`)",
+      "fixtures": [
+        "handler-literal-number-argument"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "harmless-value-replaced-by-context-filter": {

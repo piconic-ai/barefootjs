@@ -1063,6 +1063,7 @@ import { fixture as templateDelimiterContextualEscapePositions } from './templat
 import { fixture as templateDelimiterContextualEscapeBranch } from './template-delimiter-contextual-escape-branch'
 import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-value'
 import { fixture as urlAttrBranchNumberValue } from './url-attr-branch-number-value'
+import { fixture as handlerLiteralNumberArgument } from './handler-literal-number-argument'
 import { fixture as attrOmittedLiteralChoiceOfText } from './attr-omitted-literal-choice-of-text'
 import { fixture as attrOmittedLiteralChoiceOfTextClient } from './attr-omitted-literal-choice-of-text-client'
 import { fixture as urlAttrManyBranchesBeforeValue } from './url-attr-many-branches-before-value'
@@ -3268,6 +3269,7 @@ export const jsxFixtures: JSXFixture[] = [
   templateDelimiterContextualEscapeBranch,
   urlAttrBranchBeforeValue,
   urlAttrBranchNumberValue,
+  handlerLiteralNumberArgument,
   attrOmittedLiteralChoiceOfText,
   attrOmittedLiteralChoiceOfTextClient,
   urlAttrManyBranchesBeforeValue,

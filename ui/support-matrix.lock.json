@@ -33800,6 +33800,12 @@
               ]
             },
             {
+              "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-as-string"
+              ]
+            },
+            {
               "fixture": "index-read-capitalised-key-only",
               "limitations": [
                 "index-read-capitalised-key-only"
@@ -81696,6 +81702,12 @@
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-as-string"
               ]
             },
             {

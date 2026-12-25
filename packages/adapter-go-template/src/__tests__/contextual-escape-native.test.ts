@@ -183,7 +183,7 @@ describe('GoTemplateAdapter - a number beside a branch in a template literal', (
 const KIND: Record<'row' | 'cell', string> = { row: 'selectRow', cell: 'selectCell' }
 export function T({ n, big, m, on, kind }: { n: number; big: number; m?: number; on: boolean; kind: 'row' | 'cell' }) {
   return <p
-    onclick={\`selectRow(\${on ? 'true' : 'false'}, \${n}, \${n + 1}, \${m}, \${big})\`}
+    onclick={\`selectRow(\${on ? 'true' : 'false'}, \${n}, \${n + 1}, \${m}, \${big}, '\${big}')\`}
     onfocus={\`\${KIND[kind]}(\${n})\`}
     style={\`--a:\${on ? '1' : '2'};--b:\${big};left:\${n * -1.5}px\`}
     title={\`\${on ? 'n' : ''} \${big} \${n}\`}
@@ -193,11 +193,44 @@ export function T({ n, big, m, on, kind }: { n: number; big: number; m?: number;
       adapter: new GoTemplateAdapter(),
       props: { n: 42, big: 1234567890, m: 7, on: true, kind: 'row' },
     })
-    const attribute = (name: string) => html.match(new RegExp(` ${name}="([^"]*)"`))?.[1].replaceAll(/\s+/g, ' ')
-    expect(attribute('onclick')).toBe('selectRow(true, 42 , 43 , 7 , 1234567890 )')
+    const attribute = (name: string) => html.match(new RegExp(` ${name}="([^"]*)"`))?.[1].replaceAll('&#39;', "'").replaceAll(/\s+/g, ' ')
+    expect(attribute('onclick')).toBe("selectRow(true, 42 , 43 , 7 , 1234567890 , '1234567890')")
     expect(attribute('onfocus')).toBe('selectRow( 42 )')
     expect(attribute('style')).toBe('--a:1;--b:1234567890;left:-63px')
     expect(attribute('title')).toBe('n 1234567890 42')
+  })
+})
+
+describe('GoTemplateAdapter - a value in a handler inside an omitting ternary', () => {
+  const handler = async (literal: string, props: Record<string, unknown>): Promise<string> => {
+    const html = await renderGoTemplateComponent({
+      source: `
+export function T({ a, n, big, on }: { a: string; n: number; big: number; on: boolean }) {
+  return <p onclick={on ? ${literal} : undefined} />
+}
+`,
+      adapter: new GoTemplateAdapter(),
+      props: { a: 'x', n: 42, big: 1234567890, on: true, ...props },
+    })
+    const value = html.match(/ onclick="([^"]*)"/)?.[1] ?? ''
+    return value.replaceAll('&#34;', '"').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&').replaceAll(/\s+/g, ' ')
+  }
+
+  test('a number and a boolean keep their type in code', async () => {
+    expect(await handler('`f(${n}, ${n + 1}, ${on}, ${big})`', {})).toBe('f( 42 , 43 , true , 1234567890 )')
+  })
+
+  test('a number in a string is spelled as JS spells it', async () => {
+    expect(await handler("`f('/x/${big}', \"${n}\", ${n})`", {})).toBe("f('/x/1234567890', \"42\", 42 )")
+    expect(await handler("`f('it\\\\'s ${big}', ${n})`", {})).toBe("f('it\\'s 1234567890', 42 )")
+  })
+
+  test('a hostile string stays inert in code and in a string', async () => {
+    const a = `'");alert(1)//</script>`
+    const code = await handler('`f(${a})`', { a })
+    expect(code).toBe(String.raw`f("'\");alert(1)//\u003c/script\u003e")`)
+    const inString = await handler("`f('${a}')`", { a })
+    expect(inString).toBe(String.raw`f('\u0027\u0022);alert(1)\/\/\u003c\/script\u003e')`)
   })
 })
 
