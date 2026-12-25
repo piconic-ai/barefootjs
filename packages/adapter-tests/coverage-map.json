@@ -23564,13 +23564,16 @@
         "attribute"
       ]
     },
-    "raw-text-literal-comment-children": {
+    "raw-text-literal-comment-dropped": {
       "kinds": [
-        "identifier"
+        "literal",
+        "object-literal"
       ],
-      "axes": [],
+      "axes": [
+        "literal:string"
+      ],
       "contexts": [
-        "text"
+        "attribute"
       ]
     },
     "raw-text-script-computed-type-data-body": {

@@ -22702,26 +22702,6 @@
       }
     }
   ],
-  "raw-text-literal-comment-children": [
-    {
-      "name": "gen:a:empty",
-      "props": {
-        "a": ""
-      }
-    },
-    {
-      "name": "gen:a:markup",
-      "props": {
-        "a": "<b>&\"'</b>"
-      }
-    },
-    {
-      "name": "gen:a:multibyte",
-      "props": {
-        "a": "日本語"
-      }
-    }
-  ],
   "raw-text-script-computed-type-data-body": [
     {
       "name": "gen:prefix:markup",

@@ -1,7 +1,6 @@
 /**
- * The literal text of a `<style>` / `<script>` element that html/template
- * would not print as written: a `{` that would open a Go action (#3967), or
- * text its tokenizer edits or cannot finish (#4008).
+ * The literal text of a `<style>` / `<script>` element whose `{` would open
+ * a Go action (#3967).
  *
  * Template text guards such a brace with `{{"{"}}` (`escapeGoStaticText`),
  * but html/template escapes that action's output for the element's context:
@@ -13,15 +12,9 @@
  * is already the `escapeRawText` encoding the reference prints, and a
  * compile-time constant, so no contextual sanitizing of data is skipped.
  *
- * Template text goes through html/template's tokenizer for that context, which
- * drops comments (`/* … *\/`, and `//` in a `<style>` too, so
- * `--u: https://example.test` loses the rest of the sheet), prints a stray `<`
- * of an HTML-read body as `&lt;`, and fails at render time on text that ends
- * inside a comment or a string. Text holding a character that can start any
- * of these is printed through the same action (`TOKENIZED`). So is the
- * literal text of a `<script>` whose `type` is known only at render time
- * (`isRuntimeTypedScript`): html/template reads no type there, and parses the
- * text as JavaScript.
+ * The literal text of a `<script>` whose `type` is known only at render time
+ * is printed the same way (`isRuntimeTypedScript`, #4008): html/template
+ * reads no type there, and parses the text as JavaScript.
  */
 
 import { resolveDangerousInnerHtml, type IRElement, type IRNode } from '@barefootjs/jsx'
@@ -81,56 +74,19 @@ export function isGoJsMimeType(attrText: string): boolean {
  * (`ElementAttrHost.valueAttrNameToken`), so html/template reads no type
  * there and the body is JavaScript on every Go release; the typed print is
  * right in that context whatever the type. Other literal text keeps the name
- * as text, so html/template parses it by the type it reads (#4008), unless
- * the Go releases read that type differently (`isUnsettledType`). `parsed`:
- * see `printsRawTextAsAction`.
+ * as text, so html/template parses it by the type it reads (#4008).
  */
-export function printsScriptBodyAsAction(element: IRElement, parsed: boolean): boolean {
+export function printsScriptBodyAsAction(element: IRElement): boolean {
   const html = resolveDangerousInnerHtml(element)
   if (html?.kind === 'dynamic') return true
-  const literal = html?.kind === 'static' ? html.html : literalRawText(element, 'script')?.text
-  return literal !== undefined && printsRawTextAsAction(element, 'script', literal, parsed)
+  if (html?.kind === 'static') return html.html !== '' && isRuntimeTypedScript(element)
+  const literal = literalRawText(element, 'script')
+  return literal !== null && printsRawTextAsAction(element, literal.text)
 }
 
-/**
- * The characters at which html/template's tokenizer (`transition.go`) can
- * leave the context a body starts in: the start of a comment, a string, a
- * regular expression, a `url(`, or a tag. Text without one of them is printed
- * as written. The tokenizer also stops at the braces of JavaScript, which
- * only count inside a template literal.
- */
-const TOKENIZED: Readonly<Record<GoRawTextContext, RegExp>> = {
-  css: /["'(/]/,
-  js: /["'`/<#-]/,
-  html: /</,
-}
-
-/**
- * Whether `encoded`, the literal text of the `tag` element `element`
- * (`literalRawText`, or a literal `__html`), prints as one typed action.
- * `parsed` is false for markup html/template never parses, a string it prints
- * whole (`GoTemplateAdapter.verbatimMarkup`): neither its tokenizer nor a `{`
- * can change the text there, and an action would print as text.
- */
-export function printsRawTextAsAction(element: IRElement, tag: RawTextTag, encoded: string, parsed: boolean): boolean {
-  if (encoded === '') return false
-  if (isRuntimeTypedScript(element)) return true
-  return parsed && (needsRawTextLiteralAction(encoded) || TOKENIZED[goLiteralTextContext(tag, element.attrs)].test(encoded))
-}
-
-/**
- * The context html/template reads at the start of a body of literal text.
- * Unlike a dynamic value's (`goRawTextContext`), it is always settled: a
- * literal `type` that Go releases read differently is written with its name
- * in an action (`isUnsettledType`), so html/template reads no type.
- */
-export function goLiteralTextContext(tag: RawTextTag, attrs: IRElement['attrs']): GoRawTextContext {
-  return goRawTextContext(tag, attrs.filter(attr => !isTypeAttr(attr) || scriptTypeContext(attr) !== null)) ?? 'js'
-}
-
-/** Whether Go releases may read the literal `value` of an attribute `name` differently as a script `type`. */
-export function isUnsettledType(name: string, value: string): boolean {
-  return name.toLowerCase() === 'type' && typeTextContext(value) === null
+/** Whether `encoded`, the literal text of `element` (`literalRawText`), prints as one typed action. */
+export function printsRawTextAsAction(element: IRElement, encoded: string): boolean {
+  return encoded !== '' && (needsRawTextLiteralAction(encoded) || isRuntimeTypedScript(element))
 }
 
 /**

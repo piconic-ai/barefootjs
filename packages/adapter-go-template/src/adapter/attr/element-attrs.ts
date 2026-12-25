@@ -417,13 +417,12 @@ export function emitSpreadAttr(host: ElementAttrHost, value: SpreadAttr): string
  * as `\7b ` in `style`. Such a value is emitted whole as one `bf_attr`
  * action instead, which html/template does not classify and which only
  * HTML-escapes it, as Hono does. The value is a compile-time constant, so no
- * contextual sanitizing is skipped for data. Any other value is template text
- * after `nameToken`, the name as written (`valueAttrNameToken`).
+ * contextual sanitizing is skipped for data.
  */
-export function emitLiteralAttr(name: string, value: string, nameToken = name): string {
+export function emitLiteralAttr(name: string, value: string): string {
   const html = escapeHtml(value)
   const text = escapeGoStaticText(html)
-  return text === html ? `${nameToken}="${html}"` : `{{bf_attr ${JSON.stringify(name)} "${escapeGoString(value)}"}}`
+  return text === html ? `${name}="${html}"` : `{{bf_attr ${JSON.stringify(name)} "${escapeGoString(value)}"}}`
 }
 
 /**

@@ -4,10 +4,10 @@
  * through the real Go html/template (`renderGoTemplateComponent`), so the
  * compile-time reading (`raw-text-literal.ts`) is checked against the Go
  * release the suite runs on, not against a copy of its rules. A spelling the
- * compiler cannot read the way every supported Go release does is written so
- * that html/template reads no type (#4008).
+ * compiler cannot read the way every supported Go release does is refused.
  */
 import { describe, test, expect } from 'bun:test'
+import { compileJSX } from '@barefootjs/jsx'
 import { renderGoTemplateComponent } from '@barefootjs/go-template/test-render'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
 
@@ -44,7 +44,15 @@ describe('GoTemplateAdapter - a literal brace under each <script type> spelling,
     'a text type then a JavaScript type': 'type="text/plain" TYPE="module"',
     'a JavaScript type then a text type': 'type="module" TYPE="text/plain"',
     'two JavaScript types': 'type="module" TYPE="text/javascript"',
-    'an empty type before a text type': 'type="" TYPE="text/plain"',
+  }
+  for (const [name, attrs] of Object.entries(renders)) {
+    test(`${name} (${attrs}) prints the text as written`, async () => {
+      const html = await renderGoTemplateComponent({ source: source(attrs), adapter: new GoTemplateAdapter() })
+      expect(scriptBody(html)).toBe(RENDERED)
+    })
+  }
+
+  const refused: Record<string, string> = {
     // Go's `strings.TrimSpace` keeps a BOM, JS `trim` drops it: Go reads
     // `module` + BOM as a text type.
     'a BOM after a JavaScript type': 'type="module&#xFEFF;"',
@@ -61,10 +69,10 @@ describe('GoTemplateAdapter - a literal brace under each <script type> spelling,
     // Both trim a no-break space, but no text outside ASCII is read.
     'a no-break space after a JavaScript type': 'type="module&#xA0;"',
   }
-  for (const [name, attrs] of Object.entries(renders)) {
-    test(`${name} (${attrs}) prints the text as written`, async () => {
-      const html = await renderGoTemplateComponent({ source: source(attrs), adapter: new GoTemplateAdapter() })
-      expect(scriptBody(html)).toBe(RENDERED)
+  for (const [name, attrs] of Object.entries(refused)) {
+    test(`${name} (${attrs}) is refused`, () => {
+      const { errors } = compileJSX(source(attrs).trimStart(), 'test.tsx', { adapter: new GoTemplateAdapter(), outputIR: false })
+      expect(errors.map(e => e.code)).toEqual(['BF101'])
     })
   }
 })

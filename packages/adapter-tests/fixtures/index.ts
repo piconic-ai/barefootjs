@@ -1070,7 +1070,7 @@ import { fixture as urlAttrManyBranchesBeforeValue } from './url-attr-many-branc
 import { fixture as urlAttrManyBranchesBeforeValueClient } from './url-attr-many-branches-before-value-client'
 import { fixture as attrTemplateLiteralOmittedByTernary } from './attr-template-literal-omitted-by-ternary'
 import { fixture as rawTextLiteralComment } from './raw-text-literal-comment'
-import { fixture as rawTextLiteralCommentChildren } from './raw-text-literal-comment-children'
+import { fixture as rawTextLiteralCommentDropped } from './raw-text-literal-comment-dropped'
 import { fixture as bareAttributeValue } from './bare-attribute-value'
 import { fixture as styleUrlBranchBeforeValue } from './style-url-branch-before-value'
 import { fixture as dangerousInnerHtmlLiteralComment } from './dangerous-inner-html-literal-comment'
@@ -3276,7 +3276,7 @@ export const jsxFixtures: JSXFixture[] = [
   urlAttrManyBranchesBeforeValueClient,
   attrTemplateLiteralOmittedByTernary,
   rawTextLiteralComment,
-  rawTextLiteralCommentChildren,
+  rawTextLiteralCommentDropped,
   bareAttributeValue,
   styleUrlBranchBeforeValue,
   dangerousInnerHtmlLiteralComment,

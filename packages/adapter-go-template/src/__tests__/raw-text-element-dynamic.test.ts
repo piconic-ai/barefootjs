@@ -48,9 +48,8 @@ export function T() {
 `)
     expect(errors).toEqual([])
     const template = files.find(f => f.type === 'markedTemplate')?.content ?? ''
-    // Text holding a quote or a `/` prints through one typed action (#4008).
-    expect(template).toContain(String.raw`<style>{{bf_raw_text_literal "css" ".a > .b[x=\"y\"] & \\3c /style>"}}</style>`)
-    expect(template).toContain(String.raw`<script>{{bf_raw_text_literal "js" "if (1 < 2) s = \"\\u003c/Script>\""}}</script>`)
+    expect(template).toContain('<style>.a > .b[x="y"] & \\3c /style></style>')
+    expect(template).toContain('<script>if (1 < 2) s = "\\u003c/Script>"</script>')
     // Ordinary text keeps the HTML escape.
     expect(template).toContain('<p>a &gt; b</p>')
   })
@@ -63,8 +62,8 @@ export function T() {
 `)
     expect(errors).toEqual([])
     const template = files.find(f => f.type === 'markedTemplate')?.content ?? ''
-    expect(template).toContain(String.raw`<style>{{bf_raw_text_literal "css" "\\3c /style>\\3c i>"}}</style>`)
-    expect(template).toContain(String.raw`<script>{{bf_raw_text_literal "js" "\\u003c/SCRipt>\\u003ci>"}}</script>`)
+    expect(template).toContain('<style>\\3c /style>\\3c i></style>')
+    expect(template).toContain('<script>\\u003c/SCRipt>\\u003ci></script>')
   })
 
   test('a /* @client */ expression in <style> is refused too', () => {

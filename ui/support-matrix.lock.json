@@ -50753,6 +50753,18 @@
               ]
             },
             {
+              "fixture": "raw-text-literal-comment",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
+              "fixture": "raw-text-literal-comment-dropped",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
               "fixture": "raw-text-split-boundary",
               "limitations": [
                 "dynamic-text-in-style-script-element"
@@ -77191,6 +77203,18 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "raw-text-literal-comment",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
+              "fixture": "raw-text-literal-comment-dropped",
+              "limitations": [
+                "literal-raw-text-retokenized"
               ]
             },
             {
@@ -104555,6 +104579,18 @@
               "fixture": "raw-text-host-style-script",
               "limitations": [
                 "dynamic-text-in-style-script-element"
+              ]
+            },
+            {
+              "fixture": "raw-text-literal-comment",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
+              "fixture": "raw-text-literal-comment-dropped",
+              "limitations": [
+                "literal-raw-text-retokenized"
               ]
             },
             {

@@ -121,6 +121,9 @@ export const renderDivergences: RenderDivergences = {
   'style-url-branch-before-value': { limitation: 'style-url-ambiguous-after-branch' },
   // html/template drops the comments of literal markup in the template.
   'dangerous-inner-html-literal-comment': { limitation: 'literal-inner-html-retokenized' },
+  // It reads the literal text of a script or style the same way.
+  'raw-text-literal-comment': { limitation: 'literal-raw-text-retokenized' },
+  'raw-text-literal-comment-dropped': { limitation: 'literal-raw-text-retokenized' },
   // The taken arm of an omitting ternary is itself nullish.
   'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // A `null` first arm is lowered to an empty string.
