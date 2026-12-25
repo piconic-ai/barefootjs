@@ -91,7 +91,7 @@ Read each PR's state on its current head SHA and take the first row that matches
 
 | State | Action |
 | --- | --- |
-| The maintainer answered "no" to the entry for this PR | Close it as step 9 says; no review, undraft or fix |
+| The maintainer declined this PR: "no" to its merge approval, or an instruction to drop it. A "no" to another question about the PR (a design option, a dependency) only answers that question | Close it as step 9 says; no review, undraft or fix |
 | An unanswered decision is queued for this PR (whatever its other state), other than an advance merge approval (step 4) | Nothing, in both modes; the queue owns it. Resume from the matching row below once the answer is applied |
 | Draft whose description has no `Cold review: done <sha>` line, or whose `<sha>` is not the current head | Cold review of this head, by the PR's number (step 7, items 1 to 3). If it confirms a fix, make and push it, then cold-review the new head; repeat until a review of the current head confirms nothing. Only then write the line with that head's SHA by editing the description (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -F body=@file`). The PR already exists: open no PR and look for no claim. Do not call polish-pr or undraft here: evaluate the table again, and the next row undrafts the head the line names |
 | Draft whose description has the line for the current head | Undraft (step 8) and make sure a subscription exists; the undraft is what starts Pullfrog |
@@ -123,7 +123,7 @@ porcelain are refused in the loop's cloud sessions. Skip:
   comes first);
 - items waiting in the decision queue (an advance merge approval, step 4, does not
   hold an item back);
-- items the maintainer answered "no" to, until they give a new direction;
+- items the maintainer declined (step 9), until they give a new direction;
 - items that already have an open loop PR (those are resumed in step 2);
 - items that are owned: a live claim, or a released claim naming a PR that is still
   open (see "Claims");
@@ -441,7 +441,7 @@ an edit, like every tracker comment here).
 
 | Child session | Action |
 | --- | --- |
-| The maintainer answered "no" to the queue entry that names this claim's branch (an older "no" on the same tracker does not count) | Stop the child if it is still working (`interrupt_session`), close its PR if there is one, and post `loop-claim-released reason=declined`. Do not enroll it or dispatch it again |
+| The maintainer declined the merge approval that names this claim's branch, or said to drop the work (an older "no" on the same tracker does not count) | Stop the child if it is still working (`interrupt_session`), close its PR if there is one, and post `loop-claim-released reason=declined`. Do not enroll it or dispatch it again |
 | A PR exists on the claim's branch (any state, whatever the child is doing) | Hand off **once**: if the claim says `enroll=yes` and the PR is open, add the `loop` label if the child did not, and treat it as an open loop PR from here; if it says `enroll=no`, leave the label alone (a person owns it). Then post `loop-claim-released reason=handed-off pr=<n>`, so the claim is never revisited and a maintainer who later removes the label stays removed. A merged or closed PR is released the same way, without enrolling. Do not open a second PR |
 | Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
 | Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once on the next numbered branch (a failed turn is often transient); on the second release for the same tracker, queue a decision instead |
