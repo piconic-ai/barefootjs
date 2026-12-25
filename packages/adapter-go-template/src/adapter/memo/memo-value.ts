@@ -8,15 +8,22 @@
  *     object-returning memo to a Go `map[string]interface{}` literal, reading
  *     the analyzer-carried `parsedBlock` and `state.searchParamsLocals` and
  *     delegating value lowering to `lowerCtorExpr`.
+ *   - `followedMemoShape` decides which object memos a template reads by
+ *     their source keys, and with which accessors.
  */
 
-import { foldBlockToExpr } from '@barefootjs/jsx'
-import type { ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
+import { asCallbackMethodCall, bareGetterCallName, foldBlockToExpr } from '@barefootjs/jsx'
+import type { MemoInfo, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import type { CtorLowerEnv } from '../lib/types.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
+import { propsObjectKeyRead } from '../lib/compile-state.ts'
+import { getterFieldRepresentation, memoGoType } from '../type/state-fields.ts'
+import { typeInfoToGo } from '../type/type-codegen.ts'
+import { isSourceMapField, objectResultShape, seedShapeAt, type SeedShape } from '../value/static-constructor-value.ts'
 import { lowerCtorExpr } from './ctor-lowering.ts'
+import { readsAreProven } from './memo-read-gate.ts'
 
 type GuardConstResult = {
   constName: string
@@ -194,7 +201,95 @@ export function computeObjectMemoInitialValue(
     }
     const go = lowerCtorExpr(ctx, prop.value, env)
     if (go === null) return null
-    entries.push(`"${capitalizeFieldName(prop.key)}": ${go}`)
+    entries.push(`${JSON.stringify(capitalizeFieldName(prop.key))}: ${go}`)
   }
   return `map[string]interface{}{\n\t\t${entries.join(',\n\t\t')},\n\t}`
+}
+
+/**
+ * The access shape of a memo whose object literal the runtime evaluator
+ * computes: a map keyed as the source spells the keys, which a template reads
+ * with `bf_get_exact .M "n"`.
+ *
+ * Undefined, which leaves the memo and its reads as Go fields, for a memo the
+ * constructor lowers itself ({@link computeObjectMemoInitialValue}, whose Go
+ * field keys hand-written Go reads and writes), and for a literal that
+ * spreads anything but objects of known source keys: a Go struct has no
+ * members for the evaluator to spread, and such a memo's keys are Go names.
+ */
+function objectMemoShape(
+  ctx: GoEmitContext,
+  memo: { name: string; parsed?: ParsedExpr; parsedBlock?: ParsedStatement[]; parsedBlockComplete?: boolean },
+): SeedShape | undefined {
+  if (computeObjectMemoInitialValue(ctx, memo) !== null) return undefined
+  const step = ctx.state.seedStep('memo', memo.name)
+  const body = step?.kind === 'derived' ? step.parsed : memo.parsed
+  if (!body) return undefined
+  // Each getter is resolved once, so a chain of spreads stays linear.
+  const shapes = new Map<string, SeedShape | undefined>()
+  const getterShape = (getter: string) => {
+    if (!shapes.has(getter)) shapes.set(getter, earlierMemoShape(ctx, memo.name, getter))
+    return shapes.get(getter)
+  }
+  const followed = (operand: ParsedExpr) =>
+    (operand.kind === 'identifier' && operand.name === ctx.state.propsObjectName) || objectResultShape(operand, getterShape) !== undefined
+  return spreadOperands(body).every(followed) ? objectResultShape(body, getterShape) : undefined
+}
+
+/**
+ * The shape a template reads the memo by, when `readsAreProven` hands out its
+ * source keys. Undefined leaves the memo to Go field reads, and one the
+ * constructor cannot store in its Go field to the refusal. The constructor
+ * and every template read consult this one answer.
+ */
+export function followedMemoShape(ctx: GoEmitContext, memo: MemoInfo): SeedShape | undefined {
+  const { followedMemos } = ctx.state
+  if (!followedMemos.has(memo.name)) {
+    // The answer while it is being decided, which ends a cycle.
+    followedMemos.set(memo.name, undefined)
+    const shape = (isSourceMapField(memoGoType(ctx, memo)) ? objectMemoShape(ctx, memo) : undefined) ?? objectMemoReadShape(ctx, memo)
+    followedMemos.set(memo.name, shape && readsAreProven(ctx, memo.name, other => followedMemoShape(ctx, other) !== undefined) ? shape : undefined)
+  }
+  return followedMemos.get(memo.name)
+}
+
+/** The operand of every object spread anywhere in `node`. */
+function spreadOperands(node: unknown): ParsedExpr[] {
+  if (Array.isArray(node)) return node.flatMap(spreadOperands)
+  if (typeof node !== 'object' || node === null) return []
+  const own = 'kind' in node && node.kind === 'spread' && 'expr' in node ? [node.expr as ParsedExpr] : []
+  return [...own, ...Object.values(node).flatMap(spreadOperands)]
+}
+
+/**
+ * The shape of a memo that reads into an object memo declared earlier
+ * (`() => m().rows.filter(cb)`): `evaluated` when its value comes from inside
+ * the evaluated object, else undefined.
+ */
+function objectMemoReadShape(ctx: GoEmitContext, memo: { name: string; parsed?: ParsedExpr }): SeedShape | undefined {
+  const step = ctx.state.seedStep('memo', memo.name)
+  const body = step?.kind === 'derived' ? step.parsed : memo.parsed
+  return body && insideObjectMemo(ctx, memo.name, body)
+}
+
+/** The shape of a value read inside an object memo, for a read in memo `reader`. */
+function insideObjectMemo(ctx: GoEmitContext, reader: string, value: ParsedExpr) {
+  const shape = seedShapeAt(value, root => {
+    const getter = bareGetterCallName(root)
+    return getter === null ? undefined : earlierMemoShape(ctx, reader, getter)
+  })
+  return shape?.kind === 'evaluated' ? shape : undefined
+}
+
+/**
+ * The shape of the object memo `getter` for a read in memo `reader`. Only a
+ * memo declared earlier is followed, which also ends a cycle.
+ */
+function earlierMemoShape(ctx: GoEmitContext, reader: string, getter: string): SeedShape | undefined {
+  const memos = ctx.state.currentMemos
+  const index = memos.findIndex(m => m.name === getter)
+  if (index < 0 || index >= memos.findIndex(m => m.name === reader)) return undefined
+  const memo = memos[index]
+  return objectMemoShape(ctx, memo) ?? objectMemoReadShape(ctx, memo) ??
+    (ctx.state.seedStep('memo', getter)?.kind === 'static' ? getterFieldRepresentation(ctx, getter)?.shape : undefined)
 }

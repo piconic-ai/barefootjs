@@ -22,6 +22,7 @@ import type {
   ContextConsumer,
   EnvSignalReader,
   IRMetadata,
+  IRNode,
   LoweringMatcher,
   MemoInfo,
   NullishAttrContext,
@@ -32,6 +33,7 @@ import type {
   TypeDefinition,
   TypeInfo,
 } from '@barefootjs/jsx'
+import type { SeedShape } from '../value/static-constructor-value.ts'
 import { EMPTY_OPERAND_TYPING, type OperandTyping, type PrimitiveInputs } from '@barefootjs/jsx'
 import type { RowsFieldAllocation } from './nested-rows-field.ts'
 
@@ -183,6 +185,15 @@ export class CompileState {
    *  resolution can recurse without threading the list through every signature.
    *  Full `MemoInfo` so consumers can read the analyzer-attached `parsed` tree. */
   currentMemos: MemoInfo[] = []
+
+  /** The current IR's tree, for a decision that needs every read of a memo. */
+  currentRoot: IRNode | null = null
+
+  /** The consts and functions of the current component's body: the initializer, null when no tree holds it. */
+  componentLocals: ReadonlyMap<string, ParsedExpr | null> = new Map()
+
+  /** `followedMemoShape`'s answer per memo of the current IR. */
+  readonly followedMemos = new Map<string, SeedShape | undefined>()
 
   /** Signal metadata for the shared numeric-memo decision at text emission. */
   currentSignals: IRMetadata['signals'] = []

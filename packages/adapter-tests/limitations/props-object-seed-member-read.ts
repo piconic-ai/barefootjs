@@ -8,7 +8,6 @@ export default defineLimitation({
   expected: 'the read renders the prop',
   actual: 'renders the read empty with no diagnostic, or fails at render',
   fixtures: [
-    'memo-props-object-member-read',
     'memo-props-object-child-input-read',
     'memo-props-object-mixed-member-read',
   ],

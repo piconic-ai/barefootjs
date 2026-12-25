@@ -70,6 +70,8 @@ export interface ElementAttrHost {
   nillablePropFieldRef(propName: string, viaPropsObject: boolean): string | null
   /** Whether a loop row or callback binds `name` at the current position. */
   isBound(name: string): boolean
+  /** Whether `expr` can be a member read whose storage proves no type for it, so its value may be nullish. */
+  readsUnprovenMember(expr: ParsedExpr): boolean
   /** Whether the element renders inside a `{{range}}`. */
   inLoop(): boolean
   /** Whether `name` is the innermost loop's plain item param (Go's `.`). */
@@ -191,10 +193,16 @@ function emitConditionalAttr(
   const ternaryText = host.numericTextExpression(ternary, parsed)
   // A branch that can be nullish (#3322, `attrValueMayBeNullish`) omits
   // the attribute when the taken branch is nil.
-  if (attrValueMayBeNullish(parsed, host.ctx.state.nullishAttrCtx, n => host.isBound(n))) {
+  if (mayBeNullish(host, parsed)) {
     return `{{if ne ${ternary} nil}}${host.attrNameToken(name)}="{{${ternaryText}}}"{{end}}`
   }
   return `${host.valueAttrNameToken(name)}="{{${ternaryText}}}"`
+}
+
+/** Whether an attribute value can be nil at render time, so the attribute takes a nil guard. */
+function mayBeNullish(host: ElementAttrHost, parsed: ParsedExpr | undefined): boolean {
+  if (!parsed) return false
+  return attrValueMayBeNullish(parsed, host.ctx.state.nullishAttrCtx, n => host.isBound(n)) || host.readsUnprovenMember(parsed)
 }
 
 /** `name={test ? value : undefined}`: the attribute wrapped in `{{if test}}`. */
@@ -318,7 +326,7 @@ function emitNilGuardedAttr(host: ElementAttrHost, value: ExpressionAttr, name: 
   // member read or a ternary branch (#3322, `attrValueMayBeNullish`)
   // omits the attribute on a nil value, as Hono does. `ne x nil` is
   // false only for an untyped nil, so a typed field always renders.
-  if (attrValueMayBeNullish(value.parsed, ctx.state.nullishAttrCtx, n => host.isBound(n))) {
+  if (mayBeNullish(host, value.parsed)) {
     return `{{if ne (${go}) nil}}${host.attrNameToken(name)}="{{${goText}}}"{{end}}`
   }
   return `${host.valueAttrNameToken(name)}="{{${goText}}}"`

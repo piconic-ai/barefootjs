@@ -46,7 +46,7 @@ import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
-import { seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
+import { isInsideEvaluatedObject, seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
 import { derivedFieldReading } from '../props/derived-field-delivery.ts'
 
@@ -338,7 +338,8 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // can't model (e.g. `localeCompare`). The sort runs after the loop-scope
   // cleanup above, so the captured-free-var env renders in the outer scope.
   if (loop.sortComparator) {
-    goArray = sortedLoopArray(host, loop.sortComparator, goArray)
+    const row = loop.arrayParsed && seedMember(host.seedShapeOf(loop.arrayParsed), null)
+    goArray = sortedLoopArray(host, loop.sortComparator, goArray, row?.kind === 'evaluated')
   }
 
   const rowValueDecl = scalarWrapperRowValueDecl(host, loop, rangeValue)
@@ -476,6 +477,7 @@ function renderLoopRow(
       const value = d.valueParsed.kind === 'template-literal'
         ? lowerTemplateLiteralValue(host.ctx, d.valueParsed.parts)
         : host.renderParsedExpr(d.valueParsed)
+      registerEvaluatedLocal(host, d.name, d.valueParsed)
       return `{{$${d.name} := ${value}}}`
     })
     .join('')
@@ -535,6 +537,14 @@ function registerSeedRow(host: LoopRenderHost, loop: IRLoop, shape: SeedShape): 
   host.seedRowBindings.set(hit.frame, bindings)
 }
 
+/** Follow a preamble local that holds a value inside an evaluated object memo (`const d = m().deep`). */
+function registerEvaluatedLocal(host: LoopRenderHost, name: string, value: ParsedExpr): void {
+  const shape = host.seedShapeOf(value)
+  const frame = host.scope().lookup(name)?.frame
+  if (!frame || !shape || !isInsideEvaluatedObject(shape)) return
+  host.seedRowBindings.set(frame, new Map([...(host.seedRowBindings.get(frame) ?? []), [name, shape]]))
+}
+
 /**
  * Bind the loop row's range variables: a destructure param's accessors on the
  * synthetic range var, a `.keys()` param, or the plain range index. Returns
@@ -591,14 +601,19 @@ function releaseLoopVars(host: LoopRenderHost, addedLoopVars: readonly string[])
 }
 
 /** `goArray` wrapped in the sort pipeline of a `.sort(cmp).map()` loop (see the comment in {@link renderLoop}). */
-function sortedLoopArray(host: LoopRenderHost, sortComparator: NonNullable<IRLoop['sortComparator']>, goArray: string): string {
+function sortedLoopArray(
+  host: LoopRenderHost,
+  sortComparator: NonNullable<IRLoop['sortComparator']>,
+  goArray: string,
+  sourceKeyed: boolean,
+): string {
   const sortEmit = (e: ParsedExpr) => host.renderParsedExpr(e)
   const cmpArrow = sortComparator.arrow
   const body = cmpArrow.kind === 'arrow' ? cmpArrow.body : cmpArrow
   const params = cmpArrow.kind === 'arrow' ? cmpArrow.params : []
   const sorted =
     emitSortEval(goArray, body, params, sortEmit, propsObjectIdentifier(host.ctx.state.propsObjectName), host.ctx.operandTyping()) ??
-    emitBfSort(goArray, sortComparatorFromArrow(cmpArrow)!)
+    emitBfSort(goArray, sortComparatorFromArrow(cmpArrow)!, sourceKeyed)
   return `(${sorted})`
 }
 

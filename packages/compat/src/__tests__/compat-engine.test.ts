@@ -98,6 +98,7 @@ describe('compileForCompat', () => {
           'nested-loop-row-child-own-child-no-rebuild',
           'object-array-literal-child-prop',
           'object-equality-by-contents',
+          'object-memo-whole-use',
           'object-spread-onto-child-component',
           'off-subset-callback-body',
           'omitted-template-literal-choice-of-text',

@@ -442,8 +442,26 @@ export const renderDivergences: RenderDivergences = {
   // template evaluator runs the callback.
   // A const no template binds, handed to a child or a provider rather than read here.
   'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
-  // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
-  'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
+  // An arithmetic sign in the memo's text types the whole object memo a number, so the member read fails at render.
+  'memo-object-literal-arithmetic-member': { limitation: 'object-memo-typed-as-scalar' },
+  'memo-object-literal-negated-member': { limitation: 'object-memo-typed-as-scalar' },
+  'memo-object-literal-hyphen-text-member': { limitation: 'object-memo-typed-as-scalar' },
+  // The `.join()` types the whole object memo a string, with the same result.
+  'memo-object-literal-join-member': { limitation: 'object-memo-typed-as-scalar' },
+  // A row object prints in Go's notation (`map[id:v]`).
+  'memo-object-literal-row-text': { limitation: 'object-text-child' },
+  // The child reads its prop by Go field name, which the object's source keys do not spell.
+  'memo-object-literal-record-child-prop': { limitation: 'object-memo-whole-child-prop' },
+  'memo-object-literal-typed-child-prop': { limitation: 'object-memo-whole-child-prop' },
+  // A member of an untyped prop is a Go field read, which finds no source key.
+  'memo-object-literal-untyped-prop-member': { limitation: 'untyped-prop-source-key-member' },
+  // An array attribute value prints in Go's notation (`[a b]`).
+  'memo-object-literal-array-member-attribute': { limitation: 'array-attribute-value' },
+  // The spread struct or Go-keyed map keeps the memo's reads on Go field names.
+  'memo-object-literal-spread-prop': { limitation: 'object-memo-spread-go-value' },
+  'memo-object-literal-spread-lowered-memo': { limitation: 'object-memo-spread-go-value' },
+  // The rows are Go values with source keys, read by Go field name through these methods.
+  'memo-object-literal-static-rows': { limitation: 'static-object-rows-array-method' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
   // The comparison is typed a number, so it renders as text.
   'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
@@ -457,8 +475,6 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-nullish-length-fallback': { limitation: 'memo-nullish-fallback-type' },
   // The memo is typed by the `??` fallback, so the string prints `NaN`.
   'memo-type-nullish-over-element': { limitation: 'memo-nullish-fallback-type' },
-  // The constructor leaves the object memo nil, so the member read is empty.
-  'memo-object-literal-length-member': { limitation: 'object-memo-spread-call-unseeded' },
   // The filtered array's rows lose their fields in the constructor.
   'memo-filtered-module-array-row-fields': { limitation: 'filtered-module-array-memo-row-fields' },
   // `props.size` types the signal a number, so the passed string does not compile.
@@ -469,17 +485,12 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-concat-includes': { limitation: 'type-guessed-from-inner-operand' },
   // `String()` of the joined rows is typed a boolean, so it renders nothing.
   'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
-  // A member read off a memo returning an object literal (`m().n`) renders its slot empty.
-  'memo-object-literal-member-read-of-seed': { limitation: 'object-memo-spread-call-unseeded' },
   // A memo ternary testing an array literal is typed as a slice and renders its slot empty.
   'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-array-literal-length-arithmetic' },
   // A style object value holding `&`, `<`, `>` or a balanced quote pair is escaped twice.
   'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
   // The join is typed a boolean, so it renders nothing.
   'memo-type-join-separator-includes': { limitation: 'type-guessed-from-inner-operand' },
-  // A member read of a seed built from the props object is empty, or fails at render.
-  'memo-props-object-member-read': { limitation: 'props-object-seed-member-read' },
-  'memo-props-object-mixed-member-read': { limitation: 'props-object-seed-member-read' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches

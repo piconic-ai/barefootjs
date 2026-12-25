@@ -421,6 +421,8 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
+  'memo-object-literal-row-text': { limitation: 'object-text-child' },
+  'memo-object-literal-printed-whole': { limitation: 'object-text-child' },
   // The client prints markup inside an array child as text.
   'array-text-child-markup-item': { limitation: 'markup-item-in-client-array-child' },
   'array-text-child-children-item': { limitation: 'markup-item-in-client-array-child' },

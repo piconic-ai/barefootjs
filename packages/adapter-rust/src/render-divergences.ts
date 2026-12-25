@@ -190,6 +190,9 @@ export const renderDivergences: RenderDivergences = {
   // A const array holding the result of a callback array method: no template
   // binds the const, and the result cannot be read in its place.
   'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
+  'memo-object-literal-array-member-text': { limitation: 'array-text-child' },
+  'memo-object-literal-row-text': { limitation: 'object-text-child' },
+  'memo-object-literal-printed-whole': { limitation: 'object-text-child' },
   // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
   // prints the boolean where JSX renders nothing.
   'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },

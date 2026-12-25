@@ -29,7 +29,7 @@ import type { PropFallbackVar } from '../lib/types.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
-import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
+import { followedMemoShape, resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
 import { computeMemoInitialValue, computeMemoInitialValueOrNull, evaluatedAsGoType, isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, defaultedBindingGo, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
@@ -430,19 +430,20 @@ function signalFieldRepresentation(ctx: GoEmitContext, signal: NonNullable<Gette
 
 function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata']['memos'][number]): GetterField {
   const { currentSignals: signals, currentPropsParams: props } = ctx.state
-  const goType = inferMemoType(ctx, memo, signals, stateProps(ctx))
+  const goType = memoGoType(ctx, memo)
   const step = staticSeedStep(ctx, 'memo', memo.name)
   const destination = { kind: 'field', goType } as const
   const aggregate = settledAggregate(ctx, step, destination)
+  const evaluatedShape = aggregate ? undefined : followedMemoShape(ctx, memo)
   return {
     name: memo.name,
     goType: aggregate?.goType ?? goType,
-    shape: aggregate?.shape,
+    shape: aggregate?.shape ?? evaluatedShape,
     aggregate,
     seed: (fallbacks, record = false) => step && aggregate !== undefined
       ? aggregateSeed(ctx, step, goType, aggregate, record)
       : constructorSeed(ctx, 'memo', memo.name, destination, onDrop =>
-        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
+        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined, mapObject: evaluatedShape?.kind === 'object' }),
     forward: (fallbacks, target) => aggregate !== undefined
       ? forwardAggregate(ctx, step, destination, aggregate, target)
       : ctx.state.hoistedMemoLocals.get(memo.name) ??
@@ -450,6 +451,11 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
           computeMemoInitialValueOrNull(ctx, memo, signals, props, fallbacks, new Set([memo.name]), target),
         { record: false, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
   }
+}
+
+/** The Go type of a memo's Props field. */
+export function memoGoType(ctx: GoEmitContext, memo: ComponentIR['metadata']['memos'][number]): string {
+  return inferMemoType(ctx, memo, ctx.state.currentSignals, stateProps(ctx))
 }
 
 /** Re-encode a represented aggregate for the child's distinct Input storage. */

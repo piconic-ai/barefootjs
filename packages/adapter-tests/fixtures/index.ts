@@ -2349,6 +2349,30 @@ import { fixture as moduleCallMarkupStringSeed } from './module-call-markup-stri
 import { fixture as signalSeedFallbackCallReadByMemo } from './signal-seed-fallback-call-read-by-memo'
 import { fixture as signalSeedFallbackCallCapturedByCallback } from './signal-seed-fallback-call-captured-by-callback'
 import { fixture as memoObjectLiteralMemberReadOfSeed } from './memo-object-literal-member-read-of-seed'
+import { fixture as memoObjectLiteralMemberPositions } from './memo-object-literal-member-positions'
+import { fixture as memoObjectLiteralMemberKeys } from './memo-object-literal-member-keys'
+import { fixture as memoObjectLiteralSpreadProp } from './memo-object-literal-spread-prop'
+import { fixture as memoObjectLiteralOverMemo } from './memo-object-literal-over-memo'
+import { fixture as memoObjectLiteralMemberRows } from './memo-object-literal-member-rows'
+import { fixture as memoObjectLiteralArithmeticMember } from './memo-object-literal-arithmetic-member'
+import { fixture as memoObjectLiteralRecordChildProp } from './memo-object-literal-record-child-prop'
+import { fixture as memoObjectLiteralLoweredHandedOn } from './memo-object-literal-lowered-handed-on'
+import { fixture as memoObjectLiteralSpreadLoweredMemo } from './memo-object-literal-spread-lowered-memo'
+import { fixture as memoObjectLiteralStaticRows } from './memo-object-literal-static-rows'
+import { fixture as memoObjectLiteralPrintedWhole } from './memo-object-literal-printed-whole'
+import { fixture as memoObjectLiteralPrintedWholeClient } from './memo-object-literal-printed-whole-client'
+import { fixture as memoObjectLiteralWholeUse } from './memo-object-literal-whole-use'
+import { fixture as memoObjectLiteralWholeUseClient } from './memo-object-literal-whole-use-client'
+import { fixture as memoObjectLiteralRowText } from './memo-object-literal-row-text'
+import { fixture as memoObjectLiteralTypedChildProp } from './memo-object-literal-typed-child-prop'
+import { fixture as memoObjectLiteralUntypedPropMember } from './memo-object-literal-untyped-prop-member'
+import { fixture as memoObjectLiteralWholeChildProp } from './memo-object-literal-whole-child-prop'
+import { fixture as memoObjectLiteralArrayMemberText } from './memo-object-literal-array-member-text'
+import { fixture as memoObjectLiteralArrayMemberAttribute } from './memo-object-literal-array-member-attribute'
+import { fixture as memoObjectLiteralNegatedMember } from './memo-object-literal-negated-member'
+import { fixture as memoObjectLiteralHyphenTextMember } from './memo-object-literal-hyphen-text-member'
+import { fixture as memoObjectLiteralJoinMember } from './memo-object-literal-join-member'
+import { fixture as memoObjectLiteralOverMemoChoice } from './memo-object-literal-over-memo-choice'
 import { fixture as memoTernaryOverArrayLiteralOfSeed } from './memo-ternary-over-array-literal-of-seed'
 import { fixture as styleObjectMarkupSeedValue } from './style-object-markup-seed-value'
 
@@ -4341,6 +4365,30 @@ export const jsxFixtures: JSXFixture[] = [
   signalSeedFallbackCallReadByMemo,
   signalSeedFallbackCallCapturedByCallback,
   memoObjectLiteralMemberReadOfSeed,
+  memoObjectLiteralMemberPositions,
+  memoObjectLiteralMemberKeys,
+  memoObjectLiteralSpreadProp,
+  memoObjectLiteralOverMemo,
+  memoObjectLiteralMemberRows,
+  memoObjectLiteralArithmeticMember,
+  memoObjectLiteralRecordChildProp,
+  memoObjectLiteralLoweredHandedOn,
+  memoObjectLiteralSpreadLoweredMemo,
+  memoObjectLiteralStaticRows,
+  memoObjectLiteralPrintedWhole,
+  memoObjectLiteralPrintedWholeClient,
+  memoObjectLiteralWholeUse,
+  memoObjectLiteralWholeUseClient,
+  memoObjectLiteralRowText,
+  memoObjectLiteralTypedChildProp,
+  memoObjectLiteralUntypedPropMember,
+  memoObjectLiteralWholeChildProp,
+  memoObjectLiteralArrayMemberText,
+  memoObjectLiteralArrayMemberAttribute,
+  memoObjectLiteralNegatedMember,
+  memoObjectLiteralHyphenTextMember,
+  memoObjectLiteralJoinMember,
+  memoObjectLiteralOverMemoChoice,
   memoTernaryOverArrayLiteralOfSeed,
   styleObjectMarkupSeedValue,
 ]

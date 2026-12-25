@@ -1,4 +1,4 @@
-import { decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SourceLocation, type SsrSeedStep } from '@barefootjs/jsx'
+import { asCallbackMethodCall, bareGetterCallName, decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SourceLocation, type SsrSeedStep } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { escapeGoString, type GoGetter } from '../lib/go-emit.ts'
@@ -49,6 +49,8 @@ interface ConstructorOptions {
   fallbacks?: ReadonlyMap<string, PropFallbackVar>
   resolving?: ReadonlySet<string>
   evaluate?: boolean
+  /** The evaluated value is certainly an object, so a map field can hold it. */
+  mapObject?: boolean
 }
 
 /** Resolve one seed using Go lowering, then the settled plan's value or expression. */
@@ -58,7 +60,7 @@ export function constructorSeed(
   name: string,
   destination: ConstructorDestination,
   lower: (onDrop: () => void) => string | null,
-  { record = true, roundNumber = false, preferStatic = false, fallbacks, resolving = new Set(), evaluate = true }: ConstructorOptions = {},
+  { record = true, roundNumber = false, preferStatic = false, fallbacks, resolving = new Set(), evaluate = true, mapObject = false }: ConstructorOptions = {},
 ): string | null {
   if (resolving.has(name)) return null
   const state = ctx.state
@@ -76,7 +78,7 @@ export function constructorSeed(
     return unread
   }
   if (step?.kind !== 'derived') return legacy
-  const evaluated = value ?? (evaluate ? evaluateSeed(ctx, step.parsed, goType, fallbacks, new Set([...resolving, name])) : null)
+  const evaluated = value ?? (evaluate ? evaluateSeed(ctx, step.parsed, goType, fallbacks, new Set([...resolving, name]), mapObject) : null)
   return finishConstructorSeed(ctx, step, evaluated, before, record, step.parsed.kind)
 }
 
@@ -105,10 +107,12 @@ function evaluateSeed(
   goType: string,
   fallbacks: ReadonlyMap<string, PropFallbackVar> | undefined,
   resolving: ReadonlySet<string>,
+  mapObject: boolean,
 ): string | null {
   const { currentSignals, currentPropsParams } = ctx.state
   const value = evalExprGo(ctx, parsed, currentSignals, currentPropsParams, fallbacks ?? new Map(), resolving)
-  return value === null ? null : evaluatedAsGoType(value, goType)
+  if (value === null) return null
+  return evaluatedAsGoType(value, goType) ?? (mapObject && goType === SOURCE_MAP ? `bf.Merge(${value})` : null)
 }
 
 export function finishConstructorSeed(
@@ -180,13 +184,16 @@ export type SeedShape =
   | { kind: 'scalar' }
   | { kind: 'nullish' }
   | { kind: 'array'; element: SeedShape | undefined }
-  | { kind: 'object'; access: 'map' | 'field'; members: ReadonlyMap<string, SeedShape> }
+  | { kind: 'object'; access: 'map' | 'field'; members: ReadonlyMap<string, SeedShape>; rest?: SeedShape }
   | { kind: 'map' }
   | { kind: 'reflective' }
+  /** A value inside an object memo the runtime evaluator computes ({@link objectResultShape}), of no Go type. */
+  | { kind: 'evaluated' }
 
 type SeedValue = { literal: string; shape: SeedShape }
 
 const SCALAR: SeedShape = { kind: 'scalar' }
+const EVALUATED: SeedShape = { kind: 'evaluated' }
 
 export function settledAggregate(
   ctx: GoEmitContext,
@@ -208,23 +215,88 @@ export function seedMember(shape: SeedShape | undefined, key: string | null): Se
   if (shape?.kind === 'array') return key === null || /^(0|[1-9][0-9]*)$/.test(key) ? shape.element : undefined
   if (shape?.kind === 'object') {
     const member = key === null ? undefined : shape.members.get(key)
-    return member ?? (shape.access === 'map' || key === null ? { kind: 'reflective' } : undefined)
+    return member ?? shape.rest ?? (shape.access === 'map' || key === null ? { kind: 'reflective' } : undefined)
   }
+  if (shape?.kind === 'evaluated') return shape
   if (shape?.kind === 'map' || shape?.kind === 'reflective') return { kind: 'reflective' }
   return undefined
+}
+
+/**
+ * The access shape of an expression whose value is an object literal
+ * (`{ n: a() }`, `a() ? { n: 1 } : { n: 2 }`) as the runtime evaluator builds
+ * it: a map with the source keys. `getterShape` answers for a getter call in
+ * such a position (`a() ? m() : { n: 2 }`). A branch that is a literal, or the
+ * falsy left of `&&`, holds no members, so the value is `evaluated`.
+ * Undefined for any other expression.
+ */
+export function objectResultShape(expr: ParsedExpr, getterShape: GetterShape): SeedShape | undefined {
+  if (expr.kind === 'object-literal') return objectLiteralShape(expr, getterShape)
+  const getter = bareGetterCallName(expr)
+  if (getter !== null) return getterShape(getter)
+  if (expr.kind === 'logical' && expr.op === '&&') return objectResultShape(expr.right, getterShape) && EVALUATED
+  if (expr.kind !== 'conditional' && expr.kind !== 'logical') return undefined
+  const branches = expr.kind === 'conditional' ? [expr.consequent, expr.alternate] : [expr.left, expr.right]
+  const objects = branches.filter(branch => !isMemberlessLiteral(branch))
+  const shapes = objects.map(branch => objectResultShape(branch, getterShape))
+  if (shapes.length === 0 || shapes.includes(undefined)) return undefined
+  if (objects.length < branches.length) return EVALUATED
+  const merged = mergeSeedShapes(shapes[0]!, shapes[1]!)
+  return merged.kind === 'object' ? { ...merged, rest: EVALUATED } : EVALUATED
+}
+
+function isMemberlessLiteral(expr: ParsedExpr): boolean {
+  return expr.kind === 'literal' || (expr.kind === 'identifier' && expr.name === 'undefined')
+}
+
+type GetterShape = (name: string) => SeedShape | undefined
+
+function objectLiteralShape(literal: Extract<ParsedExpr, { kind: 'object-literal' }>, getterShape: GetterShape): SeedShape {
+  const members = new Map<string, SeedShape>()
+  for (const prop of literal.properties) {
+    if (prop.kind !== 'spread') {
+      members.set(prop.key, objectResultShape(prop.value, getterShape) ?? EVALUATED)
+      continue
+    }
+    // A spread can replace any member written before it.
+    members.clear()
+    const spread = objectResultShape(prop.expr, getterShape)
+    if (spread?.kind === 'object') spread.members.forEach((shape, key) => members.set(key, shape))
+  }
+  return { kind: 'object', access: 'map', members, rest: EVALUATED }
 }
 
 /** Walk member and index reads from a resolver's lexically bound roots. */
 export function seedShapeAt(expr: ParsedExpr, root: (node: ParsedExpr) => SeedShape | undefined): SeedShape | undefined {
   if (expr.kind === 'member') return seedMember(seedShapeAt(expr.object, root), expr.property)
   if (expr.kind === 'index-access') return seedMember(seedShapeAt(expr.object, root), staticIndexKey(expr.index))
-  return root(expr)
+  // Rows inside an object memo stay readable through a derived array.
+  const source = sameRowsSource(expr)
+  const rows = source && seedShapeAt(source, root)
+  return rows?.kind === 'evaluated' ? rows : root(expr)
+}
+
+const SAME_ROWS_METHODS: ReadonlySet<string> = new Set(['slice', 'reverse', 'toReversed', 'filter', 'sort', 'toSorted', 'at'])
+
+/** The array whose own rows `expr` holds, or is one of (`rows.slice(1)`, `rows.filter(cb)`, `rows ?? []`, `rows.at(0)`), if any. */
+function sameRowsSource(expr: ParsedExpr): ParsedExpr | undefined {
+  if (expr.kind === 'array-method') return SAME_ROWS_METHODS.has(expr.method) ? expr.object : undefined
+  if (expr.kind === 'logical') {
+    return expr.op !== '&&' && expr.right.kind === 'array-literal' && expr.right.elements.length === 0 ? expr.left : undefined
+  }
+  const callback = asCallbackMethodCall(expr)
+  return callback && SAME_ROWS_METHODS.has(callback.method) ? callback.object : undefined
+}
+
+/** Whether a value is an object the runtime evaluator built (only {@link objectResultShape} sets `rest`), or a part of one. */
+export function isInsideEvaluatedObject(shape: SeedShape): boolean {
+  return shape.kind === 'evaluated' || (shape.kind === 'object' && shape.rest !== undefined)
 }
 
 /** The template accessor required by a seed receiver, if it cannot use a field. */
 export function seedMemberGetter(shape: SeedShape | undefined): GoGetter | undefined {
   if (shape?.kind === 'map' || (shape?.kind === 'object' && shape.access === 'map')) return 'bf_get_exact'
-  if (shape?.kind === 'reflective') return 'bf_get'
+  if (shape?.kind === 'reflective' || shape?.kind === 'evaluated') return 'bf_get'
 }
 
 export function aggregateSeed(
@@ -241,7 +313,7 @@ export function isSourceMapField(goType: string): boolean {
   return goType === SOURCE_MAP || goType === SOURCE_MAP_TYPE || goType === 'interface{}' || goType === 'any'
 }
 
-function decodedValue(step: StaticStep): unknown {
+export function decodedValue(step: StaticStep): unknown {
   return step.encoding === 'undefined-members' ? decodeUndefinedMembers(step.value) : step.value
 }
 
@@ -333,7 +405,7 @@ function sliceValue(
 function mergeSeedShapes(left: SeedShape, right: SeedShape): SeedShape {
   // Boxed elements can have different shapes. Reflection can read any of
   // them with the source key, even when there is no common static field.
-  if (left.kind !== right.kind) return { kind: 'reflective' }
+  if (left.kind !== right.kind) return left.kind === 'evaluated' || right.kind === 'evaluated' ? EVALUATED : { kind: 'reflective' }
   if (left.kind === 'array' && right.kind === 'array') {
     if (!left.element || !right.element) return left.element ? left : right
     const element = mergeSeedShapes(left.element, right.element)

@@ -61,11 +61,11 @@ export interface MemberAndMethodsHost {
   renderFilterLengthExpr(filterExpr: HigherOrderShape, renderArray: (e: ParsedExpr) => string): string | null
   /** The single-action form of a predicate callback method, or null. */
   renderHigherOrderExpr(expr: HigherOrderShape, renderArray: (e: ParsedExpr) => string): string | null
-  /** The `{{range}}`/`{{break}}` block form of a `find*` callback, or null. */
+  /** The `{{range}}`/`{{break}}` block form of a `find*` callback, or null; `read` is what it prints of the match. */
   renderFindTemplateBlock(
     expr: HigherOrderShape,
     renderArray: (e: ParsedExpr) => string,
-    propertyAccess?: string,
+    read?: string,
   ): string | null
   /** The `{{range}}` block form of an `every` / `some` callback, or null. */
   renderEverySomeTemplateBlock(expr: HigherOrderShape, renderArray: (e: ParsedExpr) => string): string | null
@@ -79,6 +79,8 @@ export interface MemberAndMethodsHost {
   isMapRootedPropChain(node: ParsedExpr): boolean
   /** The accessor required by the receiver's settled storage. */
   seedMemberGetter(node: ParsedExpr): GoGetter | undefined
+  /** Whether the rows of the array `node` reads are values inside an evaluated object memo, keyed as the source spells them. */
+  hasEvaluatedRows(node: ParsedExpr): boolean
   /** A static `Const.key` / `Const["key"]` / `Const[0]` lookup on a module literal const, or null. */
   resolveStaticConstMember(objectName: string, key: string): string | null
   /** The compile-time value of a literal const member read (`undefined` for a key the literal lacks), as a typed `ParsedExpr`, or null. */
@@ -153,13 +155,12 @@ function renderHigherOrderMemberRead(
 
   // find().property / findLast().property → {{with bf_find ...}}{{.Property}}{{end}}
   if (objHO && (objHO.method === 'find' || objHO.method === 'findLast')) {
+    const read = host.hasEvaluatedRows(objHO.object)
+      ? `bf_child_text (${renderGoGet('.', JSON.stringify(property))})`
+      : `.${goFieldNameForKey(property)}`
     const findResult = host.renderHigherOrderExpr(objHO, emit)
-    if (findResult) {
-      return `{{with ${findResult}}}{{.${goFieldNameForKey(property)}}}{{end}}`
-    }
-    const templateBlock = host.renderFindTemplateBlock(
-      objHO, emit, goFieldNameForKey(property),
-    )
+    if (findResult) return `{{with ${findResult}}}{{${read}}}{{end}}`
+    const templateBlock = host.renderFindTemplateBlock(objHO, emit, read)
     if (templateBlock) return templateBlock
   }
 
@@ -371,7 +372,7 @@ export function renderCallbackMethod(
     return renderPredicateCallback(host, method, object, arrow, emit)
   }
 
-  return renderValueCallback(host, method, recv, arrow, restArgs, emit)
+  return renderValueCallback(host, method, object, recv, arrow, restArgs, emit)
 }
 
 /** A predicate callback method (`filter` / `find*` / `every` / `some`). */
@@ -411,6 +412,7 @@ function renderPredicateCallback(
 function renderValueCallback(
   host: MemberAndMethodsHost,
   method: string,
+  object: ParsedExpr,
   recv: string,
   arrow: Extract<ParsedExpr, { kind: 'arrow' }>,
   restArgs: ParsedExpr[],
@@ -426,7 +428,7 @@ function renderValueCallback(
     const evalForm = emitSortEval(recv, body, params, emit, propsObjectIdentifier(host.ctx.state.propsObjectName), host.ctx.operandTyping())
     if (evalForm !== null) return evalForm
     const cmp = sortComparatorFromArrow(arrow)
-    if (cmp !== null) return emitBfSort(recv, cmp)
+    if (cmp !== null) return emitBfSort(recv, cmp, host.hasEvaluatedRows(object))
     return pushCallbackBF101(host, method)
   }
 

@@ -518,7 +518,8 @@ export function wrapGoArg(arg: string): string {
  *   bf_sort <recv> (<keyKind> <keyName> <compareType> <direction>)+
  *
  *   keyKind:      "self" | "field"
- *   keyName:      "" when keyKind=self; capitalised field name otherwise
+ *   keyName:      "" when keyKind=self; capitalised field name otherwise, or
+ *                 the source key for rows keyed by it (`sourceKeyed`)
  *   compareType:  "numeric" | "string" | "auto"
  *   direction:    "asc" | "desc"
  *
@@ -528,9 +529,9 @@ export function wrapGoArg(arg: string): string {
  * mirrors the Go struct-field convention so the runtime's reflect lookup
  * matches without a recapitalise step.
  */
-export function emitBfSort(recv: string, c: SortComparator): string {
+export function emitBfSort(recv: string, c: SortComparator, sourceKeyed: boolean): string {
   const groups = c.keys.map((k) => {
-    const keyName = k.key.kind === 'field' ? capitalize(k.key.field) : ''
+    const keyName = k.key.kind !== 'field' ? '' : sourceKeyed ? escapeGoString(k.key.field) : capitalize(k.key.field)
     return `"${k.key.kind}" "${keyName}" "${k.type}" "${k.direction}"`
   })
   return `bf_sort ${wrapIfMultiToken(recv)} ${groups.join(' ')}`

@@ -519,6 +519,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private readonly emitCtx: GoEmitContext = {
     state: this.state,
+    childShape: (name) => this.childComponentShapes.get(this.resolveChildName(name)),
     operandTyping: () => this.state.operandTyping.at(this.scope),
     convertExpressionToGo: (jsExpr, out, preParsed) =>
       this.convertExpressionToGo(jsExpr, out, preParsed),
@@ -957,6 +958,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.localHelperNames = new Set(
       this.state.localConstants.filter(c => !c.isModule && c.containsArrow).map(c => c.name),
     )
+    this.state.currentRoot = ir.root
+    this.state.componentLocals = new Map([
+      ...(ir.metadata.localFunctions ?? []).filter(f => !f.isModule).map(f => [f.name, null] as const),
+      ...(ir.metadata.localConstants ?? []).filter(c => !c.isModule)
+        .map(c => [c.name, c.parsed && c.parsed.kind !== 'unsupported' ? c.parsed : null] as const),
+    ])
+    this.state.followedMemos.clear()
     this.state.currentMemos = ir.metadata.memos ?? []
     this.state.currentSignals = ir.metadata.signals ?? []
     this.state.currentTypeDefinitions = ir.metadata.typeDefinitions ?? []
@@ -1014,6 +1022,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.nillablePropNames = collectNillablePropNames(this.emitCtx, ir, this.state.propTypeOverrides)
     this.state.nillableSignalGetters = this.collectNillableSignalGetters(ir)
     ir = withInlinedMemoBodies(ir, bakesField)
+    this.state.currentRoot = ir.root
+    this.state.followedMemos.clear()
     this.state.currentMemos = ir.metadata.memos
     this.state.nullishAttrCtx = {
       ...collectNullishAttrContext(ir),
@@ -1739,6 +1749,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.repropsProbeIrs.set(name, ir)
     for (const key of collectNullableSeedStructFields(ir.metadata, ir.root)) this.fileNullableSeedStructFields.add(key)
     this.childComponentShapes.set(name, this.buildChildComponentShape(ir, name))
+    this.state.followedMemos.clear()
     this.recordChildComponentDependencies(ir, name)
   }
 
@@ -1902,6 +1913,19 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   /** The stored shape reached by an expression, resolved in its lexical scope. */
   private seedShapeOf(node: ParsedExpr): SeedShape | undefined {
     return seedShapeAt(node, root => this.seedRootShape(root))
+  }
+
+  /**
+   * Whether `expr` can be a value inside an object memo the runtime evaluator
+   * computes, or a member the object lacks. No type is proven for it: it may
+   * be a boolean, which text renders as nothing, an array, whose items it
+   * renders, or nullish, which omits an attribute, so both sinks decide at
+   * render time.
+   */
+  private readsUnprovenMember(expr: ParsedExpr): boolean {
+    if (expr.kind === 'logical') return this.readsUnprovenMember(expr.left) || this.readsUnprovenMember(expr.right)
+    if (expr.kind === 'conditional') return this.readsUnprovenMember(expr.consequent) || this.readsUnprovenMember(expr.alternate)
+    return this.seedShapeOf(expr)?.kind === 'evaluated'
   }
 
   private seedRootShape(node: ParsedExpr): SeedShape | undefined {
@@ -5105,7 +5129,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const plan = expr.parsed && planTextChild(expr.parsed, this.primitives.typing(), this.state.computedConsts)
     const source = plan && plan.parsed !== expr.parsed ? stringifyParsedExpr(plan.parsed) : expr.expr
     const goExpr = this.convertExpressionToGo(source, classify, plan?.parsed)
-    const display = plan?.display ?? (classify.parsed ? planTextDisplay(classify.parsed, this.primitives.typing()) : 'plain')
+    const planned = plan?.display ?? (classify.parsed ? planTextDisplay(classify.parsed, this.primitives.typing()) : 'plain')
+    // A value inside an object memo has no Go type: `items` prints an array and blanks a boolean at render time.
+    const printed = classify.parsed ?? expr.parsed
+    const display = planned !== 'empty' && printed && this.readsUnprovenMember(printed) ? 'items' : planned
     if (display === 'empty') return expr.slotId ? `{{bfTextStart "${expr.slotId}"}}{{bfTextEnd}}` : ''
 
     // If the lowered expression is already template text, don't wrap it again
@@ -6720,14 +6747,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private renderFindTemplateBlock(
     expr: HigherOrderShape,
     renderArray: (e: ParsedExpr) => string,
-    propertyAccess?: string
+    read = '.'
   ): string | null {
     const arrayExpr = renderArray(expr.object)
     const condition = this.renderHigherOrderPredicate(expr)
 
     if (expr.method === 'find') {
-      const output = propertyAccess ? `{{.${propertyAccess}}}` : '{{.}}'
-      return `{{range ${arrayExpr}}}{{if ${condition}}}${output}{{break}}{{end}}{{end}}`
+      return `{{range ${arrayExpr}}}{{if ${condition}}}{{${read}}}{{break}}{{end}}{{end}}`
     }
 
     if (expr.method === 'findIndex') {
@@ -6736,8 +6762,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     if (expr.method === 'findLast') {
       const v = `$bf_r${this.state.templateVarCounter++}`
-      const capture = propertyAccess ? `.${propertyAccess}` : '.'
-      return `{{${v} := ""}}{{range ${arrayExpr}}}{{if ${condition}}}{{${v} = ${capture}}}{{end}}{{end}}{{${v}}}`
+      return `{{${v} := ""}}{{range ${arrayExpr}}}{{if ${condition}}}{{${v} = ${read}}}{{end}}{{end}}{{${v}}}`
     }
 
     if (expr.method === 'findLastIndex') {
@@ -8106,6 +8131,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     numericTextExpression: (goExpr, expr) => this.numericTextExpression(goExpr, expr),
     nillablePropFieldRef: (propName, viaPropsObject) => this.nillablePropFieldRef(propName, viaPropsObject),
     isBound: (name) => this.scope.isBound(name),
+    readsUnprovenMember: (expr) => this.readsUnprovenMember(expr),
     inLoop: () => this.inLoop,
     isCurrentLoopItem: (name) => this.isCurrentLoopItem(name),
     lookupRestExclude: (name) => this.lookupRestExclude(name),
@@ -8166,13 +8192,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     higherOrderShapeOf: (node) => this.higherOrderShapeOf(node),
     renderFilterLengthExpr: (filterExpr, renderArray) => this.renderFilterLengthExpr(filterExpr, renderArray),
     renderHigherOrderExpr: (expr, renderArray) => this.renderHigherOrderExpr(expr, renderArray),
-    renderFindTemplateBlock: (expr, renderArray, propertyAccess) => this.renderFindTemplateBlock(expr, renderArray, propertyAccess),
+    renderFindTemplateBlock: (expr, renderArray, read) => this.renderFindTemplateBlock(expr, renderArray, read),
     renderEverySomeTemplateBlock: (expr, renderArray) => this.renderEverySomeTemplateBlock(expr, renderArray),
     propKeyFieldRef: (key) => this.propKeyFieldRef(key),
     rootFieldRef: (name) => this.rootFieldRef(name),
     isMapRootedContextChain: (node) => this.isMapRootedContextChain(node),
     isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
     seedMemberGetter: (node) => seedMemberGetter(this.seedShapeOf(node)),
+    hasEvaluatedRows: (node) => seedMember(this.seedShapeOf(node), null)?.kind === 'evaluated',
     resolveStaticConstMember: (objectName, key) => this.resolveStaticConstMember(objectName, key),
     staticConstMember: (object, key) => this.staticConstMember(object, key),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),

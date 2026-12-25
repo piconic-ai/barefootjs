@@ -17,11 +17,14 @@
 import type { ParsedExpr, TypeInfo, JsSourceText, ScopedOperandTyping } from '@barefootjs/jsx'
 
 import type { CompileState } from './lib/compile-state.ts'
-import type { PropFallbackVar } from './lib/types.ts'
+import type { ChildComponentShape, PropFallbackVar } from './lib/types.ts'
 
 export interface GoEmitContext {
   /** Per-compile mutable state (signals, consts, type tables, errors, …). */
   readonly state: CompileState
+
+  /** The registered shape of the child a call names, undefined for one compiled elsewhere. */
+  childShape(name: string): ChildComponentShape | undefined
 
   /** The component's operand typing at the current emission scope (#3824). */
   operandTyping(): ScopedOperandTyping
