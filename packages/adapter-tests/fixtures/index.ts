@@ -2338,6 +2338,7 @@ import { fixture as objectPropMemberTextChildShapes } from './object-prop-member
 import { fixture as booleanTextChildUnresolvedType } from './boolean-text-child-unresolved-type'
 import { fixture as memoTypeNullishBooleanFallback } from './memo-type-nullish-boolean-fallback'
 import { fixture as memoTypeNullishBooleanMemberConcat } from './memo-type-nullish-boolean-member-concat'
+import { fixture as memoTypeNullishBooleanMemberTest } from './memo-type-nullish-boolean-member-test'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -4317,4 +4318,5 @@ export const jsxFixtures: JSXFixture[] = [
   booleanTextChildUnresolvedType,
   memoTypeNullishBooleanFallback,
   memoTypeNullishBooleanMemberConcat,
+  memoTypeNullishBooleanMemberTest,
 ]

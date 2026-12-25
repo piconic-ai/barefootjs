@@ -15333,6 +15333,14 @@
       }
     }
   ],
+  "memo-type-nullish-boolean-member-test": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    }
+  ],
   "memo-typeof-block-return": [
     {
       "name": "gen:x:empty",

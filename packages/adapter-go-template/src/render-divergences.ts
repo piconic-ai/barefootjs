@@ -405,6 +405,8 @@ export const renderDivergences: RenderDivergences = {
   // A memo typed by its `??` fallback over a member of an object-typed prop: a
   // string over `false` renders nothing.
   'memo-type-nullish-boolean-fallback': { limitation: 'memo-nullish-fallback-type' },
+  // The same, a boolean over a string: `false` is held as text, so it is truthy.
+  'memo-type-nullish-boolean-member-test': { limitation: 'memo-nullish-fallback-type' },
   // A const array holding the result of a callback array method: no template
   // binds the const, and the result cannot be read in its place.
   'array-const-callback-item': { limitation: 'component-const-callback-element-read' },

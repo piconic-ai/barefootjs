@@ -16406,6 +16406,23 @@
         "text"
       ]
     },
+    "memo-type-nullish-boolean-member-test": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "memo-type-nullish-length-fallback": {
       "kinds": [
         "array-literal",

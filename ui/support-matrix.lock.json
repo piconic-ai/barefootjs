@@ -19539,6 +19539,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-test",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -34143,6 +34149,12 @@
             },
             {
               "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-test",
               "limitations": [
                 "memo-nullish-fallback-type"
               ]
@@ -50110,6 +50122,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-test",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -60504,6 +60522,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-test",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -66201,6 +66225,12 @@
             },
             {
               "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-test",
               "limitations": [
                 "memo-nullish-fallback-type"
               ]
@@ -104137,6 +104167,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-test",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -112478,6 +112514,12 @@
             },
             {
               "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-test",
               "limitations": [
                 "memo-nullish-fallback-type"
               ]

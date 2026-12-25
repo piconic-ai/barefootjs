@@ -16713,6 +16713,14 @@
           ]
         }
       },
+      "memo-type-nullish-boolean-member-test": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-nullish-fallback-type"
+          ]
+        }
+      },
       "memo-type-nullish-length-fallback": {
         "go-template": {
           "kind": "render",
@@ -36827,6 +36835,10 @@
         "description": "A memo holding a boolean member of an object prop concatenates as true or false",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-boolean-member-concat.ts"
       },
+      "memo-type-nullish-boolean-member-test": {
+        "description": "A memo holding a false member of an object prop is falsy",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-boolean-member-test.ts"
+      },
       "memo-type-nullish-length-fallback": {
         "description": "A memo falling back from a string read to `.length` renders the string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-length-fallback.ts"
@@ -40403,12 +40415,13 @@
     "memo-nullish-fallback-type": {
       "title": "A memo typed by its `??` fallback over a value of another type",
       "kind": "silent",
-      "given": "a memo `a ?? b` whose left side holds another type than its fallback: a string over a fallback ending in `.length` (`createMemo(() => name() ?? tags().length)`), or a member of an object-typed prop over a boolean or string literal (`createMemo(() => props.cfg.label ?? false)`, `createMemo(() => props.cfg.off ?? 'none')` in a concatenation)",
+      "given": "a memo `a ?? b` whose left side holds another type than its fallback: a string over a fallback ending in `.length` (`createMemo(() => name() ?? tags().length)`), or a member of an object-typed prop over a boolean or string literal (`createMemo(() => props.cfg.label ?? false)`, `createMemo(() => props.cfg.off ?? 'none')` in a concatenation or a test)",
       "expected": "the memo holds the left value and renders it",
-      "actual": "renders `NaN`, nothing, or the runtime language's own spelling of the boolean, or fails the render",
+      "actual": "renders `NaN`, nothing, or the runtime language's own spelling of the boolean, takes `false` as truthy, or fails the render",
       "fixtures": [
         "memo-type-nullish-boolean-fallback",
         "memo-type-nullish-boolean-member-concat",
+        "memo-type-nullish-boolean-member-test",
         "memo-type-nullish-length-fallback",
         "memo-type-nullish-over-element"
       ],
