@@ -32690,6 +32690,12 @@
               ]
             },
             {
+              "fixture": "contextual-escape-filtered-value",
+              "limitations": [
+                "harmless-value-replaced-by-context-filter"
+              ]
+            },
+            {
               "fixture": "dangerous-inner-html-script-type-non-ascii",
               "limitations": [
                 "raw-html-in-script-with-non-ascii-type"
@@ -80031,6 +80037,12 @@
               ]
             },
             {
+              "fixture": "contextual-escape-filtered-value",
+              "limitations": [
+                "harmless-value-replaced-by-context-filter"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -80562,9 +80574,9 @@
       },
       "example": {
         "fixture": "contextual-escape-dynamic-value",
-        "description": "A dynamic value in a URL or string style attribute is HTML-escaped only",
+        "description": "A dynamic value in a URL attribute is HTML-escaped only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts",
-        "code": "`${tel}`"
+        "code": "`/p/${a}`"
       }
     },
     "unary": {

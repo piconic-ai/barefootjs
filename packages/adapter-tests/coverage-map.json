@@ -5521,6 +5521,16 @@
         "attribute"
       ]
     },
+    "contextual-escape-filtered-value": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "controlled-checkbox-checked": {
       "kinds": [
         "call",

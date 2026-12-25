@@ -1043,6 +1043,7 @@ import { fixture as templateDelimiterContextualEscapeHandler } from './template-
 import { fixture as templateDelimiterContextualEscapeStyle } from './template-delimiter-contextual-escape-style'
 import { fixture as templateDelimiterContextualEscapeNested } from './template-delimiter-contextual-escape-nested'
 import { fixture as contextualEscapeDynamicValue } from './contextual-escape-dynamic-value'
+import { fixture as contextualEscapeFilteredValue } from './contextual-escape-filtered-value'
 import { fixture as styleScriptTextDynamic } from './style-script-text-dynamic'
 import { fixture as rawTextHostDynamic } from './raw-text-host-dynamic'
 import { fixture as rawTextHostStyleScript } from './raw-text-host-style-script'
@@ -3209,6 +3210,7 @@ export const jsxFixtures: JSXFixture[] = [
   templateDelimiterContextualEscapeStyle,
   templateDelimiterContextualEscapeNested,
   contextualEscapeDynamicValue,
+  contextualEscapeFilteredValue,
   styleScriptTextDynamic,
   rawTextHostDynamic,
   rawTextHostStyleScript,

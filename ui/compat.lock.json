@@ -8938,6 +8938,14 @@
           ]
         }
       },
+      "contextual-escape-filtered-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "harmless-value-replaced-by-context-filter"
+          ]
+        }
+      },
       "dangerous-inner-html-script-type-non-ascii": {
         "go-template": {
           "kind": "refusal",
@@ -35930,8 +35938,12 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
       },
       "contextual-escape-dynamic-value": {
-        "description": "A dynamic value in a URL or string style attribute is HTML-escaped only",
+        "description": "A dynamic value in a URL attribute is HTML-escaped only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts"
+      },
+      "contextual-escape-filtered-value": {
+        "description": "A harmless CSS function, ratio or tel: link in a style or URL attribute prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-filtered-value.ts"
       },
       "dangerous-inner-html-script-type-non-ascii": {
         "description": "A dynamic dangerouslySetInnerHTML on a <script> whose type holds a BOM or a NEL prints the value as…",
@@ -39288,11 +39300,11 @@
       ]
     },
     "dynamic-value-contextual-escape": {
-      "title": "A dynamic value where the template engine escapes output by context",
+      "title": "Percent-encoding of a dynamic value in a URL attribute",
       "kind": "by-design",
-      "given": "an expression in a URL attribute or a string `style` attribute whose value is not on the engine's list for that place, harmless values included: in a URL, a scheme other than `http`, `https` and `mailto` at the start (`tel:+15551234`), or a character it encodes (outside ASCII, a space, a brace, a parenthesis, a quote); in a string style, a parenthesis, a slash, a quote or a brace (`rgb(1, 2, 3)`, `var(--brand)`, `calc(100% - 2px)`, `1/2`)",
-      "expected": "the value HTML-escaped only (`href=\"tel:+15551234\"`, `style=\"color:rgb(1, 2, 3)\"`)",
-      "actual": "renders another value: `#ZgotmplZ` for the URL scheme, percent-encoding for the characters in a URL (`/p/%c3%a9%20%7bx%7d`), and `ZgotmplZ` for the style value, so the link or the declaration does not work (by design)",
+      "given": "an expression in a URL attribute (`href={`/p/${a}`}`) whose value holds a character outside ASCII, a space, a brace, a parenthesis, a quote or an angle bracket",
+      "expected": "the value HTML-escaped only (`href=\"/p/é {x}\"`)",
+      "actual": "renders those characters percent-encoded (`href=\"/p/%c3%a9%20%7bx%7d\"`) (by design)",
       "fixtures": [
         "contextual-escape-dynamic-value",
         "template-delimiter-contextual-escape"
@@ -39300,7 +39312,7 @@
       "adapters": [
         "go-template"
       ],
-      "reason": "The engine filters by an allow-list for the place a value stands in. That stops a `javascript:` URL or a CSS injection, and it also replaces harmless values that are not on the list. It prints a value as written only when the value is marked safe, which switches the whole filter off, so matching the reference would mean marking user data safe. The object form (`style={{ color: value }}`) renders such values as the reference does."
+      "reason": "The engine normalizes a value for a URL when it escapes it, and prints it as written only when the value is marked safe. That would also switch off its filter against `javascript:` URLs, so matching the reference would mean trusting user data."
     },
     "filtered-module-array-memo-row-fields": {
       "title": "Plain-element rows of a memo that filters an array of objects",
@@ -39521,6 +39533,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "harmless-value-replaced-by-context-filter": {
+      "title": "A harmless dynamic value that the context filter of the template engine replaces",
+      "kind": "silent",
+      "given": "an expression in a template-literal `style` whose value holds a parenthesis or a slash (`rgb(1, 2, 3)`, `var(--brand)`, `calc(100% - 2px)`, `1/2`), or one that starts a URL with a scheme other than `http`, `https` and `mailto` (`tel:+15551234`)",
+      "expected": "the value as written (`style=\"color:rgb(1, 2, 3)\"`, `href=\"tel:+15551234\"`)",
+      "actual": "renders a placeholder in its place (`style=\"color:ZgotmplZ\"`, `href=\"#ZgotmplZ\"`)",
+      "fixtures": [
+        "contextual-escape-filtered-value"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "imported-child-unused-const-prop": {

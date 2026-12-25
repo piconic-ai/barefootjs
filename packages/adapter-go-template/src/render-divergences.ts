@@ -223,9 +223,11 @@ export const renderDivergences: RenderDivergences = {
   'template-delimiter-contextual-escape-handler': { limitation: 'brace-delimiter-in-contextual-escape' },
   'template-delimiter-contextual-escape-style': { limitation: 'brace-delimiter-in-contextual-escape' },
   'template-delimiter-contextual-escape-nested': { limitation: 'brace-delimiter-in-contextual-escape' },
-  // A value in a URL or style attribute keeps html/template's contextual
-  // escaping: percent-encoded in the URL, `ZgotmplZ` in the style.
+  // html/template percent-encodes a value in a URL attribute.
   'contextual-escape-dynamic-value': { limitation: 'dynamic-value-contextual-escape' },
+  // Its filters for a style value and a URL scheme are allow-lists, which
+  // `rgb(…)`, `var(…)`, `1/2` and `tel:` are not on.
+  'contextual-escape-filtered-value': { limitation: 'harmless-value-replaced-by-context-filter' },
   // A const reading a signal getter (`const b = count()`) read in a loop row
   // that binds the getter's name (`rows.map(count => …{b}…)`): the template
   // reads `b` as a variable that is never set.

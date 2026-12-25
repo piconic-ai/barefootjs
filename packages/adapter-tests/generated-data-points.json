@@ -4649,73 +4649,171 @@
     {
       "name": "gen:a:empty",
       "props": {
-        "a": "",
-        "tel": "tel:+15551234",
-        "color": "rgb(1, 2, 3)"
+        "a": ""
       }
     },
     {
       "name": "gen:a:markup",
       "props": {
-        "a": "<b>&\"'</b>",
-        "tel": "tel:+15551234",
-        "color": "rgb(1, 2, 3)"
+        "a": "<b>&\"'</b>"
       }
     },
     {
       "name": "gen:a:multibyte",
       "props": {
-        "a": "日本語",
-        "tel": "tel:+15551234",
-        "color": "rgb(1, 2, 3)"
+        "a": "日本語"
       }
-    },
-    {
-      "name": "gen:tel:empty",
-      "props": {
-        "a": "é {x}",
-        "tel": "",
-        "color": "rgb(1, 2, 3)"
-      }
-    },
-    {
-      "name": "gen:tel:markup",
-      "props": {
-        "a": "é {x}",
-        "tel": "<b>&\"'</b>",
-        "color": "rgb(1, 2, 3)"
-      }
-    },
-    {
-      "name": "gen:tel:multibyte",
-      "props": {
-        "a": "é {x}",
-        "tel": "日本語",
-        "color": "rgb(1, 2, 3)"
-      }
-    },
+    }
+  ],
+  "contextual-escape-filtered-value": [
     {
       "name": "gen:color:empty",
       "props": {
-        "a": "é {x}",
-        "tel": "tel:+15551234",
-        "color": ""
+        "color": "",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
       }
     },
     {
       "name": "gen:color:markup",
       "props": {
-        "a": "é {x}",
-        "tel": "tel:+15551234",
-        "color": "<b>&\"'</b>"
+        "color": "<b>&\"'</b>",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
       }
     },
     {
       "name": "gen:color:multibyte",
       "props": {
-        "a": "é {x}",
-        "tel": "tel:+15551234",
-        "color": "日本語"
+        "color": "日本語",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "<b>&\"'</b>",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "日本語",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "<b>&\"'</b>",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "日本語",
+        "ratio": "1/2",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "<b>&\"'</b>",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "日本語",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:phone:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": ""
+      }
+    },
+    {
+      "name": "gen:phone:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:phone:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "phone": "日本語"
       }
     }
   ],

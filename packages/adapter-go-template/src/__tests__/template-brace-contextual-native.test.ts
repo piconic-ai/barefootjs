@@ -109,9 +109,10 @@ describe('GoTemplateAdapter - a literal brace in a handler stays an output actio
   })
 })
 
-describe('GoTemplateAdapter - a value html/template does not list is replaced, harmless or not', () => {
-  // The registry entry `dynamic-value-contextual-escape`: its pin only says
-  // that the output differs from the reference, so the output is held here.
+describe('GoTemplateAdapter - what html/template prints for a value it encodes or filters', () => {
+  // The pins of `dynamic-value-contextual-escape` (percent-encoding) and
+  // `harmless-value-replaced-by-context-filter` only say that the output
+  // differs from the reference, so the output is held here.
   const VALUES: [string, string, string][] = [
     ['<a href={`${a}`} />', 'tel:+15551234', '#ZgotmplZ'],
     ['<a href={`/p/${a}`} />', '<é {x}>', '/p/%3c%c3%a9%20%7bx%7d%3e'],
