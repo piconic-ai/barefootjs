@@ -77,6 +77,8 @@ export interface ScopeBinding {
     readonly outside: BindingScope
     readonly segments: readonly RowPathSegment[]
   }
+  /** What a `'preamble'` local is initialised with, when the preamble declares it as a value. */
+  readonly initializer?: ParsedExpr
 }
 
 export interface ScopeFrame {
@@ -108,7 +110,10 @@ export interface LoopBindingSource {
     readonly segments?: readonly RowPathSegment[]
     readonly rest?: unknown
   }[]
-  readonly preamble?: { readonly declaredNames: readonly string[] } | null
+  readonly preamble?: {
+    readonly declaredNames: readonly string[]
+    readonly declarations?: readonly { readonly name: string; readonly valueParsed: ParsedExpr }[]
+  } | null
 }
 
 /** Structural pick of `TypeInfo` (`packages/jsx/src/types.ts`). */
@@ -122,6 +127,7 @@ export interface LoopValueType {
   readonly properties?: readonly LoopValueField[]
   readonly hasCallSignatures?: true
   readonly elementType?: LoopValueType
+  readonly arrayForm?: LoopValueType
 }
 
 /** Structural pick of `PropertyInfo` (`packages/jsx/src/types.ts`). */
@@ -322,7 +328,10 @@ export class BindingScope {
       })
     }
     if (loop.index != null) bindings.set(loop.index, { source: 'index' })
-    for (const name of loop.preamble?.declaredNames ?? []) bindings.set(name, { source: 'preamble' })
+    for (const name of loop.preamble?.declaredNames ?? []) {
+      const initializer = loop.preamble?.declarations?.find(d => d.name === name)?.valueParsed
+      bindings.set(name, { source: 'preamble', ...(initializer ? { initializer } : {}) })
+    }
 
     const frame: ScopeFrame = { kind: 'loop-row', bindings }
     return new BindingScope([frame, ...this.frames], this.propsObject)

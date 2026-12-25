@@ -607,7 +607,32 @@ function lowerTypeNode(
     }
   }
 
+  const arrayForm = opaqueArrayForm(typeNode, raw, recurse)
+  if (arrayForm) return { kind: 'unknown', raw, arrayForm }
+
   return opaqueTypeInfo(typeNode, raw, sourceFile, synthetic)
+}
+
+/** `TypeInfo.arrayForm` of a tuple, or of a `readonly` array or tuple; null for any other type. */
+function opaqueArrayForm(typeNode: ts.TypeNode, raw: string, lower: (node: ts.TypeNode) => TypeInfo): TypeInfo | null {
+  if (ts.isTupleTypeNode(typeNode)) {
+    return { kind: 'array', raw, elementType: { kind: 'union', raw, unionTypes: typeNode.elements.map(e => tupleElementType(e, lower)) } }
+  }
+  if (!ts.isTypeOperatorNode(typeNode) || typeNode.operator !== ts.SyntaxKind.ReadonlyKeyword) return null
+  const inner = lower(typeNode.type)
+  return inner.kind === 'array' ? inner : (inner.arrayForm ?? null)
+}
+
+/** The type of one tuple member: `T`, `name: T`, `T?`, or the elements of a rest `...T[]`. */
+function tupleElementType(element: ts.TypeNode, lower: (node: ts.TypeNode) => TypeInfo): TypeInfo {
+  if (ts.isNamedTupleMember(element)) {
+    const type = lower(element.type)
+    return element.dotDotDotToken ? (type.elementType ?? type) : type
+  }
+  if (ts.isOptionalTypeNode(element)) return lower(element.type)
+  if (!ts.isRestTypeNode(element)) return lower(element)
+  const rest = lower(element.type)
+  return rest.elementType ?? rest
 }
 
 function typeReferenceInfo(

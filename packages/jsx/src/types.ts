@@ -117,6 +117,15 @@ export interface TypeInfo {
   // For arrays
   elementType?: TypeInfo
 
+  /**
+   * The array a `readonly T[]` or a tuple type declares. Such a type keeps
+   * `kind: 'unknown'`, which every consumer that represents a value (a Go
+   * field type) reads; a reader that only asks whether the value is an array
+   * (`mayBeArrayChild`) reads this. A tuple's `elementType` is the union of its
+   * members.
+   */
+  arrayForm?: TypeInfo
+
   // For unions
   unionTypes?: TypeInfo[]
 
