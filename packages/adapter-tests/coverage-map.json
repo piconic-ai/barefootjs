@@ -32805,6 +32805,16 @@
         "condition"
       ]
     },
+    "template-delimiter-contextual-escape-url-names": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "template-delimiter-contextual-escape-url-start": {
       "kinds": [
         "identifier",

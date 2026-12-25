@@ -35461,6 +35461,14 @@
           ]
         }
       },
+      "template-delimiter-contextual-escape-url-names": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
       "template-delimiter-contextual-escape-url-start": {
         "go-template": {
           "kind": "render",
@@ -35942,7 +35950,7 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts"
       },
       "contextual-escape-filtered-value": {
-        "description": "A harmless CSS function, ratio or tel: link in a style or URL attribute prints as written",
+        "description": "A harmless CSS function, ratio, file name or tel: link in a style or URL attribute prints as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-filtered-value.ts"
       },
       "dangerous-inner-html-script-type-non-ascii": {
@@ -37337,8 +37345,12 @@
         "description": "A tag-opening brace in a template-literal style attribute prints as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-style.ts"
       },
+      "template-delimiter-contextual-escape-url-names": {
+        "description": "A tag-opening brace in an attribute whose name only looks like a URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-url-names.ts"
+      },
       "template-delimiter-contextual-escape-url-start": {
-        "description": "A tag-opening brace at the start of a template-literal URL prints as written",
+        "description": "A tag-opening brace with no literal text before it in a template-literal URL prints as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-url-start.ts"
       },
       "unlowered-global-call": {
@@ -38421,13 +38433,14 @@
     "brace-delimiter-in-contextual-escape": {
       "title": "A tag-opening brace where it could change how the template engine escapes what follows",
       "kind": "silent",
-      "given": "a `{` that would open a template tag, in a template-literal value where it starts a URL (`href={`{${a}}`}`), stands in a style (`style={`--v:{${a}}`}`) or an event handler (`onclick={`f({${a}})`}`), or belongs to a conditional or nested template literal (`href={on ? `/p{${a}` : a}`)",
+      "given": "a `{` that would open a template tag, in a template-literal value where no literal text stands before it in a URL (`href={`{${a}}`}`, or after an expression or a ternary, `href={`${base}{${a}}`}`), stands in a style (`style={`--v:{${a}}`}`) or an event handler (`onclick={`f({${a}})`}`), stands in an attribute the engine takes for a URL by a part of its name (`xlink:href`, or a name holding `src`, `uri` or `url` such as `image-url`), or belongs to a conditional or nested template literal (`href={on ? `/p{${a}` : a}`)",
       "expected": "the brace as written (`href=\"{x}\"`)",
       "actual": "renders the brace escaped for the context, since it is printed through an output action: `%7b` in a URL attribute, `ZgotmplZ` in a style, `\\u007b` in a JavaScript template literal",
       "fixtures": [
         "template-delimiter-contextual-escape-handler",
         "template-delimiter-contextual-escape-nested",
         "template-delimiter-contextual-escape-style",
+        "template-delimiter-contextual-escape-url-names",
         "template-delimiter-contextual-escape-url-start"
       ],
       "adapters": [
@@ -39302,7 +39315,7 @@
     "dynamic-value-contextual-escape": {
       "title": "Percent-encoding of a dynamic value in a URL attribute",
       "kind": "by-design",
-      "given": "an expression in a URL attribute (`href={`/p/${a}`}`) whose value holds a character outside ASCII, a space, a brace, a parenthesis, a quote or an angle bracket",
+      "given": "an expression in a URL attribute (`href={`/p/${a}`}`) whose value holds a character outside ASCII, a brace, a parenthesis, a quote or an angle bracket, or a space (in a URL attribute other than `srcset`)",
       "expected": "the value HTML-escaped only (`href=\"/p/é {x}\"`)",
       "actual": "renders those characters percent-encoded (`href=\"/p/%c3%a9%20%7bx%7d\"`) (by design)",
       "fixtures": [
@@ -39538,9 +39551,9 @@
     "harmless-value-replaced-by-context-filter": {
       "title": "A harmless dynamic value that the context filter of the template engine replaces",
       "kind": "silent",
-      "given": "an expression in a template-literal `style` whose value holds a parenthesis or a slash (`rgb(1, 2, 3)`, `var(--brand)`, `calc(100% - 2px)`, `1/2`), or one that starts a URL with a scheme other than `http`, `https` and `mailto` (`tel:+15551234`)",
+      "given": "an expression in a template-literal `style` whose value holds a parenthesis or a slash (`rgb(1, 2, 3)`, `var(--brand)`, `calc(100% - 2px)`, `1/2`), one in a `srcset` whose value holds a space (`my photo.png` in `srcSet={`/p/${a} 1x`}`), or one that starts a URL with a scheme other than `http`, `https` and `mailto` (`tel:+15551234`)",
       "expected": "the value as written (`style=\"color:rgb(1, 2, 3)\"`, `href=\"tel:+15551234\"`)",
-      "actual": "renders a placeholder in its place (`style=\"color:ZgotmplZ\"`, `href=\"#ZgotmplZ\"`)",
+      "actual": "renders a placeholder in its place (`style=\"color:ZgotmplZ\"`, `srcset=\"/p/#ZgotmplZ 1x\"`, `href=\"#ZgotmplZ\"`)",
       "fixtures": [
         "contextual-escape-filtered-value"
       ],

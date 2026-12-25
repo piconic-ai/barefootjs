@@ -30,7 +30,7 @@ export function T({ a, e, on, kind }: { a: string; e: string; on: boolean; kind:
     adapter: new GoTemplateAdapter(),
     props: { ...props },
   })
-  const values = [...html.matchAll(/ (?:href|srcset|style|onclick|title)="([^"]*)"/g)].map(m => m[1])
+  const values = [...html.matchAll(/ (?:href|srcset|src|style|onclick|title)="([^"]*)"/g)].map(m => m[1])
   expect(values).toHaveLength(Object.keys(elements).length)
   return Object.fromEntries(Object.keys(elements).map((name, i) => [name, values[i]]))
 }
@@ -112,12 +112,19 @@ describe('GoTemplateAdapter - a literal brace in a handler stays an output actio
 describe('GoTemplateAdapter - what html/template prints for a value it encodes or filters', () => {
   // The pins of `dynamic-value-contextual-escape` (percent-encoding) and
   // `harmless-value-replaced-by-context-filter` only say that the output
-  // differs from the reference, so the output is held here.
+  // differs from the reference, for the whole fixture. The output of each
+  // value is held here, so a change to one of them fails on its own.
   const VALUES: [string, string, string][] = [
     ['<a href={`${a}`} />', 'tel:+15551234', '#ZgotmplZ'],
     ['<a href={`/p/${a}`} />', '<é {x}>', '/p/%3c%c3%a9%20%7bx%7d%3e'],
     ['<p style={`color:${a}`} />', 'rgb(1, 2, 3)', 'color:ZgotmplZ'],
+    ['<p style={`color:${a}`} />', 'var(--brand)', 'color:ZgotmplZ'],
+    ['<p style={`width:${a}`} />', 'calc(100% - 2px)', 'width:ZgotmplZ'],
+    ['<p style={`aspect-ratio:${a}`} />', '1/2', 'aspect-ratio:ZgotmplZ'],
     ['<p style={`color:${a}`} />', 'red', 'color:red'],
+    ['<img srcSet={`/p/${a} 1x`} />', 'my photo.png', '/p/#ZgotmplZ 1x'],
+    ['<img srcSet={`/p/${a} 1x`} />', 'é.png', '/p/%c3%a9.png 1x'],
+    ['<img src={`/p/${a}`} />', 'my photo.png', '/p/my%20photo.png'],
     ['<p style={{ color: a }} />', 'rgb(1, 2, 3)', 'color:rgb(1, 2, 3)'],
   ]
   for (const [element, value, printed] of VALUES) {

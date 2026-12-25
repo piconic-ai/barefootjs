@@ -34671,6 +34671,12 @@
               ]
             },
             {
+              "fixture": "template-delimiter-contextual-escape-url-names",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
               "fixture": "template-delimiter-contextual-escape-url-start",
               "limitations": [
                 "brace-delimiter-in-contextual-escape"
@@ -80104,6 +80110,12 @@
             },
             {
               "fixture": "template-delimiter-contextual-escape-style",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-url-names",
               "limitations": [
                 "brace-delimiter-in-contextual-escape"
               ]

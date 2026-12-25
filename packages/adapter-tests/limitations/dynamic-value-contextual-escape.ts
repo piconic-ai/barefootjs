@@ -4,7 +4,7 @@ export default defineLimitation({
   kind: 'by-design',
   title: 'Percent-encoding of a dynamic value in a URL attribute',
   given:
-    'an expression in a URL attribute (`href={`/p/${a}`}`) whose value holds a character outside ASCII, a space, a brace, a parenthesis, a quote or an angle bracket',
+    'an expression in a URL attribute (`href={`/p/${a}`}`) whose value holds a character outside ASCII, a brace, a parenthesis, a quote or an angle bracket, or a space (in a URL attribute other than `srcset`)',
   expected: 'the value HTML-escaped only (`href="/p/é {x}"`)',
   actual: 'renders those characters percent-encoded (`href="/p/%c3%a9%20%7bx%7d"`)',
   reason:

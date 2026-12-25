@@ -217,16 +217,18 @@ export const renderDivergences: RenderDivergences = {
   'string-at-lone-surrogate': { limitation: 'string-at-lone-surrogate' },
   // A `{` prints through `{{"{"}}`, which html/template escapes by context,
   // wherever leaving it as text could change how the next value is escaped:
-  // at the start of a URL, in a `style`, in a handler, and in a template
+  // with no literal text before it in a URL, in a `style`, in a handler, and in a template
   // literal lowered to one value (`braceIsInertInUrl`).
   'template-delimiter-contextual-escape-url-start': { limitation: 'brace-delimiter-in-contextual-escape' },
   'template-delimiter-contextual-escape-handler': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-url-names': { limitation: 'brace-delimiter-in-contextual-escape' },
   'template-delimiter-contextual-escape-style': { limitation: 'brace-delimiter-in-contextual-escape' },
   'template-delimiter-contextual-escape-nested': { limitation: 'brace-delimiter-in-contextual-escape' },
   // html/template percent-encodes a value in a URL attribute.
   'contextual-escape-dynamic-value': { limitation: 'dynamic-value-contextual-escape' },
   // Its filters for a style value and a URL scheme are allow-lists, which
-  // `rgb(…)`, `var(…)`, `1/2` and `tel:` are not on.
+  // `rgb(…)`, `var(…)`, `1/2` and `tel:` are not on. A `srcset` takes no space
+  // in a URL.
   'contextual-escape-filtered-value': { limitation: 'harmless-value-replaced-by-context-filter' },
   // A const reading a signal getter (`const b = count()`) read in a loop row
   // that binds the getter's name (`rows.map(count => …{b}…)`): the template
