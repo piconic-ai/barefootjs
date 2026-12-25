@@ -226,6 +226,7 @@ import { PREDICATE_METHODS, renderArrayMethod, renderCallbackMethod, renderMembe
 import { loopRowChildPropOverrides, rangedRowKeyArgs, renderLoop as renderLoopWithHost, type LoopRenderHost } from "./loop/render-loop.ts"
 import { collectBodyChildInstances, collectStaticChildInstances, type StaticChildrenHost } from "./children/static-children.ts"
 import { ensureCrossFileChildShapes, type CrossFileChildShapeHost } from './lib/cross-file-child-shapes.ts'
+import { withHandlerBraces } from "./lib/handler-attr-text.ts"
 import { buildLocalTypeTables, resolveNestedLoopItemTypes, synthesizeStructsFromElements, synthSliceTypeInfo, untypedSignalSeedRows, type TypeSynthesisHost } from "./type/type-synthesis.ts"
 
 export type { GoTemplateAdapterOptions } from "./lib/types.ts"
@@ -8031,7 +8032,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `collectStaticChildInstances`), not as string-emitted markup, so that path
    * doesn't share a contract with the intrinsic-attribute one.
    */
-  private readonly elementAttrEmitter: AttrValueEmitter = {
+  private readonly elementAttrEmitter: AttrValueEmitter = withHandlerBraces({
     emitLiteral: (value, name) => emitLiteralAttr(name, value.value),
     emitExpression: (source, name) => {
       // A computed const reads as its initializer (#3494).
@@ -8063,7 +8064,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Neither variant is legal on intrinsic elements.
     emitBooleanShorthand: () => '',
     emitJsxChildren: () => '',
-  }
+  })
 
   /**
    * True while the attributes of a `<script>` element are being rendered, so a
