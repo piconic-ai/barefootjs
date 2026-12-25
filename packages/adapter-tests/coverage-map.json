@@ -2925,6 +2925,26 @@
         "text"
       ]
     },
+    "children-attribute-text": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string",
+        "logical:??",
+        "logical:||"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "children-body-const-fallback-read": {
       "kinds": [
         "array-literal",

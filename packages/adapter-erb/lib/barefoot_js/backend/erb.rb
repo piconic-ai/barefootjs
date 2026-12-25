@@ -91,12 +91,25 @@ module BarefootJS
       # is left as it is.
       def render_named(name, child_bf, vars)
         template = load_template(name)
-        bound = (vars || {}).dup
+        bound = with_host_markup_children((vars || {}).dup)
         bound.default = BarefootJS::UNDEF
         Renderer.new(child_bf, bound).render(template)
       end
 
       private
+
+      # A host's own finished markup passed as `children` (a Rails view's
+      # `capture { ... }`, which answers `html_safe?`) becomes the
+      # `BarefootJS::SafeString` captured JSX children are, under `children`
+      # and any other name the component binds the prop to.
+      def with_host_markup_children(vars)
+        children = vars[:children]
+        return vars if children.is_a?(BarefootJS::SafeString)
+        return vars unless children.is_a?(String) && children.respond_to?(:html_safe?) && children.html_safe?
+
+        markup = mark_raw(children)
+        vars.transform_values { |value| value.equal?(children) ? markup : value }
+      end
 
       def load_template(name)
         return build_template(name) unless @cache_enabled

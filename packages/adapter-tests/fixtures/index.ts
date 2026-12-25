@@ -704,6 +704,7 @@ import { fixture as childrenMarkupNullishSeedBindings } from './children-markup-
 import { fixture as childrenParamDefaultNullishSeed } from './children-param-default-nullish-seed'
 import { fixture as childrenBodyDefaultNullishSeed } from './children-body-default-nullish-seed'
 import { fixture as childrenAbsentForwarded } from './children-absent-forwarded'
+import { fixture as childrenAttributeText } from './children-attribute-text'
 import { fixture as nullishSeedOverUnknownProp } from './nullish-seed-over-unknown-prop'
 import { fixture as childrenDynamicReadIntoState } from './children-dynamic-read-into-state'
 import { fixture as childrenTextReadIntoState } from './children-text-read-into-state'
@@ -2993,6 +2994,7 @@ export const jsxFixtures: JSXFixture[] = [
   childrenParamDefaultNullishSeed,
   childrenBodyDefaultNullishSeed,
   childrenAbsentForwarded,
+  childrenAttributeText,
   nullishSeedOverUnknownProp,
   childrenDynamicReadIntoState,
   childrenTextReadIntoState,
