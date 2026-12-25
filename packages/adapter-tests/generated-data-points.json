@@ -15529,6 +15529,46 @@
       }
     }
   ],
+  "memo-type-nullish-boolean-fallback": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    },
+    {
+      "name": "gen:cfg:object:+label",
+      "props": {
+        "cfg": {
+          "label": ""
+        }
+      }
+    }
+  ],
+  "memo-type-nullish-boolean-member-concat": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    }
+  ],
+  "memo-type-nullish-boolean-member-local": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    }
+  ],
+  "memo-type-nullish-boolean-member-test": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    }
+  ],
   "memo-typeof-block-return": [
     {
       "name": "gen:x:empty",
@@ -19895,6 +19935,18 @@
       "props": {
         "cfg": {
           "missing": false
+        }
+      }
+    }
+  ],
+  "object-prop-member-getter-alias-text-child": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {
+          "on": false,
+          "off": false,
+          "max": 0
         }
       }
     }

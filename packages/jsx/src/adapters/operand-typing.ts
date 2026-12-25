@@ -295,7 +295,7 @@ export interface ScopedOperandTyping {
   name(name: string): OperandFacts
   /** Possible types of a settled data read in JSX text position. */
   settledReadTypes?(expr: ParsedExpr): ReadonlySet<OperandType> | undefined
-  /** The metadata this typing was collected from, for `mayBeArrayChild`; absent when it types no component. */
+  /** The metadata this typing was collected from, for `mayBeChildOf`; absent when it types no component. */
   readonly metadata?: TypingMetadata
   /** The literal `props.<key>` read. */
   prop(key: string): OperandFacts

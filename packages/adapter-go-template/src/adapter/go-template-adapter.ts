@@ -5104,8 +5104,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // A boolean text child renders nothing, an array its items one after
     // another (#3824, `planTextDisplay`).
     const plan = expr.parsed && planTextChild(expr.parsed, this.primitives.typing(), this.state.computedConsts)
-    const source = plan && plan.parsed !== expr.parsed ? stringifyParsedExpr(plan.parsed) : expr.expr
-    const goExpr = this.convertExpressionToGo(source, classify, plan?.parsed)
+    const read = plan && ((plan.display === 'display' && this.textFieldMemoBody(plan.parsed)) || plan.parsed)
+    const source = read && read !== expr.parsed ? stringifyParsedExpr(read) : expr.expr
+    const goExpr = this.convertExpressionToGo(source, classify, read)
     const display = plan?.display ?? (classify.parsed ? planTextDisplay(classify.parsed, this.primitives.typing()) : 'plain')
     if (display === 'empty') return expr.slotId ? `{{bfTextStart "${expr.slotId}"}}{{bfTextEnd}}` : ''
 
@@ -5156,6 +5157,32 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     }
 
     return `{{${finalExpr}}}`
+  }
+
+  /**
+   * The body of the memo `expr` reads, when its field holds the value as text:
+   * `createMemo(() => props.cfg.off ?? 'none')` has a `string` field, typed by
+   * the fallback, so a boolean the child must not print (`planTextDisplay`)
+   * is already `"false"` there. Only a body the template reads as it is, at
+   * any depth: `??` / `||` / `&&` over members of a prop and literals.
+   */
+  private textFieldMemoBody(expr: ParsedExpr): ParsedExpr | null {
+    if (expr.kind !== 'call' || expr.callee.kind !== 'identifier' || expr.args.length > 0) return null
+    const { name } = expr.callee
+    const memo = this.scope.isBound(name) ? undefined : this.state.currentMemos.find(m => m.name === name)
+    if (memo?.type.kind !== 'primitive' || memo.type.primitive === 'boolean') return null
+    return memo.parsed?.kind === 'logical' && this.readsOnlyPropMembers(memo.parsed) ? memo.parsed : null
+  }
+
+  /** Whether `expr` is a literal, a member of a prop no binding shadows, or a logical expression over these. */
+  private readsOnlyPropMembers(expr: ParsedExpr): boolean {
+    if (expr.kind === 'literal') return true
+    if (expr.kind === 'logical') return this.readsOnlyPropMembers(expr.left) && this.readsOnlyPropMembers(expr.right)
+    if (expr.kind !== 'member' || expr.computed) return false
+    if (expr.object.kind !== 'identifier') return this.readsOnlyPropMembers(expr.object)
+    const { name } = expr.object
+    const isProp = name === this.state.propsObjectName || this.state.currentPropsParams.some(p => p.name === name)
+    return isProp && !this.scope.isBound(name)
   }
 
   /**

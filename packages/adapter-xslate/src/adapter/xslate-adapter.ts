@@ -672,12 +672,13 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // one that may be a boolean is displayed through `$bf.display`, after
     // every boolean its value can be is materialized as a JSON boolean.
     // An array renders its items one after another (`$bf.child_text`), its
-    // booleans materialized too.
-    const { display, parsed } = this.textChildPlan(expr.parsed ?? parseExpression(expr.expr.trim()))
+    // booleans materialized too. A number `jsStringOutput` does not know of (a
+    // member of an object-typed prop) prints through `$bf.child_text` as well.
+    const { display, mayBeNumber, parsed } = this.textChildPlan(expr.parsed ?? parseExpression(expr.expr.trim()))
     const materialize = display === 'display' || display === 'items'
     const converted = this.convertExpressionToKolon(expr.expr, display === 'items' ? parsed : expr.parsed, 'rendered', undefined, materialize)
     if (display === 'empty') return expr.slotId ? `<: $bf.text_start("${expr.slotId}") | mark_raw :><: $bf.text_end() | mark_raw :>` : ''
-    const perlExpr = display === 'items'
+    const perlExpr = display === 'items' || (mayBeNumber && !this.printsAsJsString(parsed))
       ? `$bf.child_text(${converted}${rawTextPart ? ', 1' : ''})`
       : this.jsStringOutput(parsed, display === 'display' ? `$bf.display(${converted})` : converted)
     if (rawTextPart) return perlExpr
@@ -1713,10 +1714,13 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
    * `0` / `1` (#3783).
    */
   private jsStringOutput(parsed: ParsedExpr | null | undefined, kolon: string): string {
+    return this.printsAsJsString(parsed) ? `$bf.string(${kolon})` : kolon
+  }
+
+  /** Whether {@link jsStringOutput} prints `parsed` with JS `String`. */
+  private printsAsJsString(parsed: ParsedExpr | null | undefined): boolean {
     const isNumber = isNumberValuedExpr(parsed, (n, c, path) => this._isStringValueName(n, c, path), (n, c) => this._isNumberOutputName(n, c))
     return isNumber || mayYieldBooleanCarrier(parsed, (n, c) => this._isBooleanCarrierName(n, c), this.operandTypingAt())
-      ? `$bf.string(${kolon})`
-      : kolon
   }
 
   /** Whether `name` may hold a decoded JSON boolean here

@@ -1,14 +1,16 @@
 /**
- * Whether the value in a JSX child position is, or may be, an array
- * (#3824, limitation `array-text-child`). JSX renders an array child as its
- * items one after another; a template that prints the value stringifies it
- * (`a,b`, or the host's own notation). This is the one place that answers the
- * question; `planTextDisplay` turns the answer into the `items` display,
- * which every adapter spells through its runtime's `child_text`.
+ * Whether the value in a JSX child position is, or may be, an array, a
+ * boolean or a number (#3824), the three kinds of value a template that
+ * prints them as they are may spell unlike JSX: an array renders its items
+ * one after another, a boolean renders nothing, a number prints as JS
+ * `String` does. This is the one place that follows a read to answer it;
+ * `planTextDisplay` and `planTextChild` turn the answer into the display
+ * every adapter spells through its runtime's helpers.
  *
  * The evidence is a declared type or the syntax: a read is followed to what
- * its declaration says and to what it is initialised with ({@link valuesOf}).
- * "May be" is enough, because `child_text` looks at the value: a
+ * its declaration says and to what it is initialised with ({@link valuesOf}),
+ * through the members of an object (`props.cfg.on`), which `operandFacts`
+ * does not type. "May be" is enough, because the helpers look at the value: a
  * `string | string[]` prop holding a string prints as it did. A value nothing
  * types proves nothing and keeps its text sink.
  */
@@ -47,16 +49,22 @@ const SAME_ELEMENT_METHODS: ReadonlySet<string> = new Set(['filter', 'sort', 'to
 /** Methods whose result is one element of the receiver. */
 const ELEMENT_METHODS: ReadonlySet<string> = new Set(['at', 'find', 'findLast'])
 
-/** Whether `expr`, read as a JSX child in `typing`'s scope, is or may be an array. */
-export function mayBeArrayChild(expr: ParsedExpr, typing: ScopedOperandTyping): boolean {
+/** Whether `expr`, read as a JSX child in `typing`'s scope, is or may be a value of `kind`. */
+export function mayBeChildOf(kind: 'array' | 'boolean' | 'number', expr: ParsedExpr, typing: ScopedOperandTyping): boolean {
   const { metadata, scope } = typing
   if (!metadata) return false
-  return valuesOf(expr, { metadata, scope, inModule: false, stored: new Map() }).some(isArrayValue)
+  const values = valuesOf(expr, { metadata, scope, inModule: false, stored: new Map() })
+  return values.some(kind === 'array' ? isArrayValue : value => primitiveOf(value) === kind)
 }
 
 function isArrayValue(value: Value): boolean {
   if ('literal' in value) return value.literal.kind === 'array-literal'
   return value.type.kind === 'array'
+}
+
+/** The primitive type a value is declared as; undefined for any other value. */
+function primitiveOf(value: Value): TypeInfo['primitive'] {
+  return 'type' in value && value.type.kind === 'primitive' ? value.type.primitive : undefined
 }
 
 /** What `expr` can yield, as far as declarations and initializers say. Empty when nothing says. */
@@ -66,8 +74,8 @@ function valuesOf(expr: ParsedExpr, site: Site): readonly Value[] {
     case 'object-literal':
       return [{ literal: expr, site }]
     case 'logical':
-      // An array is truthy, so `l && r` never yields an array `l`.
-      return expr.op === '&&' ? valuesOf(expr.right, site) : [...valuesOf(expr.left, site), ...valuesOf(expr.right, site)]
+      // An array or object is truthy, so `l && r` yields only a primitive `l`.
+      return [...valuesOf(expr.left, site).filter(value => expr.op !== '&&' || primitiveOf(value)), ...valuesOf(expr.right, site)]
     case 'conditional':
       return [...valuesOf(expr.consequent, site), ...valuesOf(expr.alternate, site)]
     case 'array-method':
