@@ -111,6 +111,7 @@ import {
   renderElementAttributes,
   renderFragmentScope,
   renderDangerousInnerHtml,
+  resolveDangerousInnerHtml,
   matchSearchParamsMethodCall,
   isUnloweredCall,
   unloweredCallRefusal,
@@ -170,7 +171,7 @@ import {
   goAttrNameToken,
   renderGoGet,
 } from "./lib/go-emit.ts"
-import { emitRawTextLiteral, emitRawValue, goRawTextContext, literalRawText, needsRawTextLiteralAction, printsScriptBodyAsAction } from './lib/raw-text-literal.ts'
+import { emitRawTextLiteral, emitRawValue, goRawTextContext, isRuntimeTypedScript, literalRawText, printsRawTextAsAction, printsScriptBodyAsAction } from './lib/raw-text-literal.ts'
 import type {
   GoRenderCtx,
   HigherOrderShape,
@@ -228,6 +229,7 @@ import { PREDICATE_METHODS, renderArrayMethod, renderCallbackMethod, renderMembe
 import { loopRowChildPropOverrides, rangedRowKeyArgs, renderLoop as renderLoopWithHost, type LoopRenderHost } from "./loop/render-loop.ts"
 import { collectBodyChildInstances, collectStaticChildInstances, type StaticChildrenHost } from "./children/static-children.ts"
 import { ensureCrossFileChildShapes, type CrossFileChildShapeHost } from './lib/cross-file-child-shapes.ts'
+import { withHandlerBraces } from "./lib/handler-attr-text.ts"
 import { buildLocalTypeTables, resolveNestedLoopItemTypes, synthesizeStructsFromElements, synthSliceTypeInfo, untypedSignalSeedRows, type TypeSynthesisHost } from "./type/type-synthesis.ts"
 
 export type { GoTemplateAdapterOptions } from "./lib/types.ts"
@@ -4848,20 +4850,21 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * is not HTML-escaped, and an end tag spelled across text nodes
    * (`</sty` + `le>`) is still rewritten. An expression part was refused by
    * `refuseDynamicRawText`, so it contributes nothing here. A `{` the Go
-   * lexer would read as an action prints the whole text through one typed
-   * action instead, in foreign content too (`raw-text-literal.ts`, #3967).
+   * lexer would read as an action, or a <script> type only the render knows,
+   * prints the whole text through one typed action instead, in foreign
+   * content too (`raw-text-literal.ts`, #3967, #4008).
    */
   private renderElementContent(element: IRElement): string {
     const tag = element.tag
     const literal = isSharedRawTextTag(tag) ? literalRawText(element, tag) : null
     if (literal === null) return this.renderChildren(element.children)
-    if (!needsRawTextLiteralAction(literal.text)) return literal.text
+    if (!printsRawTextAsAction(element, literal.text)) return literal.text
     const context = goRawTextContext(literal.tag, element.attrs)
     if (context) return emitRawTextLiteral(context, literal.text)
     this.state.errors.push({
       code: 'BF101',
       severity: 'error',
-      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a value a spread can replace, a /* @client */ value, an empty value, or a value with a character outside ASCII), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on.`,
+      message: `A \`{\` that would open a Go action, in the text of a <script> whose \`type\` html/template may read either way (a /* @client */ value, an empty value, or a value with a character outside ASCII), can't render on the Go template adapter: html/template escapes the text as JS or as HTML depending on how it reads that attribute, and reads an empty type differently depending on the Go patch release.`,
       loc: element.loc,
       suggestion: {
         message: 'Write the script `type` as a non-empty ASCII string literal, or as an expression.',
@@ -5026,7 +5029,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * a non-`null` string (possibly `''`) replaces the children outright.
    */
   private renderDangerousInnerHtml(element: IRElement): string | null {
-    return renderDangerousInnerHtml(element, this.errors, this.name, (valueExpr, valueParsed, loc) => {
+    const html = renderDangerousInnerHtml(element, this.errors, this.name, (valueExpr, valueParsed, loc) => {
       // Lower the `__html` expression and emit it through the `bf_raw_html`
       // runtime helper, which returns a `template.HTML` value so
       // html/template's contextual escaper emits it verbatim (the one raw
@@ -5060,11 +5063,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         dangerousInnerHtmlDiagnostic(
           `{ __html: ${valueExpr} }`,
           loc,
-          'on a <script> whose `type` html/template may read either way (a value a spread can replace, a /* @client */ value, an empty value, or a value with a character outside ASCII), the Go adapter has no print that is right in both: html/template escapes the value as JS or prints it as HTML depending on how it reads that attribute, and reads an empty type differently from Go 1.26 on',
+          'on a <script> whose `type` html/template may read either way (a /* @client */ value, an empty value, or a value with a character outside ASCII), the Go adapter has no print that is right in both: html/template escapes the value as JS or prints it as HTML depending on how it reads that attribute, and reads an empty type differently depending on the Go patch release',
         ),
       )
       return ''
     })
+    // A literal `__html` is template text, so it prints as the literal text
+    // of a <script> does where only the render knows the type.
+    const literal = html && resolveDangerousInnerHtml(element)?.kind === 'static' && isRuntimeTypedScript(element)
+    return literal ? emitRawTextLiteral('js', html) : html
   }
 
   renderExpression(expr: IRExpression): string {
@@ -8046,7 +8053,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `collectStaticChildInstances`), not as string-emitted markup, so that path
    * doesn't share a contract with the intrinsic-attribute one.
    */
-  private readonly elementAttrEmitter: AttrValueEmitter = {
+  private readonly elementAttrEmitter: AttrValueEmitter = withHandlerBraces({
     emitLiteral: (value, name) => emitLiteralAttr(name, value.value),
     emitExpression: (source, name) => {
       // A computed const reads as its initializer (#3494).
@@ -8078,7 +8085,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // Neither variant is legal on intrinsic elements.
     emitBooleanShorthand: () => '',
     emitJsxChildren: () => '',
-  }
+  })
 
   /**
    * True while the attributes of a `<script>` element are being rendered, so a

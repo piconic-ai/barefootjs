@@ -5609,6 +5609,226 @@
       }
     }
   ],
+  "contextual-escape-dynamic-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": ""
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語"
+      }
+    }
+  ],
+  "contextual-escape-filtered-value": [
+    {
+      "name": "gen:color:empty",
+      "props": {
+        "color": "",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:color:markup",
+      "props": {
+        "color": "<b>&\"'</b>",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:color:multibyte",
+      "props": {
+        "color": "日本語",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "<b>&\"'</b>",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "日本語",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "<b>&\"'</b>",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "日本語",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "<b>&\"'</b>",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "日本語",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:file:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:file:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "<b>&\"'</b>",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:file:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "日本語",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:phone:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": ""
+      }
+    },
+    {
+      "name": "gen:phone:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:phone:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "日本語"
+      }
+    }
+  ],
   "controlled-signal": [
     {
       "name": "gen:value:zero",
@@ -22276,6 +22496,121 @@
       }
     }
   ],
+  "raw-text-script-overridable-type-data-body": [
+    {
+      "name": "gen:json:empty",
+      "props": {
+        "json": "",
+        "id": "spread"
+      }
+    },
+    {
+      "name": "gen:json:markup",
+      "props": {
+        "json": "<b>&\"'</b>",
+        "id": "spread"
+      }
+    },
+    {
+      "name": "gen:json:multibyte",
+      "props": {
+        "json": "日本語",
+        "id": "spread"
+      }
+    }
+  ],
+  "raw-text-script-runtime-type-data-body": [
+    {
+      "name": "gen:maybe:absent",
+      "props": {
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:empty",
+      "props": {
+        "maybe": "",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:markup",
+      "props": {
+        "maybe": "<b>&\"'</b>",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:multibyte",
+      "props": {
+        "maybe": "日本語",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:unset:empty",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": ""
+      }
+    },
+    {
+      "name": "gen:unset:markup",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:unset:multibyte",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": "日本語"
+      }
+    },
+    {
+      "name": "gen:kind:empty",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:kind:markup",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "<b>&\"'</b>",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:kind:multibyte",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "日本語",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": false
+      }
+    }
+  ],
   "raw-text-split-boundary": [
     {
       "name": "gen:tail:empty",
@@ -29740,6 +30075,54 @@
       "name": "gen:a:multibyte",
       "props": {
         "a": "日本語"
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-branch": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "kind": "open"
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-nested": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-positions": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "items": []
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-style": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-url-start": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "base": "/b",
+        "on": false
       }
     }
   ],

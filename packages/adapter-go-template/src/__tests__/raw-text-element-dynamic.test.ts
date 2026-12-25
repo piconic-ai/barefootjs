@@ -138,14 +138,6 @@ describe('GoTemplateAdapter - a Go action brace in literal <script> text (#3967)
   const brace = 'if (window.__no) &#123;&#123; b() &#125;&#125;'
   const scriptErrors = (component: string) => compile(component).errors.map(e => e.code)
 
-  test('a type a spread can replace is refused: html/template may read the body either way', () => {
-    expect(scriptErrors(`
-export function T({ ...rest }: { [key: string]: any }) {
-  return <div><script type="text/plain" {...rest}>${brace}</script></div>
-}
-`)).toEqual(['BF101'])
-  })
-
   // html/template reads a script `type` only where the template writes its
   // name as text (#4008): a literal with a `{` prints the whole attribute
   // through `bf_attr`, and a computed type writes its name through
@@ -170,6 +162,17 @@ export function T() {
     const { errors, template } = scriptTemplate(`
 export function T({ kind }: { kind: string }) {
   return <div><script type={kind}>${brace}</script></div>
+}
+`)
+    expect(errors).toEqual([])
+    expect(template).toContain('{{bf_attr_name "type"}}=')
+    expect(template).toContain('{{bf_raw_text_literal "js" ')
+  })
+
+  test('a literal type a spread can replace writes its name through an action too', () => {
+    const { errors, template } = scriptTemplate(`
+export function T({ ...rest }: { [key: string]: any }) {
+  return <div><script type="text/plain" {...rest}>${brace}</script></div>
 }
 `)
     expect(errors).toEqual([])
