@@ -36,11 +36,12 @@ import { lowerRegisteredAttrCall } from '../expr/url-builder.ts'
 import {
   escapeGoStaticText,
   escapeGoString,
-  escapeGoUrlText,
-  isGoUrlAttrName,
-  urlTextStart,
+  isGoContextAttrName,
+  isGoUrlContextAttrName,
   wrapIfMultiToken,
 } from '../lib/go-emit.ts'
+import { hasPlainInterpolations } from './plain-interpolation.ts'
+import { joinUrlPieces, writeBranch, type UrlPiece, type UrlValueStep } from './url-template.ts'
 
 /**
  * What the attribute emission needs from the adapter beyond the shared
@@ -137,13 +138,7 @@ export function emitParsedExpressionAttr(
   // as a `bf_attr_name` action so the value below is escaped as plain text.
   if (parsed.kind === 'conditional') return emitConditionalAttr(host, name, parsed)
   if (parsed.kind === 'template-literal') {
-    // Inline Go template syntax with embedded `{{...}}` actions. Each
-    // expression renders as a one-part literal, which spells it the same.
-    const text = isGoUrlAttrName(name)
-      ? joinUrlTemplateParts(parsed.parts, escapeHtml, (part, literal) =>
-          part.type === 'string' ? literal(part.value) : host.renderParsedExpr({ ...parsed, parts: [part] }))
-      : host.renderParsedExpr(parsed)
-    return `${host.valueAttrNameToken(name)}="${text}"`
+    return `${host.valueAttrNameToken(name)}="${templateLiteralText(host, name, parsed)}"`
   }
   // #2743: a `query` guard-list value (queryHref) emits the WHOLE
   // attribute via `bf_attr` (template.HTMLAttr) so html/template's
@@ -152,6 +147,17 @@ export function emitParsedExpressionAttr(
   const attrAction = lowerRegisteredAttrCall(host.ctx, name, parsed)
   if (attrAction !== null) return attrAction
   return emitNilGuardedAttr(host, value, name, bare)
+}
+
+type TemplateLiteral = Extract<ParsedExpr, { kind: 'template-literal' }>
+
+/** A template literal as attribute text: its literal text with a `{{…}}` action for each expression. */
+function templateLiteralText(host: ElementAttrHost, name: string, literal: TemplateLiteral): string {
+  if (!isGoUrlContextAttrName(name)) return host.renderParsedExpr(literal)
+  // Each expression renders as a one-part literal, which spells it the same.
+  return joinUrl(host, name, escapeHtml, literal.parts.map((part): UrlPiece => part.type === 'string'
+    ? { kind: 'text', text: part.value }
+    : { kind: 'value', go: host.renderParsedExpr({ ...literal, parts: [part] }), steps: valueSteps(part.expr) }))
 }
 
 /** A ternary attribute value (`name={c ? a : b}`). */
@@ -217,11 +223,40 @@ function emitOmittableTernaryAttr(
   // call, a member/literal) keeps the ordinary `name="{{…}}"` form —
   // `call()` now consults the registry too, so a plugin call renders
   // its `bf_<helper>` pipeline there instead of invalid Go syntax.
-  const attrConsequent = lowerRegisteredAttrCall(host.ctx, name, parsed.consequent)
-  const body = attrConsequent !== null
-    ? attrConsequent
-    : `${host.attrNameToken(name)}="{{${host.numericTextExpression(host.renderParsedExpr(parsed.consequent), parsed.consequent)}}}"`
+  const body = lowerRegisteredAttrCall(host.ctx, name, parsed.consequent)
+    ?? `${host.attrNameToken(name)}="${consequentText(host, name, parsed.consequent)}"`
   return `${preamble}{{if ${goCond}}}${body}{{end}}`
+}
+
+/** The consequent of an omittable ternary as attribute text. */
+function consequentText(host: ElementAttrHost, name: string, consequent: ParsedExpr): string {
+  if (consequent.kind === 'template-literal') {
+    if (isGoContextAttrName(name) && !hasPlainInterpolations(consequent, plainInterpolationScope(host))) {
+      return refuseInterpolation(host, name)
+    }
+    return templateLiteralText(host, name, consequent)
+  }
+  const go = host.renderParsedExpr(consequent)
+  // A result that holds its own actions is not wrapped in another `{{…}}`.
+  return host.isTemplateFragment(go, consequent.kind) ? go : `{{${host.numericTextExpression(go, consequent)}}}`
+}
+
+function plainInterpolationScope(host: ElementAttrHost): Parameters<typeof hasPlainInterpolations>[1] {
+  return { constants: host.ctx.state.localConstants, isBound: name => host.isBound(name) }
+}
+
+/** An interpolation whose text html/template would have to see (`hasPlainInterpolations`). */
+function refuseInterpolation(host: ElementAttrHost, name: string): string {
+  host.ctx.state.errors.push({
+    code: 'BF101',
+    severity: 'error',
+    message: `The template literal in '${name}' can't render on the Go template adapter: inside a ternary that omits the attribute, it holds an interpolation the adapter does not know to be one plain value (for example a ternary, a \`Record\` lookup, a string, or a const or call it cannot read as a value). html/template escapes a value in a URL, a style or an event handler by the text before it, and any text such an interpolation holds would be hidden from it.`,
+    loc: host.makeLoc(),
+    suggestion: {
+      message: 'Use /* @client */ to set the attribute on the client, or render a separate element for each case, each with its own template literal as the whole attribute value.',
+    },
+  })
+  return ''
 }
 
 /**
@@ -390,9 +425,32 @@ export function emitLiteralAttr(name: string, value: string): string {
   return text === html ? `${name}="${html}"` : `{{bf_attr ${JSON.stringify(name)} "${escapeGoString(value)}"}}`
 }
 
+/**
+ * The attributes Hono's JSX runtime writes with an empty value for `true`
+ * (`booleanAttributes`, `hono/jsx/base.js`). Any other name prints the value.
+ */
+const EMPTY_VALUED_ATTRS: ReadonlySet<string> = new Set([
+  'allowfullscreen', 'async', 'autofocus', 'autoplay', 'checked', 'controls', 'default', 'defer', 'disabled',
+  'download', 'formnovalidate', 'hidden', 'inert', 'ismap', 'itemscope', 'loop', 'multiple', 'muted', 'nomodule',
+  'novalidate', 'open', 'playsinline', 'readonly', 'required', 'reversed', 'selected', 'shadowrootclonable',
+  'shadowrootdelegatesfocus', 'shadowrootserializable',
+])
+
+/**
+ * An attribute written without a value (`<input disabled>`, `<p title>`),
+ * which JSX reads as `true`. A bare `type` of a `<script>` (`onScript`) keeps
+ * its name alone: from `type="true"` html/template would read the body as
+ * HTML, not as JavaScript, and change or refuse one that holds a `<`, and a
+ * name written through an action does not work in markup it never parses.
+ */
+export function emitBareAttr(name: string, onScript: boolean): string {
+  const scriptType = onScript && name.toLowerCase() === 'type'
+  return scriptType || EMPTY_VALUED_ATTRS.has(name) ? name : `${name}="true"`
+}
+
 /** A template-literal attribute value (`class={`a ${b}`}`). */
 export function emitTemplateAttr(host: ElementAttrHost, value: TemplateAttr, name: string): string {
-  return `${host.valueAttrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts, isGoUrlAttrName(name))}"`
+  return `${host.valueAttrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts, name)}"`
 }
 
 /**
@@ -456,45 +514,41 @@ function escapeAttrText(s: string): string {
   return escapeGoStaticText(escapeAttrHtml(s))
 }
 
-/** Escapes literal text of one template part for the place it stands in. */
-type LiteralWriter = (text: string) => string
-
-/**
- * The parts of a template literal in a URL attribute, printed by `print` and
- * joined. The writer `print` gets for a part's literal text knows whether the
- * text before it that every render prints, that of the `string` parts alone,
- * has begun the URL (`escapeGoUrlText`). `escape` is the HTML escape.
- */
-function joinUrlTemplateParts<P extends { type: string; value?: string }>(
-  parts: readonly P[],
-  escape: (text: string) => string,
-  print: (part: P, literal: LiteralWriter) => string,
-): string {
-  let output = ''
-  let begun = false
-  for (const part of parts) {
-    const known = begun
-    output += print(part, text => escapeGoUrlText(escape(text), known))
-    begun ||= part.type === 'string' && urlTextStart(part.value ?? '') !== -1
-  }
-  return output
+function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[], name: string): string {
+  const pieces = parts.map(part => templatePiece(host, part))
+  if (isGoUrlContextAttrName(name)) return joinUrl(host, name, escapeAttrHtml, pieces)
+  return pieces.map(piece => {
+    if (piece.kind === 'text') return escapeAttrText(piece.text)
+    return piece.kind === 'value' ? piece.go : writeBranch(piece, escapeAttrText)
+  }).join('')
 }
 
-function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[], isUrl: boolean): string {
-  return isUrl
-    ? joinUrlTemplateParts(parts, escapeAttrHtml, (part, literal) => renderTemplatePart(host, part, literal))
-    : parts.map(part => renderTemplatePart(host, part, escapeAttrText)).join('')
+/** `joinUrlPieces`, refusing a URL it cannot write in a bounded size. */
+function joinUrl(host: ElementAttrHost, name: string, escape: (text: string) => string, pieces: readonly UrlPiece[]): string {
+  const text = joinUrlPieces({ name, escape }, pieces)
+  if (text !== null) return text
+  host.ctx.state.errors.push({
+    code: 'BF101',
+    severity: 'error',
+    message: `The template literal in '${name}' has too many conditional parts for the Go template adapter: html/template has to know which part of the URL each value stands in, which takes a copy of the rest of the attribute for every combination.`,
+    loc: host.makeLoc(),
+    suggestion: {
+      message: 'Build the URL in fewer conditional parts, or pass it as one value. Use /* @client */ to set the attribute on the client.',
+    },
+  })
+  return ''
 }
 
-function renderTemplatePart(host: ElementAttrHost, part: IRTemplatePart, literal: LiteralWriter): string {
+/** One template part with its expressions rendered. Literal text stays as written, for the caller to escape. */
+function templatePiece(host: ElementAttrHost, part: IRTemplatePart): UrlPiece {
   switch (part.type) {
     case 'string':
-      return literal(part.value)
+      return { kind: 'text', text: part.value }
     case 'expression':
-      return renderTemplateExpression(host, part.expr, part.parsed)
+      return { kind: 'value', go: renderTemplateExpression(host, part.expr, part.parsed), steps: valueSteps(part.parsed) }
     case 'ternary': {
-      const { condition: goCond, preamble } = host.ctx.convertConditionToGo(part.condition, part.parsedCondition)
-      return `${preamble}{{if ${goCond}}}${literal(part.whenTrue)}{{else}}${literal(part.whenFalse)}{{end}}`
+      const { condition: when, preamble } = host.ctx.convertConditionToGo(part.condition, part.parsedCondition)
+      return { kind: 'branch', preamble, arms: [{ when, text: part.whenTrue }], otherwise: part.whenFalse }
     }
     case 'lookup': {
       // `${MAP[KEY]}` against a Record<T, string> literal — emit a chained
@@ -509,19 +563,20 @@ function renderTemplatePart(host: ElementAttrHost, part: IRTemplatePart, literal
       // reads `eq or .Placement "top" "left"` as four arguments with a zero-arg
       // `or`.
       const keyExpr = /\s/.test(rawKeyExpr) ? `(${rawKeyExpr})` : rawKeyExpr
-      const caseEntries = Object.entries(part.cases)
-      if (caseEntries.length === 0) return ''
-      const branches = caseEntries.map(([k, v], i) => {
-        const head = i === 0 ? '{{if' : '{{else if'
-        // The case value is a static Record<T,string> literal emitted straight
-        // into attribute-value text, so HTML-escape it like `string` parts.
-        // Otherwise UnoCSS tokens like `has-[>svg]:px-2.5` would leak a raw
-        // `>`.
-        return `${head} eq ${keyExpr} ${JSON.stringify(k)}}}${literal(v)}`
-      })
-      return branches.join('') + '{{end}}'
+      // The case value is a static Record<T,string> literal emitted straight
+      // into attribute-value text, so the caller HTML-escapes it like `string`
+      // parts. Otherwise UnoCSS tokens like `has-[>svg]:px-2.5` would leak a
+      // raw `>`.
+      const arms = Object.entries(part.cases).map(([k, text]) => ({ when: `eq ${keyExpr} ${JSON.stringify(k)}`, text }))
+      return arms.length === 0 ? { kind: 'text', text: '' } : { kind: 'branch', preamble: '', arms, otherwise: null }
     }
   }
+}
+
+/** What an expression part shows html/template: a nested template literal prints its literal text as text, anything else is one value. */
+function valueSteps(expr: ParsedExpr): UrlValueStep[] {
+  if (expr.kind !== 'template-literal') return ['value']
+  return expr.parts.flatMap(part => (part.type === 'string' ? [{ text: part.value }] : valueSteps(part.expr)))
 }
 
 /** `undefined` or `null`, written as such. */

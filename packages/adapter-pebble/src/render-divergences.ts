@@ -27,6 +27,13 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // runtime's shape-check method, `java/.../Bf.java`) ahead of `call()`'s
 // generic fallback, so it never reaches the refusal at all.
 export const renderDivergences: RenderDivergences = {
+  // An attribute written without a value prints its name alone.
+  'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
+  'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
+  // The taken arm of an omitting ternary is itself nullish.
+  'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
+  // An absent value beside a ternary in a template literal is not converted to text.
+  'url-attr-branch-absent-value': { limitation: 'absent-value-beside-literal-branch' },
   // An object-valued `style` in an intrinsic spread: the Java runtime stringifies
   // the map, so the attribute reads `[object Object]` where Hono renders the CSS.
   'server-value-extra-static-object-spread-style': { limitation: 'pebble-spread-object-style' },

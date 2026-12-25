@@ -13720,6 +13720,12 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -27909,6 +27915,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -28087,6 +28099,12 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -28241,6 +28259,24 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
+              "fixture": "attr-null-first-ternary-arm",
+              "limitations": [
+                "null-first-ternary-arm-attribute"
+              ]
+            },
+            {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "children-read-into-state-shadow-transform",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -28268,6 +28304,12 @@
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-as-string"
               ]
             },
             {
@@ -28424,6 +28466,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
             {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
@@ -28603,6 +28651,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -28781,6 +28835,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -28940,6 +29000,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
             {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
@@ -29119,6 +29185,12 @@
         "twig": {
           "gaps": [
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -29297,6 +29369,12 @@
         "xslate": {
           "gaps": [
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -29461,10 +29539,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L191"
       },
       "example": {
-        "fixture": "template-delimiter-contextual-escape-nested",
-        "description": "A tag-opening brace in a conditional or nested template literal of a URL prints as written",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-nested.ts",
-        "code": "on ? `/p{${a}` : a"
+        "fixture": "handler-literal-number-argument",
+        "description": "A number in the template literal of a string event handler is written as a number",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/handler-literal-number-argument.ts",
+        "code": "on ? `selectRow(${n}, ${on})` : undefined"
       }
     },
     "identifier": {
@@ -29713,6 +29791,12 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -31413,6 +31497,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -31452,6 +31542,12 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -33074,6 +33170,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -33119,6 +33221,24 @@
               "fixture": "array-typed-children-prop",
               "limitations": [
                 "array-typed-children-prop"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
+              "fixture": "attr-null-first-ternary-arm",
+              "limitations": [
+                "null-first-ternary-arm-attribute"
+              ]
+            },
+            {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
               ]
             },
             {
@@ -33701,6 +33821,12 @@
               "fixture": "format-date",
               "limitations": [
                 "authored-format-date-call"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-as-string"
               ]
             },
             {
@@ -35415,6 +35541,12 @@
               ]
             },
             {
+              "fixture": "style-url-branch-before-value",
+              "limitations": [
+                "style-url-ambiguous-after-branch"
+              ]
+            },
+            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -35461,6 +35593,24 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
+            },
+            {
+              "fixture": "url-attr-many-branches-before-value",
+              "limitations": [
+                "url-with-many-branches"
+              ]
             }
           ]
         },
@@ -35500,6 +35650,12 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -37200,6 +37356,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -37239,6 +37401,12 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -38939,6 +39107,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -38978,6 +39152,12 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -40648,6 +40828,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -40681,6 +40867,12 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -42333,6 +42525,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -42372,6 +42570,12 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -44072,6 +44276,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -44111,6 +44321,12 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -45793,6 +46009,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         }
@@ -45924,6 +46146,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
             {
               "fixture": "index-read-capitalised-key-only",
               "limitations": [
@@ -46524,9 +46752,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -47909,9 +48149,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -49252,9 +49504,33 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
+              "fixture": "attr-null-first-ternary-arm",
+              "limitations": [
+                "null-first-ternary-arm-attribute"
+              ]
+            },
+            {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -49513,6 +49789,12 @@
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
+              "fixture": "dangerous-inner-html-literal-comment",
+              "limitations": [
+                "literal-inner-html-retokenized"
               ]
             },
             {
@@ -50543,6 +50825,18 @@
               ]
             },
             {
+              "fixture": "raw-text-literal-comment",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
+              "fixture": "raw-text-literal-comment-dropped",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
               "fixture": "raw-text-split-boundary",
               "limitations": [
                 "dynamic-text-in-style-script-element"
@@ -51075,6 +51369,18 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
+            },
+            {
+              "fixture": "url-attr-many-branches-before-value",
+              "limitations": [
+                "url-with-many-branches"
+              ]
             }
           ]
         },
@@ -51105,9 +51411,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -52496,9 +52814,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -53887,9 +54217,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -55254,9 +55596,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -56609,9 +56963,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -57994,9 +58360,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -74972,6 +75350,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -75666,6 +76050,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -76336,9 +76726,21 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -76405,6 +76807,12 @@
               "fixture": "const-literal-identity-positions",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "dangerous-inner-html-literal-comment",
+              "limitations": [
+                "literal-inner-html-retokenized"
               ]
             },
             {
@@ -76924,6 +77332,18 @@
               ]
             },
             {
+              "fixture": "raw-text-literal-comment",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
+              "fixture": "raw-text-literal-comment-dropped",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -77096,6 +77516,18 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
+            },
+            {
+              "fixture": "url-attr-many-branches-before-value",
+              "limitations": [
+                "url-with-many-branches"
+              ]
             }
           ]
         },
@@ -77105,6 +77537,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -77802,6 +78240,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -78496,6 +78940,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -79184,6 +79634,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -79863,6 +80319,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -80557,6 +81019,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -81417,6 +81885,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -81444,6 +81918,12 @@
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-as-string"
               ]
             },
             {
@@ -90519,6 +90999,12 @@
               "limitations": [
                 "static-literal-loop-component-row"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -95776,6 +96262,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "attr-null-first-ternary-arm",
+              "limitations": [
+                "null-first-ternary-arm-attribute"
+              ]
+            },
+            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -97873,6 +98365,12 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
               ]
             }
           ]
@@ -101067,9 +101565,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -102122,9 +102632,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -103141,9 +103663,27 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -103378,6 +103918,12 @@
               "fixture": "context-provider-component-children",
               "limitations": [
                 "context-consumer-in-provider-component-children"
+              ]
+            },
+            {
+              "fixture": "dangerous-inner-html-literal-comment",
+              "limitations": [
+                "literal-inner-html-retokenized"
               ]
             },
             {
@@ -104216,6 +104762,18 @@
               ]
             },
             {
+              "fixture": "raw-text-literal-comment",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
+              "fixture": "raw-text-literal-comment-dropped",
+              "limitations": [
+                "literal-raw-text-retokenized"
+              ]
+            },
+            {
               "fixture": "raw-text-split-boundary",
               "limitations": [
                 "dynamic-text-in-style-script-element"
@@ -104610,6 +105168,18 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
+            },
+            {
+              "fixture": "url-attr-many-branches-before-value",
+              "limitations": [
+                "url-with-many-branches"
+              ]
             }
           ]
         },
@@ -104634,9 +105204,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -105695,9 +106277,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -106750,9 +107344,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -107787,9 +108393,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -108818,9 +109436,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -109873,9 +110503,21 @@
               ]
             },
             {
+              "fixture": "attr-nested-ternary-omitted",
+              "limitations": [
+                "omitting-ternary-nullish-value"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -110908,10 +111550,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L162"
       },
       "example": {
-        "fixture": "children-local-nullable-attr",
-        "description": "An optional prop bound locally as children gates its attribute on its own value",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-local-nullable-attr.ts",
-        "code": "'no'"
+        "fixture": "bare-script-type",
+        "description": "The `type` of a <script> written without a value renders the value `true`, and the body as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-script-type.ts",
+        "code": "'if (i<n) {g()}'"
       }
     },
     "logical:&&": {

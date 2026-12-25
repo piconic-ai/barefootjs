@@ -100,6 +100,7 @@ describe('compileForCompat', () => {
           'object-equality-by-contents',
           'object-spread-onto-child-component',
           'off-subset-callback-body',
+          'omitted-template-literal-choice-of-text',
           'opaque-local-accessor-call',
           'open-object-prop-bag-spread',
           'prop-member-chain-signal-seed',
@@ -121,6 +122,7 @@ describe('compileForCompat', () => {
           'unlowered-method-call',
           'unsupported-shape',
           'untyped-loop-array-no-row-struct',
+          'url-with-many-branches',
         ],
       },
     ])

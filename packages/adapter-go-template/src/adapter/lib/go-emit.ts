@@ -45,6 +45,42 @@ export function isGoUrlAttrName(name: string): boolean {
 }
 
 /**
+ * Whether html/template escapes a value in the attribute by its place in the
+ * text (a URL, a `srcset`, a style, an event handler, the `url=` of a
+ * `<meta content>`): every name its `attrType` reads so, by a part of the name
+ * included (`image-url`, `xlink:href`). A `data-…` name of that kind is
+ * written through an action, which html/template does not read
+ * (`goAttrNameToken`).
+ */
+export function isGoContextAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  if (lower.startsWith('data-')) return false
+  const local = goLocalAttrName(lower)
+  return lower.startsWith('xmlns:') || local === 'content' || isGoNonPlainAttrName(local)
+}
+
+/** `isGoContextAttrName` for a URL or a `srcset` alone. */
+export function isGoUrlContextAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  const local = goLocalAttrName(lower)
+  return isGoContextAttrName(name)
+    && (lower.startsWith('xmlns:') || (local !== 'content' && local !== 'style' && !local.startsWith('on')))
+}
+
+/**
+ * Whether html/template escapes a value in the URL attribute `name` by the
+ * part of the URL it stands in. A `srcset` has one escape for every place.
+ */
+export function escapesByUrlPart(name: string): boolean {
+  return goLocalAttrName(name.toLowerCase()) !== 'srcset'
+}
+
+/** The name html/template classifies: what stands after the namespace prefix. */
+function goLocalAttrName(lower: string): string {
+  return lower.slice(lower.indexOf(':') + 1)
+}
+
+/**
  * The index of the first character of `text` that begins a URL for
  * html/template, or -1. A `{` before it is not left as text, since
  * html/template escapes a value at the start of a URL differently. After it a
@@ -436,10 +472,14 @@ const GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME: ReadonlySet<string> = new Set
 export function isGoNonPlainDataAttrName(name: string): boolean {
   const lower = name.toLowerCase()
   if (!lower.startsWith('data-')) return false
-  const rest = lower.slice(5)
-  if (GO_NON_PLAIN_ATTR_TYPES.has(rest)) return true
-  if (GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME.has(rest)) return false
-  return rest.startsWith('on') || rest.includes('src') || rest.includes('uri') || rest.includes('url')
+  return isGoNonPlainAttrName(lower.slice(5))
+}
+
+/** `isGoNonPlainDataAttrName` for the lower-case `name` without its `data-` prefix. */
+function isGoNonPlainAttrName(name: string): boolean {
+  if (GO_NON_PLAIN_ATTR_TYPES.has(name)) return true
+  if (GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME.has(name)) return false
+  return name.startsWith('on') || name.includes('src') || name.includes('uri') || name.includes('url')
 }
 
 /**

@@ -1061,6 +1061,23 @@ import { fixture as templateDelimiterStaticText } from './template-delimiter-sta
 import { fixture as templateDelimiterContextualEscape } from './template-delimiter-contextual-escape'
 import { fixture as templateDelimiterContextualEscapePositions } from './template-delimiter-contextual-escape-positions'
 import { fixture as templateDelimiterContextualEscapeBranch } from './template-delimiter-contextual-escape-branch'
+import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-value'
+import { fixture as urlAttrBranchNumberValue } from './url-attr-branch-number-value'
+import { fixture as urlAttrBranchAbsentValue } from './url-attr-branch-absent-value'
+import { fixture as handlerLiteralNumberArgument } from './handler-literal-number-argument'
+import { fixture as attrOmittedLiteralChoiceOfText } from './attr-omitted-literal-choice-of-text'
+import { fixture as attrOmittedLiteralChoiceOfTextClient } from './attr-omitted-literal-choice-of-text-client'
+import { fixture as urlAttrManyBranchesBeforeValue } from './url-attr-many-branches-before-value'
+import { fixture as urlAttrManyBranchesBeforeValueClient } from './url-attr-many-branches-before-value-client'
+import { fixture as attrTemplateLiteralOmittedByTernary } from './attr-template-literal-omitted-by-ternary'
+import { fixture as rawTextLiteralComment } from './raw-text-literal-comment'
+import { fixture as rawTextLiteralCommentDropped } from './raw-text-literal-comment-dropped'
+import { fixture as bareAttributeValue } from './bare-attribute-value'
+import { fixture as bareScriptType } from './bare-script-type'
+import { fixture as styleUrlBranchBeforeValue } from './style-url-branch-before-value'
+import { fixture as dangerousInnerHtmlLiteralComment } from './dangerous-inner-html-literal-comment'
+import { fixture as attrNestedTernaryOmitted } from './attr-nested-ternary-omitted'
+import { fixture as attrNullFirstTernaryArm } from './attr-null-first-ternary-arm'
 import { fixture as templateDelimiterContextualEscapeUrlStart } from './template-delimiter-contextual-escape-url-start'
 import { fixture as templateDelimiterContextualEscapeHandler } from './template-delimiter-contextual-escape-handler'
 import { fixture as templateDelimiterContextualEscapeUrlNames } from './template-delimiter-contextual-escape-url-names'
@@ -3252,6 +3269,23 @@ export const jsxFixtures: JSXFixture[] = [
   templateDelimiterContextualEscape,
   templateDelimiterContextualEscapePositions,
   templateDelimiterContextualEscapeBranch,
+  urlAttrBranchBeforeValue,
+  urlAttrBranchNumberValue,
+  urlAttrBranchAbsentValue,
+  handlerLiteralNumberArgument,
+  attrOmittedLiteralChoiceOfText,
+  attrOmittedLiteralChoiceOfTextClient,
+  urlAttrManyBranchesBeforeValue,
+  urlAttrManyBranchesBeforeValueClient,
+  attrTemplateLiteralOmittedByTernary,
+  rawTextLiteralComment,
+  rawTextLiteralCommentDropped,
+  bareAttributeValue,
+  bareScriptType,
+  styleUrlBranchBeforeValue,
+  dangerousInnerHtmlLiteralComment,
+  attrNestedTernaryOmitted,
+  attrNullFirstTernaryArm,
   templateDelimiterContextualEscapeUrlStart,
   templateDelimiterContextualEscapeHandler,
   templateDelimiterContextualEscapeUrlNames,

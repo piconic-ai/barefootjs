@@ -1298,6 +1298,64 @@
         "text"
       ]
     },
+    "attr-nested-ternary-omitted": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "attr-null-first-ternary-arm": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:null"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "attr-omitted-literal-choice-of-text": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "index-access",
+        "literal",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "attr-omitted-literal-choice-of-text-client": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "index-access",
+        "literal",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "attr-spread-key-overlap": {
       "kinds": [
         "call",
@@ -1312,6 +1370,21 @@
       "contexts": [
         "attribute",
         "text"
+      ]
+    },
+    "attr-template-literal-omitted-by-ternary": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal",
+        "template-literal"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
       ]
     },
     "attr-ternary-title": {
@@ -1346,6 +1419,23 @@
       "contexts": [
         "attribute",
         "text"
+      ]
+    },
+    "bare-attribute-value": {
+      "kinds": [],
+      "axes": [],
+      "contexts": []
+    },
+    "bare-script-type": {
+      "kinds": [
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
       ]
     },
     "bare-text-optional-scalar": {
@@ -6170,6 +6260,18 @@
         "attribute"
       ]
     },
+    "dangerous-inner-html-literal-comment": {
+      "kinds": [
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "dangerous-inner-html-raw-text-dynamic": {
       "kinds": [
         "identifier",
@@ -10365,6 +10467,17 @@
       "axes": [],
       "contexts": [
         "text"
+      ]
+    },
+    "handler-literal-number-argument": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
       ]
     },
     "handler-written-locals": {
@@ -23451,6 +23564,30 @@
         "text"
       ]
     },
+    "raw-text-literal-comment": {
+      "kinds": [
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "raw-text-literal-comment-dropped": {
+      "kinds": [
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "raw-text-script-computed-type-data-body": {
       "kinds": [
         "identifier",
@@ -32948,6 +33085,16 @@
         "text"
       ]
     },
+    "style-url-branch-before-value": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
     "svg-attribute-names": {
       "kinds": [
         "call",
@@ -34420,6 +34567,73 @@
         "condition",
         "loop",
         "text"
+      ]
+    },
+    "url-attr-branch-absent-value": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "url-attr-branch-before-value": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "url-attr-branch-number-value": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "url-attr-many-branches-before-value": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "url-attr-many-branches-before-value-client": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
       ]
     },
     "void-elements": {
