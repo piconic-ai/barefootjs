@@ -218,7 +218,7 @@ export const renderDivergences: RenderDivergences = {
   // A `{` prints through `{{"{"}}`, which html/template escapes by context,
   // wherever leaving it as text could change how the next value is escaped:
   // with no literal text before it in a URL, in a `style`, in a handler, and in a template
-  // literal lowered to one value (`braceIsInertInUrl`).
+  // literal lowered to one value (`escapeGoUrlText`).
   'template-delimiter-contextual-escape-url-start': { limitation: 'brace-delimiter-in-contextual-escape' },
   'template-delimiter-contextual-escape-handler': { limitation: 'brace-delimiter-in-contextual-escape' },
   'template-delimiter-contextual-escape-url-names': { limitation: 'brace-delimiter-in-contextual-escape' },

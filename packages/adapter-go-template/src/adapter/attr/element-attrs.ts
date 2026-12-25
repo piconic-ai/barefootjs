@@ -34,12 +34,11 @@ import { escapeHtml } from '@barefootjs/shared'
 import type { GoEmitContext } from '../emit-context.ts'
 import { lowerRegisteredAttrCall } from '../expr/url-builder.ts'
 import {
-  braceIsInertInUrl,
   escapeGoStaticText,
   escapeGoString,
-  GO_ACTION_BRACE,
-  GO_TEXT_BRACE,
+  escapeGoUrlText,
   isGoUrlAttrName,
+  urlTextStart,
   wrapIfMultiToken,
 } from '../lib/go-emit.ts'
 
@@ -457,29 +456,14 @@ function escapeAttrText(s: string): string {
   return escapeGoStaticText(escapeAttrHtml(s))
 }
 
-/**
- * Literal text of a URL attribute, HTML-escaped by `escape`, after the
- * literal text `before`. A brace that would open a Go action stays text where
- * that is safe (`braceIsInertInUrl`), and prints through an action elsewhere.
- */
-function escapeUrlLiteral(text: string, before: string, escape: (text: string) => string): string {
-  let out = ''
-  let start = 0
-  for (let i = text.indexOf('{'); i !== -1; i = text.indexOf('{', i + 1)) {
-    if (i + 1 < text.length && text[i + 1] !== '{') continue
-    out += escape(text.slice(start, i)) + (braceIsInertInUrl(before + text.slice(0, i)) ? GO_TEXT_BRACE : GO_ACTION_BRACE)
-    start = i + 1
-  }
-  return out + escape(text.slice(start))
-}
-
 /** Escapes literal text of one template part for the place it stands in. */
 type LiteralWriter = (text: string) => string
 
 /**
  * The parts of a template literal in a URL attribute, printed by `print` and
- * joined. The writer `print` gets for a part's literal text knows the literal
- * text before it that every render prints: that of the `string` parts alone.
+ * joined. The writer `print` gets for a part's literal text knows whether the
+ * text before it that every render prints, that of the `string` parts alone,
+ * has begun the URL (`escapeGoUrlText`). `escape` is the HTML escape.
  */
 function joinUrlTemplateParts<P extends { type: string; value?: string }>(
   parts: readonly P[],
@@ -487,11 +471,11 @@ function joinUrlTemplateParts<P extends { type: string; value?: string }>(
   print: (part: P, literal: LiteralWriter) => string,
 ): string {
   let output = ''
-  let before = ''
+  let begun = false
   for (const part of parts) {
-    const known = before
-    output += print(part, text => escapeUrlLiteral(text, known, escape))
-    if (part.type === 'string') before += part.value
+    const known = begun
+    output += print(part, text => escapeGoUrlText(escape(text), known))
+    begun ||= part.type === 'string' && urlTextStart(part.value ?? '') !== -1
   }
   return output
 }

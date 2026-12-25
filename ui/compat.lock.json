@@ -39325,7 +39325,7 @@
       "adapters": [
         "go-template"
       ],
-      "reason": "The engine normalizes a value for a URL when it escapes it, and prints it as written only when the value is marked safe. That would also switch off its filter against `javascript:` URLs, so matching the reference would mean trusting user data."
+      "reason": "The engine percent-encodes every value it prints in a URL, one marked as a trusted URL included: that mark only skips the check of its scheme. Printing the bytes as written takes marking the whole attribute as trusted markup, which removes the filter against `javascript:` URLs with it, so matching the reference would mean trusting user data."
     },
     "filtered-module-array-memo-row-fields": {
       "title": "Plain-element rows of a memo that filters an array of objects",

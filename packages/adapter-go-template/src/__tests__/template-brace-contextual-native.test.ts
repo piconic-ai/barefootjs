@@ -8,7 +8,7 @@
 import { describe, test, expect } from 'bun:test'
 import { renderGoTemplateComponent } from '@barefootjs/go-template/test-render'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
-import { braceIsInertInUrl, isGoUrlAttrName } from '../adapter/lib/go-emit'
+import { escapeGoUrlText, GO_ACTION_BRACE, GO_TEXT_BRACE, isGoUrlAttrName } from '../adapter/lib/go-emit'
 
 interface Props {
   a: string
@@ -155,10 +155,24 @@ describe('GoTemplateAdapter - literal text inside a nested template literal does
   })
 })
 
-describe('braceIsInertInUrl', () => {
-  test('after earlier text that is not blank', () => {
-    for (const before of ['/p', '?', ' /', '{q']) expect(braceIsInertInUrl(before), before).toBe(true)
-    for (const before of ['', ' \n', '{', ' {']) expect(braceIsInertInUrl(before), before).toBe(false)
+describe('escapeGoUrlText', () => {
+  const [A, T] = [GO_ACTION_BRACE, GO_TEXT_BRACE]
+
+  test('a brace is text after text that begins the URL, and an action before it', () => {
+    const cases: [string, string][] = [
+      ['/p{', `/p${T}`],
+      ['{', A],
+      [' \n{{', ` \n${A}${A}`],
+      ['{{q}}/{{r', `${A}{q}}/${T}{r`],
+      ['{q{', `{q${T}`],
+      ['?{', `?${T}`],
+    ]
+    for (const [text, printed] of cases) expect(escapeGoUrlText(text, false), text).toBe(printed)
+  })
+
+  test('every brace is text once the URL has begun', () => {
+    expect(escapeGoUrlText('{{q{', true)).toBe(`${T}{q${T}`)
+    expect(escapeGoUrlText('', true)).toBe('')
   })
 
   test('only a URL attribute is asked', () => {

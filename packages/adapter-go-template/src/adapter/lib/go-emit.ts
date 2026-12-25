@@ -29,7 +29,7 @@ export const GO_ACTION_BRACE = '{{"{"}}'
  * the space before it. html/template prints text as written, where it escapes
  * `GO_ACTION_BRACE` (`%7b` in a URL, #4008), but it also reads the text to
  * decide the context of what follows. Only for a place where a `{` cannot
- * change that (`braceIsInertInUrl`).
+ * change that (`escapeGoUrlText`).
  */
 export const GO_TEXT_BRACE = '{ {{- /**/}}'
 
@@ -45,15 +45,29 @@ export function isGoUrlAttrName(name: string): boolean {
 }
 
 /**
- * Whether a `{` in a URL attribute may be template text after `before`, the
- * literal text every render of the value prints before it. That text must not
- * be blank, since html/template escapes a value at the start of a URL
- * differently. After it a `{` changes nothing, whatever stands between them:
- * only a `?` or a `#` moves a URL that has begun to another context. An
- * earlier brace counts as blank, since it may have printed through an action.
+ * The index of the first character of `text` that begins a URL for
+ * html/template, or -1. A `{` before it is not left as text, since
+ * html/template escapes a value at the start of a URL differently. After it a
+ * `{` changes nothing, whatever stands between them: only a `?` or a `#` moves
+ * a URL that has begun to another context. A brace itself does not count,
+ * since it may print through an action.
  */
-export function braceIsInertInUrl(before: string): boolean {
-  return /[^\s{]/.test(before)
+export function urlTextStart(text: string): number {
+  return text.search(/[^\s{]/)
+}
+
+/**
+ * Keep literal text of a URL attribute (already HTML-escaped) from opening a
+ * Go action, as `escapeGoStaticText` does. `begun` says whether every render
+ * prints text before it that begins the URL (`urlTextStart`): the braces after
+ * such text stay text, and the ones before it print through an action.
+ */
+export function escapeGoUrlText(s: string, begun: boolean): string {
+  // The first character of the URL goes with the braces before it, so the last
+  // of them is not taken for the end of the text. 0 when nothing begins it.
+  const split = begun ? 0 : urlTextStart(s) + 1
+  if (!begun && split === 0) return escapeGoStaticText(s)
+  return escapeGoStaticText(s.slice(0, split)) + escapeBraceDelimiters(s.slice(split), '{', GO_TEXT_BRACE)
 }
 
 /**
