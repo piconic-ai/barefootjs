@@ -15,6 +15,7 @@ export function LiteralConstGetterText(props: { b?: string[] }) {
 }
 `,
   props: {},
+  escapes: [{ kind: 'client-directive', fixture: 'literal-const-getter-text-client' }],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->1<!--/--></p>
   `,

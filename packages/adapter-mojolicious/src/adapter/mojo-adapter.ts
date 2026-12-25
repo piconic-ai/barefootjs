@@ -214,6 +214,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   templatesPerComponent = true
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
   override serverComponentsStayOnServer = true
+  /** Perl's `strict` rejects a template that names an undeclared variable anywhere. */
+  protected override unboundReadFails = true
 
   /**
    * Identifier-path callees the Mojo runtime can render in template

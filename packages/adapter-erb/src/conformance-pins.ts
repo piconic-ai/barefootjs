@@ -417,6 +417,12 @@ export const conformancePins: ConformancePins = {
   'memo-object-literal-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
   // A member read of a memo holding the props object, which no template binds.
   'memo-props-object-member-read': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // A server read of a const no template binds.
+  'component-const-mapped-join-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'const-type-filter-join-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'component-const-callback-position-reads': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'literal-const-method-shorthand-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
+  'literal-const-getter-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
   'child-prop-literal-const-method-call': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
   'signal-seed-literal-const-prop-label-beside-method': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
   'memo-array-const-nullish-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],

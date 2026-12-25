@@ -17,6 +17,7 @@ export function ComponentConstMappedJoinRead(props: { b?: string[] }) {
 }
 `,
   props: {},
+  escapes: [{ kind: 'client-directive', fixture: 'component-const-mapped-join-read-client' }],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->y<!--/--></p>
   `,

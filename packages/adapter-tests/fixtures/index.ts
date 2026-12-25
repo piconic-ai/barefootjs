@@ -2275,6 +2275,17 @@ import { fixture as memoFilteredModuleArrayRowFields } from './memo-filtered-mod
 import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
 import { fixture as memoTypeJoinSeparatorIncludes } from './memo-type-join-separator-includes'
 import { fixture as constTypeFilterJoinRead } from './const-type-filter-join-read'
+import { fixture as componentConstMappedJoinReadClient } from './component-const-mapped-join-read-client'
+import { fixture as constTypeFilterJoinReadClient } from './const-type-filter-join-read-client'
+import { fixture as literalConstMethodShorthandTextClient } from './literal-const-method-shorthand-text-client'
+import { fixture as literalConstGetterTextClient } from './literal-const-getter-text-client'
+import { fixture as componentConstCallbackPositionReads } from './component-const-callback-position-reads'
+import { fixture as componentConstCallbackPositionReadsClient } from './component-const-callback-position-reads-client'
+import { fixture as componentConstCallbackFindRead } from './component-const-callback-find-read'
+import { fixture as componentConstCallbackFindReadClient } from './component-const-callback-find-read-client'
+import { fixture as componentConstCallbackChildProp } from './component-const-callback-child-prop'
+import { fixture as componentConstCallbackChildPropClient } from './component-const-callback-child-prop-client'
+import { fixture as componentConstCallbackProviderValue } from './component-const-callback-provider-value'
 import { fixture as memoTypeFilteredBooleansJoin } from './memo-type-filtered-booleans-join'
 import { fixture as memoTypeStringOfFilterJoin } from './memo-type-string-of-filter-join'
 import { fixture as memoTypeBooleanSpelledThroughMemo } from './memo-type-boolean-spelled-through-memo'
@@ -4204,6 +4215,17 @@ export const jsxFixtures: JSXFixture[] = [
   signalSeedStringPropNamedSize,
   memoTypeJoinSeparatorIncludes,
   constTypeFilterJoinRead,
+  componentConstMappedJoinReadClient,
+  constTypeFilterJoinReadClient,
+  literalConstMethodShorthandTextClient,
+  literalConstGetterTextClient,
+  componentConstCallbackPositionReads,
+  componentConstCallbackPositionReadsClient,
+  componentConstCallbackFindRead,
+  componentConstCallbackFindReadClient,
+  componentConstCallbackChildProp,
+  componentConstCallbackChildPropClient,
+  componentConstCallbackProviderValue,
   memoTypeFilteredBooleansJoin,
   memoTypeStringOfFilterJoin,
   memoTypeBooleanSpelledThroughMemo,

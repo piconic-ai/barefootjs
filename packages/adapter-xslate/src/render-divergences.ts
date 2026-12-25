@@ -204,10 +204,12 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
-  'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
-  'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
-  'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
-  'literal-const-method-shorthand-child-prop': { limitation: 'literal-const-method-shorthand-read' },
+  // A const no template binds, handed to a child or a provider rather than read here.
+  'component-const-callback-child-prop': { limitation: 'unbound-const-read-handed-on' },
+  'literal-const-method-shorthand-child-prop': { limitation: 'unbound-const-read-handed-on' },
+  'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
+  // A found element read as text renders empty.
+  'component-const-callback-find-read': { limitation: 'component-const-callback-element-read' },
   // The comparison is typed a number, so it renders as text.
   'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
   // `Number()` is typed a boolean, so it renders nothing.
@@ -222,8 +224,6 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
   // The join is typed a boolean, so it renders nothing.
   'memo-type-join-separator-includes': { limitation: 'type-guessed-from-inner-operand' },
-  // The template cannot read a const built by a callback method.
-  'const-type-filter-join-read': { limitation: 'component-const-callback-method-read' },
   // A member read of a seed built from the props object is empty, or fails at render.
   'memo-props-object-child-input-read': { limitation: 'props-object-seed-member-read' },
   'memo-props-object-mixed-member-read': { limitation: 'props-object-seed-member-read' },

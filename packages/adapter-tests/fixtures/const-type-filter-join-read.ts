@@ -16,6 +16,7 @@ export function ConstTypeFilterJoinRead() {
   return <p>{label}</p>
 }
 `,
+  escapes: [{ kind: 'client-directive', fixture: 'const-type-filter-join-read-client' }],
   expectedHtml: `
     <p bf-s="test" bf="s1"><!--bf:s0-->x<!--/--></p>
   `,

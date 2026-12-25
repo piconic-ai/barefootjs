@@ -403,11 +403,10 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
+  // A const no template binds, handed to a child or a provider rather than read here.
+  'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
   // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
   'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
-  'literal-const-method-shorthand-text': { limitation: 'literal-const-method-shorthand-read' },
-  'literal-const-getter-text': { limitation: 'literal-const-method-shorthand-read' },
-  'component-const-mapped-join-read': { limitation: 'component-const-callback-method-read' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
   // The comparison is typed a number, so it renders as text.
   'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
@@ -441,8 +440,6 @@ export const renderDivergences: RenderDivergences = {
   'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
   // The join is typed a boolean, so it renders nothing.
   'memo-type-join-separator-includes': { limitation: 'type-guessed-from-inner-operand' },
-  // The template cannot read a const built by a callback method.
-  'const-type-filter-join-read': { limitation: 'component-const-callback-method-read' },
   // A member read of a seed built from the props object is empty, or fails at render.
   'memo-props-object-member-read': { limitation: 'props-object-seed-member-read' },
   'memo-props-object-mixed-member-read': { limitation: 'props-object-seed-member-read' },

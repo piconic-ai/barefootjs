@@ -35,6 +35,8 @@ import type {
 import { refuseNonPrimitiveStrictEquality, type NonPrimitiveEqualitySink } from './non-primitive-equality.ts'
 import { refuseUnboundModuleReads } from './unbound-module-read.ts'
 import { refuseSettledSeeds } from './refuse-settled-seeds.ts'
+import { refuseUnreadableConstReads } from './unreadable-const-read.ts'
+import { planTextDisplay } from './primitive-plan.ts'
 import { propsObjectSeeds, refuseUnboundPropsObjectReads } from './unbound-props-object.ts'
 import { collectImportedLoopChildComponentErrors } from './component-tree.ts'
 import { computedConstContext, type ComputedConstContext } from './computed-const.ts'
@@ -151,6 +153,11 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    * output only (`TemplateAdapter.serverComponentsStayOnServer`, #4100).
    */
   serverComponentsStayOnServer = false
+  /**
+   * Set by an adapter whose render fails on a read of a name it never bound
+   * ({@link refuseUnreadableConstReads}).
+   */
+  protected unboundReadFails = false
   /** The component being compiled is a server component this adapter renders as server output only (#4100). */
   protected serverOnly = false
   /** Diagnostics collected while rendering, merged into `ir.errors` at the end. */
@@ -459,6 +466,11 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
       ? this.clientRootEntry(ir.metadata.componentName)
       : ''
     const template = `${scriptReg}${rootEntry}${ctxSeed}${memoSeed}${templateBody}\n`
+
+    // After the template, so it sees what the lowering already refused.
+    refuseUnreadableConstReads(ir, this.errors, this.unboundReadFails
+      ? { omitsText: (expr, scope) => planTextDisplay(expr, this.operandTyping.at(scope)) === 'empty' }
+      : {})
 
     if (this.errors.length > 0) {
       ir.errors.push(...this.errors)

@@ -21,6 +21,7 @@ import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filt
 import { fixture as compound } from '../../fixtures/body-statement-reassign-compound'
 import { fixture as seedOrder } from '../../fixtures/body-statement-reassign-seed-order'
 import { fixture as childMethodCall } from '../../fixtures/child-prop-literal-const-method-call'
+import { fixture as callbackChildProp } from '../../fixtures/component-const-callback-child-prop'
 import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
 // CSR renders these escape twins' client-only loops (and client-only
@@ -46,6 +47,8 @@ const mountFixtures = new Set([
   'memo-array-const-mapped-join-length',
   'memo-literal-const-method-length',
   'component-const-mapped-join-read',
+  'component-const-callback-position-reads',
+  'component-const-callback-find-read',
   'const-type-filter-join-read',
   'memo-array-const-nullish-mapped-join-length',
   'memo-array-const-or-mapped-join-length',
@@ -149,9 +152,12 @@ describe('CSR Conformance Tests', () => {
 
   // The mount harness stamps `test` on the root only, so a child keeps a
   // generated scope id prefix: compare with that prefix rewritten.
-  test('mounts the child a literal const method call feeds', async () => {
-    const html = await renderMountedCsrComponent({ source: childMethodCall.source })
-    expect(normalizeHTML(html).replaceAll('bf-s="ChildPropLiteralConstMethodCall_*_', 'bf-s="test_')).toBe(normalizeHTML(childMethodCall.expectedHtml!))
+  test.each([
+    ['ChildPropLiteralConstMethodCall', childMethodCall],
+    ['ComponentConstCallbackChildProp', callbackChildProp],
+  ])('mounts the child an init-computed const feeds: %s', async (name, fixture) => {
+    const html = await renderMountedCsrComponent({ source: fixture.source })
+    expect(normalizeHTML(html).replaceAll(`bf-s="${name}_*_`, 'bf-s="test_')).toBe(normalizeHTML(fixture.expectedHtml!))
   })
 
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`
