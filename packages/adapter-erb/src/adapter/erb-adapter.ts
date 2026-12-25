@@ -693,7 +693,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     const converted = this.convertExpressionToRuby(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `<%= bf.text_start("${expr.slotId}") %><%= bf.text_end %>` : ''
     const rubyExpr = display === 'display' ? `bf.display(${converted})` : converted
-    if (rawTextPart) return display === 'items' ? `bf.child_text(${converted})` : rubyExpr
+    if (rawTextPart) return display === 'items' ? `bf.child_text(${converted}, raw: true)` : rubyExpr
 
     // A read of the `children` prop (`IRExpression.childrenRead`, decided in
     // Phase 1 from the binding, #3539) is pre-rendered HTML — captured via the

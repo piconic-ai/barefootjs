@@ -427,17 +427,19 @@ final class BarefootJS
      * one after another, nested arrays flattened, each printed as a child on
      * its own (nothing for `null`, `undefined`, a boolean or an object). Any
      * other value prints as `string(display($value))`. Markup among the items
-     * (a captured slot) stays markup.
+     * (a captured slot) stays markup, and the string items beside it are
+     * escaped; not for `$raw`, whose result goes to `raw_text`, the sink that
+     * encodes the text of a `<style>` / `<script>`.
      *
      * @return string|\Stringable
      */
-    public function child_text($value)
+    public function child_text($value, bool $raw = false)
     {
         if (!Evaluator::isJsArray($value)) {
             return $this->string($this->display($value));
         }
         $items = $this->childItems($value);
-        if (array_filter($items, is_object(...)) === []) {
+        if ($raw || array_filter($items, is_object(...)) === []) {
             return implode('', $items);
         }
         $raw = $this->backend->mark_raw('');

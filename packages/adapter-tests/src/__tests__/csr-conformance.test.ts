@@ -51,6 +51,7 @@ const mountFixtures = new Set([
   'component-const-mapped-join-read',
   'component-const-callback-position-reads',
   'component-const-callback-find-read',
+  'component-const-filter-read',
   'const-type-filter-join-read',
   'memo-array-const-nullish-mapped-join-length',
   'memo-array-const-or-mapped-join-length',

@@ -742,7 +742,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
     const converted = this.convertExpressionToPebble(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `{{ bf.text_start("${expr.slotId}") | raw }}{{ bf.text_end() | raw }}` : ''
     const pebbleExpr = display === 'items'
-      ? `bf.child_text(${converted})`
+      ? `bf.child_text(${converted}${rawTextPart ? ', true' : ''})`
       : `bf.string(${display === 'display' ? `bf.display(${converted})` : converted})`
     if (rawTextPart) return pebbleExpr
 

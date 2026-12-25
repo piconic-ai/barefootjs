@@ -179,6 +179,7 @@ export const renderDivergences: RenderDivergences = {
   'array-text-child-untyped': { limitation: 'array-text-child' },
   'array-text-child-unresolved-type': { limitation: 'array-text-child' },
   'array-text-child-asserted-type': { limitation: 'array-text-child' },
+  'array-text-child-mapped-element': { limitation: 'array-text-child' },
   // A const array holding the result of a callback array method: no template
   // binds the const, and the result cannot be read in its place.
   'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
@@ -203,6 +204,7 @@ export const renderDivergences: RenderDivergences = {
   'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
   // A found element read as text renders empty.
   'component-const-callback-find-read': { limitation: 'component-const-callback-element-read' },
+  'component-const-filter-read': { limitation: 'component-const-callback-element-read' },
   // The comparison is typed a number, so it renders as text.
   'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
   // `Number()` is typed a boolean, so it renders nothing.

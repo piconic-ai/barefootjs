@@ -4724,6 +4724,62 @@
           ]
         }
       },
+      "array-text-child-mapped-element": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        }
+      },
       "array-text-child-unresolved-type": {
         "blade": {
           "kind": "render",
@@ -7398,6 +7454,76 @@
           "kind": "render",
           "limitations": [
             "unbound-const-read-handed-on"
+          ]
+        }
+      },
+      "component-const-filter-read": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
           ]
         }
       },
@@ -27072,6 +27198,20 @@
           }
         }
       },
+      "raw-text-array-markup-item": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "dynamic-text-in-style-script-element"
+          ],
+          "escape": {
+            "state": "debt"
+          }
+        }
+      },
       "raw-text-backslash-escape": {
         "go-template": {
           "kind": "refusal",
@@ -35879,6 +36019,10 @@
         "description": "An array typed by an assertion or a return type renders its items one after another",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-asserted-type.ts"
       },
+      "array-text-child-mapped-element": {
+        "description": "An element of a mapped array that is itself an array renders its items",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-mapped-element.ts"
+      },
       "array-text-child-unresolved-type": {
         "description": "An array of a generic alias or utility type renders its items one after another",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-unresolved-type.ts"
@@ -36042,6 +36186,10 @@
       "component-const-callback-provider-value": {
         "description": "A callback-computed component const handed to a context provider renders in a consumer",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-provider-value.ts"
+      },
+      "component-const-filter-read": {
+        "description": "A component const holding a filtered array renders its items",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-filter-read.ts"
       },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
@@ -36967,6 +37115,10 @@
         "description": "An array inside a <style> prints its items one after another",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-array-child.ts"
       },
+      "raw-text-array-markup-item": {
+        "description": "A string beside markup in the text of a <style> prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-array-markup-item.ts"
+      },
       "raw-text-backslash-escape": {
         "description": "A backslash before a rewritten < / & in <style> / <script> keeps the text it spelled",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-backslash-escape.ts"
@@ -37534,6 +37686,10 @@
       "component-const-callback-position-reads-client": {
         "description": "The client-directive escape of callback-computed const reads in an attribute, a condition and a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-position-reads-client.ts"
+      },
+      "component-const-filter-read-client": {
+        "description": "A client-only read of a component const holding a filtered array compiles",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-filter-read-client.ts"
       },
       "component-const-iife-block-body-client": {
         "description": "The client-directive escape of component-const-iife-block-body",
@@ -38350,11 +38506,12 @@
     "array-text-child": {
       "title": "An array the compiler cannot tell from its type, in child position",
       "kind": "silent",
-      "given": "an array interpolated as a child whose type is `any`, or declared through a type the compiler does not resolve: a generic alias, a utility type such as `Pick`, the value of an `Object.entries` row, the rest element of a destructured row, a type assertion, or the declared return type of a function (`<p>{xs}</p>` with `xs: any`)",
+      "given": "an array interpolated as a child whose type is `any`, or declared through a type the compiler does not resolve: a generic alias, a utility type such as `Pick`, the value of an `Object.entries` row, the rest element of a destructured row, a type assertion, one element of a `.map()` result, or the declared return type of a function (`<p>{xs}</p>` with `xs: any`)",
       "expected": "the items render one after another, with no separator (`ab`)",
       "actual": "renders the array stringified: its items joined with commas (`a,b`), or the template runtime's own notation for an array",
       "fixtures": [
         "array-text-child-asserted-type",
+        "array-text-child-mapped-element",
         "array-text-child-unresolved-type",
         "array-text-child-untyped"
       ],
@@ -38957,12 +39114,13 @@
     "component-const-callback-element-read": {
       "title": "A component const holding a found element, read as text",
       "kind": "silent",
-      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`), or an array const holding such a result (`[b.find(s => s)]`), read as text",
+      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`, `const tags = xs.filter(x => x)`), or an array const holding such a result (`[b.find(s => s)]`), read as text",
       "expected": "the found value renders (`y`)",
       "actual": "renders the read empty with no diagnostic, or fails the server render",
       "fixtures": [
         "array-const-callback-item",
-        "component-const-callback-find-read"
+        "component-const-callback-find-read",
+        "component-const-filter-read"
       ],
       "adapters": [
         "blade",
@@ -38985,6 +39143,7 @@
       "fixtures": [
         "component-const-callback-find-read",
         "component-const-callback-position-reads",
+        "component-const-filter-read",
         "component-const-mapped-join-read",
         "const-type-filter-join-read"
       ],
@@ -39457,6 +39616,7 @@
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "raw-text-array-child",
+        "raw-text-array-markup-item",
         "raw-text-backslash-escape",
         "raw-text-backslash-reactive",
         "raw-text-foreign-content",
@@ -40306,6 +40466,28 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "object-item-in-client-array-child": {
+      "title": "A plain object among the items of an array child, rendered by the client",
+      "kind": "silent",
+      "given": "an array child one of whose items is a plain object (`<p>{xs}</p>` with `xs: any[]` holding `[{ a: 1 }, 'b']`)",
+      "expected": "the object renders nothing, and the other items render (`b`)",
+      "actual": "renders the object stringified on the client (`[object Object]b`)",
+      "fixtures": [
+        "array-text-child-object-item"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "object-memo-spread-call-unseeded": {

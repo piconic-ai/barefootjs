@@ -390,6 +390,7 @@ export const renderDivergences: RenderDivergences = {
   'array-text-child-untyped': { limitation: 'array-text-child' },
   'array-text-child-unresolved-type': { limitation: 'array-text-child' },
   'array-text-child-asserted-type': { limitation: 'array-text-child' },
+  'array-text-child-mapped-element': { limitation: 'array-text-child' },
   // A const array holding the result of a callback array method: no template
   // binds the const, and the result cannot be read in its place.
   'array-const-callback-item': { limitation: 'component-const-callback-element-read' },

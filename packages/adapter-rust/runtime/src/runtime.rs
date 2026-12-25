@@ -1985,8 +1985,9 @@ fn safe(s: impl Into<String>) -> MjValue {
 /// after another, nested arrays flattened, each printed as a child on its own
 /// (nothing for null, undefined, a boolean or an object). Any other value
 /// prints as `bf.string(bf.display(value))`. A safe string among the items (a
-/// captured slot) keeps the result safe.
-pub fn child_text(value: &MjValue) -> MjValue {
+/// captured slot) keeps the result safe; `raw` escapes nothing, for
+/// `raw_text`, which encodes the text of a `<style>` / `<script>` itself.
+pub fn child_text(value: &MjValue, raw: bool) -> MjValue {
     if !is_list(value) {
         return match value.kind() {
             ValueKind::Bool => MjValue::from(""),
@@ -1996,7 +1997,7 @@ pub fn child_text(value: &MjValue) -> MjValue {
     }
     let mut items = Vec::new();
     collect_child_items(value, &mut items);
-    if !items.iter().any(MjValue::is_safe) {
+    if raw || !items.iter().any(MjValue::is_safe) {
         return MjValue::from(items.iter().map(|item| js_string(&mj_to_js(item))).collect::<String>());
     }
     safe(items.iter().map(|item| {
@@ -2349,7 +2350,8 @@ impl Object for BfInstance {
         // The text of a JSX child whose value is or may be an array: also
         // dispatched before the `mj_to_js` conversion, for a safe item.
         if method == "child_text" {
-            return Ok(child_text(&args.first().cloned().unwrap_or_else(|| MjValue::from(()))));
+            let raw = args.get(1).is_some_and(MjValue::is_true);
+            return Ok(child_text(&args.first().cloned().unwrap_or_else(|| MjValue::from(())), raw));
         }
 
         // Boxes for a value-position JS `l || r` / `l && r` (#3824): the

@@ -678,7 +678,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     const converted = this.convertExpressionToKolon(expr.expr, display === 'items' ? parsed : expr.parsed, 'rendered', undefined, materialize)
     if (display === 'empty') return expr.slotId ? `<: $bf.text_start("${expr.slotId}") | mark_raw :><: $bf.text_end() | mark_raw :>` : ''
     const perlExpr = display === 'items'
-      ? `$bf.child_text(${converted})`
+      ? `$bf.child_text(${converted}${rawTextPart ? ', 1' : ''})`
       : this.jsStringOutput(parsed, display === 'display' ? `$bf.display(${converted})` : converted)
     if (rawTextPart) return perlExpr
 

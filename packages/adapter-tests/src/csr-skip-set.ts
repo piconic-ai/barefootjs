@@ -422,6 +422,8 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   // The client prints markup inside an array child as text.
   'array-text-child-markup-item': { limitation: 'markup-item-in-client-array-child' },
   'array-text-child-children-item': { limitation: 'markup-item-in-client-array-child' },
+  // The client prints a plain object item as `[object Object]`.
+  'array-text-child-object-item': { limitation: 'object-item-in-client-array-child' },
   // The CSR template has no value for a module binding written during initialization.
   'module-let-reassigned-const-read-attribute': { limitation: 'csr-module-initialization-write' },
   'module-let-reassigned-const-read-chain': { limitation: 'csr-module-initialization-write' },

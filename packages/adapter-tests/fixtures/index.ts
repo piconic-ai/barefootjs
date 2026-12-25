@@ -687,6 +687,12 @@ import { fixture as stringTypedChildrenProp } from './string-typed-children-prop
 import { fixture as arrayConstCallbackItem } from './array-const-callback-item'
 import { fixture as arrayConstPropMethodItem } from './array-const-prop-method-item'
 import { fixture as stringLiteralPhpTag } from './string-literal-php-tag'
+import { fixture as arrayTextChildTemplateLiteralItem } from './array-text-child-template-literal-item'
+import { fixture as rawTextArrayMarkupItem } from './raw-text-array-markup-item'
+import { fixture as arrayTextChildMappedElement } from './array-text-child-mapped-element'
+import { fixture as arrayTextChildObjectItem } from './array-text-child-object-item'
+import { fixture as componentConstFilterRead } from './component-const-filter-read'
+import { fixture as componentConstFilterReadClient } from './component-const-filter-read-client'
 import { fixture as arrayTextChildUntyped } from './array-text-child-untyped'
 import { fixture as arrayTypedChildrenProp } from './array-typed-children-prop'
 import { fixture as rawTextArrayChild } from './raw-text-array-child'
@@ -2958,6 +2964,12 @@ export const jsxFixtures: JSXFixture[] = [
   arrayConstCallbackItem,
   arrayConstPropMethodItem,
   stringLiteralPhpTag,
+  arrayTextChildTemplateLiteralItem,
+  rawTextArrayMarkupItem,
+  arrayTextChildMappedElement,
+  arrayTextChildObjectItem,
+  componentConstFilterRead,
+  componentConstFilterReadClient,
   arrayTextChildUntyped,
   arrayTypedChildrenProp,
   rawTextArrayChild,

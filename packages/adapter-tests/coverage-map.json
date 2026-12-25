@@ -1047,6 +1047,24 @@
         "text"
       ]
     },
+    "array-text-child-mapped-element": {
+      "kinds": [
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:at",
+        "literal:number",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "array-text-child-markup-item": {
       "kinds": [
         "array-literal",
@@ -1057,6 +1075,15 @@
         "literal:number",
         "literal:string"
       ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "array-text-child-object-item": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
       "contexts": [
         "text"
       ]
@@ -1119,6 +1146,25 @@
         "attribute",
         "condition",
         "loop",
+        "text"
+      ]
+    },
+    "array-text-child-template-literal-item": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "identifier",
+        "literal",
+        "logical",
+        "template-literal"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:number",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
         "text"
       ]
     },
@@ -3980,6 +4026,40 @@
       "axes": [
         "literal:string",
         "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "component-const-filter-read": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:!==",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "component-const-filter-read-client": {
+      "kinds": [
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:!==",
+        "literal:string"
       ],
       "contexts": [
         "text"
@@ -23113,6 +23193,19 @@
         "identifier"
       ],
       "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "raw-text-array-markup-item": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
       "contexts": [
         "text"
       ]

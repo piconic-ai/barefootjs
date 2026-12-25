@@ -417,12 +417,20 @@ public final class Bf {
    * slot) stays markup.
    */
   public Object child_text(Object v) {
+    return child_text(v, false);
+  }
+
+  /**
+   * {@link #child_text(Object)}; {@code raw} escapes nothing, for {@code
+   * raw_text}, which encodes the text of a style or script element itself.
+   */
+  public Object child_text(Object v, boolean raw) {
     if (!(v instanceof List)) {
       return string(display(v));
     }
     List<Object> items = new ArrayList<>();
     collectChildItems((List<?>) v, items);
-    boolean markup = items.stream().anyMatch(SafeString.class::isInstance);
+    boolean markup = !raw && items.stream().anyMatch(SafeString.class::isInstance);
     StringBuilder out = new StringBuilder();
     for (Object item : items) {
       boolean escape = markup && !(item instanceof SafeString);

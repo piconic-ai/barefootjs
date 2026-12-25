@@ -982,16 +982,18 @@ class BarefootJS:
         (#3824 step 5). Any other value passes through to the text sink."""
         return "" if isinstance(value, bool) else value
 
-    def child_text(self, value: Any) -> Any:
+    def child_text(self, value: Any, raw: bool = False) -> Any:
         """The text of a JSX child whose value is or may be an array: its
         items one after another, nested arrays flattened, each printed as a
         child on its own (nothing for `None`, `undefined`, a boolean or an
         object). Any other value prints as `string(display(value))`. Markup
-        among the items (a captured slot) stays markup."""
+        among the items (a captured slot) stays markup, and the string items
+        beside it are escaped; not for `raw`, whose result goes to `raw_text`,
+        the sink that encodes the text of a `<style>` / `<script>`."""
         if not isinstance(value, (list, tuple)):
             return self.string(self.display(value))
         items = [js_string(item) for item in _child_items(value)]
-        if not any(hasattr(item, "__html__") for item in items):
+        if raw or not any(hasattr(item, "__html__") for item in items):
             return "".join(items)
         return self.backend.mark_raw("".join(item if hasattr(item, "__html__") else _html_escape(item) for item in items))
 

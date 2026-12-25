@@ -670,7 +670,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     const converted = this.convertExpressionToTwig(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `{{ bf.text_start("${expr.slotId}") | raw }}{{ bf.text_end() | raw }}` : ''
     const twigExpr = display === 'items'
-      ? `bf.child_text(${converted})`
+      ? `bf.child_text(${converted}${rawTextPart ? ', true' : ''})`
       : `bf.string(${display === 'display' ? `bf.display(${converted})` : converted})`
     if (rawTextPart) return twigExpr
 

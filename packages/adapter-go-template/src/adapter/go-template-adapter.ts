@@ -6403,9 +6403,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // heterogeneous element types (string, signal call, prop reference) without
     // coercion. Elements get parens so a nested call doesn't run together with
     // its arguments (`bf_arr .A (bf_filter ...) .B`). Empty `[]` is `bf_arr` with
-    // no args.
+    // no args. A template literal is an operand here (`emitOperand`), not the
+    // literal text and `{{…}}` actions it renders as on its own.
     if (elements.length === 0) return 'bf_arr'
     const parts = elements.map(el => {
+      if (el.kind === 'template-literal') return this.emitOperand(el, emit)
       const rendered = emit(el)
       // Wrap multi-token results (calls, dotted paths with args) in parens;
       // simple identifiers / literals stay bare.

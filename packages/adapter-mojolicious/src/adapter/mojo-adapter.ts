@@ -728,7 +728,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     const converted = this.convertExpressionToPerl(expr.expr, display === 'items' ? parsed : expr.parsed, 'rendered', materialize)
     if (display === 'empty') return expr.slotId ? `<%== bf->text_start("${expr.slotId}") %><%== bf->text_end %>` : ''
     const perlExpr = display === 'items'
-      ? `bf->child_text(${converted})`
+      ? `bf->child_text(${converted}${rawTextPart ? ', 1' : ''})`
       : this.jsStringOutput(parsed, display === 'display' ? `bf->display(${converted})` : converted)
     if (rawTextPart) return perlExpr
 

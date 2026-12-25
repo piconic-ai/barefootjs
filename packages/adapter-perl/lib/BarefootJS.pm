@@ -1371,8 +1371,9 @@ sub display ($self, $value) {
 # (nothing for `undef`, `UNDEF`, a JSON boolean or an object). Any other value
 # prints as it would without the array: a number and a nil through `string`, a
 # string or the engine's markup as it is. Markup among the items (a captured
-# slot) keeps the result markup.
-sub child_text ($self, $value) {
+# slot) keeps the result markup; `$raw` escapes nothing, for `raw_text`, which
+# encodes the text of a `<style>` / `<script>` itself.
+sub child_text ($self, $value, $raw = 0) {
     if (ref($value) ne 'ARRAY') {
         $value = $self->display($value);
         return ref($value) && !_nullish($value) ? $value : $self->string($value);
@@ -1382,7 +1383,7 @@ sub child_text ($self, $value) {
     my $raw_class = (grep { ref($_) } @items) ? ref($self->backend->mark_raw('')) : '';
     my $is_markup = sub ($item) { $raw_class ne '' && ref($item) eq $raw_class };
     @items = grep { !ref($_) || $is_markup->($_) } @items;
-    return CORE::join('', map { $self->string($_) } @items) unless grep { ref($_) } @items;
+    return CORE::join('', map { $self->string($_) } @items) if $raw || !grep { ref($_) } @items;
     return $self->backend->mark_raw(
         CORE::join('', map { $is_markup->($_) ? "$_" : _html_escape($self->string($_)) } @items));
 }

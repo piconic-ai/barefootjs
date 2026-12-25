@@ -398,12 +398,13 @@ module BarefootJS
     # after another, nested arrays flattened, each printed as a child on its
     # own (nothing for `nil`, `undefined`, a boolean or an object). Any other
     # value passes through `display`. A `SafeString` among the items (a
-    # captured slot) keeps the result one, for `h`.
-    def child_text(value)
+    # captured slot) keeps the result one, for `h`; `raw` escapes nothing, for
+    # `raw_text`, which encodes the text of a `<style>` / `<script>` itself.
+    def child_text(value, raw: false)
       return display(value) unless value.is_a?(Array)
 
       items = value.flatten.grep(->(item) { item.is_a?(String) || item.is_a?(Symbol) || item.is_a?(Numeric) })
-      return items.map { |item| string(item) }.join unless items.any?(SafeString)
+      return items.map { |item| string(item) }.join if raw || items.none?(SafeString)
 
       SafeString.new(items.map { |item| h(item) }.join)
     end

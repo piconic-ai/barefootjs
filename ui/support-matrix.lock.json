@@ -1782,6 +1782,12 @@
               ]
             },
             {
+              "fixture": "raw-text-array-markup-item",
+              "limitations": [
+                "dynamic-text-in-style-script-element"
+              ]
+            },
+            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -5396,6 +5402,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -5592,6 +5604,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -5755,6 +5773,12 @@
               "fixture": "array-concat-string-argument",
               "limitations": [
                 "array-concat-non-array-argument"
+              ]
+            },
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -6074,6 +6098,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -6267,6 +6297,12 @@
               "fixture": "array-concat-string-argument",
               "limitations": [
                 "array-concat-non-array-argument"
+              ]
+            },
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -6466,6 +6502,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -6631,6 +6673,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "callback-index-param",
               "limitations": [
@@ -6819,6 +6867,12 @@
               "fixture": "array-concat-string-argument",
               "limitations": [
                 "array-concat-non-array-argument"
+              ]
+            },
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -7015,6 +7069,12 @@
               "fixture": "array-concat-string-argument",
               "limitations": [
                 "array-concat-non-array-argument"
+              ]
+            },
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -7251,6 +7311,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -7296,6 +7362,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -7801,6 +7873,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -7846,6 +7924,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -8309,6 +8393,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -8354,6 +8444,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -8871,6 +8967,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -8916,6 +9018,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -9421,6 +9529,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -9466,6 +9580,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -9971,6 +10091,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -10016,6 +10142,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -10485,6 +10617,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -10530,6 +10668,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -11035,6 +11179,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -11080,6 +11230,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -11585,6 +11741,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-copied-closure-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -11630,6 +11792,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -12190,6 +12358,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -12620,6 +12794,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -13033,6 +13213,12 @@
             },
             {
               "fixture": "component-const-callback-position-reads",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -13564,6 +13750,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -13985,6 +14177,12 @@
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -14412,6 +14610,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-prop-object-identity",
               "limitations": [
                 "array-self-equality"
@@ -14797,6 +15001,12 @@
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -15209,6 +15419,12 @@
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -15639,6 +15855,12 @@
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -16163,6 +16385,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -16238,6 +16466,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -17410,6 +17644,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -17485,6 +17725,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -18609,6 +18855,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -18732,6 +18984,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -20162,6 +20420,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -20237,6 +20501,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -21409,6 +21679,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -21484,6 +21760,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -22656,6 +22938,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -22731,6 +23019,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -23861,6 +24155,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -23936,6 +24236,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -25090,6 +25396,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -25165,6 +25477,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -26337,6 +26655,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -26412,6 +26736,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -29362,6 +29692,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -29527,6 +29863,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -31089,6 +31431,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -31248,6 +31596,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -32738,6 +33092,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -32957,6 +33317,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -34293,6 +34659,12 @@
               ]
             },
             {
+              "fixture": "raw-text-array-markup-item",
+              "limitations": [
+                "dynamic-text-in-style-script-element"
+              ]
+            },
+            {
               "fixture": "raw-text-backslash-escape",
               "limitations": [
                 "dynamic-text-in-style-script-element"
@@ -35071,6 +35443,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -35242,6 +35620,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -36798,6 +37182,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -36963,6 +37353,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -38525,6 +38921,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -38690,6 +39092,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -40216,6 +40624,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -40381,6 +40795,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -41895,6 +42315,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -42060,6 +42486,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -43622,6 +44054,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -43787,6 +44225,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -46032,6 +46476,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -46161,6 +46611,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -47405,6 +47861,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -47528,6 +47990,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -48736,6 +49204,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -48913,6 +49387,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -49967,6 +50447,12 @@
               ]
             },
             {
+              "fixture": "raw-text-array-markup-item",
+              "limitations": [
+                "dynamic-text-in-style-script-element"
+              ]
+            },
+            {
               "fixture": "raw-text-backslash-escape",
               "limitations": [
                 "dynamic-text-in-style-script-element"
@@ -50571,6 +51057,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -50706,6 +51198,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -51950,6 +52448,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -52079,6 +52583,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -53329,6 +53839,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -53458,6 +53974,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -54684,6 +55206,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -54813,6 +55341,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -56027,6 +56561,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -56156,6 +56696,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -57400,6 +57946,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -57529,6 +58081,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -61918,6 +62476,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -62059,6 +62623,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -63249,6 +63819,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -63384,6 +63960,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -64502,6 +65084,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -64685,6 +65273,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -66289,6 +66883,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -66436,6 +67036,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -67620,6 +68226,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -67761,6 +68373,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -68951,6 +69569,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -69092,6 +69716,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
               ]
             },
             {
@@ -70246,6 +70876,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -70387,6 +71023,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -71553,6 +72195,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -71694,6 +72342,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -72884,6 +73538,12 @@
               ]
             },
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
@@ -73025,6 +73685,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -85028,6 +85694,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -85049,6 +85721,12 @@
         },
         "erb": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
@@ -85072,6 +85750,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -85093,6 +85777,12 @@
         },
         "jinja": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
@@ -85116,6 +85806,12 @@
         "minijinja": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -85137,6 +85833,12 @@
         },
         "mojolicious": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
@@ -85160,6 +85862,12 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
                 "object-equality-by-contents"
@@ -85175,6 +85883,12 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
@@ -85197,6 +85911,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "strict-equality-distinct-reference",
               "limitations": [
@@ -88439,6 +89159,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -88497,6 +89223,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -88537,6 +89269,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -88572,6 +89310,12 @@
             },
             {
               "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-element-read"
               ]
@@ -88635,6 +89379,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -88693,6 +89443,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -88728,6 +89484,12 @@
             },
             {
               "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-element-read"
               ]
@@ -88791,6 +89553,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -88844,6 +89612,12 @@
             },
             {
               "fixture": "component-const-callback-find-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-element-read"
               ]
@@ -95450,6 +96224,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -95952,6 +96732,12 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -96429,6 +97215,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
@@ -97010,6 +97802,12 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -97511,6 +98309,12 @@
         },
         "minijinja": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
@@ -98020,6 +98824,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -98516,6 +99326,12 @@
         "pebble": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
@@ -99011,6 +99827,12 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
@@ -99513,6 +100335,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
@@ -100284,6 +101112,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -101333,6 +102167,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -102397,6 +103237,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -103238,6 +104084,12 @@
               ]
             },
             {
+              "fixture": "raw-text-array-markup-item",
+              "limitations": [
+                "dynamic-text-in-style-script-element"
+              ]
+            },
+            {
               "fixture": "raw-text-backslash-escape",
               "limitations": [
                 "dynamic-text-in-style-script-element"
@@ -103833,6 +104685,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -104885,6 +105743,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -105934,6 +106798,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-method-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -106965,6 +107835,12 @@
               ]
             },
             {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
+              ]
+            },
+            {
               "fixture": "component-const-iife-block-body",
               "limitations": [
                 "const-iife-unlowered"
@@ -107987,6 +108863,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -109036,6 +109918,12 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
+              ]
+            },
+            {
+              "fixture": "component-const-filter-read",
+              "limitations": [
+                "component-const-callback-element-read"
               ]
             },
             {
@@ -113370,6 +114258,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
@@ -113476,6 +114370,12 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
@@ -113557,6 +114457,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
@@ -113784,6 +114690,12 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
@@ -113889,6 +114801,12 @@
         },
         "minijinja": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
@@ -113996,6 +114914,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
                 "init-statement-mutation-unrun-on-server"
@@ -114077,6 +115001,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
@@ -114177,6 +115107,12 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [
@@ -114283,6 +115219,12 @@
         },
         "xslate": {
           "gaps": [
+            {
+              "fixture": "array-text-child-mapped-element",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-statement-write-child-prop-spread",
               "limitations": [

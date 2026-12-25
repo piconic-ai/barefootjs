@@ -937,6 +937,14 @@
       }
     }
   ],
+  "array-text-child-mapped-element": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
   "array-text-child-shapes": [
     {
       "name": "gen:xs:empty",
@@ -1531,6 +1539,62 @@
       "props": {
         "initial": [],
         "__instanceId": "ArrayTextChildState_test"
+      }
+    }
+  ],
+  "array-text-child-template-literal-item": [
+    {
+      "name": "gen:xs:absent",
+      "props": {
+        "n": 2
+      }
+    },
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": [],
+        "n": 2
+      }
+    },
+    {
+      "name": "gen:none:empty",
+      "props": {
+        "xs": [
+          "a",
+          "c"
+        ],
+        "n": 2,
+        "none": []
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "xs": [
+          "a",
+          "c"
+        ],
+        "n": 0
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "xs": [
+          "a",
+          "c"
+        ],
+        "n": -7
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "xs": [
+          "a",
+          "c"
+        ],
+        "n": 1234567890
       }
     }
   ],
@@ -3710,6 +3774,22 @@
       "name": "gen:b:empty",
       "props": {
         "b": []
+      }
+    }
+  ],
+  "component-const-filter-read": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
+  "component-const-filter-read-client": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
       }
     }
   ],

@@ -607,7 +607,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     const converted = this.convertExpressionToJinja(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `{{ bf.text_start("${expr.slotId}") | safe }}{{ bf.text_end() | safe }}` : ''
     const jinjaExpr = display === 'items'
-      ? `bf.child_text(${converted})`
+      ? `bf.child_text(${converted}${rawTextPart ? ', true' : ''})`
       : `bf.string(${display === 'display' ? `bf.display(${converted})` : converted})`
     if (rawTextPart) return jinjaExpr
 
