@@ -5,10 +5,13 @@
  * value escaped by context is compared with the output html/template gives
  * the same value after the same literal text.
  */
-import { describe, test, expect } from 'bun:test'
+import { describe, test, expect, setDefaultTimeout } from 'bun:test'
 import { compileJSX } from '@barefootjs/jsx'
 import { renderGoTemplateComponent } from '@barefootjs/go-template/test-render'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
+
+// A test here runs `go build` several times, on a cold build cache the first time.
+setDefaultTimeout(120_000)
 
 const HOSTILE = 'javascript:alert(1)'
 const QUERY = 'a&b=c"<'
@@ -18,6 +21,8 @@ async function hrefs(elements: readonly string[], props: Record<string, unknown>
   const html = await renderGoTemplateComponent({
     source: `
 const BASE: Record<string, string> = { path: '/x/', query: '/q?a=' }
+const PATH: Record<string, string> = { path: '/x/', other: '/y/', query: '', none: '' }
+const QUERY = '/q?a='
 export function T({ a, on, off, kind }: { a: string; on: boolean; off: boolean; kind: string }) {
   return <div>${elements.join('')}</div>
 }
@@ -67,6 +72,43 @@ describe('GoTemplateAdapter - a value after a branch in a URL is escaped as afte
     }
   })
 
+  test('literal text inside an omitting ternary counts as it does outside one', async () => {
+    // Each value stands after text that only some spellings show html/template.
+    const LITERALS = [
+      "`/p${on ? '?q=' : ''}${a}`",
+      "`/p${off ? '?q=' : ''}${a}`",
+      "`${on ? '/x' : ''}${off ? '#' : '?q='}${a}`",
+      '`${BASE[kind]}${a}`',
+      "`${BASE['query']}${a}`",
+      '`${QUERY}${a}`',
+      '`${PATH[kind]}${BASE[kind]}${a}`',
+      "`${`/p${on ? '?q=' : ''}`}${a}`",
+    ]
+    const elements = (wrap: (literal: string) => string) => LITERALS.map(literal => `<a href={${wrap(literal)}} />`)
+    for (const a of [HOSTILE, QUERY, 'x&admin=1#f']) {
+      for (const kind of ['path', 'query']) {
+        const direct = await hrefs(elements(literal => literal), { a, kind })
+        expect(await hrefs(elements(literal => `on ? ${literal} : undefined`), { a, kind }), `${a} ${kind}`).toEqual(direct)
+      }
+    }
+    expect((await hrefs(elements(literal => `on ? ${literal} : undefined`), { a: 'x&admin=1#f', kind: 'query' })).slice(0, 1))
+      .toEqual(['/p?q=x%26admin%3d1%23f'])
+  })
+
+  test('a branch in an omitted handler or style prints as text, not as a value', async () => {
+    const html = await renderGoTemplateComponent({
+      source: `
+export function T({ on }: { on: boolean }) {
+  return <p onclick={on ? \`f(\${on ? 'true' : 'null'})\` : undefined} style={on ? \`color:\${on ? 'rgb(1, 2, 3)' : 'red'}\` : undefined} />
+}
+`,
+      adapter: new GoTemplateAdapter(),
+      props: { on: true },
+    })
+    expect(html).toContain('onclick="f(true)"')
+    expect(html).toContain('style="color:rgb(1, 2, 3)"')
+  })
+
   test('the branch keeps its own block when no value reads the mixed position', () => {
     const template = (value: string): string => {
       const source = `export function T({ a, on }: { a: string; on: boolean }) { return <a href={${value}} /> }`
@@ -76,6 +118,32 @@ describe('GoTemplateAdapter - a value after a branch in a URL is escaped as afte
     expect(template("`${on ? '/x' : ''}?q=${a}`")).toContain('"{{if .On}}/x{{else}}{{end}}?q={{.A}}"')
     expect(template("`${on ? '/x' : '/y'}${a}`")).toContain('"{{if .On}}/x{{else}}/y{{end}}{{.A}}"')
     expect(template("`${on ? '/x' : ''}/z`")).toContain('"{{if .On}}/x{{else}}{{end}}/z"')
+  })
+
+  describe('the size of the template is bounded', () => {
+    const compile = (value: string) => {
+      const source = `
+const M: Record<string, string> = { p: '', q: '', r: '', s: '', t: '/', u: '/u', v: '?v=' }
+export function T({ a, k, on }: { a: string; k: string; on: boolean }) { return <a href={${value}} /> }`
+      const { errors, files } = compileJSX(source, 'test.tsx', { adapter: new GoTemplateAdapter(), outputIR: false })
+      return { codes: errors.map(e => e.code), size: (files.find(f => f.type === 'markedTemplate')?.content ?? '').length }
+    }
+    const lookups = (n: number) => `\`${'${M[k]}'.repeat(n)}\${a}\``
+
+    test('arms that reach the same part of the URL share one copy of the rest', () => {
+      const { codes, size } = compile(lookups(4))
+      expect(codes).toEqual([])
+      expect(size).toBeLessThan(16_000)
+    })
+
+    test('a URL that needs too many copies is refused', () => {
+      const ternaries = Array.from({ length: 40 }, (_, i) => "${on ? '" + (i % 2 ? '?' : '/') + "' : ''}${a}").join('')
+      for (const value of [lookups(40), `\`${ternaries}\``]) {
+        const { codes, size } = compile(value)
+        expect(codes).toEqual(['BF101'])
+        expect(size).toBeLessThan(1_000)
+      }
+    })
   })
 })
 

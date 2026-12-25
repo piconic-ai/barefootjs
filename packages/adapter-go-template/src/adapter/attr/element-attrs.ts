@@ -39,7 +39,7 @@ import {
   isGoUrlContextAttrName,
   wrapIfMultiToken,
 } from '../lib/go-emit.ts'
-import { joinUrlPieces, type UrlBranchArm, type UrlPiece, type UrlValueStep } from './url-template.ts'
+import { joinUrlPieces, writeBranch, type UrlPiece, type UrlValueStep } from './url-template.ts'
 
 /**
  * What the attribute emission needs from the adapter beyond the shared
@@ -76,6 +76,8 @@ export interface ElementAttrHost {
   lookupRestExclude(name: string): { parent: string; excludeKeys: string[] } | undefined
   /** Record a wrapper-row read of `name`; returns `rendered`. */
   noteWrapperRowRead(name: string, rendered: string): string
+  /** The initializer of the module or component const `name` reaches here, when its value is static; or null. */
+  staticConst(name: string): ParsedExpr | null
   /** A source location for a diagnostic. */
   makeLoc(): SourceLocation
 }
@@ -153,9 +155,61 @@ type TemplateLiteral = Extract<ParsedExpr, { kind: 'template-literal' }>
 function templateLiteralText(host: ElementAttrHost, name: string, literal: TemplateLiteral): string {
   if (!isGoUrlContextAttrName(name)) return host.renderParsedExpr(literal)
   // Each expression renders as a one-part literal, which spells it the same.
-  return joinUrlPieces({ name, escape: escapeHtml }, literal.parts.map((part): UrlPiece => part.type === 'string'
-    ? { kind: 'text', text: part.value }
-    : { kind: 'value', go: host.renderParsedExpr({ ...literal, parts: [part] }), steps: valueSteps(part.expr) }))
+  return joinUrl(host, name, escapeHtml, literal.parts.map(part => literalPiece(host, literal, part)))
+}
+
+type TemplateLiteralPart = TemplateLiteral['parts'][number]
+
+/** One part of a template literal, an expression as one value. It renders as a one-part literal. */
+function literalPiece(host: ElementAttrHost, literal: TemplateLiteral, part: TemplateLiteralPart): UrlPiece {
+  if (part.type === 'string') return { kind: 'text', text: part.value }
+  return { kind: 'value', go: host.renderParsedExpr({ ...literal, parts: [part] }), steps: valueSteps(part.expr) }
+}
+
+/**
+ * `literalPiece` with the expressions Phase 1 reads as literal text where the
+ * literal is the whole attribute value (`IRTemplatePart`): a ternary between
+ * two string literals, a lookup in a `Record` const. As one value each would
+ * print through an action, and html/template would escape what follows
+ * without knowing its text (`${on ? '?q=' : ''}${a}`).
+ */
+function structuredPiece(host: ElementAttrHost, literal: TemplateLiteral, part: TemplateLiteralPart): UrlPiece {
+  if (part.type === 'string') return { kind: 'text', text: part.value }
+  const { expr } = part
+  if (expr.kind === 'conditional') {
+    const [whenTrue, whenFalse] = [stringLiteral(expr.consequent), stringLiteral(expr.alternate)]
+    if (whenTrue !== null && whenFalse !== null) {
+      return ternaryPiece(host, stringifyParsedExpr(expr.test), expr.test, whenTrue, whenFalse)
+    }
+  }
+  // `MAP['key']`, a lookup whose key is known, is already its value here.
+  const text = stringLiteral(expr)
+  if (text !== null) return { kind: 'text', text }
+  if (expr.kind === 'index-access') {
+    const cases = stringCases(host, expr.object)
+    if (cases !== null) return lookupPiece(host, stringifyParsedExpr(expr.index), cases)
+  }
+  return literalPiece(host, literal, part)
+}
+
+function stringLiteral(expr: ParsedExpr): string | null {
+  return expr.kind === 'literal' && expr.literalType === 'string' ? String(expr.value) : null
+}
+
+/**
+ * The entries of a `Record` whose every value is a string literal, or null.
+ * `object` names the const, or is its literal, already inlined.
+ */
+function stringCases(host: ElementAttrHost, object: ParsedExpr): Record<string, string> | null {
+  const record = object.kind === 'identifier' ? host.staticConst(object.name) : object
+  if (record?.kind !== 'object-literal') return null
+  const cases: Record<string, string> = {}
+  for (const property of record.properties) {
+    const value = property.kind === 'spread' ? null : stringLiteral(property.value)
+    if (property.kind === 'spread' || value === null) return null
+    cases[property.key] = value
+  }
+  return cases
 }
 
 /** A ternary attribute value (`name={c ? a : b}`). */
@@ -228,7 +282,9 @@ function emitOmittableTernaryAttr(
 
 /** The consequent of an omittable ternary as attribute text. */
 function consequentText(host: ElementAttrHost, name: string, consequent: ParsedExpr): string {
-  if (consequent.kind === 'template-literal') return templateLiteralText(host, name, consequent)
+  if (consequent.kind === 'template-literal') {
+    return joinPieces(host, name, consequent.parts.map(part => structuredPiece(host, consequent, part)))
+  }
   const go = host.renderParsedExpr(consequent)
   // A result that holds its own actions is not wrapped in another `{{…}}`.
   return host.isTemplateFragment(go, consequent.kind) ? go : `{{${host.numericTextExpression(go, consequent)}}}`
@@ -484,13 +540,32 @@ function escapeAttrText(s: string): string {
 }
 
 function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[], name: string): string {
-  const pieces = parts.map(part => templatePiece(host, part))
-  if (isGoUrlContextAttrName(name)) return joinUrlPieces({ name, escape: escapeAttrHtml }, pieces)
+  return joinPieces(host, name, parts.map(part => templatePiece(host, part)))
+}
+
+/** The pieces of a template literal as the text of the attribute `name`. */
+function joinPieces(host: ElementAttrHost, name: string, pieces: readonly UrlPiece[]): string {
+  if (isGoUrlContextAttrName(name)) return joinUrl(host, name, escapeAttrHtml, pieces)
   return pieces.map(piece => {
     if (piece.kind === 'text') return escapeAttrText(piece.text)
-    if (piece.kind === 'value') return piece.go
-    return piece.arms.map(arm => arm.head + escapeAttrText(arm.text)).join('') + '{{end}}'
+    return piece.kind === 'value' ? piece.go : writeBranch(piece, escapeAttrText)
   }).join('')
+}
+
+/** `joinUrlPieces`, refusing a URL it cannot write in a bounded size. */
+function joinUrl(host: ElementAttrHost, name: string, escape: (text: string) => string, pieces: readonly UrlPiece[]): string {
+  const text = joinUrlPieces({ name, escape }, pieces)
+  if (text !== null) return text
+  host.ctx.state.errors.push({
+    code: 'BF101',
+    severity: 'error',
+    message: `The template literal in '${name}' has too many conditional parts for the Go template adapter: html/template has to know which part of the URL each value stands in, which takes a copy of the rest of the attribute for every combination.`,
+    loc: host.makeLoc(),
+    suggestion: {
+      message: 'Build the URL in fewer conditional parts, or pass it as one value. Use /* @client */ to set the attribute on the client.',
+    },
+  })
+  return ''
 }
 
 /** One template part with its expressions rendered. Literal text stays as written, for the caller to escape. */
@@ -500,35 +575,45 @@ function templatePiece(host: ElementAttrHost, part: IRTemplatePart): UrlPiece {
       return { kind: 'text', text: part.value }
     case 'expression':
       return { kind: 'value', go: renderTemplateExpression(host, part.expr, part.parsed), steps: valueSteps(part.parsed) }
-    case 'ternary': {
-      const { condition: goCond, preamble } = host.ctx.convertConditionToGo(part.condition, part.parsedCondition)
-      const arms = [{ head: `${preamble}{{if ${goCond}}}`, text: part.whenTrue }, { head: '{{else}}', text: part.whenFalse }]
-      return { kind: 'branch', arms, exhaustive: true }
-    }
-    case 'lookup': {
-      // `${MAP[KEY]}` against a Record<T, string> literal — emit a chained
-      // `{{if eq .Key "<case>"}}<value>{{else if ...}}{{end}}` so the right
-      // case lights up at SSR time. Empty when no case matches; consumers
-      // shouldn't rely on a default fallback here (the JSX-side
-      // `variant = 'default'` default already shows up via the per-prop
-      // fallback in `NewXxxProps`).
-      const rawKeyExpr = host.ctx.convertExpressionToGo(part.key)
-      // A compound key (`props.placement ?? 'top'` → `or .Placement "top"`)
-      // must be parenthesized inside `eq` — unwrapped, Go's template parser
-      // reads `eq or .Placement "top" "left"` as four arguments with a zero-arg
-      // `or`.
-      const keyExpr = /\s/.test(rawKeyExpr) ? `(${rawKeyExpr})` : rawKeyExpr
-      const arms = Object.entries(part.cases).map(([k, v], i): UrlBranchArm => ({
-        head: `${i === 0 ? '{{if' : '{{else if'} eq ${keyExpr} ${JSON.stringify(k)}}}`,
-        // The case value is a static Record<T,string> literal emitted straight
-        // into attribute-value text, so the caller HTML-escapes it like
-        // `string` parts. Otherwise UnoCSS tokens like `has-[>svg]:px-2.5`
-        // would leak a raw `>`.
-        text: v,
-      }))
-      return arms.length === 0 ? { kind: 'text', text: '' } : { kind: 'branch', arms, exhaustive: false }
-    }
+    case 'ternary':
+      return ternaryPiece(host, part.condition, part.parsedCondition, part.whenTrue, part.whenFalse)
+    case 'lookup':
+      return lookupPiece(host, part.key, part.cases)
   }
+}
+
+function ternaryPiece(
+  host: ElementAttrHost,
+  condition: string,
+  parsed: ParsedExpr | undefined,
+  whenTrue: string,
+  whenFalse: string,
+): UrlPiece {
+  const { condition: when, preamble } = host.ctx.convertConditionToGo(condition, parsed)
+  return { kind: 'branch', preamble, arms: [{ when, text: whenTrue }], otherwise: whenFalse }
+}
+
+/**
+ * `${MAP[KEY]}` against a Record<T, string> literal — a chained
+ * `{{if eq .Key "<case>"}}<value>{{else if ...}}{{end}}` so the right
+ * case lights up at SSR time. Empty when no case matches; consumers
+ * shouldn't rely on a default fallback here (the JSX-side
+ * `variant = 'default'` default already shows up via the per-prop
+ * fallback in `NewXxxProps`).
+ */
+function lookupPiece(host: ElementAttrHost, key: string, cases: Readonly<Record<string, string>>): UrlPiece {
+  const rawKeyExpr = host.ctx.convertExpressionToGo(key)
+  // A compound key (`props.placement ?? 'top'` → `or .Placement "top"`)
+  // must be parenthesized inside `eq` — unwrapped, Go's template parser
+  // reads `eq or .Placement "top" "left"` as four arguments with a zero-arg
+  // `or`.
+  const keyExpr = /\s/.test(rawKeyExpr) ? `(${rawKeyExpr})` : rawKeyExpr
+  // The case value is a static Record<T,string> literal emitted straight
+  // into attribute-value text, so the caller HTML-escapes it like `string`
+  // parts. Otherwise UnoCSS tokens like `has-[>svg]:px-2.5` would leak a
+  // raw `>`.
+  const arms = Object.entries(cases).map(([k, text]) => ({ when: `eq ${keyExpr} ${JSON.stringify(k)}`, text }))
+  return arms.length === 0 ? { kind: 'text', text: '' } : { kind: 'branch', preamble: '', arms, otherwise: null }
 }
 
 /** What an expression part shows html/template: a nested template literal prints its literal text as text, anything else is one value. */
