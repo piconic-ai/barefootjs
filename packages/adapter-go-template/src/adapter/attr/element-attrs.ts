@@ -37,6 +37,7 @@ import {
   escapeGoStaticText,
   escapeGoString,
   isGoContextAttrName,
+  isGoHandlerAttrName,
   isGoUrlContextAttrName,
   wrapIfMultiToken,
 } from '../lib/go-emit.ts'
@@ -474,13 +475,23 @@ function tryLowerStyleObject(host: ElementAttrHost, value: ExpressionAttr): stri
   return `{{bf_style_object ${args.join(' ')}}}`
 }
 
-function renderTemplateExpression(host: ElementAttrHost, expr: JsSourceText, parsed: ParsedExpr): string {
+/**
+ * An expression part of a template literal. It prints as `valueAction` does,
+ * except in an event handler: html/template writes a value there as a
+ * JavaScript literal of its type, so a number spelled as text would become a
+ * string (`f("42")`), and it spells the number itself.
+ */
+function renderTemplateExpression(host: ElementAttrHost, expr: JsSourceText, parsed: ParsedExpr, name: string): string {
+  const print = (go: string, value: ParsedExpr): string => {
+    if (!isGoHandlerAttrName(name)) return valueAction(host, go, value)
+    return host.isTemplateFragment(go, value.kind) ? go : `{{${go}}}`
+  }
   if (parsed.kind === 'template-literal') {
     return parsed.parts
-      .map(part => (part.type === 'string' ? escapeAttrText(part.value) : valueAction(host, host.renderParsedExpr(part.expr), part.expr)))
+      .map(part => (part.type === 'string' ? escapeAttrText(part.value) : print(host.renderParsedExpr(part.expr), part.expr)))
       .join('')
   }
-  return valueAction(host, host.ctx.convertExpressionToGo(expr, undefined, parsed), parsed)
+  return print(host.ctx.convertExpressionToGo(expr, undefined, parsed), parsed)
 }
 
 /** A lowered value as an output action that spells a number as JS does (`1234567890`, not `1.23456789e+09`). */
@@ -509,7 +520,7 @@ function escapeAttrText(s: string): string {
 }
 
 function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[], name: string): string {
-  const pieces = parts.map(part => templatePiece(host, part))
+  const pieces = parts.map(part => templatePiece(host, part, name))
   if (isGoUrlContextAttrName(name)) return joinUrl(host, name, escapeAttrHtml, pieces)
   return pieces.map(piece => {
     if (piece.kind === 'text') return escapeAttrText(piece.text)
@@ -534,12 +545,12 @@ function joinUrl(host: ElementAttrHost, name: string, escape: (text: string) => 
 }
 
 /** One template part with its expressions rendered. Literal text stays as written, for the caller to escape. */
-function templatePiece(host: ElementAttrHost, part: IRTemplatePart): UrlPiece {
+function templatePiece(host: ElementAttrHost, part: IRTemplatePart, name: string): UrlPiece {
   switch (part.type) {
     case 'string':
       return { kind: 'text', text: part.value }
     case 'expression':
-      return { kind: 'value', go: renderTemplateExpression(host, part.expr, part.parsed), steps: valueSteps(part.parsed) }
+      return { kind: 'value', go: renderTemplateExpression(host, part.expr, part.parsed, name), steps: valueSteps(part.parsed) }
     case 'ternary': {
       const { condition: when, preamble } = host.ctx.convertConditionToGo(part.condition, part.parsedCondition)
       return { kind: 'branch', preamble, arms: [{ when, text: part.whenTrue }], otherwise: part.whenFalse }

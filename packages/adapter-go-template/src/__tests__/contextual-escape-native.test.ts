@@ -176,6 +176,31 @@ export function T({ a, k, on }: { a: string; k: string; on: boolean }) { return 
   })
 })
 
+describe('GoTemplateAdapter - a number beside a branch in a template literal', () => {
+  test('is a number in a handler, and spelled as JS spells it elsewhere', async () => {
+    const html = await renderGoTemplateComponent({
+      source: `
+const KIND: Record<'row' | 'cell', string> = { row: 'selectRow', cell: 'selectCell' }
+export function T({ n, big, m, on, kind }: { n: number; big: number; m?: number; on: boolean; kind: 'row' | 'cell' }) {
+  return <p
+    onclick={\`selectRow(\${on ? 'true' : 'false'}, \${n}, \${n + 1}, \${m}, \${big})\`}
+    onfocus={\`\${KIND[kind]}(\${n})\`}
+    style={\`--a:\${on ? '1' : '2'};--b:\${big};left:\${n * -1.5}px\`}
+    title={\`\${on ? 'n' : ''} \${big} \${n}\`}
+  />
+}
+`,
+      adapter: new GoTemplateAdapter(),
+      props: { n: 42, big: 1234567890, m: 7, on: true, kind: 'row' },
+    })
+    const attribute = (name: string) => html.match(new RegExp(` ${name}="([^"]*)"`))?.[1].replaceAll(/\s+/g, ' ')
+    expect(attribute('onclick')).toBe('selectRow(true, 42 , 43 , 7 , 1234567890 )')
+    expect(attribute('onfocus')).toBe('selectRow( 42 )')
+    expect(attribute('style')).toBe('--a:1;--b:1234567890;left:-63px')
+    expect(attribute('title')).toBe('n 1234567890 42')
+  })
+})
+
 describe('GoTemplateAdapter - literal raw text prints as written wherever it stands', () => {
   const STYLE = '<style>.a &#123; --u: https://example.test &#125; /* note */ .b &#123; color: red &#125;</style>'
   const SCRIPT = '<script id="s">f(1) // done</script>'

@@ -59,6 +59,11 @@ export function isGoContextAttrName(name: string): boolean {
   return lower.startsWith('xmlns:') || local === 'content' || isGoNonPlainAttrName(local)
 }
 
+/** Whether html/template reads the attribute as an event handler. A `data-on…` name is written through an action (`goAttrNameToken`). */
+export function isGoHandlerAttrName(name: string): boolean {
+  return goLocalAttrName(name.toLowerCase()).startsWith('on')
+}
+
 /** `isGoContextAttrName` for a URL or a `srcset` alone. */
 export function isGoUrlContextAttrName(name: string): boolean {
   const lower = name.toLowerCase()
