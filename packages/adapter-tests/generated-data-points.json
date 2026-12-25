@@ -1840,6 +1840,146 @@
       }
     }
   ],
+  "attr-nested-ternary-omitted": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false,
+        "deep": false
+      }
+    },
+    {
+      "name": "gen:deep:true",
+      "props": {
+        "on": true,
+        "deep": true
+      }
+    }
+  ],
+  "attr-null-first-ternary-arm": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false,
+        "a": "/x"
+      }
+    },
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "on": true,
+        "a": ""
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "on": true,
+        "a": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "on": true,
+        "a": "日本語"
+      }
+    }
+  ],
+  "attr-omitted-literal-choice-of-text": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:more:false",
+      "props": {
+        "a": "x",
+        "on": true,
+        "more": false,
+        "kind": "docs"
+      }
+    }
+  ],
+  "attr-omitted-literal-choice-of-text-client": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:more:false",
+      "props": {
+        "a": "x",
+        "on": true,
+        "more": false,
+        "kind": "docs"
+      }
+    }
+  ],
   "attr-spread-key-overlap": [
     {
       "name": "gen:label:absent",
@@ -1870,6 +2010,56 @@
         "label": "日本語",
         "title": "from-spread",
         "lang": null
+      }
+    }
+  ],
+  "attr-template-literal-omitted-by-ternary": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "a": "x",
+        "n": 0,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "a": "x",
+        "n": -7,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "a": "x",
+        "n": 1234567890,
+        "on": true
       }
     }
   ],
@@ -10641,6 +10831,36 @@
       "props": {
         "label": "L",
         "id": "日本語"
+      }
+    }
+  ],
+  "handler-literal-number-argument": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "n": 42,
+        "on": false
       }
     }
   ],
@@ -30009,6 +30229,36 @@
       }
     }
   ],
+  "style-url-branch-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "z",
+        "on": false
+      }
+    }
+  ],
   "switch": [
     {
       "name": "gen:defaultChecked:true",
@@ -31545,6 +31795,141 @@
       "name": "gen:order:large",
       "props": {
         "order": 1234567890
+      }
+    }
+  ],
+  "url-attr-branch-absent-value": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false
+      }
+    },
+    {
+      "name": "gen:d:empty",
+      "props": {
+        "on": true,
+        "d": ""
+      }
+    },
+    {
+      "name": "gen:d:markup",
+      "props": {
+        "on": true,
+        "d": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:d:multibyte",
+      "props": {
+        "on": true,
+        "d": "日本語"
+      }
+    }
+  ],
+  "url-attr-branch-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "z",
+        "on": false,
+        "kind": "docs"
+      }
+    }
+  ],
+  "url-attr-branch-number-value": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0,
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7,
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "n": 1234567890,
+        "on": false,
+        "kind": "docs"
+      }
+    }
+  ],
+  "url-attr-many-branches-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "k": "none"
+      }
+    }
+  ],
+  "url-attr-many-branches-before-value-client": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "k": "none"
       }
     }
   ]

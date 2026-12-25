@@ -117,6 +117,25 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
+  // html/template cannot tell which part of a URL a value in a style's `url(…)` stands in.
+  'style-url-branch-before-value': { limitation: 'style-url-ambiguous-after-branch' },
+  // html/template drops the comments of literal markup in the template.
+  'dangerous-inner-html-literal-comment': { limitation: 'literal-inner-html-retokenized' },
+  // It reads the literal text of a script or style the same way.
+  'raw-text-literal-comment': { limitation: 'literal-raw-text-retokenized' },
+  'raw-text-literal-comment-dropped': { limitation: 'literal-raw-text-retokenized' },
+  // The taken arm of an omitting ternary is itself nullish.
+  'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
+  // The `type` of a script decides how html/template reads its body (`emitBareAttr`).
+  'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
+  // An absent value beside a ternary in a template literal is not converted to text.
+  'url-attr-branch-absent-value': { limitation: 'absent-value-beside-literal-branch' },
+  // A `null` first arm is lowered to an empty string.
+  'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
+  // Each value of the literal is converted to a string first, which html/template quotes.
+  'handler-literal-number-argument': { limitation: 'handler-literal-value-as-string' },
+  // Go prints a float64 with an exponent unless `bf_text` spells it.
+  'url-attr-branch-number-value': { limitation: 'large-number-beside-literal-branch' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -499,9 +518,13 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'spread-body-rest-repeated-omitted:gen:id:markup': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:multibyte': { limitation: 'closed-rest-repeated' },
 
-  // The value after the brace is percent-encoded in the URL.
+  // The value is percent-encoded in the URL.
   'template-delimiter-contextual-escape:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
   'template-delimiter-contextual-escape:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
+  'url-attr-branch-before-value:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'url-attr-branch-before-value:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
+  'attr-template-literal-omitted-by-ternary:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'attr-template-literal-omitted-by-ternary:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the destructure default applied to an explicit `null`. It now applies

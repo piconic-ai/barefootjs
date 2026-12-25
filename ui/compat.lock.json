@@ -474,6 +474,7 @@
               "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -494,7 +495,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -1088,6 +1090,7 @@
               "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -1108,7 +1111,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -1830,6 +1834,7 @@
               "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -1850,7 +1855,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -3590,6 +3596,7 @@
               "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -3610,7 +3617,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -4186,6 +4194,7 @@
               "object-memo-whole-use",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -4206,7 +4215,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -4905,6 +4915,85 @@
           ]
         }
       },
+      "attr-nested-ternary-omitted": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "omitting-ternary-nullish-value"
+          ]
+        }
+      },
+      "attr-null-first-ternary-arm": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "null-first-ternary-arm-attribute"
+          ]
+        }
+      },
+      "attr-omitted-literal-choice-of-text": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "omitted-template-literal-choice-of-text"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "attr-omitted-literal-choice-of-text-client"
+          }
+        }
+      },
       "attr-spread-key-overlap": {
         "blade": {
           "kind": "render",
@@ -4958,6 +5047,112 @@
           "kind": "render",
           "limitations": [
             "attr-spread-key-overlap"
+          ]
+        }
+      },
+      "bare-attribute-value": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        }
+      },
+      "bare-script-type": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
           ]
         }
       },
@@ -9253,6 +9448,14 @@
           ]
         }
       },
+      "dangerous-inner-html-literal-comment": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "literal-inner-html-retokenized"
+          ]
+        }
+      },
       "dangerous-inner-html-script-type-non-ascii": {
         "go-template": {
           "kind": "refusal",
@@ -13353,6 +13556,14 @@
           ],
           "limitations": [
             "authored-format-date-call"
+          ]
+        }
+      },
+      "handler-literal-number-argument": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "handler-literal-value-as-string"
           ]
         }
       },
@@ -27621,6 +27832,22 @@
           }
         }
       },
+      "raw-text-literal-comment": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "literal-raw-text-retokenized"
+          ]
+        }
+      },
+      "raw-text-literal-comment-dropped": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "literal-raw-text-retokenized"
+          ]
+        }
+      },
       "raw-text-split-boundary": {
         "go-template": {
           "kind": "refusal",
@@ -35909,6 +36136,14 @@
           }
         }
       },
+      "style-url-branch-before-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "style-url-ambiguous-after-branch"
+          ]
+        }
+      },
       "tag-cloud": {
         "blade": {
           "kind": "refusal",
@@ -36305,6 +36540,85 @@
             "twin": "unlowered-method-call-precomputed"
           }
         }
+      },
+      "url-attr-branch-absent-value": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        }
+      },
+      "url-attr-branch-number-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "large-number-beside-literal-branch"
+          ]
+        }
+      },
+      "url-attr-many-branches-before-value": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "url-with-many-branches"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "url-attr-many-branches-before-value-client"
+          }
+        }
       }
     },
     "docs": {
@@ -36336,9 +36650,29 @@
         "description": "Children nested in a component that types them as a string array render in place",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-typed-children-prop.ts"
       },
+      "attr-nested-ternary-omitted": {
+        "description": "An attribute is omitted when the taken arm of an omitting ternary is itself undefined",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-nested-ternary-omitted.ts"
+      },
+      "attr-null-first-ternary-arm": {
+        "description": "An attribute is omitted when the first arm of its ternary is null and is taken",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-null-first-ternary-arm.ts"
+      },
+      "attr-omitted-literal-choice-of-text": {
+        "description": "A URL or style template literal in an omitting ternary renders the text its own ternary, lookup or…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-omitted-literal-choice-of-text.ts"
+      },
       "attr-spread-key-overlap": {
         "description": "a key written by an open spread and by an expression, template or later attribute renders once,…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-spread-key-overlap.ts"
+      },
+      "bare-attribute-value": {
+        "description": "An attribute written without a value renders the value `true`, unless it is a boolean attribute",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-attribute-value.ts"
+      },
+      "bare-script-type": {
+        "description": "The `type` of a <script> written without a value renders the value `true`, and the body as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-script-type.ts"
       },
       "body-destructure-non-identifier-source": {
         "description": "A body destructure of a member read or a call is refused",
@@ -36568,6 +36902,10 @@
         "description": "A harmless CSS function, ratio, file name or tel: link in a style or URL attribute prints as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-filtered-value.ts"
       },
+      "dangerous-inner-html-literal-comment": {
+        "description": "A literal dangerouslySetInnerHTML with an HTML comment renders as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/dangerous-inner-html-literal-comment.ts"
+      },
       "dangerous-inner-html-script-type-non-ascii": {
         "description": "A dynamic dangerouslySetInnerHTML on a <script> whose type holds a BOM or a NEL prints the value as…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/dangerous-inner-html-script-type-non-ascii.ts"
@@ -36751,6 +37089,10 @@
       "format-date": {
         "description": "An authored formatDate(...) call refuses with BF056 on every adapter",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/format-date.ts"
+      },
+      "handler-literal-number-argument": {
+        "description": "A number in the template literal of a string event handler is written as a number",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/handler-literal-number-argument.ts"
       },
       "imported-child-unused-const-prop": {
         "description": "a child imported from another file renders without reading a non-literal const prop",
@@ -37516,6 +37858,14 @@
         "description": "A dynamic child of an SVG <style> keeps its slot markers",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-host-svg-style.ts"
       },
+      "raw-text-literal-comment": {
+        "description": "The literal text of a script element that ends in a comment or an open string renders as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-literal-comment.ts"
+      },
+      "raw-text-literal-comment-dropped": {
+        "description": "Comments and a stray `<` in the literal text of a script or style element render as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-literal-comment-dropped.ts"
+      },
       "raw-text-split-boundary": {
         "description": "An end tag split across the children of <style> / <script> is still rewritten",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-split-boundary.ts"
@@ -38004,6 +38354,10 @@
         "description": "A string prop in <style> and <script> element text",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/style-script-text-dynamic.ts"
       },
+      "style-url-branch-before-value": {
+        "description": "A value after a ternary with an empty arm inside the url() of a template-literal style renders",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/style-url-branch-before-value.ts"
+      },
       "tag-cloud": {
         "description": "flatMap block-body tag list — hydration adoption, in-place leaf patch, add, and remove",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/tag-cloud.ts"
@@ -38035,6 +38389,22 @@
       "unlowered-method-call": {
         "description": "A method call outside the catalogue, outside a callback, refuses (BF101) instead of rendering a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-method-call.ts"
+      },
+      "url-attr-branch-absent-value": {
+        "description": "An absent optional prop beside a ternary in a template-literal attribute renders as `undefined`",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-branch-absent-value.ts"
+      },
+      "url-attr-branch-number-value": {
+        "description": "A number beside a ternary or lookup in a template-literal attribute is spelled as JS spells it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-branch-number-value.ts"
+      },
+      "url-attr-many-branches-before-value": {
+        "description": "A value after many lookups that reach different parts of a URL renders",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-many-branches-before-value.ts"
+      },
+      "attr-omitted-literal-choice-of-text-client": {
+        "description": "A /* @client */ template literal in an omitting ternary defers the attribute to the browser",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-omitted-literal-choice-of-text-client.ts"
       },
       "callback-index-param-client": {
         "description": "A `.map()` callback reading its index, deferred to the client via /* @client */",
@@ -38703,10 +39073,35 @@
       "unlowered-method-call-precomputed": {
         "description": "prop-precompute twin of unlowered-method-call — the comparison arrives as a prop (#3493)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-method-call-precomputed.ts"
+      },
+      "url-attr-many-branches-before-value-client": {
+        "description": "A /* @client */ URL with many lookups defers the attribute to the browser",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-many-branches-before-value-client.ts"
       }
     }
   },
   "limitations": {
+    "absent-value-beside-literal-branch": {
+      "title": "An absent optional value beside a ternary or a `Record` lookup in a template-literal attribute",
+      "kind": "silent",
+      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and as another interpolation an optional prop that is not passed (`href={`${on ? '/x/' : '/y/'}${d}`}`)",
+      "expected": "the text JavaScript converts the value to (`href=\"/x/undefined\"`)",
+      "actual": "renders nothing for the value (`href=\"/x/\"`)",
+      "fixtures": [
+        "url-attr-branch-absent-value"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "ambient-locale-date-formatting": {
       "title": "Ambient-locale Date formatting",
       "kind": "by-design",
@@ -38984,6 +39379,29 @@
       ],
       "diagnostics": [
         "BF056"
+      ]
+    },
+    "bare-attribute-value-omitted": {
+      "title": "An attribute written without a value whose name is not a boolean attribute",
+      "kind": "silent",
+      "given": "an attribute written without a value on an HTML element, with a name outside the reference's boolean attribute set (`<script type>`, `<p title data-x>`)",
+      "expected": "the value `true` as text (`type=\"true\"`, `data-x=\"true\"`)",
+      "actual": "renders the name alone (`type`, `data-x`), an empty value",
+      "fixtures": [
+        "bare-attribute-value",
+        "bare-script-type"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "block-memo-local-mutation": {
@@ -40046,8 +40464,10 @@
       "expected": "the value HTML-escaped only (`href=\"/p/é {x}\"`)",
       "actual": "renders those characters percent-encoded (`href=\"/p/%c3%a9%20%7bx%7d\"`) (by design)",
       "fixtures": [
+        "attr-template-literal-omitted-by-ternary",
         "contextual-escape-dynamic-value",
-        "template-delimiter-contextual-escape"
+        "template-delimiter-contextual-escape",
+        "url-attr-branch-before-value"
       ],
       "adapters": [
         "go-template"
@@ -40275,6 +40695,19 @@
         "BF101"
       ]
     },
+    "handler-literal-value-as-string": {
+      "title": "A number or a boolean in the template literal of a string event handler",
+      "kind": "silent",
+      "given": "a string event-handler attribute whose value is a template literal without a ternary or a `Record` lookup in it, alone or in a ternary that omits the attribute, with a number or a boolean as an interpolation (`onclick={`f(${n})`}`)",
+      "expected": "the value as a JavaScript number or boolean (`f(42)`)",
+      "actual": "renders it as a JavaScript string (`f(\"42\")`)",
+      "fixtures": [
+        "handler-literal-number-argument"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "harmless-value-replaced-by-context-filter": {
       "title": "A harmless dynamic value that the context filter of the template engine replaces",
       "kind": "silent",
@@ -40416,6 +40849,19 @@
       ],
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
     },
+    "large-number-beside-literal-branch": {
+      "title": "A large number beside a ternary or a `Record` lookup in a template-literal attribute",
+      "kind": "silent",
+      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and a number of seven digits or more as another interpolation (`href={`${on ? '/x/' : '/y/'}${n}`}`)",
+      "expected": "the number as JavaScript spells it (`href=\"/x/1234567890\"`)",
+      "actual": "renders it with an exponent (`href=\"/x/1.23456789e+09\"`)",
+      "fixtures": [
+        "url-attr-branch-number-value"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "literal-const-method-shorthand-read": {
       "title": "A method shorthand or getter of a literal const object read by the component",
       "kind": "refusal",
@@ -40439,6 +40885,33 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "literal-inner-html-retokenized": {
+      "title": "A literal `dangerouslySetInnerHTML` that the template engine tokenizes as part of the template",
+      "kind": "silent",
+      "given": "a string literal as the `__html` of an element other than `<style>` or `<script>`, holding an HTML comment, a `<` that opens no tag, or a `<script>` or `<style>` whose text holds a comment",
+      "expected": "the literal as written",
+      "actual": "renders it without its comments and with the `<` as `&lt;`, or fails at render time when the text of a `<script>` in it ends inside a comment or a string",
+      "fixtures": [
+        "dangerous-inner-html-literal-comment"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "literal-raw-text-retokenized": {
+      "title": "The literal text of a `<script>` or `<style>` that the template engine tokenizes as part of the template",
+      "kind": "silent",
+      "given": "a `<script>` or `<style>` whose text, or literal `__html`, is known at compile time and holds a comment, a `//` in a CSS value (`--u: https://example.test`), a `<` in a data block (`type=\"text/plain\"`), or ends inside a line comment or a string",
+      "expected": "the text as written",
+      "actual": "renders it without its comments (in a `<style>`, without anything after a `//`) and with the `<` as `&lt;`, or fails at render time when the text of a `<script>` ends inside a comment or a string",
+      "fixtures": [
+        "raw-text-literal-comment",
+        "raw-text-literal-comment-dropped"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "loop-row-array-literal-child-prop": {
@@ -40835,6 +41308,19 @@
         "BF101"
       ]
     },
+    "null-first-ternary-arm-attribute": {
+      "title": "An attribute whose ternary omits it on the first arm, written `null`",
+      "kind": "silent",
+      "given": "an attribute whose value is a ternary with `null` as its first arm (`href={on ? null : url}`), when that arm is taken; `undefined` there, or `null` as the second arm, is not affected",
+      "expected": "no attribute",
+      "actual": "renders the attribute with an empty value (`href=\"\"`)",
+      "fixtures": [
+        "attr-null-first-ternary-arm"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "object-array-literal-child-prop": {
       "title": "An array of object literals passed as a child component prop",
       "kind": "refusal",
@@ -41086,6 +41572,43 @@
       "diagnostics": [
         "BF021",
         "BF101"
+      ]
+    },
+    "omitted-template-literal-choice-of-text": {
+      "title": "A choice between texts inside a template literal that an outer ternary omits, in a URL, style or handler",
+      "kind": "refusal",
+      "given": "an attribute whose value is a template literal in a ternary with `undefined` or `null` as its other arm (`href={on ? `/p${more ? '?q=' : '/'}${a}` : undefined}`), on a URL, `srcset`, `style` or event-handler attribute, when an interpolation may choose between literal texts: a ternary, a `Record` lookup, `||` or `&&` with a string, or a const holding one",
+      "expected": "the literal with the chosen text (`href=\"/p?q=x\"`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "attr-omitted-literal-choice-of-text"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "omitting-ternary-nullish-value": {
+      "title": "A nullish value in the taken arm of a ternary that omits the attribute on its other arm",
+      "kind": "silent",
+      "given": "an attribute whose value is a ternary with `undefined` or `null` as its second arm and, as its first, a value that is itself nullish: a nested ternary (`href={on ? (deep ? '/x' : undefined) : undefined}`)",
+      "expected": "no attribute",
+      "actual": "renders the attribute with an empty value (`href=\"\"`)",
+      "fixtures": [
+        "attr-nested-ternary-omitted"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "opaque-local-accessor-call": {
@@ -41874,6 +42397,19 @@
         "xslate"
       ]
     },
+    "style-url-ambiguous-after-branch": {
+      "title": "A value in the `url(…)` of a style after a branch whose arms reach different parts of the URL",
+      "kind": "silent",
+      "given": "a template-literal `style` with a value inside `url(…)`, after a ternary or a `Record` lookup that prints literal text in only some arms, or a `?` or `#` in only some arms (`style={`background:url('${on ? '/x' : ''}${a}')`}`)",
+      "expected": "the text of the taken arm, then the value",
+      "actual": "renders nothing: the template fails at render time, because the engine cannot tell which part of the URL the value stands in",
+      "fixtures": [
+        "style-url-branch-before-value"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "template-time-children-forwarded-into-child-prop": {
       "title": "JSX children the server renders at template time forwarded into a nested component prop",
       "kind": "silent",
@@ -42131,6 +42667,22 @@
       ],
       "adapters": [
         "go-template"
+      ]
+    },
+    "url-with-many-branches": {
+      "title": "A URL attribute with many conditional parts that reach different parts of the URL",
+      "kind": "refusal",
+      "given": "a template literal in a URL attribute with a value after many ternaries or `Record` lookups, each of which may leave the value at the start, in the path or in the query of the URL (a dozen lookups whose entries are empty, a path and a `?`)",
+      "expected": "the text each part chooses, then the value",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "url-attr-many-branches-before-value"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "whole-props-spread-undeclared-prop": {

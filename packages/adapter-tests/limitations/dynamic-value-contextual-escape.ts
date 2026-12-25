@@ -9,5 +9,10 @@ export default defineLimitation({
   actual: 'renders those characters percent-encoded (`href="/p/%c3%a9%20%7bx%7d"`)',
   reason:
     'The engine percent-encodes every value it prints in a URL, one marked as a trusted URL included: that mark only skips the check of its scheme. Printing the bytes as written takes marking the whole attribute as trusted markup, which removes the filter against `javascript:` URLs with it, so matching the reference would mean trusting user data.',
-  fixtures: ['contextual-escape-dynamic-value', 'template-delimiter-contextual-escape'],
+  fixtures: [
+    'contextual-escape-dynamic-value',
+    'template-delimiter-contextual-escape',
+    'url-attr-branch-before-value',
+    'attr-template-literal-omitted-by-ternary',
+  ],
 })
