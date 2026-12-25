@@ -84,6 +84,8 @@ export interface ElementAttrHost {
    * read and converted to text as a literal without a branch does it.
    */
   templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue, helper?: ToStringHelper): string
+  /** Whether Phase 1 proves the value of `expr` a number or a boolean, and never nil. */
+  isNumberOrBoolean(expr: ParsedExpr): boolean
   /** The JS number spelling of a value printed as text (`bf_text` / `bf_string`). */
   numericTextExpression(goExpr: string, expr: ParsedExpr | undefined): string
   /** The root field of the nillable prop `propName` names, or null. */
@@ -173,7 +175,7 @@ type TemplateLiteral = Extract<ParsedExpr, { kind: 'template-literal' }>
 
 /** A template literal as attribute text: its literal text with a `{{…}}` action for each expression. */
 function templateLiteralText(host: ElementAttrHost, name: string, literal: TemplateLiteral): string {
-  if (isGoHandlerAttrName(name)) return handlerLiteralText(host, literal)
+  if (isGoHandlerAttrName(name) && writesTypedValues(host, literal)) return typedHandlerText(host, literal)
   if (!isGoUrlContextAttrName(name)) return host.renderParsedExpr(literal)
   // Each expression renders as a one-part literal, which spells it the same.
   return joinUrl(host, name, escapeHtml, literal.parts.map((part): UrlPiece => part.type === 'string'
@@ -182,18 +184,31 @@ function templateLiteralText(host: ElementAttrHost, name: string, literal: Templ
 }
 
 /**
- * `templateLiteralText` in an event handler. Whether a value stands in code
- * or inside a string, a comment or a regular expression is html/template's to
- * decide, at the place it escapes the value (`bf_handler_value`).
+ * Whether each value of a handler's template literal is written as the number
+ * or the boolean it is (`bf_handler_value`). It is one answer for the whole
+ * literal: a value left a string beside one that is not would change a
+ * comparison of the two (`${id}===${name}`). So every value has to be proven a
+ * number or a boolean, and be a token of its own, or the literal converts all
+ * of them to strings.
+ *
+ * Whether a value stands in code or inside a string, a comment or a regular
+ * expression is not decided here: html/template does that where it escapes it.
  */
-function handlerLiteralText(host: ElementAttrHost, literal: TemplateLiteral): string {
-  return literal.parts.map((part, i) => part.type === 'expression' && isWholeToken(literal.parts, i)
+function writesTypedValues(host: ElementAttrHost, { parts }: TemplateLiteral): boolean {
+  return parts.every((part, i) => part.type === 'expression'
+    ? host.isNumberOrBoolean(part.expr) && isWholeToken(parts, i)
+    // A brace printed through an action is a JavaScript string in code.
+    : escapeGoStaticText(part.value) === part.value)
+}
+
+function typedHandlerText(host: ElementAttrHost, literal: TemplateLiteral): string {
+  return literal.parts.map(part => part.type === 'expression'
     ? host.templateValueText(part.expr, value => ({ go: host.renderParsedExpr(value), kind: value.kind }), 'bf_handler_value')
     : host.renderParsedExpr({ ...literal, parts: [part] })).join('')
 }
 
 /** A character that no number and no `true` / `false` joins into one token with, on either side. */
-const TOKEN_BOUNDARY = /[\s()[\]{},;:?!=+*/%&|^~<>]/
+const TOKEN_BOUNDARY = /[\s()[\]{},;:?!=+*/%&|^~<>'"`]/
 
 /**
  * Whether a number or a boolean in place of `parts[index]` is a token of its

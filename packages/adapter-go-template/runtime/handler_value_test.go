@@ -31,6 +31,8 @@ func TestHandlerValue(t *testing.T) {
 		{"float", 1234567.5, typed, "1234567.5"},
 		{"seven digits", float64(1234567890), typed, "1234567890"},
 		{"negative zero", math.Copysign(0, -1), typed, "0"},
+		{"float32", float32(0.1), typed, "0.1"},
+		{"named number", named(7), typed, "7"},
 		{"int64 in range", int64(1<<53 - 1), typed, "9007199254740991"},
 		// JavaScript reads these digits as another number.
 		{"int64 out of range", int64(1<<53 + 1), quoted, "9007199254740993"},
@@ -41,7 +43,6 @@ func TestHandlerValue(t *testing.T) {
 		{"string true", "true", quoted, "true"},
 		{"nil", nil, quoted, "null"},
 		{"undefined", Undefined, quoted, "undefined"},
-		{"named number", named(7), quoted, "7"},
 		{"list", []any{1, 2}, quoted, "1,2"},
 	}
 	for _, tt := range tests {

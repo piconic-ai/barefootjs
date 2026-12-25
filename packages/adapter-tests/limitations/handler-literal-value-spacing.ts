@@ -4,7 +4,7 @@ export default defineLimitation({
   kind: 'by-design',
   title: 'Spaces around a number or a boolean in the code of a string event handler',
   given:
-    'a string event-handler attribute whose value is a template literal, with a number or a boolean as a value of its own in the code (`onclick={`f(${n})`}`)',
+    'a string event-handler attribute whose value is a template literal, whose values are all numbers or booleans, with one as a value of its own in the code (`onclick={`f(${n})`}`)',
   expected: 'the value alone (`f(42)`)',
   actual: 'renders the value with a space on each side (`f( 42 )`), which is the same JavaScript',
   reason:

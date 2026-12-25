@@ -132,7 +132,7 @@ export const renderDivergences: RenderDivergences = {
   'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
   // html/template writes a number in code with a space on each side.
   'handler-literal-number-argument': { limitation: 'handler-literal-value-spacing' },
-  // Those spaces would split the name, so the value stays a string there, which html/template quotes.
+  // Those spaces would split the name, so the values of that literal stay strings, which html/template quotes.
   'handler-literal-number-in-name': { limitation: 'handler-literal-value-as-string' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.

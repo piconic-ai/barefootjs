@@ -5575,21 +5575,23 @@ func (t jsPrimitiveText) MarshalJSON() ([]byte, error) { return []byte(t), nil }
 
 // handlerValue is ToString for a value in the code of an event handler: the
 // same text, typed for html/template when the value is a boolean or a number.
-// A number JavaScript has no literal for (NaN, an infinity), or does not
-// spell with the same digits (an int64 past 2^53), stays a string.
+// A number whose text is not how JavaScript spells it stays a string: NaN and
+// the infinities, which are no JSON, and an int64 past 2^53, whose digits
+// JavaScript reads as another number.
 func handlerValue(v any) any {
 	text := ToString(v)
-	if _, ok := v.(bool); ok {
-		return jsPrimitiveText(text)
+	switch kind := reflect.ValueOf(v).Kind(); {
+	case kind == reflect.Bool:
+		if text == "true" || text == "false" {
+			return jsPrimitiveText(text)
+		}
+	case kind >= reflect.Int && kind <= reflect.Float64:
+		n, err := strconv.ParseFloat(text, 64)
+		if err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) && numberString(n) == text {
+			return jsPrimitiveText(text)
+		}
 	}
-	if !evalIsNumeric(v) {
-		return text
-	}
-	n := toFloat64(v)
-	if math.IsNaN(n) || math.IsInf(n, 0) || numberString(n) != text {
-		return text
-	}
-	return jsPrimitiveText(text)
+	return text
 }
 
 // ToFloat64 is ToInt's float64 counterpart — see ToInt.
