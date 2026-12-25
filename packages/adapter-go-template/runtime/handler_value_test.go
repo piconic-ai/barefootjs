@@ -14,7 +14,7 @@ import (
 // a string, a template literal and a regular expression.
 func TestHandlerValue(t *testing.T) {
 	tmpl := template.Must(template.New("t").Funcs(FuncMap()).Parse(
-		"<i onclick=\"f({{bf_handler_value .}}, '{{bf_handler_value .}}', `{{bf_handler_value .}}`, /a{{bf_handler_value .}}/)\"></i>"))
+		"<i onclick=\"f({{bf_handler_value 0 .}}, '{{bf_handler_value 0 .}}', `{{bf_handler_value 0 .}}`, /a{{bf_handler_value 0 .}}/)\"></i>"))
 	type named int
 	const quoted = "f(&#34;%&#34;, '%', `%`, /a~/)"
 	const typed = "f( % , '%', `%`, /a~/)"
@@ -69,9 +69,41 @@ func TestHandlerValueKeepsStringsPlain(t *testing.T) {
 		template.JS("g()"), template.JSStr("g()"), template.HTML("<b>"),
 		[]any{"a", "b"}, map[string]any{"a": 1}, struct{ A int }{1}, nil,
 	} {
-		got, ok := handlerValue(v).(string)
+		got, ok := handlerValue(0, v).(string)
 		if !ok || got != ToString(v) {
-			t.Errorf("handlerValue(%#v) = %#v, want the string %q", v, handlerValue(v), ToString(v))
+			t.Errorf("handlerValue(0, %#v) = %#v, want the string %q", v, handlerValue(0, v), ToString(v))
 		}
+	}
+}
+
+// One value that has no JavaScript literal leaves every value of the handler
+// a string.
+func TestHandlerValueDecidesForAllValues(t *testing.T) {
+	tmpl := template.Must(template.New("t").Funcs(FuncMap()).Parse(
+		`<i onclick="f({{bf_handler_value 0 .A .B}} + {{bf_handler_value 1 .A .B}})"></i>`))
+	const quoted = `<i onclick="f(&#34;2&#34; + &#34;%&#34;)"></i>`
+	tests := []struct {
+		name string
+		b    any
+		want string
+	}{
+		{"number", 3, `<i onclick="f( 2  +  3 )"></i>`},
+		{"infinity", math.Inf(1), strings.ReplaceAll(quoted, "%", "Infinity")},
+		{"negative infinity", math.Inf(-1), strings.ReplaceAll(quoted, "%", "-Infinity")},
+		{"NaN", math.NaN(), strings.ReplaceAll(quoted, "%", "NaN")},
+		{"int64 out of range", int64(1<<53 + 1), strings.ReplaceAll(quoted, "%", "9007199254740993")},
+		{"string", "3", strings.ReplaceAll(quoted, "%", "3")},
+		{"nil", nil, strings.ReplaceAll(quoted, "%", "null")},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			if err := tmpl.Execute(&buf, map[string]any{"A": 2, "B": tt.b}); err != nil {
+				t.Fatal(err)
+			}
+			if got := buf.String(); got != tt.want {
+				t.Errorf("got  %s\nwant %s", got, tt.want)
+			}
+		})
 	}
 }

@@ -224,7 +224,7 @@ import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSig
 import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
 import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
-import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitBareAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost, type LoweredValue, type ToStringHelper } from "./attr/element-attrs.ts"
+import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitBareAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost, type LoweredValue } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
 import { PREDICATE_METHODS, renderArrayMethod, renderCallbackMethod, renderMember, type MemberAndMethodsHost } from "./expr/member-and-methods.ts"
 import { loopRowChildPropOverrides, rangedRowKeyArgs, renderLoop as renderLoopWithHost, type LoopRenderHost } from "./loop/render-loop.ts"
@@ -6389,15 +6389,15 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * the kind of the expression `go` was emitted from, absent when `go` is a
    * value the lowering resolved itself.
    */
-  private templatePartText(go: string, kind: ParsedExpr['kind'] | undefined, plan: PrimitivePlan | null, helper: ToStringHelper = 'bf_to_string'): string {
+  private templatePartText(go: string, kind: ParsedExpr['kind'] | undefined, plan: PrimitivePlan | null): string {
     // A nested ternary emits a complete `{{if …}}…{{end}}` action chain (see
     // `conditional` above) — wrapping it again produces `{{{{if …}}` and a
     // template parse error. Same `isTemplateFragment` guard as
     // `renderExpression`.
     if (this.isTemplateFragment(go, kind)) return go
-    // A value prints as JS ToString does (`helper`) unless its plan
+    // A value prints as JS ToString does (`bf_to_string`) unless its plan
     // proves it a string (#3824 step 4).
-    return needsToString(plan) ? `{{${helper} ${wrapIfMultiToken(go)}}}` : `{{${go}}}`
+    return needsToString(plan) ? `{{bf_to_string ${wrapIfMultiToken(go)}}}` : `{{${go}}}`
   }
 
   /**
@@ -6406,14 +6406,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * {@link templateLiteral} do each part of a literal, so a literal split
    * into attribute parts prints a value as a whole one does.
    */
-  private templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue, helper?: ToStringHelper): string {
+  private templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue): string {
     const typing = this.primitives.typing()
     const value = inlineComputedConsts(expr, this.state.computedConsts)
     const read = rewriteNilReadings({ kind: 'template-literal', parts: [{ type: 'expression', expr: value }] }, typing)
     const [part] = (read as Extract<ParsedExpr, { kind: 'template-literal' }>).parts
     const readValue = (part as Extract<TemplatePart, { type: 'expression' }>).expr
     const { go, kind } = lower(readValue)
-    return this.templatePartText(go, kind, planToString(readValue, typing, this.primitives.nativeSafe), helper)
+    return this.templatePartText(go, kind, planToString(readValue, typing, this.primitives.nativeSafe))
   }
 
   arrow(params: string[], _body: ParsedExpr, _emit: (e: ParsedExpr) => string): string {
@@ -8128,7 +8128,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     ctx: this.emitCtx,
     renderParsedExpr: (expr) => this.renderParsedExpr(expr),
     isTemplateFragment: (go, kind) => this.isTemplateFragment(go, kind),
-    templateValueText: (expr, lower, helper) => this.templateValueText(expr, lower, helper),
+    templateValueText: (expr, lower) => this.templateValueText(expr, lower),
     isNumberOrBoolean: (expr) => [...operandFacts(expr, this.primitives.typing()).types].every(t => t === 'number' || t === 'boolean'),
     numericTextExpression: (goExpr, expr) => this.numericTextExpression(goExpr, expr),
     nillablePropFieldRef: (propName, viaPropsObject) => this.nillablePropFieldRef(propName, viaPropsObject),

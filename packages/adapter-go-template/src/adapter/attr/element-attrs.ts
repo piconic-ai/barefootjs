@@ -52,13 +52,6 @@ export interface LoweredValue {
 }
 
 /**
- * The runtime helper that converts a value of a template literal to text.
- * `bf_handler_value` gives the same text, and leaves a number or a boolean
- * one for html/template to write where it stands in the code of a handler.
- */
-export type ToStringHelper = 'bf_to_string' | 'bf_handler_value'
-
-/**
  * What the attribute emission needs from the adapter beyond the shared
  * {@link GoEmitContext}: the recursive `ParsedExpr` renderer, the loop/scope
  * position of the element being rendered, the text-position number spelling
@@ -83,7 +76,7 @@ export interface ElementAttrHost {
    * `expr` as one value of a template literal, its Go form given by `lower`:
    * read and converted to text as a literal without a branch does it.
    */
-  templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue, helper?: ToStringHelper): string
+  templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue): string
   /** Whether Phase 1 proves the value of `expr` a number or a boolean, and never nil. */
   isNumberOrBoolean(expr: ParsedExpr): boolean
   /** The JS number spelling of a value printed as text (`bf_text` / `bf_string`). */
@@ -175,7 +168,8 @@ type TemplateLiteral = Extract<ParsedExpr, { kind: 'template-literal' }>
 
 /** A template literal as attribute text: its literal text with a `{{…}}` action for each expression. */
 function templateLiteralText(host: ElementAttrHost, name: string, literal: TemplateLiteral): string {
-  if (isGoHandlerAttrName(name) && writesTypedValues(host, literal)) return typedHandlerText(host, literal)
+  const handler = isGoHandlerAttrName(name) && mayWriteTypedValues(host, literal) ? typedHandlerText(host, literal) : null
+  if (handler !== null) return handler
   if (!isGoUrlContextAttrName(name)) return host.renderParsedExpr(literal)
   // Each expression renders as a one-part literal, which spells it the same.
   return joinUrl(host, name, escapeHtml, literal.parts.map((part): UrlPiece => part.type === 'string'
@@ -184,9 +178,9 @@ function templateLiteralText(host: ElementAttrHost, name: string, literal: Templ
 }
 
 /**
- * Whether each value of a handler's template literal is written as the number
- * or the boolean it is (`bf_handler_value`). It is one answer for the whole
- * literal: a value left a string beside one that is not would change a
+ * Whether each value of a handler's template literal may be written as the
+ * number or the boolean it is (`bf_handler_value`). It is one answer for the
+ * whole literal: a value left a string beside one that is not would change a
  * comparison of the two (`${id}===${name}`). So every value has to be proven a
  * number or a boolean, and be a token of its own, or the literal converts all
  * of them to strings.
@@ -194,16 +188,30 @@ function templateLiteralText(host: ElementAttrHost, name: string, literal: Templ
  * Whether a value stands in code or inside a string, a comment or a regular
  * expression is not decided here: html/template does that where it escapes it.
  */
-function writesTypedValues(host: ElementAttrHost, { parts }: TemplateLiteral): boolean {
+function mayWriteTypedValues(host: ElementAttrHost, { parts }: TemplateLiteral): boolean {
   return parts.every((part, i) => part.type === 'expression'
     ? host.isNumberOrBoolean(part.expr) && isWholeToken(parts, i)
     // A brace printed through an action is a JavaScript string in code.
     : escapeGoStaticText(part.value) === part.value)
 }
 
-function typedHandlerText(host: ElementAttrHost, literal: TemplateLiteral): string {
+/**
+ * The literal with its values printed by `bf_handler_value`, or null when a
+ * value has no Go form it can take as an argument. The helper gets every value
+ * of the literal each time, since one that only the render knows to have no
+ * JavaScript literal (`Infinity`) makes all of them strings too.
+ */
+function typedHandlerText(host: ElementAttrHost, literal: TemplateLiteral): string | null {
+  const values: string[] = []
+  for (const part of literal.parts) {
+    if (part.type !== 'expression') continue
+    const go = host.renderParsedExpr(part.expr)
+    if (host.isTemplateFragment(go, part.expr.kind)) return null
+    values.push(wrapIfMultiToken(go))
+  }
+  let index = 0
   return literal.parts.map(part => part.type === 'expression'
-    ? host.templateValueText(part.expr, value => ({ go: host.renderParsedExpr(value), kind: value.kind }), 'bf_handler_value')
+    ? `{{bf_handler_value ${index++} ${values.join(' ')}}}`
     : host.renderParsedExpr({ ...literal, parts: [part] })).join('')
 }
 

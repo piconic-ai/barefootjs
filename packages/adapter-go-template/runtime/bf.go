@@ -79,7 +79,7 @@ func FuncMap() template.FuncMap {
 		"bf_to_string": ToString,
 		"bf_plus":      Plus,
 
-		// ToString of a value in the code of an event handler (#4008).
+		// ToString of one of the values of an event handler (#4008).
 		"bf_handler_value": handlerValue,
 
 		// String
@@ -5573,25 +5573,34 @@ type jsPrimitiveText string
 func (t jsPrimitiveText) String() string               { return string(t) }
 func (t jsPrimitiveText) MarshalJSON() ([]byte, error) { return []byte(t), nil }
 
-// handlerValue is ToString for a value in the code of an event handler: the
-// same text, typed for html/template when the value is a boolean or a number.
-// A number whose text is not how JavaScript spells it stays a string: NaN and
-// the infinities, which are no JSON, and an int64 past 2^53, whose digits
-// JavaScript reads as another number.
-func handlerValue(v any) any {
+// handlerValue is ToString for values[index], where values are all the values
+// of an event handler's template literal: the same text, typed for
+// html/template when every one of them can be written in JavaScript code as
+// the number or the boolean it is. One that cannot leaves all of them strings,
+// so that two values of a handler still compare and add up alike.
+func handlerValue(index int, values ...any) any {
+	text := ToString(values[index])
+	for _, v := range values {
+		if !hasJSLiteral(v) {
+			return text
+		}
+	}
+	return jsPrimitiveText(text)
+}
+
+// hasJSLiteral reports whether v is a boolean, or a number whose text is how
+// JavaScript spells it. NaN and the infinities are no JSON, and the digits of
+// an int64 past 2^53 are another number in JavaScript.
+func hasJSLiteral(v any) bool {
 	text := ToString(v)
 	switch kind := reflect.ValueOf(v).Kind(); {
 	case kind == reflect.Bool:
-		if text == "true" || text == "false" {
-			return jsPrimitiveText(text)
-		}
+		return text == "true" || text == "false"
 	case kind >= reflect.Int && kind <= reflect.Float64:
 		n, err := strconv.ParseFloat(text, 64)
-		if err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) && numberString(n) == text {
-			return jsPrimitiveText(text)
-		}
+		return err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) && numberString(n) == text
 	}
-	return text
+	return false
 }
 
 // ToFloat64 is ToInt's float64 counterpart — see ToInt.
