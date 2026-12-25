@@ -31798,6 +31798,35 @@
       }
     }
   ],
+  "url-attr-branch-absent-value": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false
+      }
+    },
+    {
+      "name": "gen:d:empty",
+      "props": {
+        "on": true,
+        "d": ""
+      }
+    },
+    {
+      "name": "gen:d:markup",
+      "props": {
+        "on": true,
+        "d": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:d:multibyte",
+      "props": {
+        "on": true,
+        "d": "日本語"
+      }
+    }
+  ],
   "url-attr-branch-before-value": [
     {
       "name": "gen:a:empty",

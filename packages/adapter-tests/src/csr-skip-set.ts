@@ -501,6 +501,7 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'children-fallback-reactive-read': { limitation: 'children-fallback-reactive-slot' },
   // An attribute written without a value: the CSR template prints its name alone.
   'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
+  'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
   // A JSX-valued prop bound into an attribute renders `[object Object]`.
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
 }

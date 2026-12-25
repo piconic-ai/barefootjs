@@ -436,9 +436,16 @@ const EMPTY_VALUED_ATTRS: ReadonlySet<string> = new Set([
   'shadowrootdelegatesfocus', 'shadowrootserializable',
 ])
 
-/** An attribute written without a value (`<input disabled>`, `<script type>`), which JSX reads as `true`. */
-export function emitBareAttr(name: string): string {
-  return EMPTY_VALUED_ATTRS.has(name) ? name : `${name}="true"`
+/**
+ * An attribute written without a value (`<input disabled>`, `<p title>`),
+ * which JSX reads as `true`. A bare `type` of a `<script>` (`onScript`) keeps
+ * its name alone: from `type="true"` html/template would read the body as
+ * HTML, not as JavaScript, and change or refuse one that holds a `<`, and a
+ * name written through an action does not work in markup it never parses.
+ */
+export function emitBareAttr(name: string, onScript: boolean): string {
+  const scriptType = onScript && name.toLowerCase() === 'type'
+  return scriptType || EMPTY_VALUED_ATTRS.has(name) ? name : `${name}="true"`
 }
 
 /** A template-literal attribute value (`class={`a ${b}`}`). */

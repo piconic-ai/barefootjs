@@ -1426,6 +1426,18 @@
       "axes": [],
       "contexts": []
     },
+    "bare-script-type": {
+      "kinds": [
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "bare-text-optional-scalar": {
       "kinds": [
         "identifier"
@@ -34555,6 +34567,16 @@
         "condition",
         "loop",
         "text"
+      ]
+    },
+    "url-attr-branch-absent-value": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
       ]
     },
     "url-attr-branch-before-value": {

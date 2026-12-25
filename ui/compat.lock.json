@@ -5095,6 +5095,62 @@
           ]
         }
       },
+      "bare-script-type": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "bare-attribute-value-omitted"
+          ]
+        }
+      },
       "body-destructure-non-identifier-source": {
         "blade": {
           "kind": "refusal",
@@ -36232,6 +36288,62 @@
           }
         }
       },
+      "url-attr-branch-absent-value": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "absent-value-beside-literal-branch"
+          ]
+        }
+      },
       "url-attr-branch-number-value": {
         "go-template": {
           "kind": "render",
@@ -36304,6 +36416,10 @@
       "bare-attribute-value": {
         "description": "An attribute written without a value renders the value `true`, unless it is a boolean attribute",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-attribute-value.ts"
+      },
+      "bare-script-type": {
+        "description": "The `type` of a <script> written without a value renders the value `true`, and the body as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-script-type.ts"
       },
       "body-destructure-non-identifier-source": {
         "description": "A body destructure of a member read or a call is refused",
@@ -37973,6 +38089,10 @@
         "description": "A method call outside the catalogue, outside a callback, refuses (BF101) instead of rendering a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-method-call.ts"
       },
+      "url-attr-branch-absent-value": {
+        "description": "An absent optional prop beside a ternary in a template-literal attribute renders as `undefined`",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-branch-absent-value.ts"
+      },
       "url-attr-branch-number-value": {
         "description": "A number beside a ternary or lookup in a template-literal attribute is spelled as JS spells it",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-branch-number-value.ts"
@@ -38652,6 +38772,27 @@
     }
   },
   "limitations": {
+    "absent-value-beside-literal-branch": {
+      "title": "An absent optional value beside a ternary or a `Record` lookup in a template-literal attribute",
+      "kind": "silent",
+      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and as another interpolation an optional prop that is not passed (`href={`${on ? '/x/' : '/y/'}${d}`}`)",
+      "expected": "the text JavaScript converts the value to (`href=\"/x/undefined\"`)",
+      "actual": "renders nothing for the value (`href=\"/x/\"`)",
+      "fixtures": [
+        "url-attr-branch-absent-value"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "ambient-locale-date-formatting": {
       "title": "Ambient-locale Date formatting",
       "kind": "by-design",
@@ -38922,7 +39063,8 @@
       "expected": "the value `true` as text (`type=\"true\"`, `data-x=\"true\"`)",
       "actual": "renders the name alone (`type`, `data-x`), an empty value",
       "fixtures": [
-        "bare-attribute-value"
+        "bare-attribute-value",
+        "bare-script-type"
       ],
       "adapters": [
         "hono",
@@ -40383,11 +40525,11 @@
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
     },
     "large-number-beside-literal-branch": {
-      "title": "A large number or an absent value beside a ternary or a `Record` lookup in a template-literal attribute",
+      "title": "A large number beside a ternary or a `Record` lookup in a template-literal attribute",
       "kind": "silent",
-      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and as another interpolation a number of seven digits or more, or an optional prop that is not passed (`href={`${on ? '/x/' : '/y/'}${n}`}`)",
-      "expected": "the text JavaScript converts the value to (`href=\"/x/1234567890\"`, `href=\"/x/undefined\"`)",
-      "actual": "renders the number with an exponent (`href=\"/x/1.23456789e+09\"`) and the absent value as nothing (`href=\"/x/\"`)",
+      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and a number of seven digits or more as another interpolation (`href={`${on ? '/x/' : '/y/'}${n}`}`)",
+      "expected": "the number as JavaScript spells it (`href=\"/x/1234567890\"`)",
+      "actual": "renders it with an exponent (`href=\"/x/1.23456789e+09\"`)",
       "fixtures": [
         "url-attr-branch-number-value"
       ],

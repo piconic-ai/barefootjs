@@ -11,8 +11,7 @@ export const fixture = createFixture({
 export function BareAttributeValue() {
   return (
     <div>
-      <script type>f(1)</script>
-      <script type>f(1) // done</script>
+      <input type name="n" />
       <p title data-x aria-hidden>text</p>
       <button disabled draggable>go</button>
     </div>
@@ -21,8 +20,7 @@ export function BareAttributeValue() {
 `,
   expectedHtml: `
     <div bf-s="test">
-      <script type="true">f(1)</script>
-      <script type="true">f(1) // done</script>
+      <input name="n" type="true">
       <p aria-hidden="true" data-x="true" title="true">text</p>
       <button disabled draggable="true">go</button>
     </div>

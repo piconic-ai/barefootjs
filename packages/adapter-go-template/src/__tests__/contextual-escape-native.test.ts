@@ -175,3 +175,49 @@ export function T({ a, k, on }: { a: string; k: string; on: boolean }) { return 
     })
   })
 })
+
+describe('GoTemplateAdapter - the body of a <script> with a bare type', () => {
+  test('is read as JavaScript and prints as written', async () => {
+    const BODIES = [
+      `var s = "<a href='"; g()`,
+      'if (i<n) {g()}',
+      'var t = "<b>"; g()',
+    ]
+    for (const body of BODIES) {
+      const html = await renderGoTemplateComponent({
+        source: `
+export function T() {
+  return <div><script type dangerouslySetInnerHTML={{ __html: ${JSON.stringify(body)} }} /><p title="x">after</p></div>
+}
+`,
+        adapter: new GoTemplateAdapter(),
+        props: {},
+      })
+      expect(html).toContain(`>${body}</script><p title="x">after</p>`)
+    }
+    const comment = await renderGoTemplateComponent({
+      source: `
+export function T() {
+  return <div><script type dangerouslySetInnerHTML={{ __html: 'var s = "<!--"; run(s);' }} /><p>after</p><i title="--">end</i></div>
+}
+`,
+      adapter: new GoTemplateAdapter(),
+      props: {},
+    })
+    expect(comment).toContain('run(s);</script><p>after</p><i title="--">end</i>')
+  })
+
+  test('prints as written in markup html/template does not parse', async () => {
+    const html = await renderGoTemplateComponent({
+      source: `
+import { Async } from '@barefootjs/client'
+export function T() {
+  return <div><Async fallback={<p><script type>f(1)</script></p>}><b>x</b></Async></div>
+}
+`,
+      adapter: new GoTemplateAdapter(),
+      props: {},
+    })
+    expect(html).toContain('<p><script type>f(1)</script></p>')
+  })
+})

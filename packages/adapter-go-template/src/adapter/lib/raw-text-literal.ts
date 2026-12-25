@@ -114,8 +114,7 @@ function isTypeAttr(attr: IRElement['attrs'][number]): boolean {
  * time. A `<style>` is CSS. A `<script>` is JavaScript unless html/template
  * reads a `type` attribute that is not a JavaScript type (`isJSType`). It
  * reads one only where the template writes the attribute name as text: a
- * static literal value without a `{` (`emitLiteralAttr`), or a bare `type`
- * (`type="true"`).
+ * static literal value without a `{` (`emitLiteralAttr`), or a bare `type`.
  * For such an element every other value is written with its name in an
  * action (`goAttrNameToken`, or the whole attribute through `bf_attr`), and an
  * attribute spread is one action, so html/template reads no type there. It reads the name
@@ -148,8 +147,7 @@ function scriptTypeContext(attr: IRElement['attrs'][number]): GoRawTextContext |
   if (attr.spreadOverridable) return 'unread'
   const value = attr.value
   if (value.kind === 'literal') return typeTextContext(value.value)
-  // A bare `type` is written `type="true"` (`emitBareAttr`).
-  if (value.kind === 'boolean-attr') return typeTextContext('true')
+  if (value.kind === 'boolean-attr') return typeTextContext('')
   return 'unread'
 }
 
@@ -169,7 +167,8 @@ function typeTextContext(text: string): GoRawTextContext | 'unread' | null {
   // ASCII (a BOM, U+0085, a dotted capital I), so only ASCII text is read
   // here. Over ASCII both trim the same six spaces and lower-case the same.
   if (!isAscii(written)) return null
-  // An empty type is read differently by the Go release the template runs on.
+  // An empty type (a bare `type`) is read differently by the Go release the
+  // template runs on.
   if (goMimeType(written) === '') return null
   return isGoJsMimeType(written) ? 'js' : 'html'
 }

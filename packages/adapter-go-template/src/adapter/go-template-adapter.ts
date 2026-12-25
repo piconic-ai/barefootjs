@@ -8079,7 +8079,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         restKeyRead,
       })
     },
-    emitBooleanAttr: (_value, name) => emitBareAttr(name),
+    emitBooleanAttr: (_value, name) => emitBareAttr(name, this.attrsOnScript),
     emitSpread: (value) => emitSpreadAttr(this.elementAttrHost, value),
     emitTemplate: (value, name) => emitTemplateAttr(this.elementAttrHost, value, name),
     // Neither variant is legal on intrinsic elements.

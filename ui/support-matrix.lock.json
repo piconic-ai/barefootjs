@@ -31497,6 +31497,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -33163,6 +33169,12 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
               ]
             }
           ]
@@ -35583,6 +35595,12 @@
               ]
             },
             {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
+            },
+            {
               "fixture": "url-attr-branch-number-value",
               "limitations": [
                 "large-number-beside-literal-branch"
@@ -37338,6 +37356,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -39083,6 +39107,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -40798,6 +40828,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -42488,6 +42524,12 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
               ]
             }
           ]
@@ -44234,6 +44276,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -45961,6 +46009,12 @@
               "limitations": [
                 "unlowered-method-call"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-absent-value",
+              "limitations": [
+                "absent-value-beside-literal-branch"
+              ]
             }
           ]
         }
@@ -46707,6 +46761,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -48101,6 +48161,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -49459,6 +49525,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -51351,6 +51423,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -52745,6 +52823,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -54145,6 +54229,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -55518,6 +55608,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -56876,6 +56972,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -58267,6 +58369,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -75242,6 +75350,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -75936,6 +76050,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -76615,6 +76735,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -77414,6 +77540,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -78105,6 +78237,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -78802,6 +78940,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -79490,6 +79634,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -80169,6 +80319,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -80863,6 +81019,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -101415,6 +101577,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -102476,6 +102644,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -103504,6 +103678,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -105036,6 +105216,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -106103,6 +106289,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -107164,6 +107356,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -108207,6 +108405,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -109241,6 +109445,12 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
+              ]
+            },
+            {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -110305,6 +110515,12 @@
               ]
             },
             {
+              "fixture": "bare-script-type",
+              "limitations": [
+                "bare-attribute-value-omitted"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -111334,10 +111550,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L162"
       },
       "example": {
-        "fixture": "children-local-nullable-attr",
-        "description": "An optional prop bound locally as children gates its attribute on its own value",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-local-nullable-attr.ts",
-        "code": "'no'"
+        "fixture": "bare-script-type",
+        "description": "The `type` of a <script> written without a value renders the value `true`, and the body as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-script-type.ts",
+        "code": "'if (i<n) {g()}'"
       }
     },
     "logical:&&": {

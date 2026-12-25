@@ -1063,6 +1063,7 @@ import { fixture as templateDelimiterContextualEscapePositions } from './templat
 import { fixture as templateDelimiterContextualEscapeBranch } from './template-delimiter-contextual-escape-branch'
 import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-value'
 import { fixture as urlAttrBranchNumberValue } from './url-attr-branch-number-value'
+import { fixture as urlAttrBranchAbsentValue } from './url-attr-branch-absent-value'
 import { fixture as handlerLiteralNumberArgument } from './handler-literal-number-argument'
 import { fixture as attrOmittedLiteralChoiceOfText } from './attr-omitted-literal-choice-of-text'
 import { fixture as attrOmittedLiteralChoiceOfTextClient } from './attr-omitted-literal-choice-of-text-client'
@@ -1072,6 +1073,7 @@ import { fixture as attrTemplateLiteralOmittedByTernary } from './attr-template-
 import { fixture as rawTextLiteralComment } from './raw-text-literal-comment'
 import { fixture as rawTextLiteralCommentDropped } from './raw-text-literal-comment-dropped'
 import { fixture as bareAttributeValue } from './bare-attribute-value'
+import { fixture as bareScriptType } from './bare-script-type'
 import { fixture as styleUrlBranchBeforeValue } from './style-url-branch-before-value'
 import { fixture as dangerousInnerHtmlLiteralComment } from './dangerous-inner-html-literal-comment'
 import { fixture as attrNestedTernaryOmitted } from './attr-nested-ternary-omitted'
@@ -3269,6 +3271,7 @@ export const jsxFixtures: JSXFixture[] = [
   templateDelimiterContextualEscapeBranch,
   urlAttrBranchBeforeValue,
   urlAttrBranchNumberValue,
+  urlAttrBranchAbsentValue,
   handlerLiteralNumberArgument,
   attrOmittedLiteralChoiceOfText,
   attrOmittedLiteralChoiceOfTextClient,
@@ -3278,6 +3281,7 @@ export const jsxFixtures: JSXFixture[] = [
   rawTextLiteralComment,
   rawTextLiteralCommentDropped,
   bareAttributeValue,
+  bareScriptType,
   styleUrlBranchBeforeValue,
   dangerousInnerHtmlLiteralComment,
   attrNestedTernaryOmitted,
