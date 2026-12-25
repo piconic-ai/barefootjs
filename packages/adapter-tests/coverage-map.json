@@ -5511,6 +5511,26 @@
         "text"
       ]
     },
+    "contextual-escape-dynamic-value": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "contextual-escape-filtered-value": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "controlled-checkbox-checked": {
       "kinds": [
         "call",
@@ -23100,6 +23120,39 @@
         "attribute"
       ]
     },
+    "raw-text-script-overridable-type-data-body": {
+      "kinds": [
+        "identifier",
+        "object-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "raw-text-script-runtime-type-data-body": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "raw-text-script-spread-type-data-body": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "raw-text-split-boundary": {
       "kinds": [
         "identifier",
@@ -32693,6 +32746,84 @@
       "axes": [],
       "contexts": [
         "attribute"
+      ]
+    },
+    "template-delimiter-contextual-escape-branch": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "template-delimiter-contextual-escape-handler": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "template-delimiter-contextual-escape-nested": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "template-delimiter-contextual-escape-positions": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop"
+      ]
+    },
+    "template-delimiter-contextual-escape-style": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "template-delimiter-contextual-escape-url-names": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "template-delimiter-contextual-escape-url-start": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
       ]
     },
     "template-delimiter-static-text": {

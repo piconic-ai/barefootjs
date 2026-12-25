@@ -27759,6 +27759,12 @@
               "limitations": [
                 "statement-body"
               ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-nested",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
             }
           ]
         },
@@ -28801,10 +28807,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L191"
       },
       "example": {
-        "fixture": "ternary-template-literal-branch",
-        "description": "A ternary consequent that is a multi-part template literal, in attribute position (#2863)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/ternary-template-literal-branch.ts",
-        "code": "ok ? `${a}–${b}` : a"
+        "fixture": "template-delimiter-contextual-escape-nested",
+        "description": "A tag-opening brace in a conditional or nested template literal of a URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-nested.ts",
+        "code": "on ? `/p{${a}` : a"
       }
     },
     "identifier": {
@@ -32678,6 +32684,18 @@
               ]
             },
             {
+              "fixture": "contextual-escape-dynamic-value",
+              "limitations": [
+                "dynamic-value-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "contextual-escape-filtered-value",
+              "limitations": [
+                "harmless-value-replaced-by-context-filter"
+              ]
+            },
+            {
               "fixture": "dangerous-inner-html-script-type-non-ascii",
               "limitations": [
                 "raw-html-in-script-with-non-ascii-type"
@@ -34635,7 +34653,31 @@
               ]
             },
             {
-              "fixture": "template-delimiter-contextual-escape",
+              "fixture": "template-delimiter-contextual-escape-handler",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-nested",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-style",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-url-names",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-url-start",
               "limitations": [
                 "brace-delimiter-in-contextual-escape"
               ]
@@ -79995,6 +80037,18 @@
               ]
             },
             {
+              "fixture": "contextual-escape-dynamic-value",
+              "limitations": [
+                "dynamic-value-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "contextual-escape-filtered-value",
+              "limitations": [
+                "harmless-value-replaced-by-context-filter"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -80043,7 +80097,31 @@
               ]
             },
             {
-              "fixture": "template-delimiter-contextual-escape",
+              "fixture": "template-delimiter-contextual-escape-handler",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-nested",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-style",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-url-names",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-url-start",
               "limitations": [
                 "brace-delimiter-in-contextual-escape"
               ]
@@ -80507,10 +80585,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L193"
       },
       "example": {
-        "fixture": "raw-text-script-computed-type-data-body",
-        "description": "The literal text of a <script> with a computed non-JavaScript type prints as written",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/raw-text-script-computed-type-data-body.ts",
-        "code": "`${prefix}text/plain`"
+        "fixture": "contextual-escape-dynamic-value",
+        "description": "A dynamic value in a URL attribute is HTML-escaped only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts",
+        "code": "`/p/${a}`"
       }
     },
     "unary": {

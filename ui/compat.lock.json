@@ -8930,6 +8930,22 @@
           ]
         }
       },
+      "contextual-escape-dynamic-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "dynamic-value-contextual-escape"
+          ]
+        }
+      },
+      "contextual-escape-filtered-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "harmless-value-replaced-by-context-filter"
+          ]
+        }
+      },
       "dangerous-inner-html-script-type-non-ascii": {
         "go-template": {
           "kind": "refusal",
@@ -35421,7 +35437,39 @@
           }
         }
       },
-      "template-delimiter-contextual-escape": {
+      "template-delimiter-contextual-escape-handler": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
+      "template-delimiter-contextual-escape-nested": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
+      "template-delimiter-contextual-escape-style": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
+      "template-delimiter-contextual-escape-url-names": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
+      "template-delimiter-contextual-escape-url-start": {
         "go-template": {
           "kind": "render",
           "limitations": [
@@ -35896,6 +35944,14 @@
       "context-provider-component-children": {
         "description": "A consumer passed as children to a component that provides the context reads the provided value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
+      },
+      "contextual-escape-dynamic-value": {
+        "description": "A dynamic value in a URL attribute is HTML-escaped only",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts"
+      },
+      "contextual-escape-filtered-value": {
+        "description": "A harmless CSS function, ratio, file name or tel: link in a style or URL attribute prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-filtered-value.ts"
       },
       "dangerous-inner-html-script-type-non-ascii": {
         "description": "A dynamic dangerouslySetInnerHTML on a <script> whose type holds a BOM or a NEL prints the value as…",
@@ -37277,9 +37333,25 @@
         "description": "flatMap block-body tag list — hydration adoption, in-place leaf patch, add, and remove",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/tag-cloud.ts"
       },
-      "template-delimiter-contextual-escape": {
-        "description": "A tag-opening brace in a template-literal URL attribute and in style element text prints as written",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape.ts"
+      "template-delimiter-contextual-escape-handler": {
+        "description": "A tag-opening brace in a template-literal event-handler attribute prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-handler.ts"
+      },
+      "template-delimiter-contextual-escape-nested": {
+        "description": "A tag-opening brace in a conditional or nested template literal of a URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-nested.ts"
+      },
+      "template-delimiter-contextual-escape-style": {
+        "description": "A tag-opening brace in a template-literal style attribute prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-style.ts"
+      },
+      "template-delimiter-contextual-escape-url-names": {
+        "description": "A tag-opening brace in an attribute whose name only looks like a URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-url-names.ts"
+      },
+      "template-delimiter-contextual-escape-url-start": {
+        "description": "A tag-opening brace with no literal text before it in a template-literal URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-url-start.ts"
       },
       "unlowered-global-call": {
         "description": "A zero-arg call on a JavaScript global refuses (BF101) instead of rendering a member read (#3505)",
@@ -38359,13 +38431,17 @@
       ]
     },
     "brace-delimiter-in-contextual-escape": {
-      "title": "A tag-opening brace where the template engine escapes output by context",
+      "title": "A tag-opening brace where it could change how the template engine escapes what follows",
       "kind": "silent",
-      "given": "a `{` that would open a template tag, in a template-literal value of a URL, event-handler or style attribute (`href={`/p{${a}}`}`)",
-      "expected": "the brace as written (`href=\"/p{x}\"`)",
-      "actual": "renders the brace escaped for the context, since it is printed through an output action: `%7b` in a URL attribute",
+      "given": "a `{` that would open a template tag, in a template-literal value where no literal text stands before it in a URL (`href={`{${a}}`}`, or after an expression or a ternary, `href={`${base}{${a}}`}`), stands in a style (`style={`--v:{${a}}`}`) or an event handler (`onclick={`f({${a}})`}`), stands in an attribute the engine takes for a URL by a part of its name (`xlink:href`, or a name holding `src`, `uri` or `url` such as `image-url`), or belongs to a conditional or nested template literal (`href={on ? `/p{${a}` : a}`)",
+      "expected": "the brace as written (`href=\"{x}\"`)",
+      "actual": "renders the brace escaped for the context, since it is printed through an output action: `%7b` in a URL attribute, `ZgotmplZ` in a style, `\\u007b` in a JavaScript template literal",
       "fixtures": [
-        "template-delimiter-contextual-escape"
+        "template-delimiter-contextual-escape-handler",
+        "template-delimiter-contextual-escape-nested",
+        "template-delimiter-contextual-escape-style",
+        "template-delimiter-contextual-escape-url-names",
+        "template-delimiter-contextual-escape-url-start"
       ],
       "adapters": [
         "go-template"
@@ -39236,6 +39312,21 @@
         "BF101"
       ]
     },
+    "dynamic-value-contextual-escape": {
+      "title": "Percent-encoding of a dynamic value in a URL attribute",
+      "kind": "by-design",
+      "given": "an expression in a URL attribute (`href={`/p/${a}`}`) whose value holds a character outside ASCII, a brace, a parenthesis, a quote or an angle bracket, or a space (in a URL attribute other than `srcset`)",
+      "expected": "the value HTML-escaped only (`href=\"/p/é {x}\"`)",
+      "actual": "renders those characters percent-encoded (`href=\"/p/%c3%a9%20%7bx%7d\"`) (by design)",
+      "fixtures": [
+        "contextual-escape-dynamic-value",
+        "template-delimiter-contextual-escape"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "reason": "The engine percent-encodes every value it prints in a URL, one marked as a trusted URL included: that mark only skips the check of its scheme. Printing the bytes as written takes marking the whole attribute as trusted markup, which removes the filter against `javascript:` URLs with it, so matching the reference would mean trusting user data."
+    },
     "filtered-module-array-memo-row-fields": {
       "title": "Plain-element rows of a memo that filters an array of objects",
       "kind": "silent",
@@ -39455,6 +39546,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "harmless-value-replaced-by-context-filter": {
+      "title": "A harmless dynamic value that the context filter of the template engine replaces",
+      "kind": "silent",
+      "given": "an expression in a template-literal `style` whose value holds a parenthesis or a slash (`rgb(1, 2, 3)`, `var(--brand)`, `calc(100% - 2px)`, `1/2`), one in a `srcset` whose value holds a space (`my photo.png` in `srcSet={`/p/${a} 1x`}`), or one that starts a URL with a scheme other than `http`, `https` and `mailto` (`tel:+15551234`)",
+      "expected": "the value as written (`style=\"color:rgb(1, 2, 3)\"`, `href=\"tel:+15551234\"`)",
+      "actual": "renders a placeholder in its place (`style=\"color:ZgotmplZ\"`, `srcset=\"/p/#ZgotmplZ 1x\"`, `href=\"#ZgotmplZ\"`)",
+      "fixtures": [
+        "contextual-escape-filtered-value"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "imported-child-unused-const-prop": {
