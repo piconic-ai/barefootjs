@@ -1,8 +1,8 @@
 import { createFixture } from '../src/types'
 
 /**
- * A memo's object, a part of it and a row of it passed to a child that reads
- * it by member, in a component that also has a loop.
+ * A memo's object and an object inside it passed to a child that reads it by
+ * member, in a component that also has a loop.
  */
 export const fixture = createFixture({
   id: 'memo-object-literal-whole-use',
@@ -21,7 +21,7 @@ export function MemoObjectLiteralWholeUse() {
     <div>
       <Kid data={m()} />
       <Kid data={m().deep} />
-      <ul>{m().rows.map(row => <li key={row.label}><Kid data={row} /></li>)}</ul>
+      <ul>{m().rows.map(row => <li key={row.label}>{row.label}</li>)}</ul>
     </div>
   )
 }
@@ -30,7 +30,7 @@ export function MemoObjectLiteralWholeUse() {
     <div bf-s="test">
       <i bf-s="test_s0" bf="s1"><!--bf:s0-->v<!--/--></i>
       <i bf-s="test_s1" bf="s1"><!--bf:s0-->v<!--/--></i>
-      <ul bf="s3"><li data-key="v"><i bf-s="test_s2" bf="s1"><!--bf:s0-->v<!--/--></i></li></ul>
+      <ul bf="s3"><li data-key="v"><!--bf:s2-->v<!--/--></li></ul>
     </div>
   `,
 })

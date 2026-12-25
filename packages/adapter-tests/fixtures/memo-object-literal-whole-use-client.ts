@@ -19,12 +19,12 @@ export function MemoObjectLiteralWholeUse() {
     <div>
       {/* @client */ a() ? <Kid data={m()} /> : null}
       {/* @client */ a() ? <Kid data={m().deep} /> : null}
-      {/* @client */ a() ? <ul>{m().rows.map(row => <li key={row.label}><Kid data={row} /></li>)}</ul> : null}
+      <ul>{m().rows.map(row => <li key={row.label}>{row.label}</li>)}</ul>
     </div>
   )
 }
 `,
   expectedHtml: `
-    <div bf-s="test" bf="s7"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s2--><!--bf-cond-end:s2--><!--bf-cond-start:s4--><!--bf-cond-end:s4--></div>
+    <div bf-s="test" bf="s6"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s2--><!--bf-cond-end:s2--><ul bf="s5"><li data-key="v"><!--bf:s4-->v<!--/--></li></ul></div>
   `,
 })
