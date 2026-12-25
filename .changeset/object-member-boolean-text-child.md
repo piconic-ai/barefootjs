@@ -11,4 +11,4 @@ This covers a member read directly, behind `??` or `||`, in a ternary, through a
 
 On Mojolicious and Xslate, a number member holding an infinity now prints `Infinity` / `-Infinity`, not `Inf` / `-Inf`.
 
-The compiler has to know the member's type. A value of a `Record<string, boolean>` or of an `any` prints as before.
+The compiler has to resolve the member's type. A value of a `Record<string, boolean>` or of an `any` prints as before, and so does a member of a utility type (`Readonly<Cfg>`, `Pick<Cfg, 'on'>`), an indexed access type (`Root['cfg']`) or a generic type (`Box<boolean>`).
