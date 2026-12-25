@@ -1165,6 +1165,9 @@ type objectResult struct {
 	exact  bool
 }
 
+// spread copies the own members of source, as JS `{...source}` does. A Go
+// struct (a declared object prop) has its fields as members, under their JSON
+// tags, which hold the source keys; an absent optional field is no member.
 func (o *objectResult) spread(source any) {
 	switch m := source.(type) {
 	case map[string]any:
@@ -1172,6 +1175,8 @@ func (o *objectResult) spread(source any) {
 	case SourceMap:
 		maps.Copy(o.fields, m)
 		o.exact = true
+	default:
+		maps.Copy(o.fields, Omit(source))
 	}
 }
 

@@ -338,7 +338,8 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // can't model (e.g. `localeCompare`). The sort runs after the loop-scope
   // cleanup above, so the captured-free-var env renders in the outer scope.
   if (loop.sortComparator) {
-    goArray = sortedLoopArray(host, loop.sortComparator, goArray)
+    const row = loop.arrayParsed && seedMember(host.seedShapeOf(loop.arrayParsed), null)
+    goArray = sortedLoopArray(host, loop.sortComparator, goArray, seedMemberGetter(row) !== undefined)
   }
 
   const rowValueDecl = scalarWrapperRowValueDecl(host, loop, rangeValue)
@@ -591,14 +592,19 @@ function releaseLoopVars(host: LoopRenderHost, addedLoopVars: readonly string[])
 }
 
 /** `goArray` wrapped in the sort pipeline of a `.sort(cmp).map()` loop (see the comment in {@link renderLoop}). */
-function sortedLoopArray(host: LoopRenderHost, sortComparator: NonNullable<IRLoop['sortComparator']>, goArray: string): string {
+function sortedLoopArray(
+  host: LoopRenderHost,
+  sortComparator: NonNullable<IRLoop['sortComparator']>,
+  goArray: string,
+  sourceKeyed: boolean,
+): string {
   const sortEmit = (e: ParsedExpr) => host.renderParsedExpr(e)
   const cmpArrow = sortComparator.arrow
   const body = cmpArrow.kind === 'arrow' ? cmpArrow.body : cmpArrow
   const params = cmpArrow.kind === 'arrow' ? cmpArrow.params : []
   const sorted =
     emitSortEval(goArray, body, params, sortEmit, propsObjectIdentifier(host.ctx.state.propsObjectName), host.ctx.operandTyping()) ??
-    emitBfSort(goArray, sortComparatorFromArrow(cmpArrow)!)
+    emitBfSort(goArray, sortComparatorFromArrow(cmpArrow)!, sourceKeyed)
   return `(${sorted})`
 }
 

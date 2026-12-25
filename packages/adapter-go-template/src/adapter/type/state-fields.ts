@@ -29,7 +29,7 @@ import type { PropFallbackVar } from '../lib/types.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
-import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
+import { objectMemoSeed, resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
 import { computeMemoInitialValue, computeMemoInitialValueOrNull, evaluatedAsGoType, isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, defaultedBindingGo, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
@@ -437,7 +437,7 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
   return {
     name: memo.name,
     goType: aggregate?.goType ?? goType,
-    shape: aggregate?.shape,
+    shape: aggregate?.shape ?? (isSourceMapField(goType) ? sourceKeyedShape(ctx, memo) : undefined),
     aggregate,
     seed: (fallbacks, record = false) => step && aggregate !== undefined
       ? aggregateSeed(ctx, step, goType, aggregate, record)
@@ -450,6 +450,12 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
           computeMemoInitialValueOrNull(ctx, memo, signals, props, fallbacks, new Set([memo.name]), target),
         { record: false, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
   }
+}
+
+/** How a template reads a memo whose object the constructor keys as the source does. */
+function sourceKeyedShape(ctx: GoEmitContext, memo: ComponentIR['metadata']['memos'][number]): SeedShape | undefined {
+  const seed = objectMemoSeed(ctx, memo)
+  return seed?.keys === 'source' ? seed.shape : undefined
 }
 
 /** Re-encode a represented aggregate for the child's distinct Input storage. */

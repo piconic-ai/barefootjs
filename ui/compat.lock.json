@@ -15585,27 +15585,19 @@
           }
         }
       },
-      "memo-object-literal-length-member": {
+      "memo-object-literal-arithmetic-member": {
         "go-template": {
           "kind": "render",
           "limitations": [
-            "object-memo-spread-call-unseeded"
+            "object-memo-arithmetic-member"
           ]
         }
       },
-      "memo-object-literal-member-read-of-seed": {
+      "memo-object-literal-record-child-prop": {
         "go-template": {
           "kind": "render",
           "limitations": [
-            "object-memo-spread-call-unseeded"
-          ]
-        }
-      },
-      "memo-object-literal-spread-call": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "object-memo-spread-call-unseeded"
+            "object-state-record-child-prop"
           ]
         }
       },
@@ -15805,12 +15797,6 @@
             "twin": "memo-props-object-member-read-client"
           }
         },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "props-object-seed-member-read"
-          ]
-        },
         "jinja": {
           "kind": "refusal",
           "codes": [
@@ -15898,12 +15884,6 @@
           ]
         },
         "erb": {
-          "kind": "render",
-          "limitations": [
-            "props-object-seed-member-read"
-          ]
-        },
-        "go-template": {
           "kind": "render",
           "limitations": [
             "props-object-seed-member-read"
@@ -36257,17 +36237,13 @@
         "description": "A memo reading a const member that applies typeof renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const.ts"
       },
-      "memo-object-literal-length-member": {
-        "description": "A memo returning an object literal renders its `.length` member",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-length-member.ts"
+      "memo-object-literal-arithmetic-member": {
+        "description": "A member of an object memo that computes arithmetic over a number renders",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-arithmetic-member.ts"
       },
-      "memo-object-literal-member-read-of-seed": {
-        "description": "A member read off a memo that returns an object literal renders the member",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-member-read-of-seed.ts"
-      },
-      "memo-object-literal-spread-call": {
-        "description": "A memo returning an object literal that spreads a resolvable call renders the spread entries",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-call.ts"
+      "memo-object-literal-record-child-prop": {
+        "description": "A child reads a member of an object memo passed as a Record prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-record-child-prop.ts"
       },
       "memo-object-literal-spread-unresolved-call": {
         "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
@@ -40043,16 +40019,14 @@
         "BF101"
       ]
     },
-    "object-memo-spread-call-unseeded": {
-      "title": "A member read off a memo that returns an object literal, on Go",
+    "object-memo-arithmetic-member": {
+      "title": "An object memo holding a numeric expression",
       "kind": "silent",
-      "given": "a memo returning an object literal built at render from a signal or a spread of a module function call (`({ n: a() })`, `({ ...mk() })`), read by member in text (`m().n`)",
-      "expected": "the memo holds the entries and the read renders the member",
-      "actual": "renders the slot empty with no diagnostic",
+      "given": "an unannotated memo returning an object literal, over a number signal, where a member is written with `+`, `-`, `*` or `/` (`({ total: a() + 1 })`), read by member",
+      "expected": "the read renders the member",
+      "actual": "throws at render, after compiling with no diagnostic: the memo is stored as a number, which has no member",
       "fixtures": [
-        "memo-object-literal-length-member",
-        "memo-object-literal-member-read-of-seed",
-        "memo-object-literal-spread-call"
+        "memo-object-literal-arithmetic-member"
       ],
       "adapters": [
         "go-template"
@@ -40110,6 +40084,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "object-state-record-child-prop": {
+      "title": "An object signal or memo passed whole to a child prop typed as a record",
+      "kind": "silent",
+      "given": "a signal or memo holding an object, passed whole to a child component whose prop is typed `Record<string, string>` or `any` and read there by member (`props.data.label`)",
+      "expected": "the child renders the member",
+      "actual": "renders the slot empty with no diagnostic",
+      "fixtures": [
+        "memo-object-literal-record-child-prop"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "off-subset-callback-body": {
@@ -40339,13 +40326,11 @@
       "actual": "renders the read empty with no diagnostic, or fails at render",
       "fixtures": [
         "memo-props-object-child-input-read",
-        "memo-props-object-member-read",
         "memo-props-object-mixed-member-read"
       ],
       "adapters": [
         "blade",
         "erb",
-        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",

@@ -39,7 +39,7 @@ import {
 } from '../value/value-lowering.ts'
 import { embeddedPropMemberChain } from '../value/prop-member-seed.ts'
 import { appliesDefaultOnNil, defaultedBindingGo, evaluatedDefaultBindingGo, isConcreteStringPropField, resolvePropGoType } from '../props/prop-types.ts'
-import { BOXED_CONSTRUCTOR_VALUE, constructorSeed, type ConstructorDestination } from '../value/static-constructor-value.ts'
+import { BOXED_CONSTRUCTOR_VALUE, constructorSeed, destinationGoType, isSourceMapField, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { getterFieldRepresentation, signalConstructorSeed } from '../type/state-fields.ts'
 import { typeInfoToGo } from '../type/type-codegen.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
@@ -56,7 +56,7 @@ import {
   propNameForPropsBinding,
   propsMemberName,
 } from './memo-seed-shape.ts'
-import { resolveBlockBodyMemoModuleConst, computeObjectMemoInitialValue } from './memo-value.ts'
+import { resolveBlockBodyMemoModuleConst, computeObjectMemoInitialValue, objectMemoSeed, ownObjectBody } from './memo-value.ts'
 
 // The boxed-arithmetic decision lives with the seed classification; re-exported
 // for the adapter's existing import.
@@ -1566,14 +1566,33 @@ export function computeMemoInitialValueOrNull(
     )
   }
 
-  // Object-returning block-body memo derived from `searchParams()`. Computes a
-  // Go `map[string]interface{}` whose values are lowered from the request
-  // query, so `.Params.Sort` etc. resolve at execute time instead of reading a
-  // nil map; null for any unsupported shape (→ nil fallback).
-  const objMemo = computeObjectMemoInitialValue(ctx, memo)
-  if (objMemo !== null) return objMemo
+  // A child's Input keeps the Go field keys: the child reads an untyped
+  // object as `.N.K`, and its case-tolerant reads find them too.
+  if (destination.kind === 'child-input') return computeObjectMemoInitialValue(ctx, ownObjectBody(ctx, memo), 'field')
+  return objectMemoInitialGo(ctx, memo, destination, body =>
+    evalExprGo(ctx, body, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name])))
+}
 
-  return null
+/**
+ * A memo returning an object literal, as the map {@link objectMemoSeed}
+ * decided: the evaluator's source-keyed object, or the constructor's own
+ * lowering of each entry where the evaluator cannot compute it. Null for a
+ * destination that is not a map, or a `map[string]interface{}` one when a
+ * branch may be something else.
+ */
+function objectMemoInitialGo(
+  ctx: GoEmitContext,
+  memo: Parameters<typeof objectMemoSeed>[1],
+  destination: ConstructorDestination,
+  evaluate: (body: ParsedExpr) => string | null,
+): string | null {
+  const goType = destinationGoType(destination)
+  const seed = isSourceMapField(goType) ? objectMemoSeed(ctx, memo) : null
+  if (seed === null) return null
+  const evaluated = seed.keys === 'source' ? evaluate(seed.body) : null
+  if (evaluated === null) return computeObjectMemoInitialValue(ctx, seed.body, seed.keys)
+  if (evaluatedAsGoType(evaluated, goType) !== null) return evaluated
+  return seed.keys === 'source' && seed.shape.kind === 'object' ? `bf.Merge(${evaluated})` : null
 }
 
 /**

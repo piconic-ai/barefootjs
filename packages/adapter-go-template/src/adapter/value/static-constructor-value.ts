@@ -1,4 +1,4 @@
-import { decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SourceLocation, type SsrSeedStep } from '@barefootjs/jsx'
+import { asCallbackMethodCall, decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SourceLocation, type SsrSeedStep } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { escapeGoString, type GoGetter } from '../lib/go-emit.ts'
@@ -214,11 +214,51 @@ export function seedMember(shape: SeedShape | undefined, key: string | null): Se
   return undefined
 }
 
+/**
+ * The access shape of an expression with an object literal in a result
+ * position (`{ n: a() }`, `a() ? { n: 1 } : { n: 2 }`) as the runtime
+ * evaluator builds it: a map with the source keys. A branch that is not an
+ * object literal makes the whole value `reflective`. Undefined when no branch
+ * is one.
+ */
+export function objectResultShape(expr: ParsedExpr): SeedShape | undefined {
+  if (expr.kind === 'object-literal') return { kind: 'object', access: 'map', members: objectLiteralMembers(expr) }
+  const branches = expr.kind === 'conditional' ? [expr.consequent, expr.alternate]
+    : expr.kind === 'logical' ? [expr.left, expr.right] : []
+  const shapes = branches.map(objectResultShape)
+  if (shapes.every(shape => shape === undefined)) return undefined
+  return shapes.map(shape => shape ?? { kind: 'reflective' as const }).reduce(mergeSeedShapes)
+}
+
+function objectLiteralMembers(literal: Extract<ParsedExpr, { kind: 'object-literal' }>): Map<string, SeedShape> {
+  const members = new Map<string, SeedShape>()
+  for (const prop of literal.properties) {
+    // A spread can replace any member written before it.
+    if (prop.kind === 'spread') members.clear()
+    else members.set(prop.key, objectResultShape(prop.value) ?? { kind: 'reflective' })
+  }
+  return members
+}
+
 /** Walk member and index reads from a resolver's lexically bound roots. */
 export function seedShapeAt(expr: ParsedExpr, root: (node: ParsedExpr) => SeedShape | undefined): SeedShape | undefined {
   if (expr.kind === 'member') return seedMember(seedShapeAt(expr.object, root), expr.property)
   if (expr.kind === 'index-access') return seedMember(seedShapeAt(expr.object, root), staticIndexKey(expr.index))
-  return root(expr)
+  if (expr.kind === 'array-method' && expr.method === 'at') return seedMember(seedShapeAt(expr.object, root), null)
+  const source = sameRowsSource(expr)
+  return source ? seedShapeAt(source, root) : root(expr)
+}
+
+const SAME_ROWS_METHODS: ReadonlySet<string> = new Set(['slice', 'reverse', 'toReversed', 'filter', 'sort', 'toSorted'])
+
+/** The array whose own rows `expr` holds (`rows.slice(1)`, `rows.filter(cb)`, `rows ?? []`), if any. */
+function sameRowsSource(expr: ParsedExpr): ParsedExpr | undefined {
+  if (expr.kind === 'array-method') return SAME_ROWS_METHODS.has(expr.method) ? expr.object : undefined
+  if (expr.kind === 'logical') {
+    return expr.op !== '&&' && expr.right.kind === 'array-literal' && expr.right.elements.length === 0 ? expr.left : undefined
+  }
+  const callback = asCallbackMethodCall(expr)
+  return callback && SAME_ROWS_METHODS.has(callback.method) ? callback.object : undefined
 }
 
 /** The template accessor required by a seed receiver, if it cannot use a field. */

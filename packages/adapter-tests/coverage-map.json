@@ -15285,6 +15285,23 @@
         "text"
       ]
     },
+    "memo-object-literal-arithmetic-member": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-literal-length-member": {
       "kinds": [
         "array-literal",
@@ -15298,6 +15315,48 @@
         "literal:string"
       ],
       "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-member-keys": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:string",
+        "logical:??",
+        "member:computed"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-member-positions": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:null",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
         "text"
       ]
     },
@@ -15318,6 +15377,36 @@
         "text"
       ]
     },
+    "memo-object-literal-member-rows": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "array-method:slice",
+        "binary:===",
+        "literal:boolean",
+        "literal:number",
+        "literal:string",
+        "member:optional",
+        "sort-direction:desc",
+        "sort-key:string",
+        "sort-target:field"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
     "memo-object-literal-module-const-member": {
       "kinds": [
         "call",
@@ -15328,6 +15417,38 @@
       ],
       "axes": [
         "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-over-memo": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-record-child-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
       ],
       "contexts": [
         "text"
@@ -15344,6 +15465,24 @@
       ],
       "axes": [
         "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-spread-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string",
+        "logical:??"
       ],
       "contexts": [
         "text"

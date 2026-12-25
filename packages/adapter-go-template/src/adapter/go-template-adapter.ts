@@ -1890,6 +1890,19 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return seedShapeAt(node, root => this.seedRootShape(root))
   }
 
+  /**
+   * Whether `expr` can be a member read off a constructor-built object that
+   * proves no type for it (`reflective`: a member the runtime evaluator
+   * computed, or one the object lacks). Its value may be a boolean, which
+   * text renders as nothing, or nullish, which omits an attribute, so both
+   * sinks decide at render time.
+   */
+  private readsUnprovenMember(expr: ParsedExpr): boolean {
+    if (expr.kind === 'logical') return this.readsUnprovenMember(expr.left) || this.readsUnprovenMember(expr.right)
+    if (expr.kind === 'conditional') return this.readsUnprovenMember(expr.consequent) || this.readsUnprovenMember(expr.alternate)
+    return this.seedShapeOf(expr)?.kind === 'reflective'
+  }
+
   private seedRootShape(node: ParsedExpr): SeedShape | undefined {
     if (node.kind === 'identifier') {
       const hit = this.scope.lookup(node.name)
@@ -5126,7 +5139,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
           ? `bf_string ${wrapIfMultiToken(goExpr)}`
           : this.numericTextExpression(goExpr, classify.parsed ?? expr.parsed)
     // One that may be a boolean is blanked at render time by `bf_display`.
-    const finalExpr = display === 'display' ? `bf_display ${wrapIfMultiToken(sinkExpr)}` : sinkExpr
+    const mayBeBoolean = display === 'display' || (displayParsed !== undefined && this.readsUnprovenMember(displayParsed))
+    const finalExpr = mayBeBoolean ? `bf_display ${wrapIfMultiToken(sinkExpr)}` : sinkExpr
 
     // Mark expressions with slotId using comment nodes for client JS to find.
     // This includes reactive expressions AND loop-param-dependent expressions.
@@ -6698,14 +6712,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private renderFindTemplateBlock(
     expr: HigherOrderShape,
     renderArray: (e: ParsedExpr) => string,
-    propertyAccess?: string
+    read = '.'
   ): string | null {
     const arrayExpr = renderArray(expr.object)
     const condition = this.renderHigherOrderPredicate(expr)
 
     if (expr.method === 'find') {
-      const output = propertyAccess ? `{{.${propertyAccess}}}` : '{{.}}'
-      return `{{range ${arrayExpr}}}{{if ${condition}}}${output}{{break}}{{end}}{{end}}`
+      return `{{range ${arrayExpr}}}{{if ${condition}}}{{${read}}}{{break}}{{end}}{{end}}`
     }
 
     if (expr.method === 'findIndex') {
@@ -6714,8 +6727,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     if (expr.method === 'findLast') {
       const v = `$bf_r${this.state.templateVarCounter++}`
-      const capture = propertyAccess ? `.${propertyAccess}` : '.'
-      return `{{${v} := ""}}{{range ${arrayExpr}}}{{if ${condition}}}{{${v} = ${capture}}}{{end}}{{end}}{{${v}}}`
+      return `{{${v} := ""}}{{range ${arrayExpr}}}{{if ${condition}}}{{${v} = ${read}}}{{end}}{{end}}{{${v}}}`
     }
 
     if (expr.method === 'findLastIndex') {
@@ -8084,6 +8096,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     numericTextExpression: (goExpr, expr) => this.numericTextExpression(goExpr, expr),
     nillablePropFieldRef: (propName, viaPropsObject) => this.nillablePropFieldRef(propName, viaPropsObject),
     isBound: (name) => this.scope.isBound(name),
+    readsUnprovenMember: (expr) => this.readsUnprovenMember(expr),
     inLoop: () => this.inLoop,
     isCurrentLoopItem: (name) => this.isCurrentLoopItem(name),
     lookupRestExclude: (name) => this.lookupRestExclude(name),
@@ -8144,13 +8157,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     higherOrderShapeOf: (node) => this.higherOrderShapeOf(node),
     renderFilterLengthExpr: (filterExpr, renderArray) => this.renderFilterLengthExpr(filterExpr, renderArray),
     renderHigherOrderExpr: (expr, renderArray) => this.renderHigherOrderExpr(expr, renderArray),
-    renderFindTemplateBlock: (expr, renderArray, propertyAccess) => this.renderFindTemplateBlock(expr, renderArray, propertyAccess),
+    renderFindTemplateBlock: (expr, renderArray, read) => this.renderFindTemplateBlock(expr, renderArray, read),
     renderEverySomeTemplateBlock: (expr, renderArray) => this.renderEverySomeTemplateBlock(expr, renderArray),
     propKeyFieldRef: (key) => this.propKeyFieldRef(key),
     rootFieldRef: (name) => this.rootFieldRef(name),
     isMapRootedContextChain: (node) => this.isMapRootedContextChain(node),
     isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
     seedMemberGetter: (node) => seedMemberGetter(this.seedShapeOf(node)),
+    seedElementGetter: (node) => seedMemberGetter(seedMember(this.seedShapeOf(node), null)),
     resolveStaticConstMember: (objectName, key) => this.resolveStaticConstMember(objectName, key),
     staticConstMember: (object, key) => this.staticConstMember(object, key),
     isCurrentLoopRecord: (name) => this.isCurrentLoopRecord(name),

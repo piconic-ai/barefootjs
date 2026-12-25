@@ -2297,6 +2297,13 @@ import { fixture as moduleCallMarkupStringSeed } from './module-call-markup-stri
 import { fixture as signalSeedFallbackCallReadByMemo } from './signal-seed-fallback-call-read-by-memo'
 import { fixture as signalSeedFallbackCallCapturedByCallback } from './signal-seed-fallback-call-captured-by-callback'
 import { fixture as memoObjectLiteralMemberReadOfSeed } from './memo-object-literal-member-read-of-seed'
+import { fixture as memoObjectLiteralMemberPositions } from './memo-object-literal-member-positions'
+import { fixture as memoObjectLiteralMemberKeys } from './memo-object-literal-member-keys'
+import { fixture as memoObjectLiteralSpreadProp } from './memo-object-literal-spread-prop'
+import { fixture as memoObjectLiteralOverMemo } from './memo-object-literal-over-memo'
+import { fixture as memoObjectLiteralMemberRows } from './memo-object-literal-member-rows'
+import { fixture as memoObjectLiteralArithmeticMember } from './memo-object-literal-arithmetic-member'
+import { fixture as memoObjectLiteralRecordChildProp } from './memo-object-literal-record-child-prop'
 import { fixture as memoTernaryOverArrayLiteralOfSeed } from './memo-ternary-over-array-literal-of-seed'
 import { fixture as styleObjectMarkupSeedValue } from './style-object-markup-seed-value'
 
@@ -4237,6 +4244,13 @@ export const jsxFixtures: JSXFixture[] = [
   signalSeedFallbackCallReadByMemo,
   signalSeedFallbackCallCapturedByCallback,
   memoObjectLiteralMemberReadOfSeed,
+  memoObjectLiteralMemberPositions,
+  memoObjectLiteralMemberKeys,
+  memoObjectLiteralSpreadProp,
+  memoObjectLiteralOverMemo,
+  memoObjectLiteralMemberRows,
+  memoObjectLiteralArithmeticMember,
+  memoObjectLiteralRecordChildProp,
   memoTernaryOverArrayLiteralOfSeed,
   styleObjectMarkupSeedValue,
 ]

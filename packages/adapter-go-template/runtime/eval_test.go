@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math"
 	"os"
+	"reflect"
 	"testing"
 )
 
@@ -486,5 +487,35 @@ func TestEvalObjectSpreadPreservesSourceKeys(t *testing.T) {
 	}
 	if source["ID"] != "original" {
 		t.Errorf("spread changed source ID to %v", source["ID"])
+	}
+}
+
+func TestEvalObjectSpreadStruct(t *testing.T) {
+	type item struct {
+		Name    string      `json:"name"`
+		DataURL string      `json:"dataUrl"`
+		Note    Opt[string] `json:"note"`
+		Hidden  string      `json:"-"`
+	}
+	spread := func(source any) map[string]any {
+		node := map[string]any{"kind": "object-literal", "properties": []any{
+			map[string]any{"kind": "prop", "key": "note", "value": nlit("before", "string")},
+			map[string]any{"kind": "spread", "expr": nid("o")},
+		}}
+		return Merge(EvalExpr(mustJSON(t, node), map[string]any{"o": source}))
+	}
+	value := item{Name: "n", DataURL: "/u", Hidden: "h"}
+	want := map[string]any{"name": "n", "dataUrl": "/u", "note": "before"}
+	for _, source := range []any{value, &value} {
+		if got := spread(source); !reflect.DeepEqual(got, want) {
+			t.Errorf("spread %T = %v, want %v", source, got, want)
+		}
+	}
+	value.Note = Some("given")
+	if got := spread(value)["note"]; got != "given" {
+		t.Errorf("a present optional field = %v, want given", got)
+	}
+	if got := spread((*item)(nil)); !reflect.DeepEqual(got, map[string]any{"note": "before"}) {
+		t.Errorf("a nil pointer = %v", got)
 	}
 }

@@ -3,10 +3,8 @@ import { createFixture } from '../src/types'
 /**
  * A memo returning an object literal that spreads a call the static seed
  * evaluator resolves: `createMemo(() => ({ ...mk() }))` with a module
- * `mk = () => ({ a: 1 })`, read as `m().a`. Hono renders `1`; the DSL
- * adapters render it too; go-template renders the slot empty with no
- * diagnostic (registry entry `object-memo-spread-call-unseeded`). The
- * variant whose helper the evaluator cannot fold is
+ * `mk = () => ({ a: 1 })`, read as `m().a`. The variant whose helper the
+ * evaluator cannot fold is
  * `memo-object-literal-spread-unresolved-call`.
  */
 export const fixture = createFixture({
