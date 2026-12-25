@@ -21324,6 +21324,98 @@
       }
     }
   ],
+  "raw-text-script-runtime-type-data-body": [
+    {
+      "name": "gen:maybe:absent",
+      "props": {
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:empty",
+      "props": {
+        "maybe": "",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:markup",
+      "props": {
+        "maybe": "<b>&\"'</b>",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:multibyte",
+      "props": {
+        "maybe": "日本語",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:unset:empty",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": ""
+      }
+    },
+    {
+      "name": "gen:unset:markup",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:unset:multibyte",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": "日本語"
+      }
+    },
+    {
+      "name": "gen:kind:empty",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:kind:markup",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "<b>&\"'</b>",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:kind:multibyte",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "日本語",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": false
+      }
+    }
+  ],
   "raw-text-split-boundary": [
     {
       "name": "gen:tail:empty",

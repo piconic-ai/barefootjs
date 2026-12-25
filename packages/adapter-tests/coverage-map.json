@@ -23110,6 +23110,29 @@
         "attribute"
       ]
     },
+    "raw-text-script-runtime-type-data-body": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "raw-text-script-spread-type-data-body": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "raw-text-split-boundary": {
       "kinds": [
         "identifier",

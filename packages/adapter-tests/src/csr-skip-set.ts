@@ -193,6 +193,7 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // `type` and `id` arrive through its `{...rest}` spread. Per-adapter
   // render conformance pins the SSR contract the fixture exists for.
   'raw-text-brace-delimiter-script-spread',
+  'raw-text-script-spread-type-data-body',
   // Same `applyRestAttrs`-not-modeled harness class: every bag reaches its
   // element only through a spread, which the harness stubs as a noop, so the
   // template shows the literal each spread overrides. The per-adapter render
