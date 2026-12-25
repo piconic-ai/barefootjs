@@ -98,6 +98,7 @@ func FuncMap() template.FuncMap {
 		"bf_string":      String,
 		"bf_text":        Text,
 		"bf_display":     Display,
+		"bf_child_text":  ChildText,
 		"bf_raw_html":    RawHTML,
 		"bf_ternary":     Ternary,
 		"bf_truthy":      Truthy,
@@ -1833,6 +1834,70 @@ func Display(v any) any {
 		return ""
 	}
 	return v
+}
+
+// ChildText is the text of a JSX child whose value is or may be an array:
+// its items one after another, nested arrays flattened, each printed as a
+// child on its own (nothing for null, undefined, a boolean or an object). Any
+// other value goes to the text sink as Text(Display(v)) does, and a nullish
+// one prints nothing. Markup among the items (a captured slot, a
+// template.HTML) stays markup.
+func ChildText(v any) any {
+	v = jsValue(v)
+	if isNullish(v) {
+		return ""
+	}
+	list := reflect.ValueOf(v)
+	if !isChildList(list) {
+		return Text(Display(v))
+	}
+	items := childItems(list, nil)
+	markup := false
+	for _, item := range items {
+		if _, ok := item.(template.HTML); ok {
+			markup = true
+		}
+	}
+	var out strings.Builder
+	for _, item := range items {
+		if html, ok := item.(template.HTML); ok {
+			out.WriteString(string(html))
+		} else if markup {
+			out.WriteString(template.HTMLEscapeString(String(item)))
+		} else {
+			out.WriteString(String(item))
+		}
+	}
+	if markup {
+		return template.HTML(out.String())
+	}
+	return out.String()
+}
+
+func isChildList(v reflect.Value) bool { return v.Kind() == reflect.Slice || v.Kind() == reflect.Array }
+
+// childItems appends the values a JSX array child prints to out, nested
+// arrays flattened. A non-nil pointer reads through to its pointee.
+func childItems(list reflect.Value, out []any) []any {
+	for i := 0; i < list.Len(); i++ {
+		item := jsValue(list.Index(i).Interface())
+		if isNullish(item) {
+			continue
+		}
+		rv := reflect.ValueOf(item)
+		if rv.Kind() == reflect.Ptr {
+			rv = rv.Elem()
+			item = rv.Interface()
+		}
+		switch rv.Kind() {
+		case reflect.Slice, reflect.Array:
+			out = childItems(rv, out)
+		case reflect.Bool, reflect.Map, reflect.Struct:
+		default:
+			out = append(out, item)
+		}
+	}
+	return out
 }
 
 // String returns the string form of v. Mirrors JS `String(v)` for

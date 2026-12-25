@@ -409,6 +409,47 @@ public final class Bf {
     return v instanceof Boolean ? "" : v;
   }
 
+  /**
+   * The text of a JSX child whose value is or may be an array: its items one
+   * after another, nested arrays flattened, each printed as a child on its
+   * own (nothing for null, undefined, a boolean or an object). Any other value
+   * prints as {@code string(display(v))}. Markup among the items (a captured
+   * slot) stays markup.
+   */
+  public Object child_text(Object v) {
+    return child_text(v, false);
+  }
+
+  /**
+   * {@link #child_text(Object)}; {@code raw} escapes nothing, for {@code
+   * raw_text}, which encodes the text of a style or script element itself.
+   */
+  public Object child_text(Object v, boolean raw) {
+    if (!(v instanceof List)) {
+      return string(display(v));
+    }
+    List<Object> items = new ArrayList<>();
+    collectChildItems((List<?>) v, items);
+    boolean markup = !raw && items.stream().anyMatch(SafeString.class::isInstance);
+    StringBuilder out = new StringBuilder();
+    for (Object item : items) {
+      boolean escape = markup && !(item instanceof SafeString);
+      out.append(escape ? htmlEscape((String) item) : item.toString());
+    }
+    return markup ? new SafeString(out.toString()) : out.toString();
+  }
+
+  /** The printed values of a JSX array child, nested arrays flattened, into {@code out}. */
+  private void collectChildItems(List<?> items, List<Object> out) {
+    for (Object item : items) {
+      if (item instanceof List) {
+        collectChildItems((List<?>) item, out);
+      } else if (item instanceof CharSequence || item instanceof Number || item instanceof SafeString) {
+        out.add(string(item));
+      }
+    }
+  }
+
   /** `String(boolean)` for a props/signal value the analyzer proved is boolean-typed (#1897). */
   public String bool_str(Object v) {
     return JsValue.jsString(v);

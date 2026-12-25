@@ -393,9 +393,19 @@ export const renderDivergences: RenderDivergences = {
   // row renders without the keys the caller passed.
   'element-spread-props-in-signal-loop-row': { limitation: 'props-spread-element-in-signal-loop-row' },
   'element-spread-props-loop-row-live': { limitation: 'props-spread-element-in-signal-loop-row' },
-  // An array in child position: the template prints the array stringified
-  // where JSX renders its items one after another.
-  'array-text-child': { limitation: 'array-text-child' },
+  // An array the compiler cannot tell from its type, in child position: the template prints the
+  // array stringified where JSX renders its items one after another.
+  'array-text-child-untyped': { limitation: 'array-text-child' },
+  'array-text-child-unresolved-type': { limitation: 'array-text-child' },
+  'array-text-child-asserted-type': { limitation: 'array-text-child' },
+  'array-text-child-mapped-element': { limitation: 'array-text-child' },
+  // A const array holding the result of a callback array method: no template
+  // binds the const, and the result cannot be read in its place.
+  'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
+  // Children nested in a component whose `children` prop is a `string[]` or a
+  // required `string`: the field cannot hold the rendered markup as markup.
+  'array-typed-children-prop': { limitation: 'array-typed-children-prop' },
+  'string-typed-children-prop': { limitation: 'array-typed-children-prop' },
   // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
   // prints the boolean where JSX renders nothing.
   'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },

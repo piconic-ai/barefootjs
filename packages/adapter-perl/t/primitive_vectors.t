@@ -53,6 +53,7 @@ my %bindings = (
     truthy    => sub { $bf->truthy($_[0]) },
     to_number => sub { $bf->to_number($_[0]) },
     to_string => sub { $bf->to_string($_[0]) },
+    child_text => sub { $bf->child_text($_[0]) },
     get       => sub { $bf->get($_[0], $_[1]) },
     strict_eq => sub { $bf->strict_eq($_[0], $_[1]) },
     lt        => sub { $bf->lt($_[0], $_[1]) },

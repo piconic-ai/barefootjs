@@ -38,6 +38,7 @@ $BINDINGS = [
     'truthy' => fn ($v) => $bf->truthy($v),
     'to_number' => fn ($v) => $bf->to_number($v),
     'to_string' => fn ($v) => $bf->to_string($v),
+    'child_text' => fn ($v) => $bf->child_text($v),
     'get' => fn ($r, $k) => $bf->index($r, $k),
     'strict_eq' => fn ($a, $b) => $bf->eq($a, $b),
     'lt' => fn ($a, $b) => $bf->lt($a, $b),

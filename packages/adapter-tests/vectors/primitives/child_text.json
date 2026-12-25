@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "generator": "packages/adapter-tests/vectors/primitives/generate.ts",
+  "spec": "spec/js-primitive-semantics.md",
+  "fn": "child_text",
+  "step": 5,
+  "cases": [
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expect": "ab",
+      "domain": "object",
+      "note": "items print with no separator"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        []
+      ],
+      "expect": "",
+      "domain": "object",
+      "note": "an empty array prints nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          "",
+          ""
+        ]
+      ],
+      "expect": "",
+      "domain": "object",
+      "note": "empty strings print nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          "a,b",
+          "c"
+        ]
+      ],
+      "expect": "a,bc",
+      "domain": "object",
+      "note": "a comma inside an item stays"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          "a",
+          null,
+          "b",
+          {
+            "$undef": true
+          },
+          "c"
+        ]
+      ],
+      "expect": "abc",
+      "domain": "object",
+      "note": "null and undefined items print nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          true,
+          "a",
+          false
+        ]
+      ],
+      "expect": "a",
+      "domain": "object",
+      "note": "boolean items print nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          0,
+          1.5,
+          {
+            "$num": "-0"
+          },
+          1e+21,
+          1e-7,
+          {
+            "$num": "NaN"
+          }
+        ]
+      ],
+      "expect": "01.501e+211e-7NaN",
+      "domain": "object",
+      "note": "number items print with Number::toString"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          "a",
+          [
+            "b",
+            [
+              "c",
+              []
+            ]
+          ],
+          "d"
+        ]
+      ],
+      "expect": "abcd",
+      "domain": "object",
+      "note": "nested arrays flatten"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          [
+            "a",
+            [
+              null,
+              true
+            ]
+          ]
+        ]
+      ],
+      "expect": "a",
+      "domain": "object",
+      "note": "nested nil and boolean items print nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        [
+          {
+            "a": 1
+          },
+          "b"
+        ]
+      ],
+      "expect": "b",
+      "domain": "object",
+      "note": "an object item prints nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        "a,b"
+      ],
+      "expect": "a,b",
+      "domain": "string",
+      "note": "a string is itself"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        ""
+      ],
+      "expect": "",
+      "domain": "string",
+      "note": "the empty string is itself"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        42
+      ],
+      "expect": "42",
+      "domain": "number",
+      "note": "an integer"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        1e+21
+      ],
+      "expect": "1e+21",
+      "domain": "number",
+      "note": "a number prints with Number::toString"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        true
+      ],
+      "expect": "",
+      "domain": "boolean",
+      "note": "true prints nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        false
+      ],
+      "expect": "",
+      "domain": "boolean",
+      "note": "false prints nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        null
+      ],
+      "expect": "",
+      "domain": "nil",
+      "note": "null prints nothing"
+    },
+    {
+      "fn": "child_text",
+      "args": [
+        {
+          "$undef": true
+        }
+      ],
+      "expect": "",
+      "domain": "nil",
+      "note": "undefined prints nothing"
+    }
+  ]
+}

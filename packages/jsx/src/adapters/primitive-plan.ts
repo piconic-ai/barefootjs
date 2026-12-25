@@ -14,7 +14,9 @@
  * `primitives/` vectors pin and makes the emitters spell the plan.
  */
 
-import type { ParsedExpr } from '../expression-parser.ts'
+import { asCallbackMethodCall, isSupported, type ParsedExpr } from '../expression-parser.ts'
+import { mayBeArrayChild } from './child-array.ts'
+import { inlineArrayConsts, type ComputedConstContext } from './computed-const.ts'
 import { PROPS_OBJECT_IDENTIFIER, type BindingScope } from '../scope/binding-scope.ts'
 import {
   UNKNOWN_FACTS,
@@ -682,24 +684,43 @@ function producesBoolean(node: ParsedExpr): boolean {
   return node.kind === 'binary' && COMPARISON_OPS.has(node.op)
 }
 
-function collectBooleanValueSites(node: ParsedExpr, target: NativeSafeTable, sites: Map<ParsedExpr, PrimitivePlan>): void {
-  if (producesBoolean(node)) {
+const BOOLEAN_METHODS: ReadonlySet<string> = new Set(['includes', 'startsWith', 'endsWith', 'some', 'every'])
+
+/** Whether `node` is a method call that yields a boolean (`s.includes('q')`, `xs.some(x => x)`). */
+function callsBooleanMethod(node: ParsedExpr): boolean {
+  return BOOLEAN_METHODS.has(node.kind === 'array-method' ? node.method : (asCallbackMethodCall(node)?.method ?? ''))
+}
+
+/** Array methods whose result holds elements of the receiver and the arguments. */
+const ELEMENT_KEEPING_METHODS: ReadonlySet<string> = new Set(['concat', 'slice', 'reverse', 'toReversed', 'flat'])
+
+/**
+ * `inArray`: `node` is an element of an array literal. A runtime that prints
+ * the items one by one (`child_text`) can tell a boolean from a number only
+ * by its value, so a boolean method's result is materialized there too.
+ */
+function collectBooleanValueSites(node: ParsedExpr, target: NativeSafeTable, sites: Map<ParsedExpr, PrimitivePlan>, inArray = false): void {
+  if (producesBoolean(node) || (inArray && callsBooleanMethod(node))) {
     sites.set(node, decide('boolean-value', 'boolean', target, 'boolean'))
     return
   }
   switch (node.kind) {
     case 'logical':
       // `l && r` / `l || r` / `l ?? r` yield either operand.
-      collectBooleanValueSites(node.left, target, sites)
-      collectBooleanValueSites(node.right, target, sites)
+      collectBooleanValueSites(node.left, target, sites, inArray)
+      collectBooleanValueSites(node.right, target, sites, inArray)
       return
     case 'conditional':
       // The test is a test position; only the branches are values.
-      collectBooleanValueSites(node.consequent, target, sites)
-      collectBooleanValueSites(node.alternate, target, sites)
+      collectBooleanValueSites(node.consequent, target, sites, inArray)
+      collectBooleanValueSites(node.alternate, target, sites, inArray)
       return
     case 'array-literal':
-      for (const element of node.elements) collectBooleanValueSites(element, target, sites)
+      for (const element of node.elements) collectBooleanValueSites(element, target, sites, true)
+      return
+    case 'array-method':
+      if (!ELEMENT_KEEPING_METHODS.has(node.method)) return
+      for (const operand of [node.object, ...node.args]) collectBooleanValueSites(operand, target, sites)
       return
     case 'object-literal':
       for (const property of node.properties) if (property.kind === 'prop') collectBooleanValueSites(property.value, target, sites)
@@ -736,10 +757,13 @@ export function booleanValueSites(expr: ParsedExpr, target: NativeSafeTable): Re
  *   renders nothing (its markers stay).
  * - `display`: the value may be a boolean among other types, so the runtime's
  *   `display` helper blanks a boolean at render time.
+ * - `items`: the value is or may be an array (`mayBeArrayChild`), so the
+ *   runtime's `child_text` prints it: an array's items one after another, any
+ *   other value as the child rules print it. It replaces the whole text sink.
  * - `plain`: the value is never a boolean (or Phase 1 proves nothing), so the
  *   target's text sink prints it as before.
  */
-export type TextDisplay = 'empty' | 'display' | 'plain'
+export type TextDisplay = 'empty' | 'display' | 'items' | 'plain'
 
 /** An unknown alternative does not erase a boolean that can reach the text sink. */
 function hasBooleanAlternative(expr: ParsedExpr): boolean {
@@ -749,11 +773,32 @@ function hasBooleanAlternative(expr: ParsedExpr): boolean {
 }
 
 export function planTextDisplay(expr: ParsedExpr, typing: ScopedOperandTyping): TextDisplay {
+  if (mayBeArrayChild(expr, typing)) return 'items'
   const facts = operandFacts(expr, typing)
   const types = facts.types.has('unknown') ? typing.settledReadTypes?.(expr) : facts.types
   if (!types || types.has('unknown')) return hasBooleanAlternative(expr) ? 'display' : 'plain'
   if (!types.has('boolean')) return 'plain'
   return [...types].every(t => t === 'boolean' || t === 'nil') ? 'empty' : 'display'
+}
+
+/** How a text child displays its value, and the expression the target lowers for it. */
+export interface TextChildPlan {
+  readonly display: TextDisplay
+  readonly parsed: ParsedExpr
+}
+
+/**
+ * {@link planTextDisplay} with the tree to lower. A const holding an array
+ * literal is bound in no template (`const XS = ['a', 'b']`), so an `items`
+ * child reads its initializer in place of its name, unless the initializer
+ * holds something no template prints (an object): that read keeps its name
+ * rather than becoming a refusal.
+ */
+export function planTextChild(expr: ParsedExpr, typing: ScopedOperandTyping, consts: ComputedConstContext | null): TextChildPlan {
+  const display = planTextDisplay(expr, typing)
+  if (display !== 'items') return { display, parsed: expr }
+  const inlined = inlineArrayConsts(expr, consts)
+  return { display, parsed: isSupported(inlined).supported || !isSupported(expr).supported ? inlined : expr }
 }
 
 /** The inputs an emitter supplies for the plans it receives (`ParsedExprEmitter.primitives`). */
