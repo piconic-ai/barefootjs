@@ -946,7 +946,8 @@ module BarefootJS
         child_bf._data_key(data_key) unless BarefootJS.nullish?(data_key)
         extra =
           if sig_init
-            sig_init.call(props)
+            init = sig_init.call(props)
+            init.key?(:children) ? init.merge(children: BarefootJS.children_value(init[:children])) : init
           elsif manifest_defaults
             self.class.send(:derive_vars_from_defaults, manifest_defaults, props)
           else

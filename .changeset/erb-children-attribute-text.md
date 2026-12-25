@@ -11,6 +11,6 @@ ERB: a string or number passed as the `children` attribute now renders as text, 
 - Wrap a plain string with the backend: `bf.island('Card', children: bf.backend.mark_raw(html))`.
 - The same goes for a Proc passed to `island` or `render_child` as `children`: return `bf.backend.mark_raw(html)` from it. A plain string it returns renders as text.
 - The result of `bf.island` can be passed as it is, but a string built from it (`+`, `join`, `strip`, `to_s`, interpolation) is a plain string, so wrap that too.
-- A string that answers `html_safe?` (Rails' `capture { ... }`) needs no change when it is passed to `island` or `render_child`. A host that fills the template variables itself wraps it.
+- A string that answers `html_safe?` (Rails' `capture { ... }`) needs no change when it is passed to `island` or `render_child`. A host that fills the template variables itself wraps it; that includes `derive_vars_from_defaults(...).merge(props)` passed straight to `render_named`.
 
 Recompile the templates to get the new output.

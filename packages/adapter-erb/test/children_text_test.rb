@@ -49,4 +49,20 @@ class ChildrenTextTest < Minitest::Test
     assert_equal '<p><b>x</b>|<b>x</b>|&lt;b&gt;x&lt;/b&gt;</p>', render_box(shared, title: shared),
                  'one string object passed as both props'
   end
+
+  # `signal_init` returns template variables, so `children` is the variable the
+  # template reads.
+  def test_signal_init_children
+    [[HostMarkup.new('<b>x</b>'), '<b>x</b>'], ['<b>x</b>', '&lt;b&gt;x&lt;/b&gt;']].each do |children, printed|
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, 'box.erb'), '<p><%= bf.h(bf.child_text(v[:children])) %>|<%= bf.h(v[:title]) %></p>')
+        bf = BarefootJS::Context.new(BarefootJS::Backend::Erb.new(path: dir))
+        vars = { children: children, title: children }.freeze
+        bf.register_components_from_manifest(
+          { 'ui/box/index' => { markedTemplate: 'box.erb' } }, signal_init: { 'box' => ->(_props) { vars } },
+        )
+        assert_equal "<p>#{printed}|&lt;b&gt;x&lt;/b&gt;</p>", bf.render_child('box')
+      end
+    end
+  end
 end
