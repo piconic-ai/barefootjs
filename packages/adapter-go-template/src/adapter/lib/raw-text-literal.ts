@@ -109,14 +109,13 @@ const TOKENIZED: Readonly<Record<GoRawTextContext, RegExp>> = {
  * Whether `encoded`, the literal text of the `tag` element `element`
  * (`literalRawText`, or a literal `__html`), prints as one typed action.
  * `parsed` is false for markup html/template never parses, a string it prints
- * whole (`GoTemplateAdapter.verbatimMarkup`): its tokenizer cannot change the
- * text there, and an action would not run.
+ * whole (`GoTemplateAdapter.verbatimMarkup`): neither its tokenizer nor a `{`
+ * can change the text there, and an action would print as text.
  */
 export function printsRawTextAsAction(element: IRElement, tag: RawTextTag, encoded: string, parsed: boolean): boolean {
   if (encoded === '') return false
-  return needsRawTextLiteralAction(encoded)
-    || isRuntimeTypedScript(element)
-    || (parsed && TOKENIZED[goLiteralTextContext(tag, element.attrs)].test(encoded))
+  if (isRuntimeTypedScript(element)) return true
+  return parsed && (needsRawTextLiteralAction(encoded) || TOKENIZED[goLiteralTextContext(tag, element.attrs)].test(encoded))
 }
 
 /**

@@ -215,6 +215,27 @@ export function Card({ children, header }: { children?: any; header?: any }) {
     })
   }
 
+  test('an async fallback prints a literal `__html` as written, a final brace included', async () => {
+    const html = await renderGoTemplateComponent({
+      source: `
+import { Async } from '@barefootjs/client'
+export function T() {
+  return <div><Async fallback={<p>
+    <script dangerouslySetInnerHTML={{ __html: 'f(1) // {' }} />
+    <script type="" dangerouslySetInnerHTML={{ __html: 'g("a") // {' }} />
+    <style dangerouslySetInnerHTML={{ __html: '/* a */ .a {' }} />
+  </p>}><b>x</b></Async></div>
+}
+`,
+      adapter: new GoTemplateAdapter(),
+      props: {},
+    })
+    expect(html).toContain('<script>f(1) // {</script>')
+    expect(html).toContain('<script type="">g("a") // {</script>')
+    expect(html).toContain('<style>/* a */ .a {</style>')
+    expect(html).not.toContain('{{')
+  })
+
   test('a refusal inside a portal is reported once, whatever raw text stands beside it', () => {
     const compile = (body: string): string[] => {
       const source = `

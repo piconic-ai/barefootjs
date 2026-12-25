@@ -127,7 +127,7 @@ export const renderDivergences: RenderDivergences = {
   'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
   // Each value of the literal is converted to a string first, which html/template quotes.
   'handler-literal-number-argument': { limitation: 'handler-literal-value-as-string' },
-  // Go prints a float64 with an exponent unless `bf_text` spells it.
+  // The value prints as Go spells it: a float64 with an exponent, a nil as nothing.
   'url-attr-branch-number-value': { limitation: 'large-number-beside-literal-branch' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.

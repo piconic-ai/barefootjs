@@ -40320,11 +40320,11 @@
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
     },
     "large-number-beside-literal-branch": {
-      "title": "A large number beside a ternary or a `Record` lookup in a template-literal attribute",
+      "title": "A large number or an absent value beside a ternary or a `Record` lookup in a template-literal attribute",
       "kind": "silent",
-      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and a number of seven digits or more as another interpolation (`href={`${on ? '/x/' : '/y/'}${n}`}`)",
-      "expected": "the number as JavaScript spells it (`href=\"/x/1234567890\"`)",
-      "actual": "renders it with an exponent (`href=\"/x/1.23456789e+09\"`)",
+      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and as another interpolation a number of seven digits or more, or an optional prop that is not passed (`href={`${on ? '/x/' : '/y/'}${n}`}`)",
+      "expected": "the text JavaScript converts the value to (`href=\"/x/1234567890\"`, `href=\"/x/undefined\"`)",
+      "actual": "renders the number with an exponent (`href=\"/x/1.23456789e+09\"`) and the absent value as nothing (`href=\"/x/\"`)",
       "fixtures": [
         "url-attr-branch-number-value"
       ],
