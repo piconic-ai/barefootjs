@@ -250,10 +250,10 @@ function refuseInterpolation(host: ElementAttrHost, name: string): string {
   host.ctx.state.errors.push({
     code: 'BF101',
     severity: 'error',
-    message: `The template literal in '${name}' can't render on the Go template adapter: inside a ternary that omits the attribute, an interpolation that chooses between texts (a ternary, a \`Record\` lookup, a const holding one) would print as a value, and html/template escapes a value in a URL, a style or an event handler by the text before it.`,
+    message: `The template literal in '${name}' can't render on the Go template adapter: inside a ternary that omits the attribute, it holds an interpolation the adapter does not know to be one plain value (for example a ternary, a \`Record\` lookup, a string, or a const or call it cannot read as a value). html/template escapes a value in a URL, a style or an event handler by the text before it, and any text such an interpolation holds would be hidden from it.`,
     loc: host.makeLoc(),
     suggestion: {
-      message: 'Move the choice out of the literal (`a ? `/x/${v}` : b ? `/y/${v}` : undefined`), or use /* @client */ to set the attribute on the client.',
+      message: 'Use /* @client */ to set the attribute on the client, or render a separate element for each case, each with its own template literal as the whole attribute value.',
     },
   })
   return ''
