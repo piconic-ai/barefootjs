@@ -193,6 +193,7 @@ export const renderDivergences: RenderDivergences = {
   'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
   'memo-object-literal-array-member-text': { limitation: 'array-text-child' },
   'memo-object-literal-row-text': { limitation: 'object-text-child' },
+  'memo-object-literal-printed-whole': { limitation: 'object-text-child' },
   // An array attribute value prints Perl's reference notation.
   'memo-object-literal-array-member-attribute': { limitation: 'array-attribute-value' },
   // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)

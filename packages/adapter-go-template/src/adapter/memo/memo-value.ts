@@ -23,6 +23,7 @@ import { getterFieldRepresentation } from '../type/state-fields.ts'
 import { typeInfoToGo } from '../type/type-codegen.ts'
 import { isInsideEvaluatedObject, isSourceMapField, objectResultShape, seedShapeAt, type SeedShape } from '../value/static-constructor-value.ts'
 import { lowerCtorExpr } from './ctor-lowering.ts'
+import { areScalars, type KnownValues } from './printed-value.ts'
 
 type GuardConstResult = {
   constName: string
@@ -371,27 +372,44 @@ export function handsOnEvaluated(value: ParsedExpr, shapeOf: (read: ParsedExpr) 
 }
 
 /**
- * Whether text or an attribute would print an object of such a memo whole
- * (`{m()}`, `` `${m().deep}` ``), in the template runtime's notation for a map.
+ * Whether text or an attribute would print, in the template runtime's
+ * notation, an array or object of such a memo. `valuesOf` answers what a read
+ * of one can be, undefined for any other read. A text child prints the items
+ * of an array; an attribute or a string holds scalars only.
  */
 export function printsObjectMemo(
-  ctx: GoEmitContext,
   value: ParsedExpr,
-  shapeOf: (read: ParsedExpr) => SeedShape | undefined,
+  valuesOf: (read: ParsedExpr) => KnownValues | undefined,
+  prints: (values: KnownValues) => boolean,
 ): boolean {
   if (value.kind === 'template-literal') {
-    return value.parts.some(part => part.type === 'expression' && printsObjectMemo(ctx, part.expr, shapeOf))
+    return value.parts.some(part => part.type === 'expression' && printsObjectMemo(part.expr, valuesOf, areScalars))
   }
   if (value.kind === 'binary' && value.op === '+') {
-    return printsObjectMemo(ctx, value.left, shapeOf) || printsObjectMemo(ctx, value.right, shapeOf)
+    return printsObjectMemo(value.left, valuesOf, areScalars) || printsObjectMemo(value.right, valuesOf, areScalars)
   }
-  return handedOnValues(value).some(read => shapeOf(read)?.kind === 'object' && handsOnSourceKeys(ctx, read))
+  return handedOnValues(value).some(read => {
+    const values = valuesOf(read)
+    return values !== undefined && !prints(values)
+  })
 }
 
-/** The getter a chain of member reads and array methods starts from, if any. A `.length` is a number, not a part of it. */
+/** The getter a chain of member reads and array methods starts from, if any. */
 function rootGetter(read: ParsedExpr): string | null {
+  const object = chainObject(read)
+  return object ? rootGetter(object) : bareGetterCallName(read)
+}
+
+/** The value a member read or an array method reads from. None for `.length`: a number is no part of it. */
+function chainObject(read: ParsedExpr): ParsedExpr | null {
   if (read.kind === 'member' && read.property === 'length') return null
-  if (read.kind === 'member' || read.kind === 'index-access' || read.kind === 'array-method') return rootGetter(read.object)
-  const callback = asCallbackMethodCall(read)
-  return callback ? rootGetter(callback.object) : bareGetterCallName(read)
+  if (read.kind === 'member' || read.kind === 'index-access' || read.kind === 'array-method') return read.object
+  return asCallbackMethodCall(read)?.object ?? null
+}
+
+/** The name a chain of member reads and array methods starts from, if any. */
+export function rootIdentifier(read: ParsedExpr): string | null {
+  if (read.kind === 'identifier') return read.name
+  const object = chainObject(read)
+  return object && rootIdentifier(object)
 }

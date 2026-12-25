@@ -96,7 +96,7 @@ const Ctx = createContext<any>({ k: 'default' })
 function Reader() { const value = useContext(Ctx); return <i>{value.k}</i> }
 function Any(props: { d: any }) { return <i>{props.d.k}</i> }
 function Text(props: { d: string; list?: string[] }) { return <i>{props.d}</i> }
-export function C(props: { x: string }) {${MEMOS}
+export function C(props: { x: string; u?: any }) {${MEMOS}
   ${more}
   return <div>${jsx}${ROWS}</div>
 }`
@@ -116,6 +116,14 @@ export function C(props: { x: string }) {${MEMOS}
     ['printed as text', '<p>{m()}</p>', ''],
     ['printed in an attribute', '<p title={m().deep}>t</p>', ''],
     ['printed in a template literal', '<p>{`a ${m().deep}`}</p>', ''],
+    ['an array member printed in an attribute', '<p title={m().tags}>t</p>', ''],
+    ['an array member printed in a template literal', '<p title={`a ${m().tags}`}>t</p>', ''],
+    ['an array member as a boolean attribute', '<p hidden={m().tags}>t</p>', ''],
+    ['an array held by a const printed in an attribute', '<p title={o}>t</p>', 'const o = m().tags'],
+    ['a row printed as text', '<ol>{m().rows.map(r => <li key={r.k}>{r}</li>)}</ol>', ''],
+    ['a loop body local printed as text', '<ol>{m().rows.map(r => { const d = r; return <li key={r.k}>{d}</li> })}</ol>', ''],
+    ['a found row printed in an attribute', "<p title={m().rows.find(r => r.k === 'v')}>t</p>", ''],
+    ['a member of unknown type printed in an attribute', '<p title={o().u}>t</p>', 'const o = createMemo(() => ({ u: props.u }))'],
     ['read through a branch', '<p>{(props.x ? m() : m().deep).k}</p>', ''],
     ['rows chosen by a branch', '<ol>{(props.x ? m().rows : []).map(r => <li key={r.k}>{r.k}</li>)}</ol>', ''],
   ])('%s is refused', (_label, jsx, more) => {
@@ -125,6 +133,10 @@ export function C(props: { x: string }) {${MEMOS}
   test.each([
     ['a member passed to a scalar prop', '<Text d={m().k} list={m().tags} />', ''],
     ['a row member passed to a scalar prop', '<ol>{m().rows.map(r => <li key={r.k}><Text d={r.k} /></li>)}</ol>', ''],
+    ['a scalar member printed in an attribute', '<p title={m().k} class={`a ${m().deep.k}`}>t</p>', ''],
+    ['a row member printed as text and in an attribute', '<ol>{m().rows.map(r => <li key={r.k} title={r.k}>{r.k}</li>)}</ol>', ''],
+    ['scalar rows printed', '<ol>{m().tags.map(t => <li key={t} title={t}>{t}</li>)}</ol>', ''],
+    ['an array member as text', '<p>{m().tags}</p>', ''],
     ['a member given to a context provider in a literal', '<Ctx.Provider value={{ k: m().k }}><Reader /></Ctx.Provider>', ''],
     ['read through a local of the loop body', '<ol>{m().rows.map(r => { const d = m().deep; return <li key={r.k}>{d.k}</li> })}</ol>', ''],
   ])('%s compiles', (_label, jsx, more) => {
@@ -148,7 +160,7 @@ describe('a value the host passed for an untyped prop is read as a Go field', ()
   const m = createMemo(() => ({ item: d() }))`, '<p>{m().item.name}</p>', '(bf_get_exact .M "item").Name'],
     ['held by a block-body memo', 'const m = createMemo(() => { const d = props.d; return { item: d } })', '<p>{m().item.name}</p>', '.M.Item.Name'],
     ['chosen over an object literal', "const m = createMemo(() => props.d || { name: 'z' })", '<p>{m().name}</p>', '.M.Name'],
-    ['rows held by an object memo', 'const m = createMemo(() => ({ rows: props.rows }))', '<ul>{m().rows.map((q: any) => <li key={q.name}>{q.name}</li>)}</ul>', 'data-key="{{bf_text .Name}}"'],
+    ['rows held by an object memo', 'const m = createMemo(() => ({ rows: props.rows }))', '<ul>{m().rows.map((q: any) => <li key={q.name}>{q.name === "x" ? "y" : "n"}</li>)}</ul>', 'data-key="{{bf_text .Name}}"'],
   ])('%s', (_label, declarations, jsx, read) => {
     expect(compile(component(`
   ${declarations}

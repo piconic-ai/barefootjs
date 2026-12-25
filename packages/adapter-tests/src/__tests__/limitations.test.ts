@@ -82,6 +82,8 @@ describe('limitation registry', () => {
   // value) is refused on Go's constructor and renders empty elsewhere.
   // A found element read as text is refused where the render would fail
   // (go-template, mojolicious) and renders empty elsewhere.
+  // An object memo's row printed as text is refused on Go beside a loop and
+  // renders the object stringified elsewhere.
   // The compat suite checks that an adapter never declares both outcomes.
   test('defect overlaps match the exact pairs declared across adapters', () => {
     const owners = new Map<string, string[]>()
@@ -123,6 +125,7 @@ describe('limitation registry', () => {
       ['component-const-callback-child-prop', ['go-constructor-child-prop', 'unbound-const-read-handed-on']],
       ['server-value-child-prop-typeof-out-of-vocabulary', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['server-value-extra-static-object-spread-style', ['pebble-spread-object-style', 'settled-intrinsic-spread']],
+      ['memo-object-literal-printed-whole', ['object-memo-whole-use', 'object-text-child']],
       ['memo-typeof-method-call-prop', ['server-read-unlowered-operator', 'unlowered-method-call']],
     ])
   })

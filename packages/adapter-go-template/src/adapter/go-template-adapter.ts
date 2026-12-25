@@ -223,7 +223,8 @@ import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSig
 import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
 import { BOXED_CONSTRUCTOR_VALUE, isSourceKeyedRow, refuseConstructorValue, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
-import { handsOnSourceKeys, printsObjectMemo } from "./memo/memo-value.ts"
+import { handsOnSourceKeys, printsObjectMemo, rootIdentifier } from "./memo/memo-value.ts"
+import { areScalars, areTextChildren, knownValues, type KnownValues } from "./memo/printed-value.ts"
 import { isRowsFieldLoop } from "./lib/nested-rows-field.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
@@ -650,6 +651,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private destructureAccessors = new WeakMap<ScopeFrame, Map<string, string>>()
   private readonly seedRowBindings = new WeakMap<ScopeFrame, ReadonlyMap<string, SeedShape>>()
+  /** What the row names of a loop over an object memo's array can be (`objectMemoValues`). */
+  private readonly objectMemoRows = new WeakMap<ScopeFrame, ReadonlyMap<string, KnownValues>>()
   /**
    * Stack of object-rest exclude-key maps, parallel to `loopBindingStack`
    * (same push/pop points, innermost last). Only object-rest bindings appear
@@ -1921,34 +1924,55 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
   /**
    * Refuse an object memo in a position that would lose its value without a
-   * diagnostic: printed whole, or read through an expression whose shape is
-   * not followed into it (`(on ? m() : n()).k`).
+   * diagnostic: an object or array of it printed as one value, or a read
+   * through an expression whose shape is not followed into it
+   * (`(on ? m() : n()).k`).
    */
   private refuseObjectMemoUse(refused: boolean, expr: ParsedExpr, loc = this.makeLoc()): void {
     if (!refused) return
     refuseConstructorValue(this.emitCtx, loc,
-      `The Go template adapter cannot render '${stringifyParsedExpr(expr)}': an object memo is only read by member.`)
+      `The Go template adapter cannot render '${stringifyParsedExpr(expr)}': of an object memo, only a member that is known to be a scalar prints.`)
   }
 
   /** Whether `value` holds part of an object memo and its shape is not followed there, so a read off it misses the keys. */
   private losesObjectMemo(value: ParsedExpr): boolean {
-    if (value.kind === 'array-literal') return this.printsObjectMemo(value)
+    if (value.kind === 'array-literal') return this.printsObjectMemo(value, areTextChildren)
     return this.seedShapeOf(value) === undefined && handsOnSourceKeys(this.emitCtx, value)
   }
 
   /**
    * The display of a text child that may read into an object memo. A value
-   * inside one has no proven type, and `items` prints an array and blanks a
-   * boolean at render time. The object printed whole is refused.
+   * inside one has no proven Go type, and `items` prints an array and blanks a
+   * boolean at render time. One that may be an object is refused.
    */
   private objectMemoTextDisplay(planned: TextDisplay, printed: ParsedExpr | undefined, loc: SourceLocation): TextDisplay {
     if (!printed) return planned
-    this.refuseObjectMemoUse(this.printsObjectMemo(printed), printed, loc)
+    this.refuseObjectMemoUse(this.printsObjectMemo(printed, areTextChildren), printed, loc)
     return planned !== 'empty' && this.readsUnprovenMember(printed) ? 'items' : planned
   }
 
-  private printsObjectMemo(expr: ParsedExpr): boolean {
-    return printsObjectMemo(this.emitCtx, expr, read => this.seedShapeOf(read))
+  private printsObjectMemo(expr: ParsedExpr, prints: typeof areScalars): boolean {
+    return printsObjectMemo(expr, read => this.objectMemoValues(read), prints)
+  }
+
+  /** What a read into an object memo that refuses other uses can be ({@link handsOnSourceKeys}), undefined for any other read. */
+  private objectMemoValues(read: ParsedExpr): KnownValues | undefined {
+    const root = rootIdentifier(read)
+    const inRow = root !== null && this.objectMemoRowValues(root) !== undefined
+    return inRow || handsOnSourceKeys(this.emitCtx, read)
+      ? knownValues(this.emitCtx, read, name => this.scope.isBound(name) ? this.objectMemoRowValues(name) ?? null : undefined)
+      : undefined
+  }
+
+  private objectMemoRowValues(name: string): KnownValues | undefined {
+    const hit = this.scope.lookup(name)
+    return hit ? this.objectMemoRows.get(hit.frame)?.get(name) : undefined
+  }
+
+  /** Bind a row name to its values inside an object memo, at the current scope. */
+  private bindObjectMemoRow(name: string, values: KnownValues): void {
+    const frame = this.scope.lookup(name)?.frame
+    if (frame) this.objectMemoRows.set(frame, new Map([...(this.objectMemoRows.get(frame) ?? []), [name, values]]))
   }
 
   private seedRootShape(node: ParsedExpr): SeedShape | undefined {
@@ -8118,10 +8142,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     emitExpression: (source, name) => {
       // A computed const reads as its initializer (#3494).
       const value = inlineComputedConstAttr(source, this.state.computedConsts)
+      if (value.parsed) this.refuseObjectMemoUse(this.printsObjectMemo(value.parsed, areScalars), value.parsed)
       const unparsed = emitStyleOrPresenceAttr(this.elementAttrHost, value, name)
       if (unparsed !== null) return unparsed
       const parsed = value.parsed ?? parseExpression(value.expr.trim())
-      this.refuseObjectMemoUse(this.printsObjectMemo(parsed), parsed)
       // The bare reads for the nil-guarded omission paths
       // (`attr/element-attrs.ts`) stay here, next to the parse above. A
       // props-object access (`props.id` / `props['id']`, #3776) is normalized
@@ -8268,6 +8292,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     destructureAccessors: () => this.destructureAccessors,
     seedShapeOf: node => this.seedShapeOf(node),
     seedRowBindings: this.seedRowBindings,
+    objectMemoValues: (read) => this.objectMemoValues(read),
+    bindObjectMemoRow: (name, values) => this.bindObjectMemoRow(name, values),
     optBindingRead: (name, accessor) => this.optBindingRead(name, accessor),
     readsOptField: (expr) => this.readsOptField(expr, this.scope),
     loopRestExcludeStack: () => this.loopRestExcludeStack,

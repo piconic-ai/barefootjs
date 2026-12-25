@@ -490,6 +490,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -1049,6 +1055,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -1671,6 +1683,12 @@
               "fixture": "memo-object-literal-join-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-memo-whole-use"
               ]
             },
             {
@@ -2362,6 +2380,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -2960,6 +2984,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -3525,6 +3555,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -4120,6 +4156,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -4712,6 +4754,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -5283,6 +5331,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -17003,6 +17057,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -18235,6 +18295,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -19614,6 +19680,12 @@
               "fixture": "memo-object-literal-negated-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-memo-whole-use"
               ]
             },
             {
@@ -21110,6 +21182,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -22381,6 +22459,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -23619,6 +23703,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -24881,6 +24971,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -26140,6 +26236,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -27390,6 +27492,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -30646,6 +30754,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -32346,6 +32460,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -34325,6 +34445,12 @@
               "fixture": "memo-object-literal-negated-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-memo-whole-use"
               ]
             },
             {
@@ -36511,6 +36637,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -38256,6 +38388,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -39974,6 +40112,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -41716,6 +41860,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -43428,6 +43578,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -45155,6 +45311,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -47502,6 +47664,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -48860,6 +49028,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -50395,6 +50569,12 @@
               "fixture": "memo-object-literal-negated-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-memo-whole-use"
               ]
             },
             {
@@ -52161,6 +52341,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -53558,6 +53744,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -54934,6 +55126,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -56334,6 +56532,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -57713,6 +57917,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -59083,6 +59293,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -63730,6 +63946,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -65034,6 +65256,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -66563,6 +66791,12 @@
               "fixture": "memo-object-literal-negated-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-memo-whole-use"
               ]
             },
             {
@@ -68215,6 +68449,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -69564,6 +69804,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -70880,6 +71126,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -72238,6 +72490,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -73572,6 +73830,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -74906,6 +75170,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -75908,6 +76178,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -76593,6 +76869,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -77335,6 +77617,12 @@
               "fixture": "memo-object-literal-negated-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-memo-whole-use"
               ]
             },
             {
@@ -78116,6 +78404,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -78822,6 +79116,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -79513,6 +79813,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -80234,6 +80540,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -80928,6 +81240,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -81619,6 +81937,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -102513,6 +102837,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -103547,6 +103877,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -104728,6 +105064,12 @@
               "fixture": "memo-object-literal-join-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-memo-whole-use"
               ]
             },
             {
@@ -106158,6 +106500,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -107225,6 +107573,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -108265,6 +108619,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {
@@ -109335,6 +109695,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -110390,6 +110756,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
@@ -111430,6 +111802,12 @@
               "fixture": "memo-object-literal-array-member-text",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-printed-whole",
+              "limitations": [
+                "object-text-child"
               ]
             },
             {

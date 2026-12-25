@@ -2342,6 +2342,8 @@ import { fixture as memoObjectLiteralRecordChildProp } from './memo-object-liter
 import { fixture as memoObjectLiteralLoweredHandedOn } from './memo-object-literal-lowered-handed-on'
 import { fixture as memoObjectLiteralSpreadLoweredMemo } from './memo-object-literal-spread-lowered-memo'
 import { fixture as memoObjectLiteralStaticRows } from './memo-object-literal-static-rows'
+import { fixture as memoObjectLiteralPrintedWhole } from './memo-object-literal-printed-whole'
+import { fixture as memoObjectLiteralPrintedWholeClient } from './memo-object-literal-printed-whole-client'
 import { fixture as memoObjectLiteralWholeUse } from './memo-object-literal-whole-use'
 import { fixture as memoObjectLiteralWholeUseClient } from './memo-object-literal-whole-use-client'
 import { fixture as memoObjectLiteralRowText } from './memo-object-literal-row-text'
@@ -4339,6 +4341,8 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralLoweredHandedOn,
   memoObjectLiteralSpreadLoweredMemo,
   memoObjectLiteralStaticRows,
+  memoObjectLiteralPrintedWhole,
+  memoObjectLiteralPrintedWholeClient,
   memoObjectLiteralWholeUse,
   memoObjectLiteralWholeUseClient,
   memoObjectLiteralRowText,
