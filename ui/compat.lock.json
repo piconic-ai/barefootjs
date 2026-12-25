@@ -36197,6 +36197,14 @@
           }
         }
       },
+      "url-attr-branch-number-value": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "large-number-beside-literal-branch"
+          ]
+        }
+      },
       "url-attr-many-branches-before-value": {
         "go-template": {
           "kind": "refusal",
@@ -37917,6 +37925,10 @@
       "unlowered-method-call": {
         "description": "A method call outside the catalogue, outside a callback, refuses (BF101) instead of rendering a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-method-call.ts"
+      },
+      "url-attr-branch-number-value": {
+        "description": "A number beside a ternary or lookup in a template-literal attribute is spelled as JS spells it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-branch-number-value.ts"
       },
       "url-attr-many-branches-before-value": {
         "description": "A value after many lookups that reach different parts of a URL renders",
@@ -40156,7 +40168,7 @@
     "handler-literal-value-as-string": {
       "title": "A number or a boolean in the template literal of a string event handler",
       "kind": "silent",
-      "given": "a string event-handler attribute whose whole value is a template literal without a ternary or a `Record` lookup in it, with a number or a boolean as an interpolation (`onclick={`f(${n})`}`)",
+      "given": "a string event-handler attribute whose value is a template literal without a ternary or a `Record` lookup in it, alone or in a ternary that omits the attribute, with a number or a boolean as an interpolation (`onclick={`f(${n})`}`)",
       "expected": "the value as a JavaScript number or boolean (`f(42)`)",
       "actual": "renders it as a JavaScript string (`f(\"42\")`)",
       "fixtures": [
@@ -40306,6 +40318,19 @@
         "BF021"
       ],
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
+    },
+    "large-number-beside-literal-branch": {
+      "title": "A large number beside a ternary or a `Record` lookup in a template-literal attribute",
+      "kind": "silent",
+      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and a number of seven digits or more as another interpolation (`href={`${on ? '/x/' : '/y/'}${n}`}`)",
+      "expected": "the number as JavaScript spells it (`href=\"/x/1234567890\"`)",
+      "actual": "renders it with an exponent (`href=\"/x/1.23456789e+09\"`)",
+      "fixtures": [
+        "url-attr-branch-number-value"
+      ],
+      "adapters": [
+        "go-template"
+      ]
     },
     "literal-const-method-shorthand-read": {
       "title": "A method shorthand or getter of a literal const object read by the component",

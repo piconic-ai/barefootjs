@@ -10459,6 +10459,7 @@
     },
     "handler-literal-number-argument": {
       "kinds": [
+        "conditional",
         "identifier",
         "template-literal"
       ],

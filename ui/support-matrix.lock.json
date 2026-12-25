@@ -13720,6 +13720,12 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -28301,6 +28307,12 @@
               ]
             },
             {
+              "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-as-string"
+              ]
+            },
+            {
               "fixture": "loop-row-child-children-attrs",
               "limitations": [
                 "loop-row-child-children-attrs-frozen"
@@ -29527,10 +29539,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L191"
       },
       "example": {
-        "fixture": "template-delimiter-contextual-escape-nested",
-        "description": "A tag-opening brace in a conditional or nested template literal of a URL prints as written",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-nested.ts",
-        "code": "on ? `/p{${a}` : a"
+        "fixture": "handler-literal-number-argument",
+        "description": "A number in the template literal of a string event handler is written as a number",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/handler-literal-number-argument.ts",
+        "code": "on ? `selectRow(${n}, ${on})` : undefined"
       }
     },
     "identifier": {
@@ -35568,6 +35580,12 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
               ]
             },
             {
@@ -51266,6 +51284,12 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
               ]
             },
             {
@@ -77344,6 +77368,12 @@
               ]
             },
             {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
+            },
+            {
               "fixture": "url-attr-many-branches-before-value",
               "limitations": [
                 "url-with-many-branches"
@@ -90783,6 +90813,12 @@
               "limitations": [
                 "static-literal-loop-component-row"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -98144,6 +98180,12 @@
               "limitations": [
                 "statement-body-callback"
               ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
+              ]
             }
           ]
         },
@@ -104909,6 +104951,12 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "url-attr-branch-number-value",
+              "limitations": [
+                "large-number-beside-literal-branch"
               ]
             },
             {
