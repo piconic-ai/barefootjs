@@ -335,21 +335,27 @@ below covers the PR:
   back. When unsure, treat it as qualifying and say why in the queue entry.
 
 **Approval.** The maintainer's "yes" lets the run merge that one PR itself, on a head
-that still matches what the entry describes. Improvement-cycle PRs are the exception:
-the maintainer merges them, or tells the run to merge that PR by name.
+that still matches what the entry states: the approach, the visible effects, the
+reference output. Merging `main`, or a fix that changes none of these, still matches
+once the final gate holds on the new head; anything else is a difference to ask about.
+Improvement-cycle PRs are the exception: the entry asks the maintainer to merge #N or
+to answer "merge #N", a bare "yes" is not enough, and the entry stays unanswered until
+one of the two happens.
 
 - **Given in advance** (step 4): on the final head, the PR meets every condition of
   the entry and holds nothing else from the list above. Quote the approval and check
   the conditions one by one in the PR description. If anything went beyond it
   (another public export, a wider break, a changed reference output it did not name),
-  ask again, naming only the difference.
+  ask again, naming only the difference. Approvals for one PR add up: a "yes" to the
+  difference, together with the first, covers the PR.
 - **Unanswered at the final gate:** the advance approval becomes an ordinary merge
   approval. Update the entry once with the result and the head SHA; from then on the
   first row of step 2 applies to it. Do not queue a second entry.
 - **"No"**, to either kind: the item ends. Never merge its PR under any
-  authorization, remove its `loop` label, do not ask again, and skip the item in
-  step 3 until the maintainer gives a new direction. An answer that asks for another
-  approach is a new contract (step 4).
+  authorization; close the PR with a comment that gives the answer, keep the branch,
+  and do not ask again. Skip the item in step 3 until the maintainer gives a new
+  direction. A new direction (another approach, or a later "go ahead") is a new
+  contract, with a new claim and a new PR.
 
 For each PR in the list with no approval, given or pending, a scheduled tick queues a
 merge approval (see below) and moves on; an ordinary run asks the person instead, in
@@ -430,6 +436,7 @@ an edit, like every tracker comment here).
 
 | Child session | Action |
 | --- | --- |
+| The maintainer answered "no" to this item | Stop the child if it is still working (`interrupt_session`), close its PR if there is one, and post `loop-claim-released reason=declined`. Do not enroll it or dispatch it again |
 | A PR exists on the claim's branch (any state, whatever the child is doing) | Hand off **once**: if the claim says `enroll=yes` and the PR is open, add the `loop` label if the child did not, and treat it as an open loop PR from here; if it says `enroll=no`, leave the label alone (a person owns it). Then post `loop-claim-released reason=handed-off pr=<n>`, so the claim is never revisited and a maintainer who later removes the label stays removed. A merged or closed PR is released the same way, without enrolling. Do not open a second PR |
 | Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
 | Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once on the next numbered branch (a failed turn is often transient); on the second release for the same tracker, queue a decision instead |
@@ -449,7 +456,7 @@ Each entry has the same four parts, so it can be answered in one line:
 4. **Question:** one sentence ending in a question mark.
 
 Add the time queued and what the loop does in the meantime. When an answer
-arrives, record the time answered. Never delete an unanswered entry.
+arrives, record the time answered. Never delete an unanswered entry or a "no".
 
 **Contact.** When nothing else can advance until a decision is answered, also send it
 through the contact channel the task prompt names (an email, for example): the same
