@@ -28853,6 +28853,15 @@
       }
     }
   ],
+  "template-delimiter-contextual-escape-nested": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false
+      }
+    }
+  ],
   "template-delimiter-contextual-escape-positions": [
     {
       "name": "gen:items:empty",
@@ -28860,6 +28869,15 @@
         "a": "x",
         "b": "y",
         "items": []
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-url-start": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false
       }
     }
   ],

@@ -2,14 +2,15 @@
  * The literal text of a `<style>` / `<script>` element whose `{` would open
  * a Go action (#3967).
  *
- * Such a brace is not left in the template text (`escapeGoStaticText`):
- * html/template parses the text of these elements as CSS or JS. The text is
- * printed instead as ONE `bf_raw_text_literal` action at the start of the
- * element body, typed for the context html/template reads there
- * (`template.CSS`, `template.JS` or `template.HTML`), which html/template
- * passes through unchanged. The text is already the `escapeRawText` encoding
- * the reference prints, and a compile-time constant, so no contextual
- * sanitizing of data is skipped.
+ * Template text guards such a brace with `{{"{"}}` (`escapeGoStaticText`),
+ * but html/template escapes that action's output for the element's context:
+ * `\7b ` / `ZgotmplZ` in a `<style>`, a quoted JS string (or an escape error)
+ * in a `<script>`. The text is printed instead as ONE `bf_raw_text_literal`
+ * action at the start of the element body, typed for the context
+ * html/template reads there (`template.CSS`, `template.JS` or
+ * `template.HTML`), which html/template passes through unchanged. The text
+ * is already the `escapeRawText` encoding the reference prints, and a
+ * compile-time constant, so no contextual sanitizing of data is skipped.
  *
  * The literal text of a `<script>` whose `type` is known only at render time
  * is printed the same way (`isRuntimeTypedScript`, #4008): html/template

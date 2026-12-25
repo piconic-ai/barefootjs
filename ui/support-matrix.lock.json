@@ -27759,6 +27759,12 @@
               "limitations": [
                 "statement-body"
               ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-nested",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
             }
           ]
         },
@@ -28801,10 +28807,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L191"
       },
       "example": {
-        "fixture": "ternary-template-literal-branch",
-        "description": "A ternary consequent that is a multi-part template literal, in attribute position (#2863)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/ternary-template-literal-branch.ts",
-        "code": "ok ? `${a}–${b}` : a"
+        "fixture": "template-delimiter-contextual-escape-nested",
+        "description": "A tag-opening brace in a conditional or nested template literal of a URL prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-nested.ts",
+        "code": "on ? `/p{${a}` : a"
       }
     },
     "identifier": {
@@ -34638,6 +34644,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-handler",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-nested",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-url-start",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
               ]
             },
             {
@@ -80046,6 +80070,24 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-handler",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-nested",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
+              ]
+            },
+            {
+              "fixture": "template-delimiter-contextual-escape-url-start",
+              "limitations": [
+                "brace-delimiter-in-contextual-escape"
               ]
             }
           ]

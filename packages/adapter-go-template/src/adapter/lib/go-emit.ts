@@ -10,25 +10,64 @@ import { arithmeticHelper, BindingScope, EMPTY_OPERAND_TYPING, escapeBraceDelimi
 import { capitalize } from "./go-naming.ts"
 
 /**
- * A literal `{` with nothing after it for the Go lexer to read as `{{`. The
- * brace stays template text; the comment action after it prints nothing, and
- * its left trim marker drops the space that keeps the brace apart from it.
- * Text, not an output action (`{{"{"}}`): html/template prints text as
- * written, and escapes an action's output for the context it lands in, so
- * the brace would come out as `%7b` in a URL attribute, `ZgotmplZ` in a
- * `style` and a quoted JS string in a handler (#4008).
- */
-const GO_BRACE = '{ {{- /**/}}'
-
-/**
  * Keep static template text (a text run or attribute text, already
  * HTML-escaped) from opening a Go action: each `{` before another `{`, or at
- * the end of the text where the adapter may write an action next, is spelled
- * `GO_BRACE`, so text that decodes to `{{ 1 }}` renders as written instead
- * of running the action (#3767).
+ * the end of the text where the adapter may write an action next, prints
+ * through `{{"{"}}`, so text that decodes to `{{ 1 }}` renders as written
+ * instead of running the action (#3767).
  */
 export function escapeGoStaticText(s: string): string {
-  return escapeBraceDelimiters(s, '{', GO_BRACE)
+  return escapeBraceDelimiters(s, '{', GO_ACTION_BRACE)
+}
+
+/** A `{` as an output action, which html/template escapes for the context it lands in. */
+export const GO_ACTION_BRACE = '{{"{"}}'
+
+/**
+ * A `{` left as template text, with nothing after it for the Go lexer to read
+ * as `{{`: the comment action prints nothing, and its left trim marker drops
+ * the space before it. html/template prints text as written, where it escapes
+ * `GO_ACTION_BRACE` (`%7b` in a URL, #4008), but it also reads the text to
+ * decide the context of what follows. Only for a place where a `{` cannot
+ * change that (`braceIsInertText`).
+ */
+export const GO_TEXT_BRACE = '{ {{- /**/}}'
+
+/** What html/template reads an attribute value as, for the kinds `braceIsInertText` decides. */
+export type GoBraceContext = 'url' | 'style' | null
+
+/**
+ * The context of a URL or `style` attribute html/template classifies by name.
+ * Everything else is `null`, an event handler on purpose. A `{` is syntax
+ * there, and an expression can hide the `$` before it from html/template: in
+ * a JS template literal holding `$`, an empty value, `{` and a value `a`, it
+ * would escape `a` as literal text where the browser runs it as code.
+ */
+export function goBraceContext(name: string): GoBraceContext {
+  const lower = name.toLowerCase()
+  if (lower === 'style') return 'style'
+  return GO_NON_PLAIN_ATTR_TYPES.has(lower) ? 'url' : null
+}
+
+/**
+ * Whether a `{` may be template text after `before`, the literal text every
+ * render of the value prints before it (`null` when that is not known):
+ * html/template is then in the same context after the brace as before it.
+ *
+ * In a URL that takes earlier text that is not blank. A `{` that starts the
+ * URL would start it for html/template too, which then no longer filters the
+ * scheme of the value after it. A `style` value gives a `{` no meaning,
+ * except in a string or a `url(…)`, which html/template reads like a URL, so
+ * there the text after the last delimiter must not be blank. A style with an
+ * escape or a comment is not decided. An earlier brace counts as blank, since
+ * it may have been printed through an action.
+ */
+export function braceIsInertText(context: GoBraceContext, before: string | null): boolean {
+  if (context === null || before === null) return false
+  if (context === 'url') return /[^\s{]/.test(before)
+  if (/\\|\/[/*]/.test(before)) return false
+  const delimiter = Math.max(before.lastIndexOf('('), before.lastIndexOf('"'), before.lastIndexOf("'"))
+  return delimiter === -1 || /[^\s{]/.test(before.slice(delimiter + 1))
 }
 
 /**

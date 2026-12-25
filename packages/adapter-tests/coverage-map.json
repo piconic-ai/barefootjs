@@ -32742,6 +32742,27 @@
         "condition"
       ]
     },
+    "template-delimiter-contextual-escape-handler": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "template-delimiter-contextual-escape-nested": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "template-delimiter-contextual-escape-positions": {
       "kinds": [
         "identifier",
@@ -32751,6 +32772,17 @@
       "contexts": [
         "attribute",
         "loop"
+      ]
+    },
+    "template-delimiter-contextual-escape-url-start": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
       ]
     },
     "template-delimiter-static-text": {
