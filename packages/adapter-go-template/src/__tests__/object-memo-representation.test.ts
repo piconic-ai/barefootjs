@@ -164,6 +164,11 @@ describe('an object memo with a read that is not proven', () => {
     ['an object as text', '<p>{m().k}{m().deep}</p>', '.M.Deep'],
     ['a string in a boolean attribute', '<p hidden={m().k}>{m().k}</p>', '.M.K'],
     ['a style value', '<p style={m().k}>{m().k}</p>', '.M.K'],
+    ['a namespaced URL', '<a xlink:href={m().k}>{m().k}</a>', '.M.K'],
+    ['a name that holds a URL', '<p image-url={`${m().k}/x`}>{m().k}</p>', '.M.K'],
+    ['a nullish first arm', '<p title={m().k ? null : m().k}>{m().k}</p>', '.M.K'],
+    ['a nullish arm of an inner ternary', "<p title={m().k ? 'x' : props.d ? 'y' : null}>{m().k}</p>", '.M.K'],
+    ['a nullish arm inside an operator', "<p title={m().k && (props.d ? 'y' : null)}>{m().k}</p>", '.M.K'],
   ])('%s', (_label, jsx, read) => {
     const { template } = compile(component(`
   ${MEMO}
@@ -192,6 +197,14 @@ describe('an object memo with a read that is not proven', () => {
 })
 
 describe('member values on a real Go render', () => {
+  test('a ternary omits its attribute by its last arm', async () => {
+    const html = await render(component(`
+  const [on] = createSignal(false)
+  const m = createMemo(() => ({ k: 'v', on: on() }))
+  return <p title={m().on ? m().k : undefined} lang={m().on ? 'a' : m().k}>x</p>`))
+    expect(html).toContain('<p lang="v">x</p>')
+  })
+
   test('a boolean member renders no text, and a nullish one omits its attribute', async () => {
     const html = await render(component(`
   const [off] = createSignal(false)

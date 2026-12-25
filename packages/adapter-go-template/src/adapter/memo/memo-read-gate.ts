@@ -13,7 +13,7 @@ import { asCallbackMethodCall, bareGetterCallName, BindingScope, isBooleanAttr, 
 import type { AttrValue, IRNode, IRTemplatePart, MemoInfo, ParsedExpr, ScopeFrame } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
-import { isGoUrlAttrName } from '../lib/go-emit.ts'
+import { isGoContextAttrName } from '../lib/go-emit.ts'
 import { areArrays, areOfKind, areScalars, areScalarsOrNil, areTextChildren, knownValues, valuesAt, type KnownValues } from './known-values.ts'
 
 type Loop = Extract<IRNode, { type: 'loop' }>
@@ -26,6 +26,7 @@ const STRING: KnownValues = [{ kind: 'string' }]
 const CHILD_KINDS: ReadonlyMap<string, 'string' | 'number' | 'boolean'> = new Map([['string', 'string'], ['float64', 'number'], ['bool', 'boolean']])
 const areBooleans: Sink = values => areOfKind(values, ['boolean', 'nil'])
 const isKnown: Sink = values => values !== null
+const mayBeNil: Sink = values => values === null || values.some(value => value.kind === 'nil')
 
 const SAME_ROWS = new Set(['slice', 'toReversed', 'reverse'])
 const COMPARISONS = new Set(['===', '!==', '<', '<=', '>', '>='])
@@ -33,9 +34,9 @@ const ARITHMETIC = new Set(['+', '-', '*', '/'])
 const STRING_METHODS = new Set(['toUpperCase', 'toLowerCase', 'trim', 'includes', 'startsWith', 'endsWith', 'localeCompare'])
 const LIST_METHODS = new Set(['join', 'includes', 'indexOf'])
 
-/** `html/template` rewrites a dynamic URL or style, and raw HTML takes a route of its own. */
+/** `html/template` escapes a value in a URL, a style or a handler by its place, and raw HTML takes a route of its own. */
 function attributeSink(name: string): Sink {
-  if (isGoUrlAttrName(name) || ['style', 'dangerouslySetInnerHTML'].includes(name)) return () => false
+  if (isGoContextAttrName(name) || name === 'dangerouslySetInnerHTML') return () => false
   return isBooleanAttr(name) ? areBooleans : areScalarsOrNil
 }
 
@@ -187,7 +188,20 @@ class MemoReads {
 
   /** Whether `expr` reads the memo only in forms the template follows, and every value it can have suits `sink`. */
   private expression(expr: ParsedExpr, sink: Sink, scope: BindingScope): boolean {
-    return !this.reads(expr, scope) || (sink(this.values(expr, scope)) && this.isForm(expr, sink, scope))
+    return !this.reads(expr, scope) || (sink(this.values(expr, scope)) && this.armsPrint(expr, true, scope) && this.isForm(expr, sink, scope))
+  }
+
+  /**
+   * Whether no ternary in `value` has a nullish arm the template would print as
+   * empty text. JSX omits an attribute for it, and the template does so only
+   * for the last arm of a ternary that is the whole value.
+   */
+  private armsPrint(value: unknown, isWhole: boolean, scope: BindingScope): boolean {
+    if (typeof value !== 'object' || value === null) return true
+    const expr = value as ParsedExpr
+    if (expr.kind === 'arrow') return true
+    if (expr.kind === 'conditional' && [expr.consequent, ...(isWhole ? [] : [expr.alternate])].some(arm => mayBeNil(this.values(arm, scope)))) return false
+    return Object.values(value).every(part => this.armsPrint(part, false, scope))
   }
 
   private isForm(expr: ParsedExpr, sink: Sink, scope: BindingScope): boolean {
