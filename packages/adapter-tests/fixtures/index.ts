@@ -1062,6 +1062,10 @@ import { fixture as templateDelimiterContextualEscape } from './template-delimit
 import { fixture as templateDelimiterContextualEscapePositions } from './template-delimiter-contextual-escape-positions'
 import { fixture as templateDelimiterContextualEscapeBranch } from './template-delimiter-contextual-escape-branch'
 import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-value'
+import { fixture as attrOmittedLiteralChoiceOfText } from './attr-omitted-literal-choice-of-text'
+import { fixture as attrOmittedLiteralChoiceOfTextClient } from './attr-omitted-literal-choice-of-text-client'
+import { fixture as urlAttrManyBranchesBeforeValue } from './url-attr-many-branches-before-value'
+import { fixture as urlAttrManyBranchesBeforeValueClient } from './url-attr-many-branches-before-value-client'
 import { fixture as attrTemplateLiteralOmittedByTernary } from './attr-template-literal-omitted-by-ternary'
 import { fixture as rawTextLiteralComment } from './raw-text-literal-comment'
 import { fixture as rawTextLiteralCommentChildren } from './raw-text-literal-comment-children'
@@ -3261,6 +3265,10 @@ export const jsxFixtures: JSXFixture[] = [
   templateDelimiterContextualEscapePositions,
   templateDelimiterContextualEscapeBranch,
   urlAttrBranchBeforeValue,
+  attrOmittedLiteralChoiceOfText,
+  attrOmittedLiteralChoiceOfTextClient,
+  urlAttrManyBranchesBeforeValue,
+  urlAttrManyBranchesBeforeValueClient,
   attrTemplateLiteralOmittedByTernary,
   rawTextLiteralComment,
   rawTextLiteralCommentChildren,

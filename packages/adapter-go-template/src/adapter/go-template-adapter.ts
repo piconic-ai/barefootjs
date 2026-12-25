@@ -8138,8 +8138,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     isCurrentLoopItem: (name) => this.isCurrentLoopItem(name),
     lookupRestExclude: (name) => this.lookupRestExclude(name),
     noteWrapperRowRead: (name, rendered) => this.noteWrapperRowRead(name, rendered),
-    staticConst: (name) =>
-      resolveStaticConstBinding(name, this.state.localConstants, n => this.isLoopShadowedName(n))?.parsed ?? null,
     makeLoc: () => this.makeLoc(),
   }
 

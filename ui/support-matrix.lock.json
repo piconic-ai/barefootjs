@@ -28259,6 +28259,12 @@
               ]
             },
             {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "children-read-into-state-shadow-transform",
               "limitations": [
                 "template-time-children-read-into-state"
@@ -33194,6 +33200,12 @@
               ]
             },
             {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -35538,6 +35550,12 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "url-attr-many-branches-before-value",
+              "limitations": [
+                "url-with-many-branches"
               ]
             }
           ]
@@ -46039,6 +46057,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "index-read-capitalised-key-only",
               "limitations": [
                 "index-read-capitalised-key-only"
@@ -49384,6 +49408,12 @@
               ]
             },
             {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -51212,6 +51242,12 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "url-attr-many-branches-before-value",
+              "limitations": [
+                "url-with-many-branches"
               ]
             }
           ]
@@ -76510,6 +76546,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -77275,6 +77317,12 @@
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "url-attr-many-branches-before-value",
+              "limitations": [
+                "url-with-many-branches"
               ]
             }
           ]
@@ -81596,6 +81644,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
             {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
@@ -103339,6 +103393,12 @@
               ]
             },
             {
+              "fixture": "attr-omitted-literal-choice-of-text",
+              "limitations": [
+                "omitted-template-literal-choice-of-text"
+              ]
+            },
+            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -104813,6 +104873,12 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "url-attr-many-branches-before-value",
+              "limitations": [
+                "url-with-many-branches"
               ]
             }
           ]

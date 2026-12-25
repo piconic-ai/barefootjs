@@ -1856,6 +1856,100 @@
       }
     }
   ],
+  "attr-omitted-literal-choice-of-text": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:more:false",
+      "props": {
+        "a": "x",
+        "on": true,
+        "more": false,
+        "kind": "docs"
+      }
+    }
+  ],
+  "attr-omitted-literal-choice-of-text-client": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:more:false",
+      "props": {
+        "a": "x",
+        "on": true,
+        "more": false,
+        "kind": "docs"
+      }
+    }
+  ],
   "attr-spread-key-overlap": [
     {
       "name": "gen:label:absent",
@@ -31695,6 +31789,52 @@
         "a": "z",
         "on": false,
         "kind": "docs"
+      }
+    }
+  ],
+  "url-attr-many-branches-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "k": "none"
+      }
+    }
+  ],
+  "url-attr-many-branches-before-value-client": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "k": "none"
       }
     }
   ]

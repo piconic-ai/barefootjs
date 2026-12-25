@@ -21,9 +21,9 @@ async function hrefs(elements: readonly string[], props: Record<string, unknown>
   const html = await renderGoTemplateComponent({
     source: `
 const BASE: Record<string, string> = { path: '/x/', query: '/q?a=' }
-const PATH: Record<string, string> = { path: '/x/', other: '/y/', query: '', none: '' }
 const QUERY = '/q?a='
 export function T({ a, on, off, kind }: { a: string; on: boolean; off: boolean; kind: string }) {
+  const own = a
   return <div>${elements.join('')}</div>
 }
 `,
@@ -72,41 +72,70 @@ describe('GoTemplateAdapter - a value after a branch in a URL is escaped as afte
     }
   })
 
-  test('literal text inside an omitting ternary counts as it does outside one', async () => {
-    // Each value stands after text that only some spellings show html/template.
-    const LITERALS = [
-      "`/p${on ? '?q=' : ''}${a}`",
-      "`/p${off ? '?q=' : ''}${a}`",
-      "`${on ? '/x' : ''}${off ? '#' : '?q='}${a}`",
-      '`${BASE[kind]}${a}`',
-      "`${BASE['query']}${a}`",
-      '`${QUERY}${a}`',
-      '`${PATH[kind]}${BASE[kind]}${a}`',
-      "`${`/p${on ? '?q=' : ''}`}${a}`",
-    ]
-    const elements = (wrap: (literal: string) => string) => LITERALS.map(literal => `<a href={${wrap(literal)}} />`)
-    for (const a of [HOSTILE, QUERY, 'x&admin=1#f']) {
-      for (const kind of ['path', 'query']) {
-        const direct = await hrefs(elements(literal => literal), { a, kind })
-        expect(await hrefs(elements(literal => `on ? ${literal} : undefined`), { a, kind }), `${a} ${kind}`).toEqual(direct)
+  describe('a template literal inside an omitting ternary', () => {
+    test('escapes its plain values as the same literal does outside one', async () => {
+      const LITERALS = [
+        '`/p/${a}`',
+        '`/p?q=${a}`',
+        '`${a}/${a}`',
+        '`${QUERY}${a}`',
+        "`/p/${a ?? ''}?n=${a.length * 2}#${a.toUpperCase()}`",
+        '`/p/${own}?q=${own}`',
+        '`${`/p?q=${a}`}${a}`',
+      ]
+      const elements = (wrap: (literal: string) => string) => LITERALS.map(literal => `<a href={${wrap(literal)}} />`)
+      for (const a of [HOSTILE, QUERY, 'x&admin=1#f']) {
+        expect(await hrefs(elements(literal => `on ? ${literal} : undefined`), { a }), a)
+          .toEqual(await hrefs(elements(literal => literal), { a }))
       }
-    }
-    expect((await hrefs(elements(literal => `on ? ${literal} : undefined`), { a: 'x&admin=1#f', kind: 'query' })).slice(0, 1))
-      .toEqual(['/p?q=x%26admin%3d1%23f'])
-  })
+    })
 
-  test('a branch in an omitted handler or style prints as text, not as a value', async () => {
-    const html = await renderGoTemplateComponent({
-      source: `
-export function T({ on }: { on: boolean }) {
-  return <p onclick={on ? \`f(\${on ? 'true' : 'null'})\` : undefined} style={on ? \`color:\${on ? 'rgb(1, 2, 3)' : 'red'}\` : undefined} />
+    test('is refused where an interpolation may be text that decides the escape', () => {
+      const compile = (attribute: string): string[] => {
+        const source = `
+const BASE: Record<string, string> = { path: '/x/', query: '/q?a=' }
+export function T({ a, on, kind }: { a: string; on: boolean; kind: string }) {
+  const choice = on ? '/p?q=' : ''
+  const nested = \`\${choice}\`
+  return <a ${attribute} />
+}
+`
+        const { errors } = compileJSX(source, 'test.tsx', { adapter: new GoTemplateAdapter(), outputIR: false })
+        return errors.map(e => e.code)
+      }
+      const LITERALS = [
+        "`/p${on ? '?q=' : ''}${a}`",
+        '`${BASE[kind]}${a}`',
+        "`${BASE['query']}${a}`",
+        '`${choice}${a}`',
+        '`${nested}${a}`',
+        "`/p${`${on ? '?q=' : ''}`}${a}`",
+        "`/p${kind || '?q='}${a}`",
+        "`/p${on && '?q='}${a}`",
+      ]
+      for (const name of ['href', 'image-url', 'style', 'onclick', 'srcSet']) {
+        for (const literal of LITERALS) {
+          expect(compile(`${name}={on ? ${literal} : undefined}`), `${name} ${literal}`).toEqual(['BF101'])
+        }
+      }
+    })
+
+    test('keeps every interpolation where the place of a value does not matter', async () => {
+      const html = await renderGoTemplateComponent({
+        source: `
+const W: Record<number, string> = { 1: 'one', 2: 'two' }
+export function T({ n, on }: { n: number; on: boolean }) {
+  const choice = on ? 'x' : 'y'
+  return <p title={on ? \`\${W[n]} items\` : undefined} class={on ? \`a \${on ? 'b' : 'c'} \${choice}\` : undefined} data-src={on ? \`\${on ? '?q=' : ''}&\` : null} />
 }
 `,
-      adapter: new GoTemplateAdapter(),
-      props: { on: true },
+        adapter: new GoTemplateAdapter(),
+        props: { n: 1, on: true },
+      })
+      expect(html).toContain('title="one items"')
+      expect(html).toContain('class="a b x"')
+      expect(html).toContain('data-src="?q=&amp;"')
     })
-    expect(html).toContain('onclick="f(true)"')
-    expect(html).toContain('style="color:rgb(1, 2, 3)"')
   })
 
   test('the branch keeps its own block when no value reads the mixed position', () => {

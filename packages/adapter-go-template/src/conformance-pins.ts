@@ -121,6 +121,11 @@ export const conformancePins: ConformancePins = {
   // The same reading for a dynamic `dangerouslySetInnerHTML` value, which
   // prints typed for the body's context (#4008).
   'dangerous-inner-html-script-type-non-ascii': [{ code: 'BF101', severity: 'error', limitation: 'raw-html-in-script-with-non-ascii-type' }],
+  // Inside an omitting ternary the text an interpolation chooses would print as
+  // a value, and html/template escapes what follows by the text before it.
+  'attr-omitted-literal-choice-of-text': [{ code: 'BF101', severity: 'error', limitation: 'omitted-template-literal-choice-of-text' }],
+  // Each value needs a copy of the rest of the URL for every part it may stand in.
+  'url-attr-many-branches-before-value': [{ code: 'BF101', severity: 'error', limitation: 'url-with-many-branches' }],
   // html/template reads `<title>` / `<textarea>` as RCDATA whatever the
   // namespace and escapes every `<` there, so the slot markers of a reactive
   // child (and any element child) in foreign content can't be emitted (#3937).

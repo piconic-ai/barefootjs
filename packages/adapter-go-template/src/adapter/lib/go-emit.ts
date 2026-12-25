@@ -45,17 +45,26 @@ export function isGoUrlAttrName(name: string): boolean {
 }
 
 /**
- * Whether html/template reads the attribute as a URL or a `srcset`: every
- * name its `attrType` does, by a part of the name included (`image-url`,
- * `xlink:href`). A `data-…` name of that kind is written through an action,
- * which html/template does not read (`goAttrNameToken`).
+ * Whether html/template escapes a value in the attribute by its place in the
+ * text (a URL, a `srcset`, a style, an event handler, the `url=` of a
+ * `<meta content>`): every name its `attrType` reads so, by a part of the name
+ * included (`image-url`, `xlink:href`). A `data-…` name of that kind is
+ * written through an action, which html/template does not read
+ * (`goAttrNameToken`).
  */
-export function isGoUrlContextAttrName(name: string): boolean {
+export function isGoContextAttrName(name: string): boolean {
   const lower = name.toLowerCase()
   if (lower.startsWith('data-')) return false
-  if (lower.startsWith('xmlns:')) return true
   const local = goLocalAttrName(lower)
-  return local !== 'style' && !local.startsWith('on') && isGoNonPlainAttrName(local)
+  return lower.startsWith('xmlns:') || local === 'content' || isGoNonPlainAttrName(local)
+}
+
+/** `isGoContextAttrName` for a URL or a `srcset` alone. */
+export function isGoUrlContextAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  const local = goLocalAttrName(lower)
+  return isGoContextAttrName(name)
+    && (lower.startsWith('xmlns:') || (local !== 'content' && local !== 'style' && !local.startsWith('on')))
 }
 
 /**

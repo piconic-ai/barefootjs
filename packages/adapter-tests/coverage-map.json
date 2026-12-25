@@ -1311,6 +1311,38 @@
         "attribute"
       ]
     },
+    "attr-omitted-literal-choice-of-text": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "index-access",
+        "literal",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "attr-omitted-literal-choice-of-text-client": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "index-access",
+        "literal",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "attr-spread-key-overlap": {
       "kinds": [
         "call",
@@ -34510,6 +34542,32 @@
       "contexts": [
         "attribute",
         "condition"
+      ]
+    },
+    "url-attr-many-branches-before-value": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "url-attr-many-branches-before-value-client": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
       ]
     },
     "void-elements": {

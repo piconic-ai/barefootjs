@@ -472,6 +472,7 @@
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -492,7 +493,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -1084,6 +1086,7 @@
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -1104,7 +1107,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -1824,6 +1828,7 @@
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -1844,7 +1849,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -3582,6 +3588,7 @@
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -3602,7 +3609,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -4176,6 +4184,7 @@
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
+              "omitted-template-literal-choice-of-text",
               "opaque-local-accessor-call",
               "open-object-prop-bag-spread",
               "prop-member-chain-signal-seed",
@@ -4196,7 +4205,8 @@
               "unlowerable-loop-filter-predicate",
               "unlowered-method-call",
               "unsupported-shape",
-              "untyped-loop-array-no-row-struct"
+              "untyped-loop-array-no-row-struct",
+              "url-with-many-branches"
             ],
             "escapes": [
               "client-directive"
@@ -4949,6 +4959,21 @@
           "limitations": [
             "omitting-ternary-nullish-value"
           ]
+        }
+      },
+      "attr-omitted-literal-choice-of-text": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "omitted-template-literal-choice-of-text"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "attr-omitted-literal-choice-of-text-client"
+          }
         }
       },
       "attr-spread-key-overlap": {
@@ -36155,6 +36180,21 @@
             "twin": "unlowered-method-call-precomputed"
           }
         }
+      },
+      "url-attr-many-branches-before-value": {
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "url-with-many-branches"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "url-attr-many-branches-before-value-client"
+          }
+        }
       }
     },
     "docs": {
@@ -36189,6 +36229,10 @@
       "attr-nested-ternary-omitted": {
         "description": "An attribute is omitted when the taken arm of an omitting ternary is itself undefined",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-nested-ternary-omitted.ts"
+      },
+      "attr-omitted-literal-choice-of-text": {
+        "description": "A URL or style template literal in an omitting ternary renders the text its own ternary, lookup or…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-omitted-literal-choice-of-text.ts"
       },
       "attr-spread-key-overlap": {
         "description": "a key written by an open spread and by an expression, template or later attribute renders once,…",
@@ -37850,6 +37894,14 @@
         "description": "A method call outside the catalogue, outside a callback, refuses (BF101) instead of rendering a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-method-call.ts"
       },
+      "url-attr-many-branches-before-value": {
+        "description": "A value after many lookups that reach different parts of a URL renders",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-many-branches-before-value.ts"
+      },
+      "attr-omitted-literal-choice-of-text-client": {
+        "description": "A /* @client */ template literal in an omitting ternary defers the attribute to the browser",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-omitted-literal-choice-of-text-client.ts"
+      },
       "callback-index-param-client": {
         "description": "A `.map()` callback reading its index, deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/callback-index-param-client.ts"
@@ -38509,6 +38561,10 @@
       "unlowered-method-call-precomputed": {
         "description": "prop-precompute twin of unlowered-method-call — the comparison arrives as a prop (#3493)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-method-call-precomputed.ts"
+      },
+      "url-attr-many-branches-before-value-client": {
+        "description": "A /* @client */ URL with many lookups defers the attribute to the browser",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-many-branches-before-value-client.ts"
       }
     }
   },
@@ -40830,6 +40886,22 @@
         "BF101"
       ]
     },
+    "omitted-template-literal-choice-of-text": {
+      "title": "A choice between texts inside a template literal that an outer ternary omits, in a URL, style or handler",
+      "kind": "refusal",
+      "given": "an attribute whose value is a template literal in a ternary with `undefined` or `null` as its other arm (`href={on ? `/p${more ? '?q=' : '/'}${a}` : undefined}`), on a URL, `srcset`, `style` or event-handler attribute, when an interpolation may choose between literal texts: a ternary, a `Record` lookup, `||` or `&&` with a string, or a const holding one",
+      "expected": "the literal with the chosen text (`href=\"/p?q=x\"`)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "attr-omitted-literal-choice-of-text"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "omitting-ternary-nullish-value": {
       "title": "A nullish value in the taken arm of a ternary that omits the attribute on its other arm",
       "kind": "silent",
@@ -41877,6 +41949,22 @@
       "actual": "the compiler refuses with BF101",
       "fixtures": [
         "loop-row-child-untyped-array-mismatched-keys"
+      ],
+      "adapters": [
+        "go-template"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
+    "url-with-many-branches": {
+      "title": "A URL attribute with many conditional parts that reach different parts of the URL",
+      "kind": "refusal",
+      "given": "a template literal in a URL attribute with a value after many ternaries or `Record` lookups, each of which may leave the value at the start, in the path or in the query of the URL (a dozen lookups whose entries are empty, a path and a `?`)",
+      "expected": "the text each part chooses, then the value",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "url-attr-many-branches-before-value"
       ],
       "adapters": [
         "go-template"
