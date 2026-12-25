@@ -1,4 +1,4 @@
-import { asCallbackMethodCall, decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SourceLocation, type SsrSeedStep } from '@barefootjs/jsx'
+import { asCallbackMethodCall, bareGetterCallName, decodeUndefinedMembers, numberLiteralSpelling, staticIndexKey, type ParsedExpr, type SourceLocation, type SsrSeedStep } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { escapeGoString, type GoGetter } from '../lib/go-emit.ts'
@@ -217,25 +217,36 @@ export function seedMember(shape: SeedShape | undefined, key: string | null): Se
 /**
  * The access shape of an expression with an object literal in a result
  * position (`{ n: a() }`, `a() ? { n: 1 } : { n: 2 }`) as the runtime
- * evaluator builds it: a map with the source keys. A branch that is not an
- * object literal makes the whole value `reflective`. Undefined when no branch
- * is one.
+ * evaluator builds it: a map with the source keys. `getterShape` answers for
+ * a getter call in such a position (`a() ? m() : { n: 2 }`). A branch with no
+ * known shape makes the whole value `reflective`. Undefined when no branch
+ * has one.
  */
-export function objectResultShape(expr: ParsedExpr): SeedShape | undefined {
-  if (expr.kind === 'object-literal') return { kind: 'object', access: 'map', members: objectLiteralMembers(expr) }
+export function objectResultShape(
+  expr: ParsedExpr,
+  getterShape: (getter: string) => SeedShape | undefined,
+): SeedShape | undefined {
+  if (expr.kind === 'object-literal') {
+    return { kind: 'object', access: 'map', members: objectLiteralMembers(expr, getterShape) }
+  }
+  const getter = bareGetterCallName(expr)
+  if (getter !== null) return getterShape(getter)
   const branches = expr.kind === 'conditional' ? [expr.consequent, expr.alternate]
     : expr.kind === 'logical' ? [expr.left, expr.right] : []
-  const shapes = branches.map(objectResultShape)
+  const shapes = branches.map(branch => objectResultShape(branch, getterShape))
   if (shapes.every(shape => shape === undefined)) return undefined
   return shapes.map(shape => shape ?? { kind: 'reflective' as const }).reduce(mergeSeedShapes)
 }
 
-function objectLiteralMembers(literal: Extract<ParsedExpr, { kind: 'object-literal' }>): Map<string, SeedShape> {
+function objectLiteralMembers(
+  literal: Extract<ParsedExpr, { kind: 'object-literal' }>,
+  getterShape: (getter: string) => SeedShape | undefined,
+): Map<string, SeedShape> {
   const members = new Map<string, SeedShape>()
   for (const prop of literal.properties) {
     // A spread can replace any member written before it.
     if (prop.kind === 'spread') members.clear()
-    else members.set(prop.key, objectResultShape(prop.value) ?? { kind: 'reflective' })
+    else members.set(prop.key, objectResultShape(prop.value, getterShape) ?? { kind: 'reflective' })
   }
   return members
 }

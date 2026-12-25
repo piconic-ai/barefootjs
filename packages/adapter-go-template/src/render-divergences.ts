@@ -405,10 +405,17 @@ export const renderDivergences: RenderDivergences = {
   // template evaluator runs the callback.
   // A const no template binds, handed to a child or a provider rather than read here.
   'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
-  // The arithmetic types the whole object memo a number, so the member read fails at render.
-  'memo-object-literal-arithmetic-member': { limitation: 'object-memo-arithmetic-member' },
-  // The child reads its untyped prop as a Go field, which the object's source keys do not spell.
-  'memo-object-literal-record-child-prop': { limitation: 'object-state-record-child-prop' },
+  // An arithmetic sign in the memo's text types the whole object memo a number, so the member read fails at render.
+  'memo-object-literal-arithmetic-member': { limitation: 'object-memo-typed-as-scalar' },
+  'memo-object-literal-negated-member': { limitation: 'object-memo-typed-as-scalar' },
+  'memo-object-literal-hyphen-text-member': { limitation: 'object-memo-typed-as-scalar' },
+  // The `.join()` types the whole object memo a string, with the same result.
+  'memo-object-literal-join-member': { limitation: 'object-memo-typed-as-scalar' },
+  // An array prints in Go's notation (`[a b]`).
+  'memo-object-literal-array-member-text': { limitation: 'array-text-child' },
+  'memo-object-literal-array-member-attribute': { limitation: 'array-attribute-value' },
+  // Go holds the absent member as nil, which the spread copies as null.
+  'memo-object-literal-spread-absent-untyped-member': { limitation: 'object-spread-absent-untyped-member' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
   // The comparison is typed a number, so it renders as text.
   'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },

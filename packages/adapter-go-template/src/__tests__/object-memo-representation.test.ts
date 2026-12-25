@@ -27,7 +27,7 @@ function compile(source: string) {
 
 async function render(source: string, props: Record<string, unknown> = {}): Promise<string> {
   const html = await renderGoTemplateComponent({ source, adapter: new GoTemplateAdapter(), props })
-  return html.replace(/<!--.*?-->/g, '').replace(/ bf[-\w]*="[^"]*"/g, '').replace(/ {2,}/g, ' ')
+  return html.replace(/<!--.*?-->/g, '').replace(/ bf[-\w]*="[^"]*"/g, '').replace(/ {2,}/g, ' ').replace(/ >/g, '>')
 }
 
 describe('seed and read agree on the key spelling', () => {
@@ -51,20 +51,12 @@ describe('seed and read agree on the key spelling', () => {
     expect(template).toContain('bf_get_exact .M "k"')
   })
 
-  test('a request memo keeps its Go field keys', () => {
-    const { types, template } = compile(component(`
-  const [searchParams] = createSearchParams()
-  const params = createMemo(() => { const sp = searchParams(); return { sort: sp.get('sort') ?? 'date' } })
-  return <p>{params().sort}</p>`))
-    expect(types).toContain('"Sort": ')
-    expect(template).toContain('.Params.Sort')
-  })
-
-  test('a request memo whose keys share one Go name keeps its source keys', () => {
+  test('a request memo, which the constructor lowers itself, takes its source keys', () => {
     const { types, template } = compile(component(`
   const [searchParams] = createSearchParams()
   const m = createMemo(() => { const sp = searchParams(); return { name: sp.get('a') ?? 'n', Name: sp.get('b') ?? 'N' } })
   return <p>{m().name}{m().Name}</p>`))
+    expect(types).toContain('M: map[string]interface{}{')
     expect(types).toContain('"name": ')
     expect(types).toContain('"Name": ')
     expect(template).toContain('bf_get_exact .M "name"')
@@ -103,5 +95,29 @@ describe('member values on a real Go render', () => {
   const m = createMemo((): any => ({ Name: a(), deep: { Name: a() } }))
   return <p>[{m().name}][{m().Name}][{m().deep.name}][{m().deep.Name}]</p>`))
     expect(html).toContain('<p>[][v][][v]</p>')
+  })
+
+  test('a child reads an untyped object by the keys its parent wrote', async () => {
+    const html = await render(`
+'use client'
+import { createMemo, createSearchParams } from '@barefootjs/client'
+function Kid(props: { data: any }) {
+  return <i>{props.data.label}|{props.data.Label}|{props.data.id}</i>
+}
+export function C() {
+  const [searchParams] = createSearchParams()
+  const m = createMemo(() => ({ label: searchParams().get('s') ?? 'd', id: 'i' }))
+  return <p><Kid data={m()} /></p>
+}
+`)
+    expect(html).toContain('<i>d||i</i>')
+  })
+
+  test('a boolean read off a found row renders no text', async () => {
+    const html = await render(component(`
+  const [on] = createSignal(true)
+  const m = createMemo(() => ({ rows: [{ id: 'x', on: on() }] }))
+  return <p>[{m().rows.find(row => row.id === 'x').on}]</p>`))
+    expect(html).toContain('<p>[]</p>')
   })
 })

@@ -195,7 +195,7 @@ func blogPostListItems(sortKey, tag string) []PostListItemProps {
 }
 
 // validSortKey clamps a raw `?sort=` value to a known key, like the island's
-// `asSortKey`. NewPostListProps applies the same clamp for `.Params.Sort`; we
+// `asSortKey`. NewPostListProps applies the same clamp for `params().sort`; we
 // recompute it here to build the matching SSR row list.
 func validSortKey(raw string) string {
 	if bf.Includes(blogSortKeys, raw) {

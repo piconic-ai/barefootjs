@@ -156,7 +156,7 @@ function renderHigherOrderMemberRead(
   // find().property / findLast().property → {{with bf_find ...}}{{.Property}}{{end}}
   if (objHO && (objHO.method === 'find' || objHO.method === 'findLast')) {
     const getter = host.seedElementGetter(objHO.object)
-    const read = getter ? `bf_text (${renderGoGet('.', JSON.stringify(property), getter)})` : `.${goFieldNameForKey(property)}`
+    const read = getter ? `bf_display (bf_text (${renderGoGet('.', JSON.stringify(property), getter)}))` : `.${goFieldNameForKey(property)}`
     const findResult = host.renderHigherOrderExpr(objHO, emit)
     if (findResult) return `{{with ${findResult}}}{{${read}}}{{end}}`
     const templateBlock = host.renderFindTemplateBlock(objHO, emit, read)

@@ -596,6 +596,7 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -1209,6 +1210,7 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -1950,6 +1952,7 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -3706,6 +3709,7 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -4304,6 +4308,7 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
+              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -15589,16 +15594,129 @@
         "go-template": {
           "kind": "render",
           "limitations": [
-            "object-memo-arithmetic-member"
+            "object-memo-typed-as-scalar"
           ]
         }
       },
-      "memo-object-literal-record-child-prop": {
+      "memo-object-literal-array-member-attribute": {
         "go-template": {
           "kind": "render",
           "limitations": [
-            "object-state-record-child-prop"
+            "array-attribute-value"
           ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "array-attribute-value"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "array-attribute-value"
+          ]
+        }
+      },
+      "memo-object-literal-array-member-text": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        }
+      },
+      "memo-object-literal-hyphen-text-member": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-memo-typed-as-scalar"
+          ]
+        }
+      },
+      "memo-object-literal-join-member": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-memo-typed-as-scalar"
+          ]
+        }
+      },
+      "memo-object-literal-negated-member": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-memo-typed-as-scalar"
+          ]
+        }
+      },
+      "memo-object-literal-spread-absent-untyped-member": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-spread-absent-untyped-member"
+          ]
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "object-spread-after-entry"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "memo-object-literal-spread-absent-untyped-member-client"
+          }
         }
       },
       "memo-object-literal-spread-unresolved-call": {
@@ -36241,9 +36359,29 @@
         "description": "A member of an object memo that computes arithmetic over a number renders",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-arithmetic-member.ts"
       },
-      "memo-object-literal-record-child-prop": {
-        "description": "A child reads a member of an object memo passed as a Record prop",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-record-child-prop.ts"
+      "memo-object-literal-array-member-attribute": {
+        "description": "An array member of an object memo stringifies as an attribute value",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-array-member-attribute.ts"
+      },
+      "memo-object-literal-array-member-text": {
+        "description": "An array member of an object memo renders its items as a text child",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-array-member-text.ts"
+      },
+      "memo-object-literal-hyphen-text-member": {
+        "description": "A string member holding a hyphen leaves an object memo readable",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-hyphen-text-member.ts"
+      },
+      "memo-object-literal-join-member": {
+        "description": "A joined member of an object memo renders",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-join-member.ts"
+      },
+      "memo-object-literal-negated-member": {
+        "description": "A negated number member of an object memo renders",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-negated-member.ts"
+      },
+      "memo-object-literal-spread-absent-untyped-member": {
+        "description": "An absent optional member of a spread prop does not replace the entry before it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-absent-untyped-member.ts"
       },
       "memo-object-literal-spread-unresolved-call": {
         "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
@@ -37517,6 +37655,10 @@
         "description": "The client-directive escape of memo-object-body-reads-typeof-const",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const-client.ts"
       },
+      "memo-object-literal-spread-absent-untyped-member-client": {
+        "description": "The client-directive escape of a spread that follows another entry",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-absent-untyped-member-client.ts"
+      },
       "memo-object-literal-spread-unresolved-call-client": {
         "description": "The client-directive escape of a memo spreading a call the static evaluator cannot resolve",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call-client.ts"
@@ -37950,6 +38092,21 @@
       ],
       "reason": "The zero-argument form resolves against the runtime environment ambient locale (ICU/CLDR data, `LC_*`), which is not knowable at build time and differs across every backend language and between the server and the browser. Any lowering would be a silent SSR/CSR divergence; a Hono carve-out was tried and rejected because hydration re-evaluates the expression against a JSON-de-riched receiver. The literal-locale and named-timezone forms are lowered instead."
     },
+    "array-attribute-value": {
+      "title": "An array as an attribute value",
+      "kind": "silent",
+      "given": "an array read as an attribute value (`title={m().list}`)",
+      "expected": "the attribute holds the items joined with commas (`a,b`)",
+      "actual": "renders the template runtime's own notation for an array",
+      "fixtures": [
+        "memo-object-literal-array-member-attribute"
+      ],
+      "adapters": [
+        "go-template",
+        "mojolicious",
+        "xslate"
+      ]
+    },
     "array-concat-non-array-argument": {
       "title": "An array `.concat()` of a non-array argument",
       "kind": "silent",
@@ -38104,11 +38261,12 @@
     "array-text-child": {
       "title": "An array value in child position",
       "kind": "silent",
-      "given": "an array prop interpolated as a child (`<p>{xs}</p>` with `xs: string[]`)",
+      "given": "an array interpolated as a child: a prop (`<p>{xs}</p>` with `xs: string[]`), or an array member of a memo's object (`{m().list}`)",
       "expected": "the items render one after another, with no separator (`ab`)",
       "actual": "renders the array stringified: its items joined with commas (`a,b`), or the template runtime's own notation for an array",
       "fixtures": [
-        "array-text-child"
+        "array-text-child",
+        "memo-object-literal-array-member-text"
       ],
       "adapters": [
         "blade",
@@ -40019,14 +40177,17 @@
         "BF101"
       ]
     },
-    "object-memo-arithmetic-member": {
-      "title": "An object memo holding a numeric expression",
+    "object-memo-typed-as-scalar": {
+      "title": "An object memo typed as a scalar by what is inside it",
       "kind": "silent",
-      "given": "an unannotated memo returning an object literal, over a number signal, where a member is written with `+`, `-`, `*` or `/` (`({ total: a() + 1 })`), read by member",
+      "given": "an unannotated memo returning an object literal, read by member, whose source text holds `+`, `-`, `*` or `/` anywhere over a number signal (`({ total: a() + 1 })`, `({ n: -a() })`, `({ n: a(), name: \"a-b\" })`), or a `.join()` or `.includes()` call (`({ names: list().join(\",\") })`)",
       "expected": "the read renders the member",
-      "actual": "throws at render, after compiling with no diagnostic: the memo is stored as a number, which has no member",
+      "actual": "throws at render, after compiling with no diagnostic: the memo is stored as a number, a string or a boolean, which has no member",
       "fixtures": [
-        "memo-object-literal-arithmetic-member"
+        "memo-object-literal-arithmetic-member",
+        "memo-object-literal-hyphen-text-member",
+        "memo-object-literal-join-member",
+        "memo-object-literal-negated-member"
       ],
       "adapters": [
         "go-template"
@@ -40067,6 +40228,35 @@
         "xslate"
       ]
     },
+    "object-spread-absent-untyped-member": {
+      "title": "An absent optional member of a spread object prop",
+      "kind": "silent",
+      "given": "an object literal that spreads an object prop over an entry of the same name (`({ size: \"default\", ...props.item })`), where the member is optional, typed as a union, `any` or a record, and left out by the caller",
+      "expected": "the entry written before the spread stays",
+      "actual": "renders the member empty",
+      "fixtures": [
+        "memo-object-literal-spread-absent-untyped-member"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "object-spread-after-entry": {
+      "title": "An object spread that is not the first entry of its literal",
+      "kind": "refusal",
+      "given": "an object literal computed at render whose spread follows another entry (`({ size: \"default\", ...props.item })`)",
+      "expected": "the spread members replace the entries before it",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "memo-object-literal-spread-absent-untyped-member"
+      ],
+      "adapters": [
+        "minijinja"
+      ],
+      "diagnostics": [
+        "BF101"
+      ]
+    },
     "object-spread-onto-child-component": {
       "title": "An object other than the props spread onto a child component",
       "kind": "refusal",
@@ -40084,19 +40274,6 @@
       ],
       "diagnostics": [
         "BF101"
-      ]
-    },
-    "object-state-record-child-prop": {
-      "title": "An object signal or memo passed whole to a child prop typed as a record",
-      "kind": "silent",
-      "given": "a signal or memo holding an object, passed whole to a child component whose prop is typed `Record<string, string>` or `any` and read there by member (`props.data.label`)",
-      "expected": "the child renders the member",
-      "actual": "renders the slot empty with no diagnostic",
-      "fixtures": [
-        "memo-object-literal-record-child-prop"
-      ],
-      "adapters": [
-        "go-template"
       ]
     },
     "off-subset-callback-body": {

@@ -472,6 +472,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -1007,6 +1013,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -1599,6 +1611,24 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
               ]
             },
             {
@@ -2248,6 +2278,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -2822,6 +2858,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -3357,6 +3399,18 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -3928,6 +3982,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -4496,6 +4556,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -5037,6 +5103,18 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -5737,6 +5815,12 @@
               "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
               ]
             },
             {
@@ -13058,7 +13142,7 @@
             {
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
-                "object-memo-arithmetic-member"
+                "object-memo-typed-as-scalar"
               ]
             },
             {
@@ -16373,6 +16457,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -17569,6 +17659,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -18893,13 +18989,43 @@
             {
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
-                "object-memo-arithmetic-member"
+                "object-memo-typed-as-scalar"
               ]
             },
             {
-              "fixture": "memo-object-literal-record-child-prop",
+              "fixture": "memo-object-literal-array-member-attribute",
               "limitations": [
-                "object-state-record-child-prop"
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-hyphen-text-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-negated-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-absent-untyped-member"
               ]
             },
             {
@@ -20318,6 +20444,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -21553,6 +21685,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-after-entry"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -22749,6 +22893,18 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -23975,6 +24131,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -25198,6 +25360,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -26406,6 +26574,18 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -29614,6 +29794,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -31272,6 +31458,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -33172,13 +33364,43 @@
             {
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
-                "object-memo-arithmetic-member"
+                "object-memo-typed-as-scalar"
               ]
             },
             {
-              "fixture": "memo-object-literal-record-child-prop",
+              "fixture": "memo-object-literal-array-member-attribute",
               "limitations": [
-                "object-state-record-child-prop"
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-hyphen-text-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-negated-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-absent-untyped-member"
               ]
             },
             {
@@ -35239,6 +35461,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -36942,6 +37170,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-after-entry"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -38612,6 +38852,18 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -40312,6 +40564,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -41982,6 +42240,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -43661,6 +43925,18 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -45972,6 +46248,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
@@ -47294,6 +47576,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -48774,13 +49062,43 @@
             {
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
-                "object-memo-arithmetic-member"
+                "object-memo-typed-as-scalar"
               ]
             },
             {
-              "fixture": "memo-object-literal-record-child-prop",
+              "fixture": "memo-object-literal-array-member-attribute",
               "limitations": [
-                "object-state-record-child-prop"
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-hyphen-text-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-negated-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-absent-untyped-member"
               ]
             },
             {
@@ -50469,6 +50787,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
@@ -51830,6 +52154,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-after-entry"
+              ]
+            },
+            {
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
@@ -53164,6 +53500,18 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -54528,6 +54876,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
@@ -55871,6 +56225,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
@@ -57199,6 +57559,18 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -61798,6 +62170,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -63066,6 +63444,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -64540,13 +64924,43 @@
             {
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
-                "object-memo-arithmetic-member"
+                "object-memo-typed-as-scalar"
               ]
             },
             {
-              "fixture": "memo-object-literal-record-child-prop",
+              "fixture": "memo-object-literal-array-member-attribute",
               "limitations": [
-                "object-state-record-child-prop"
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-hyphen-text-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-negated-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-absent-untyped-member"
               ]
             },
             {
@@ -66115,6 +66529,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -67428,6 +67848,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-after-entry"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -68702,6 +69134,18 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -70024,6 +70468,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -71322,6 +71772,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -72614,6 +73070,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -73604,6 +74072,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -74277,6 +74751,12 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -74988,13 +75468,43 @@
             {
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
-                "object-memo-arithmetic-member"
+                "object-memo-typed-as-scalar"
               ]
             },
             {
-              "fixture": "memo-object-literal-record-child-prop",
+              "fixture": "memo-object-literal-array-member-attribute",
               "limitations": [
-                "object-state-record-child-prop"
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-hyphen-text-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-negated-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-absent-untyped-member"
               ]
             },
             {
@@ -75722,6 +76232,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -76416,6 +76932,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-after-entry"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -77089,6 +77617,18 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -77798,6 +78338,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -78480,6 +79026,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
@@ -79153,6 +79705,18 @@
               "fixture": "memo-object-body-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -80488,6 +81052,12 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-negated-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
               ]
             },
             {
@@ -85396,6 +85966,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -88663,7 +89239,7 @@
             {
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
-                "object-memo-arithmetic-member"
+                "object-memo-typed-as-scalar"
               ]
             },
             {
@@ -95718,7 +96294,19 @@
             {
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
-                "object-memo-arithmetic-member"
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-hyphen-text-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-negated-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
               ]
             },
             {
@@ -99711,6 +100299,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -100715,6 +101309,12 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -101857,9 +102457,33 @@
               ]
             },
             {
-              "fixture": "memo-object-literal-record-child-prop",
+              "fixture": "memo-object-literal-array-member-attribute",
               "limitations": [
-                "object-state-record-child-prop"
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-hyphen-text-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-join-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-absent-untyped-member"
               ]
             },
             {
@@ -103218,6 +103842,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -104255,6 +104885,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "limitations": [
+                "object-spread-after-entry"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -105259,6 +105901,18 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -106299,6 +106953,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -107324,6 +107984,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "memo-type-comparison-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -108328,6 +108994,18 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-attribute",
+              "limitations": [
+                "array-attribute-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-array-member-text",
+              "limitations": [
+                "array-text-child"
               ]
             },
             {
@@ -113989,7 +114667,16 @@
         "hono": {},
         "blade": {},
         "erb": {},
-        "go-template": {},
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "memo-object-literal-negated-member",
+              "limitations": [
+                "object-memo-typed-as-scalar"
+              ]
+            }
+          ]
+        },
         "jinja": {},
         "minijinja": {},
         "mojolicious": {},

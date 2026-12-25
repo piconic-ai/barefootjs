@@ -1167,7 +1167,9 @@ type objectResult struct {
 
 // spread copies the own members of source, as JS `{...source}` does. A Go
 // struct (a declared object prop) has its fields as members, under their JSON
-// tags, which hold the source keys; an absent optional field is no member.
+// tags, which hold the source keys. An absent Opt field is no member. An
+// optional field Go holds as a plain nil (`any`, `Record`, a mixed union) is
+// copied as null, since nothing tells its absence from a passed null.
 func (o *objectResult) spread(source any) {
 	switch m := source.(type) {
 	case map[string]any:

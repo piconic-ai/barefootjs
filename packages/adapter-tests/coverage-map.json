@@ -15302,6 +15302,72 @@
         "text"
       ]
     },
+    "memo-object-literal-array-member-attribute": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "memo-object-literal-array-member-text": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-hyphen-text-member": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-join-member": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "array-method:join",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-literal-length-member": {
       "kinds": [
         "array-literal",
@@ -15422,6 +15488,23 @@
         "text"
       ]
     },
+    "memo-object-literal-negated-member": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "literal:number",
+        "unary:-"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-literal-over-memo": {
       "kinds": [
         "binary",
@@ -15439,7 +15522,53 @@
         "text"
       ]
     },
+    "memo-object-literal-over-memo-choice": {
+      "kinds": [
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-literal-record-child-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-spread-absent-untyped-member": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-spread-absent-untyped-member-client": {
       "kinds": [
         "call",
         "identifier",
@@ -15508,6 +15637,23 @@
         "object-literal"
       ],
       "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-whole-child-prop": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "logical:&&"
+      ],
       "contexts": [
         "text"
       ]

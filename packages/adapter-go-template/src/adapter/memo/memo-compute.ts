@@ -39,7 +39,7 @@ import {
 } from '../value/value-lowering.ts'
 import { embeddedPropMemberChain } from '../value/prop-member-seed.ts'
 import { appliesDefaultOnNil, defaultedBindingGo, evaluatedDefaultBindingGo, isConcreteStringPropField, resolvePropGoType } from '../props/prop-types.ts'
-import { BOXED_CONSTRUCTOR_VALUE, constructorSeed, destinationGoType, isSourceMapField, type ConstructorDestination } from '../value/static-constructor-value.ts'
+import { BOXED_CONSTRUCTOR_VALUE, constructorSeed, destinationGoType, isSourceMapField, type ConstructorDestination, type SeedShape } from '../value/static-constructor-value.ts'
 import { getterFieldRepresentation, signalConstructorSeed } from '../type/state-fields.ts'
 import { typeInfoToGo } from '../type/type-codegen.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
@@ -56,7 +56,7 @@ import {
   propNameForPropsBinding,
   propsMemberName,
 } from './memo-seed-shape.ts'
-import { resolveBlockBodyMemoModuleConst, computeObjectMemoInitialValue, objectMemoSeed, ownObjectBody } from './memo-value.ts'
+import { resolveBlockBodyMemoModuleConst, computeObjectMemoInitialValue, objectMemoSeed } from './memo-value.ts'
 
 // The boxed-arithmetic decision lives with the seed classification; re-exported
 // for the adapter's existing import.
@@ -1566,19 +1566,14 @@ export function computeMemoInitialValueOrNull(
     )
   }
 
-  // A child's Input keeps the Go field keys: the child reads an untyped
-  // object as `.N.K`, and its case-tolerant reads find them too.
-  if (destination.kind === 'child-input') return computeObjectMemoInitialValue(ctx, ownObjectBody(ctx, memo), 'field')
   return objectMemoInitialGo(ctx, memo, destination, body =>
     evalExprGo(ctx, body, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name])))
 }
 
 /**
- * A memo returning an object literal, as the map {@link objectMemoSeed}
- * decided: the evaluator's source-keyed object, or the constructor's own
- * lowering of each entry where the evaluator cannot compute it. Null for a
- * destination that is not a map, or a `map[string]interface{}` one when a
- * branch may be something else.
+ * A memo returning an object literal ({@link objectMemoSeed}), stored in
+ * `destination`: the evaluator's object, or the constructor's own lowering of
+ * each entry where the evaluator cannot compute it.
  */
 function objectMemoInitialGo(
   ctx: GoEmitContext,
@@ -1586,13 +1581,30 @@ function objectMemoInitialGo(
   destination: ConstructorDestination,
   evaluate: (body: ParsedExpr) => string | null,
 ): string | null {
-  const goType = destinationGoType(destination)
-  const seed = isSourceMapField(goType) ? objectMemoSeed(ctx, memo) : null
+  const seed = objectMemoSeed(ctx, memo)
   if (seed === null) return null
-  const evaluated = seed.keys === 'source' ? evaluate(seed.body) : null
-  if (evaluated === null) return computeObjectMemoInitialValue(ctx, seed.body, seed.keys)
-  if (evaluatedAsGoType(evaluated, goType) !== null) return evaluated
-  return seed.keys === 'source' && seed.shape.kind === 'object' ? `bf.Merge(${evaluated})` : null
+  const evaluated = evaluate(seed.body)
+  if (evaluated !== null) return objectAsDestination(evaluated, seed.shape, destination)
+  const lowered = computeObjectMemoInitialValue(ctx, seed.body)
+  // The lowered literal is a `map[string]interface{}` already.
+  return lowered === null || isSourceMapField(destinationGoType(destination))
+    ? lowered
+    : objectAsDestination(lowered, seed.shape, destination)
+}
+
+/**
+ * A source-keyed object as the Go type of `destination`: as it is for an
+ * `interface{}` field, a `map[string]interface{}` for one of that type, a
+ * child's own struct through `bf.Coerce`, which matches the source keys. Null
+ * for any other type, and for a map or a struct when `shape` leaves open that
+ * the value is something else.
+ */
+export function objectAsDestination(value: string, shape: SeedShape, destination: ConstructorDestination): string | null {
+  const goType = destinationGoType(destination)
+  if (destination.kind !== 'arithmetic' && (goType === 'interface{}' || goType === 'any')) return value
+  if (shape.kind !== 'object' || shape.access !== 'map') return null
+  if (isSourceMapField(goType)) return `bf.Merge(${value})`
+  return destination.kind === 'child-input' && destination.structs.has(goType) ? `bf.Coerce(*new(${goType}), ${value})` : null
 }
 
 /**

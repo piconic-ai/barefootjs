@@ -519,3 +519,14 @@ func TestEvalObjectSpreadStruct(t *testing.T) {
 		t.Errorf("a nil pointer = %v", got)
 	}
 }
+
+func TestIndexValueReadsGoInitialismKey(t *testing.T) {
+	for _, key := range []string{"id", "ID"} {
+		if got := indexValue(map[string]any{key: "v"}, "id"); got != "v" {
+			t.Errorf("indexValue({%s}, id) = %v, want v", key, got)
+		}
+	}
+	if got := indexValue(SourceMap{"ID": "v"}, "id"); got != Undefined {
+		t.Errorf("a source map is read by its exact key, got %v", got)
+	}
+}

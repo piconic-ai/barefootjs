@@ -2304,6 +2304,15 @@ import { fixture as memoObjectLiteralOverMemo } from './memo-object-literal-over
 import { fixture as memoObjectLiteralMemberRows } from './memo-object-literal-member-rows'
 import { fixture as memoObjectLiteralArithmeticMember } from './memo-object-literal-arithmetic-member'
 import { fixture as memoObjectLiteralRecordChildProp } from './memo-object-literal-record-child-prop'
+import { fixture as memoObjectLiteralWholeChildProp } from './memo-object-literal-whole-child-prop'
+import { fixture as memoObjectLiteralArrayMemberText } from './memo-object-literal-array-member-text'
+import { fixture as memoObjectLiteralArrayMemberAttribute } from './memo-object-literal-array-member-attribute'
+import { fixture as memoObjectLiteralSpreadAbsentUntypedMember } from './memo-object-literal-spread-absent-untyped-member'
+import { fixture as memoObjectLiteralSpreadAbsentUntypedMemberClient } from './memo-object-literal-spread-absent-untyped-member-client'
+import { fixture as memoObjectLiteralNegatedMember } from './memo-object-literal-negated-member'
+import { fixture as memoObjectLiteralHyphenTextMember } from './memo-object-literal-hyphen-text-member'
+import { fixture as memoObjectLiteralJoinMember } from './memo-object-literal-join-member'
+import { fixture as memoObjectLiteralOverMemoChoice } from './memo-object-literal-over-memo-choice'
 import { fixture as memoTernaryOverArrayLiteralOfSeed } from './memo-ternary-over-array-literal-of-seed'
 import { fixture as styleObjectMarkupSeedValue } from './style-object-markup-seed-value'
 
@@ -4251,6 +4260,15 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralMemberRows,
   memoObjectLiteralArithmeticMember,
   memoObjectLiteralRecordChildProp,
+  memoObjectLiteralWholeChildProp,
+  memoObjectLiteralArrayMemberText,
+  memoObjectLiteralArrayMemberAttribute,
+  memoObjectLiteralSpreadAbsentUntypedMember,
+  memoObjectLiteralSpreadAbsentUntypedMemberClient,
+  memoObjectLiteralNegatedMember,
+  memoObjectLiteralHyphenTextMember,
+  memoObjectLiteralJoinMember,
+  memoObjectLiteralOverMemoChoice,
   memoTernaryOverArrayLiteralOfSeed,
   styleObjectMarkupSeedValue,
 ]

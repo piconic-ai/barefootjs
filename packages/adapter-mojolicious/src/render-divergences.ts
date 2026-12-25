@@ -169,6 +169,9 @@ export const renderDivergences: RenderDivergences = {
   // An array in child position: the template prints the array stringified
   // where JSX renders its items one after another.
   'array-text-child': { limitation: 'array-text-child' },
+  'memo-object-literal-array-member-text': { limitation: 'array-text-child' },
+  // An array attribute value prints Perl's reference notation.
+  'memo-object-literal-array-member-attribute': { limitation: 'array-attribute-value' },
   // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
   // prints the boolean where JSX renders nothing.
   'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },

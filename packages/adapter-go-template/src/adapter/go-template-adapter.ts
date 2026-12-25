@@ -218,7 +218,7 @@ import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals, settleGetterAliases } from "./props/ctor-field-inits.ts"
 import { lowerChildInputFields, lowerStaticChildInputFields, lowerLoopRowChildInputFields, lowerStaticChildDataKey, sourceRowChildInputFields, type ChildInputHost } from "./props/child-input-fields.ts"
-import { BOXED_CONSTRUCTOR_VALUE, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
+import { BOXED_CONSTRUCTOR_VALUE, isSourceMapField, seedMember, seedShapeAt, staticSeedStep, seedMemberGetter, type ChildInputDestination, type ConstructorDestination, type SeedShape } from "./value/static-constructor-value.ts"
 import { resolveLocalGetterAsGo } from "./value/child-prop-value.ts"
 import { emitParsedExpressionAttr, emitSpreadAttr, emitStyleOrPresenceAttr, emitLiteralAttr, emitTemplateAttr, type ElementAttrHost } from "./attr/element-attrs.ts"
 import { renderConditionTest, renderFilterExpr, type ConditionExprHost } from "./expr/condition-expr.ts"
@@ -1900,18 +1900,38 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private readsUnprovenMember(expr: ParsedExpr): boolean {
     if (expr.kind === 'logical') return this.readsUnprovenMember(expr.left) || this.readsUnprovenMember(expr.right)
     if (expr.kind === 'conditional') return this.readsUnprovenMember(expr.consequent) || this.readsUnprovenMember(expr.alternate)
+    // A prop read whole is spelled by its own field.
+    if (expr.kind === 'identifier' && !this.scope.isBound(expr.name)) return false
+    if (propsObjectKeyRead(this.state.propsObjectName, expr) !== null) return false
     return this.seedShapeOf(expr)?.kind === 'reflective'
   }
 
   private seedRootShape(node: ParsedExpr): SeedShape | undefined {
     if (node.kind === 'identifier') {
       const hit = this.scope.lookup(node.name)
-      return hit ? this.seedRowBindings.get(hit.frame)?.get(node.name) : undefined
+      return hit ? this.seedRowBindings.get(hit.frame)?.get(node.name) : this.propRootShape(node.name)
     }
     const getter = getterCallName(node)
     return getter !== null && !this.scope.isBound(getter)
       ? getterFieldRepresentation(this.emitCtx, getter)?.shape
       : undefined
+  }
+
+  /**
+   * The shape of the props object, or of a destructured prop `name`: an
+   * untyped prop (`any`, `Record`, a type with no Go struct) is `reflective`.
+   * It holds what the parent passes, a source-keyed object or a Go struct, so
+   * no Go field name spells its members.
+   */
+  private propRootShape(name: string): SeedShape | undefined {
+    const untyped = this.state.currentPropsParams.filter(param =>
+      !param.isRest && !isChildrenPropParam(param) && isSourceMapField(typeInfoToGo(this.emitCtx, param.type)))
+    if (this.state.propsObjectName === null) {
+      return untyped.some(param => param.name === name) ? { kind: 'reflective' } : undefined
+    }
+    if (name !== this.state.propsObjectName) return undefined
+    const members = new Map(untyped.map(param => [param.sourceName ?? param.name, { kind: 'reflective' as const }]))
+    return { kind: 'object', access: 'field', members }
   }
 
   /**

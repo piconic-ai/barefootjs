@@ -4,19 +4,19 @@
  * Free functions over a {@link GoEmitContext}:
  *   - `resolveBlockBodyMemoModuleConst` recognises a guard-and-return-module-
  *     const memo and reports the constant, reading `state.localConstants`.
- *   - `objectMemoSeed` decides how a memo that returns an object literal
- *     spells its keys, for the constructor and the template reads alike.
+ *   - `objectMemoSeed` decides how a memo that returns an object literal is
+ *     stored, for the constructor and the template reads alike.
  *   - `computeObjectMemoInitialValue` lowers an object-returning memo to a Go
  *     `map[string]interface{}` literal, delegating value lowering to
  *     `lowerCtorExpr`.
  */
 
-import { foldBlockToExpr, freeIdentifiers } from '@barefootjs/jsx'
+import { foldBlockToExpr } from '@barefootjs/jsx'
 import type { ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import type { CtorLowerEnv } from '../lib/types.ts'
-import { capitalizeFieldName } from '../lib/go-naming.ts'
+import { getterFieldRepresentation } from '../type/state-fields.ts'
 import { objectResultShape, type SeedShape } from '../value/static-constructor-value.ts'
 import { lowerCtorExpr } from './ctor-lowering.ts'
 
@@ -141,8 +141,6 @@ function fromStatementPrefix(
   return packageModuleConst(ctx, returnedConst)
 }
 
-type ObjectLiteral = Extract<ParsedExpr, { kind: 'object-literal' }>
-
 /** The memo fields the object seed reads. */
 interface ObjectMemo {
   name: string
@@ -152,44 +150,30 @@ interface ObjectMemo {
 }
 
 /**
- * The representation of a memo that returns an object literal:
- *
- * - `source`: a map keyed as the source spells the keys. The runtime
- *   evaluator builds it, and `shape` is the access shape a template read
- *   takes (`bf_get_exact .M "n"`).
- * - `field`: a map keyed by Go field names, read as `.Params.Sort`. Only a
- *   memo reading the request (`searchParams().get('sort')`) takes it: the
- *   evaluator cannot call the reader, so the constructor lowers each entry
- *   itself. Two keys that would share one Go name (`name`, `Name`) keep
- *   their source spelling.
+ * The value of a memo that returns an object literal: a map with the keys as
+ * the source spells them. `body` is the expression the constructor computes
+ * it from, `shape` how a read reaches its members (`bf_get_exact .M "n"`).
  */
-export type ObjectMemoSeed =
-  | { keys: 'source'; body: ParsedExpr; shape: SeedShape }
-  | { keys: 'field'; body: ObjectLiteral }
+export interface ObjectMemoSeed {
+  body: ParsedExpr
+  shape: SeedShape
+}
 
 /**
- * Decide {@link ObjectMemoSeed}, or null when no branch of the memo returns an
- * object literal. The one decision the constructor
- * (`computeMemoInitialValueOrNull`) and every template read
- * (`getterFieldRepresentation`'s shape) consult, so the keys written and the
- * keys read cannot disagree.
+ * The {@link ObjectMemoSeed} of `memo`, or null when no branch of it returns
+ * an object literal. The constructor (`computeMemoInitialValueOrNull`) and
+ * every template read (`getterFieldRepresentation`'s shape) consult it, so
+ * the keys written and the keys read cannot disagree. A branch reading
+ * another memo has that memo's shape; only a memo declared earlier is
+ * followed, which also ends a cycle.
  */
 export function objectMemoSeed(ctx: GoEmitContext, memo: ObjectMemo): ObjectMemoSeed | null {
   const step = ctx.state.seedStep('memo', memo.name)
   const body = step?.kind === 'derived' ? step.parsed : memo.parsed ?? foldedObjectBody(ctx, memo)
-  const shape = body && objectResultShape(body)
-  if (!body || !shape) return null
-  if (body.kind === 'object-literal' && readsRequest(ctx, body) && hasDistinctFieldNames(body)) return { keys: 'field', body }
-  return { keys: 'source', body, shape }
-}
-
-function readsRequest(ctx: GoEmitContext, body: ParsedExpr): boolean {
-  return [...(freeIdentifiers(body) ?? [])].some(name => ctx.state.searchParamsLocals.has(name))
-}
-
-function hasDistinctFieldNames(literal: ObjectLiteral): boolean {
-  const names = literal.properties.flatMap(prop => prop.kind === 'spread' ? [] : [capitalizeFieldName(prop.key)])
-  return new Set(names).size === names.length
+  const earlier = ctx.state.currentMemos.slice(0, Math.max(0, ctx.state.currentMemos.findIndex(m => m.name === memo.name)))
+  const shape = body && objectResultShape(body, getter =>
+    earlier.some(m => m.name === getter) ? getterFieldRepresentation(ctx, getter)?.shape : undefined)
+  return body && shape ? { body, shape } : null
 }
 
 /**
@@ -200,36 +184,24 @@ function hasDistinctFieldNames(literal: ObjectLiteral): boolean {
  * inlining `sp` at each `sp.get('k')` site is sound. Undefined for a block
  * that doesn't fold to one (extra control flow, an impure binding).
  */
-function foldedObjectBody(ctx: GoEmitContext, memo: ObjectMemo): ObjectLiteral | undefined {
+function foldedObjectBody(ctx: GoEmitContext, memo: ObjectMemo): ParsedExpr | undefined {
   if (!memo.parsedBlock || !memo.parsedBlockComplete) return undefined
   const folded = foldBlockToExpr(memo.parsedBlock, { pureCallNames: ctx.state.searchParamsLocals })
   return folded.ok && folded.expr.kind === 'object-literal' ? folded.expr : undefined
 }
 
 /**
- * The object literal an object-returning memo's own body holds
- * (`computeObjectMemoInitialValue`'s input for a child's Input).
- */
-export function ownObjectBody(ctx: GoEmitContext, memo: ObjectMemo): ObjectLiteral | undefined {
-  return memo.parsed?.kind === 'object-literal' ? memo.parsed : foldedObjectBody(ctx, memo)
-}
-
-/**
  * Compute the SSR value of an object literal a memo returns, entry by entry:
  *   { sort: asSortKey(searchParams().get('sort')), tag: … }
- * Emits a Go `map[string]interface{}{ "Sort": …, "Tag": … }` whose values are
- * lowered in the constructor (see `lowerCtorExpr`). `keys` is the spelling
- * {@link objectMemoSeed} decided.
+ * Emits a Go `map[string]interface{}{ "sort": …, "tag": … }` whose values are
+ * lowered in the constructor (see `lowerCtorExpr`). A memo reading the request
+ * needs it: the runtime evaluator cannot call the reader.
  *
  * @returns the Go map literal, or null for any shape the lowerer can't
  *   represent (→ nil-map fallback)
  */
-export function computeObjectMemoInitialValue(
-  ctx: GoEmitContext,
-  literal: ParsedExpr | undefined,
-  keys: ObjectMemoSeed['keys'],
-): string | null {
-  if (literal?.kind !== 'object-literal' || literal.properties.length === 0) return null
+export function computeObjectMemoInitialValue(ctx: GoEmitContext, literal: ParsedExpr): string | null {
+  if (literal.kind !== 'object-literal' || literal.properties.length === 0) return null
 
   // `sp` is inlined to `searchParams()` in the folded values, so no
   // local→searchParams var env is needed; `lowerCtorExpr` recognises the
@@ -240,17 +212,9 @@ export function computeObjectMemoInitialValue(
     // A spread (`{ ...t }`, #2696 Step 2) has no entry of its own to lower —
     // bail, same as any other unsupported shape.
     if (prop.kind === 'spread') return null
-    // Bail on a shorthand property (`return { tag }`): its value is a bare
-    // identifier whose name need not match a `.Params.<Field>` accessor.
-    if (prop.shorthand) return null
-    // The key must be identifier- or string-named (a numeric key has no
-    // matching `.Params.<Field>` accessor).
-    if (prop.keyKind !== undefined && prop.keyKind !== 'identifier' && prop.keyKind !== 'string') {
-      return null
-    }
     const go = lowerCtorExpr(ctx, prop.value, env)
     if (go === null) return null
-    entries.push(`${JSON.stringify(keys === 'field' ? capitalizeFieldName(prop.key) : prop.key)}: ${go}`)
+    entries.push(`${JSON.stringify(prop.key)}: ${go}`)
   }
   return `map[string]interface{}{\n\t\t${entries.join(',\n\t\t')},\n\t}`
 }
