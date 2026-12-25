@@ -1065,6 +1065,7 @@ import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-va
 import { fixture as urlAttrBranchNumberValue } from './url-attr-branch-number-value'
 import { fixture as urlAttrBranchAbsentValue } from './url-attr-branch-absent-value'
 import { fixture as handlerLiteralNumberArgument } from './handler-literal-number-argument'
+import { fixture as handlerLiteralNumberInName } from './handler-literal-number-in-name'
 import { fixture as attrOmittedLiteralChoiceOfText } from './attr-omitted-literal-choice-of-text'
 import { fixture as attrOmittedLiteralChoiceOfTextClient } from './attr-omitted-literal-choice-of-text-client'
 import { fixture as urlAttrManyBranchesBeforeValue } from './url-attr-many-branches-before-value'
@@ -3273,6 +3274,7 @@ export const jsxFixtures: JSXFixture[] = [
   urlAttrBranchNumberValue,
   urlAttrBranchAbsentValue,
   handlerLiteralNumberArgument,
+  handlerLiteralNumberInName,
   attrOmittedLiteralChoiceOfText,
   attrOmittedLiteralChoiceOfTextClient,
   urlAttrManyBranchesBeforeValue,

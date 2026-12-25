@@ -10864,6 +10864,36 @@
       }
     }
   ],
+  "handler-literal-number-in-name": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "n": 42,
+        "on": false
+      }
+    }
+  ],
   "if-statement": [
     {
       "name": "gen:variant:absent",

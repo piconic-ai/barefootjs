@@ -52,6 +52,13 @@ export interface LoweredValue {
 }
 
 /**
+ * The runtime helper that converts a value of a template literal to text.
+ * `bf_handler_value` gives the same text, and leaves a number or a boolean
+ * one for html/template to write where it stands in the code of a handler.
+ */
+export type ToStringHelper = 'bf_to_string' | 'bf_handler_value'
+
+/**
  * What the attribute emission needs from the adapter beyond the shared
  * {@link GoEmitContext}: the recursive `ParsedExpr` renderer, the loop/scope
  * position of the element being rendered, the text-position number spelling
@@ -76,7 +83,7 @@ export interface ElementAttrHost {
    * `expr` as one value of a template literal, its Go form given by `lower`:
    * read and converted to text as a literal without a branch does it.
    */
-  templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue): string
+  templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => LoweredValue, helper?: ToStringHelper): string
   /** The JS number spelling of a value printed as text (`bf_text` / `bf_string`). */
   numericTextExpression(goExpr: string, expr: ParsedExpr | undefined): string
   /** The root field of the nillable prop `propName` names, or null. */
@@ -166,11 +173,43 @@ type TemplateLiteral = Extract<ParsedExpr, { kind: 'template-literal' }>
 
 /** A template literal as attribute text: its literal text with a `{{…}}` action for each expression. */
 function templateLiteralText(host: ElementAttrHost, name: string, literal: TemplateLiteral): string {
+  if (isGoHandlerAttrName(name)) return handlerLiteralText(host, literal)
   if (!isGoUrlContextAttrName(name)) return host.renderParsedExpr(literal)
   // Each expression renders as a one-part literal, which spells it the same.
   return joinUrl(host, name, escapeHtml, literal.parts.map((part): UrlPiece => part.type === 'string'
     ? { kind: 'text', text: part.value }
     : { kind: 'value', go: host.renderParsedExpr({ ...literal, parts: [part] }), steps: valueSteps(part.expr) }))
+}
+
+/**
+ * `templateLiteralText` in an event handler. Whether a value stands in code
+ * or inside a string, a comment or a regular expression is html/template's to
+ * decide, at the place it escapes the value (`bf_handler_value`).
+ */
+function handlerLiteralText(host: ElementAttrHost, literal: TemplateLiteral): string {
+  return literal.parts.map((part, i) => part.type === 'expression' && isWholeToken(literal.parts, i)
+    ? host.templateValueText(part.expr, value => ({ go: host.renderParsedExpr(value), kind: value.kind }), 'bf_handler_value')
+    : host.renderParsedExpr({ ...literal, parts: [part] })).join('')
+}
+
+/** A character that no number and no `true` / `false` joins into one token with, on either side. */
+const TOKEN_BOUNDARY = /[\s()[\]{},;:?!=+*/%&|^~<>]/
+
+/**
+ * Whether a number or a boolean in place of `parts[index]` is a token of its
+ * own. html/template writes one in code with a space on each side, which
+ * would split a name or a number the text around it continues (`select${n}()`,
+ * `1.${n}`), and part the two signs of `-${n}` for a negative `n`.
+ */
+function isWholeToken(parts: TemplateLiteral['parts'], index: number): boolean {
+  const before = index === 0 ? ' ' : literalText(parts[index - 1]).slice(-1)
+  const after = index === parts.length - 1 ? ' ' : literalText(parts[index + 1]).slice(0, 1)
+  return TOKEN_BOUNDARY.test(before) && (after === '-' || TOKEN_BOUNDARY.test(after))
+}
+
+/** The text of a literal part; empty for an expression, whose text is not known. */
+function literalText(part: TemplateLiteral['parts'][number]): string {
+  return part.type === 'string' ? part.value : ''
 }
 
 /** A ternary attribute value (`name={c ? a : b}`). */

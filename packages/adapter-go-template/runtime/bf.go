@@ -79,6 +79,9 @@ func FuncMap() template.FuncMap {
 		"bf_to_string": ToString,
 		"bf_plus":      Plus,
 
+		// ToString of a value in the code of an event handler (#4008).
+		"bf_handler_value": handlerValue,
+
 		// String
 		"bf_lower":       Lower,
 		"bf_upper":       Upper,
@@ -5559,6 +5562,35 @@ func Ge(a, b any) bool { c, ok := compareJS(a, b); return ok && c >= 0 }
 func ToNumber(v any) float64 { return evalToNumber(v) }
 func ToString(v any) string  { return evalToString(v) }
 func Plus(a, b any) any      { return evalBinary("+", a, b) }
+
+// jsPrimitiveText is the JS text of a number or a boolean. html/template
+// chooses how it is read at the place it escapes it: as JSON in JavaScript
+// code, where a string is quoted, and as a string anywhere else (inside a
+// JavaScript string, template literal or regular expression). It is escaped in
+// both, unlike template.JS.
+type jsPrimitiveText string
+
+func (t jsPrimitiveText) String() string               { return string(t) }
+func (t jsPrimitiveText) MarshalJSON() ([]byte, error) { return []byte(t), nil }
+
+// handlerValue is ToString for a value in the code of an event handler: the
+// same text, typed for html/template when the value is a boolean or a number.
+// A number JavaScript has no literal for (NaN, an infinity), or does not
+// spell with the same digits (an int64 past 2^53), stays a string.
+func handlerValue(v any) any {
+	text := ToString(v)
+	if _, ok := v.(bool); ok {
+		return jsPrimitiveText(text)
+	}
+	if !evalIsNumeric(v) {
+		return text
+	}
+	n := toFloat64(v)
+	if math.IsNaN(n) || math.IsInf(n, 0) || numberString(n) != text {
+		return text
+	}
+	return jsPrimitiveText(text)
+}
 
 // ToFloat64 is ToInt's float64 counterpart — see ToInt.
 func ToFloat64(v any) float64 { return toFloat64(v) }

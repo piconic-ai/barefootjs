@@ -10480,6 +10480,17 @@
         "attribute"
       ]
     },
+    "handler-literal-number-in-name": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "handler-written-locals": {
       "kinds": [
         "array-literal",
