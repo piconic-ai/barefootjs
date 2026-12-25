@@ -4649,19 +4649,73 @@
     {
       "name": "gen:a:empty",
       "props": {
-        "a": ""
+        "a": "",
+        "tel": "tel:+15551234",
+        "color": "rgb(1, 2, 3)"
       }
     },
     {
       "name": "gen:a:markup",
       "props": {
-        "a": "<b>&\"'</b>"
+        "a": "<b>&\"'</b>",
+        "tel": "tel:+15551234",
+        "color": "rgb(1, 2, 3)"
       }
     },
     {
       "name": "gen:a:multibyte",
       "props": {
-        "a": "日本語"
+        "a": "日本語",
+        "tel": "tel:+15551234",
+        "color": "rgb(1, 2, 3)"
+      }
+    },
+    {
+      "name": "gen:tel:empty",
+      "props": {
+        "a": "é {x}",
+        "tel": "",
+        "color": "rgb(1, 2, 3)"
+      }
+    },
+    {
+      "name": "gen:tel:markup",
+      "props": {
+        "a": "é {x}",
+        "tel": "<b>&\"'</b>",
+        "color": "rgb(1, 2, 3)"
+      }
+    },
+    {
+      "name": "gen:tel:multibyte",
+      "props": {
+        "a": "é {x}",
+        "tel": "日本語",
+        "color": "rgb(1, 2, 3)"
+      }
+    },
+    {
+      "name": "gen:color:empty",
+      "props": {
+        "a": "é {x}",
+        "tel": "tel:+15551234",
+        "color": ""
+      }
+    },
+    {
+      "name": "gen:color:markup",
+      "props": {
+        "a": "é {x}",
+        "tel": "tel:+15551234",
+        "color": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:color:multibyte",
+      "props": {
+        "a": "é {x}",
+        "tel": "tel:+15551234",
+        "color": "日本語"
       }
     }
   ],
@@ -28892,6 +28946,15 @@
         "a": "x",
         "b": "y",
         "items": []
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-style": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false
       }
     }
   ],

@@ -29,42 +29,31 @@ export const GO_ACTION_BRACE = '{{"{"}}'
  * the space before it. html/template prints text as written, where it escapes
  * `GO_ACTION_BRACE` (`%7b` in a URL, #4008), but it also reads the text to
  * decide the context of what follows. Only for a place where a `{` cannot
- * change that (`braceIsInertText`).
+ * change that (`braceIsInertInUrl`).
  */
 export const GO_TEXT_BRACE = '{ {{- /**/}}'
 
-/** What html/template reads an attribute value as, for the kinds `braceIsInertText` decides. */
-export type GoBraceContext = 'url' | 'style' | null
-
 /**
- * The context of a URL or `style` attribute html/template classifies by name.
- * Everything else is `null`, an event handler on purpose: a `{` is syntax
- * there, so it always prints through an action.
+ * Whether html/template reads the attribute as a URL (or a `srcset`) by its
+ * name. A brace is left as text only in these: a `style` or an event handler
+ * gives it a meaning, or keeps state that literal text can change, so there
+ * it always prints through an action.
  */
-export function goBraceContext(name: string): GoBraceContext {
+export function isGoUrlAttrName(name: string): boolean {
   const lower = name.toLowerCase()
-  if (lower === 'style') return 'style'
-  return GO_NON_PLAIN_ATTR_TYPES.has(lower) ? 'url' : null
+  return lower !== 'style' && GO_NON_PLAIN_ATTR_TYPES.has(lower)
 }
 
 /**
- * Whether a `{` may be template text after `before`, the literal text every
- * render of the value prints before it (`null` when that is not known):
- * html/template is then in the same context after the brace as before it.
- *
- * In a URL that takes earlier text that is not blank, since html/template
- * escapes a value at the start of a URL differently. A `style` value gives a `{` no meaning,
- * except in a string or a `url(…)`, which html/template reads like a URL, so
- * there the text after the last delimiter must not be blank. A style with an
- * escape or a comment is not decided. An earlier brace counts as blank, since
- * it may have been printed through an action.
+ * Whether a `{` in a URL attribute may be template text after `before`, the
+ * literal text every render of the value prints before it. That text must not
+ * be blank, since html/template escapes a value at the start of a URL
+ * differently. After it a `{` changes nothing, whatever stands between them:
+ * only a `?` or a `#` moves a URL that has begun to another context. An
+ * earlier brace counts as blank, since it may have printed through an action.
  */
-export function braceIsInertText(context: GoBraceContext, before: string | null): boolean {
-  if (context === null || before === null) return false
-  if (context === 'url') return /[^\s{]/.test(before)
-  if (/\\|\/[/*]/.test(before)) return false
-  const delimiter = Math.max(before.lastIndexOf('('), before.lastIndexOf('"'), before.lastIndexOf("'"))
-  return delimiter === -1 || /[^\s{]/.test(before.slice(delimiter + 1))
+export function braceIsInertInUrl(before: string): boolean {
+  return /[^\s{]/.test(before)
 }
 
 /**

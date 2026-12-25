@@ -32784,6 +32784,17 @@
         "loop"
       ]
     },
+    "template-delimiter-contextual-escape-style": {
+      "kinds": [
+        "identifier",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
     "template-delimiter-contextual-escape-url-start": {
       "kinds": [
         "identifier",

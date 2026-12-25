@@ -35445,6 +35445,14 @@
           ]
         }
       },
+      "template-delimiter-contextual-escape-style": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "brace-delimiter-in-contextual-escape"
+          ]
+        }
+      },
       "template-delimiter-contextual-escape-url-start": {
         "go-template": {
           "kind": "render",
@@ -35922,7 +35930,7 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/context-provider-component-children.ts"
       },
       "contextual-escape-dynamic-value": {
-        "description": "A dynamic value in a URL or style attribute is HTML-escaped only",
+        "description": "A dynamic value in a URL or string style attribute is HTML-escaped only",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/contextual-escape-dynamic-value.ts"
       },
       "dangerous-inner-html-script-type-non-ascii": {
@@ -37313,6 +37321,10 @@
         "description": "A tag-opening brace in a conditional or nested template literal of a URL prints as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-nested.ts"
       },
+      "template-delimiter-contextual-escape-style": {
+        "description": "A tag-opening brace in a template-literal style attribute prints as written",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-style.ts"
+      },
       "template-delimiter-contextual-escape-url-start": {
         "description": "A tag-opening brace at the start of a template-literal URL prints as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/template-delimiter-contextual-escape-url-start.ts"
@@ -38397,12 +38409,13 @@
     "brace-delimiter-in-contextual-escape": {
       "title": "A tag-opening brace where it could change how the template engine escapes what follows",
       "kind": "silent",
-      "given": "a `{` that would open a template tag, in a template-literal value where it starts a URL (`href={`{${a}}`}`), stands in an event handler (`onclick={`f({${a}})`}`), or belongs to a conditional or nested template literal (`href={on ? `/p{${a}` : a}`)",
+      "given": "a `{` that would open a template tag, in a template-literal value where it starts a URL (`href={`{${a}}`}`), stands in a style (`style={`--v:{${a}}`}`) or an event handler (`onclick={`f({${a}})`}`), or belongs to a conditional or nested template literal (`href={on ? `/p{${a}` : a}`)",
       "expected": "the brace as written (`href=\"{x}\"`)",
-      "actual": "renders the brace escaped for the context, since it is printed through an output action: `%7b` in a URL attribute, `\\u007b` in a JavaScript template literal",
+      "actual": "renders the brace escaped for the context, since it is printed through an output action: `%7b` in a URL attribute, `ZgotmplZ` in a style, `\\u007b` in a JavaScript template literal",
       "fixtures": [
         "template-delimiter-contextual-escape-handler",
         "template-delimiter-contextual-escape-nested",
+        "template-delimiter-contextual-escape-style",
         "template-delimiter-contextual-escape-url-start"
       ],
       "adapters": [
@@ -39277,9 +39290,9 @@
     "dynamic-value-contextual-escape": {
       "title": "A dynamic value where the template engine escapes output by context",
       "kind": "by-design",
-      "given": "an expression in a URL or style attribute (`href={`/p/${a}`}`) whose value holds a character the context escapes: outside ASCII, a space, a brace or a quote in a URL, a brace or a quote in a style",
-      "expected": "the value HTML-escaped only (`href=\"/p/é {x}\"`)",
-      "actual": "renders the value escaped for the context: percent-encoded in a URL (`/p/%c3%a9%20%7bx%7d`), replaced by a placeholder in a style (`ZgotmplZ`) (by design)",
+      "given": "an expression in a URL attribute or a string `style` attribute whose value is not on the engine's list for that place, harmless values included: in a URL, a scheme other than `http`, `https` and `mailto` at the start (`tel:+15551234`), or a character it encodes (outside ASCII, a space, a brace, a parenthesis, a quote); in a string style, a parenthesis, a slash, a quote or a brace (`rgb(1, 2, 3)`, `var(--brand)`, `calc(100% - 2px)`, `1/2`)",
+      "expected": "the value HTML-escaped only (`href=\"tel:+15551234\"`, `style=\"color:rgb(1, 2, 3)\"`)",
+      "actual": "renders another value: `#ZgotmplZ` for the URL scheme, percent-encoding for the characters in a URL (`/p/%c3%a9%20%7bx%7d`), and `ZgotmplZ` for the style value, so the link or the declaration does not work (by design)",
       "fixtures": [
         "contextual-escape-dynamic-value",
         "template-delimiter-contextual-escape"
@@ -39287,7 +39300,7 @@
       "adapters": [
         "go-template"
       ],
-      "reason": "The engine escapes a value for the place it stands in, and filters one that could run code there (a `javascript:` URL, a CSS expression). It prints a value as written only when the value is marked safe, which switches that filtering off. Matching the reference would mean marking user data safe, so the stronger escaping is kept."
+      "reason": "The engine filters by an allow-list for the place a value stands in. That stops a `javascript:` URL or a CSS injection, and it also replaces harmless values that are not on the list. It prints a value as written only when the value is marked safe, which switches the whole filter off, so matching the reference would mean marking user data safe. The object form (`style={{ color: value }}`) renders such values as the reference does."
     },
     "filtered-module-array-memo-row-fields": {
       "title": "Plain-element rows of a memo that filters an array of objects",

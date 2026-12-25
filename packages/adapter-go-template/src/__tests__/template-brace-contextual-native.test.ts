@@ -8,7 +8,7 @@
 import { describe, test, expect } from 'bun:test'
 import { renderGoTemplateComponent } from '@barefootjs/go-template/test-render'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
-import { braceIsInertText, goBraceContext } from '../adapter/lib/go-emit'
+import { braceIsInertInUrl, isGoUrlAttrName } from '../adapter/lib/go-emit'
 
 interface Props {
   a: string
@@ -52,8 +52,8 @@ describe('GoTemplateAdapter - a value after a literal brace keeps its contextual
       url: '/p{%7b%22&amp;%3c%27%60}',
       query: '/p?q={%7b%22%26%3c%27%60}',
       srcset: '/p{%7b%22&amp;%3c%27%60} 2x',
-      style: '--v:{ZgotmplZ}',
-      styleUrl: "background:url('/p{%7b%22&amp;%3c%27%60}')",
+      style: '--v:ZgotmplZZgotmplZ}',
+      styleUrl: "background:url('/p%7b%7b%22&amp;%3c%27%60}')",
       plain: '/p{{&#34;&amp;&lt;&#39;`}',
     })
   })
@@ -63,8 +63,8 @@ describe('GoTemplateAdapter - a value after a literal brace keeps its contextual
       url: '/p{javascript:alert%281%29}',
       query: '/p?q={javascript%3aalert%281%29}',
       srcset: '/p{#ZgotmplZ} 2x',
-      style: '--v:{ZgotmplZ}',
-      styleUrl: "background:url('/p{javascript:alert%281%29}')",
+      style: '--v:ZgotmplZZgotmplZ}',
+      styleUrl: "background:url('/p%7bjavascript:alert%281%29}')",
       plain: '/p{javascript:alert(1)}',
     })
   })
@@ -109,26 +109,52 @@ describe('GoTemplateAdapter - a literal brace in a handler stays an output actio
   })
 })
 
-describe('braceIsInertText', () => {
-  test('a URL: after earlier text that is not blank', () => {
-    expect(goBraceContext('HREF')).toBe('url')
-    for (const before of ['/p', '?', ' /', '{q']) expect(braceIsInertText('url', before), before).toBe(true)
-    for (const before of ['', ' \n', '{', ' {']) expect(braceIsInertText('url', before), before).toBe(false)
+describe('GoTemplateAdapter - a value html/template does not list is replaced, harmless or not', () => {
+  // The registry entry `dynamic-value-contextual-escape`: its pin only says
+  // that the output differs from the reference, so the output is held here.
+  const VALUES: [string, string, string][] = [
+    ['<a href={`${a}`} />', 'tel:+15551234', '#ZgotmplZ'],
+    ['<a href={`/p/${a}`} />', '<é {x}>', '/p/%3c%c3%a9%20%7bx%7d%3e'],
+    ['<p style={`color:${a}`} />', 'rgb(1, 2, 3)', 'color:ZgotmplZ'],
+    ['<p style={`color:${a}`} />', 'red', 'color:red'],
+    ['<p style={{ color: a }} />', 'rgb(1, 2, 3)', 'color:rgb(1, 2, 3)'],
+  ]
+  for (const [element, value, printed] of VALUES) {
+    test(`${element} with ${value}`, async () => {
+      expect(await render({ element }, { ...PROPS, a: value })).toEqual({ element: printed })
+    })
+  }
+})
+
+describe('GoTemplateAdapter - literal text inside a nested template literal does not count (#4008)', () => {
+  // The last value must be escaped as it is without the literal brace's help.
+  const NESTED = {
+    urlStart: '<a href={`${`${e}`}{${a}}`} />',
+    urlTextInside: '<a href={`${`${e}/p`}{${a}}`} />',
+    urlQueryInside: '<a href={`/p${`${e}?q=`}{${a}}`} />',
+    styleUrl: '<p style={`x:${`${e}url(`}{${a}`} />',
+    styleArm: "<p style={`x:${`${e}url(`}${on ? '{' : ''}${a}`} />",
+  }
+
+  test('a `javascript:` value', async () => {
+    expect(await render(NESTED, { ...PROPS, a: 'javascript:alert(1)' })).toEqual({
+      urlStart: '%7b#ZgotmplZ}',
+      urlTextInside: '/p%7bjavascript:alert%281%29}',
+      urlQueryInside: '/p?q={javascript%3aalert%281%29}',
+      styleUrl: 'x:url(%7b#ZgotmplZ',
+      styleArm: 'x:url(%7b#ZgotmplZ',
+    })
+  })
+})
+
+describe('braceIsInertInUrl', () => {
+  test('after earlier text that is not blank', () => {
+    for (const before of ['/p', '?', ' /', '{q']) expect(braceIsInertInUrl(before), before).toBe(true)
+    for (const before of ['', ' \n', '{', ' {']) expect(braceIsInertInUrl(before), before).toBe(false)
   })
 
-  test('a style: outside a string or url, or after text inside it', () => {
-    expect(goBraceContext('style')).toBe('style')
-    for (const before of ['', '--v:', "url('/p", "content:'a' "]) {
-      expect(braceIsInertText('style', before), before).toBe(before !== "content:'a' ")
-    }
-    for (const before of ["url('", 'url(', 'url( ', '"', "'{", "'\\20 ", '/* a', 'a // b']) {
-      expect(braceIsInertText('style', before), before).toBe(false)
-    }
-  })
-
-  test('a handler, a plain attribute and unknown earlier text: never', () => {
-    for (const name of ['onclick', 'title', 'data-href']) expect(goBraceContext(name), name).toBeNull()
-    expect(braceIsInertText(null, 'f(1)')).toBe(false)
-    expect(braceIsInertText('url', null)).toBe(false)
+  test('only a URL attribute is asked', () => {
+    for (const name of ['href', 'SRC', 'srcset', 'formaction']) expect(isGoUrlAttrName(name), name).toBe(true)
+    for (const name of ['style', 'onclick', 'title', 'data-href']) expect(isGoUrlAttrName(name), name).toBe(false)
   })
 })

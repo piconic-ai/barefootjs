@@ -34,14 +34,13 @@ import { escapeHtml } from '@barefootjs/shared'
 import type { GoEmitContext } from '../emit-context.ts'
 import { lowerRegisteredAttrCall } from '../expr/url-builder.ts'
 import {
-  braceIsInertText,
+  braceIsInertInUrl,
   escapeGoStaticText,
   escapeGoString,
   GO_ACTION_BRACE,
   GO_TEXT_BRACE,
-  goBraceContext,
+  isGoUrlAttrName,
   wrapIfMultiToken,
-  type GoBraceContext,
 } from '../lib/go-emit.ts'
 
 /**
@@ -141,11 +140,10 @@ export function emitParsedExpressionAttr(
   if (parsed.kind === 'template-literal') {
     // Inline Go template syntax with embedded `{{...}}` actions. Each
     // expression renders as a one-part literal, which spells it the same.
-    const context = goBraceContext(name)
-    const text = context === null
-      ? host.renderParsedExpr(parsed)
-      : joinTemplateParts(parsed.parts, context, escapeHtml, (part, literal) =>
+    const text = isGoUrlAttrName(name)
+      ? joinUrlTemplateParts(parsed.parts, escapeHtml, (part, literal) =>
           part.type === 'string' ? literal(part.value) : host.renderParsedExpr({ ...parsed, parts: [part] }))
+      : host.renderParsedExpr(parsed)
     return `${host.valueAttrNameToken(name)}="${text}"`
   }
   // #2743: a `query` guard-list value (queryHref) emits the WHOLE
@@ -395,7 +393,7 @@ export function emitLiteralAttr(name: string, value: string): string {
 
 /** A template-literal attribute value (`class={`a ${b}`}`). */
 export function emitTemplateAttr(host: ElementAttrHost, value: TemplateAttr, name: string): string {
-  return `${host.valueAttrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts, goBraceContext(name))}"`
+  return `${host.valueAttrNameToken(name)}="${renderTemplateLiteralParts(host, value.parts, isGoUrlAttrName(name))}"`
 }
 
 /**
@@ -460,23 +458,16 @@ function escapeAttrText(s: string): string {
 }
 
 /**
- * Literal text (HTML-escaped by `escape`) of a value html/template reads as
- * `context`, after the literal text `before`. A brace that would open a Go
- * action stays text where that is safe (`braceIsInertText`), and prints
- * through an action elsewhere.
+ * Literal text of a URL attribute, HTML-escaped by `escape`, after the
+ * literal text `before`. A brace that would open a Go action stays text where
+ * that is safe (`braceIsInertInUrl`), and prints through an action elsewhere.
  */
-function escapeContextAttrText(
-  text: string,
-  context: GoBraceContext,
-  before: string | null,
-  escape: (text: string) => string,
-): string {
+function escapeUrlLiteral(text: string, before: string, escape: (text: string) => string): string {
   let out = ''
   let start = 0
   for (let i = text.indexOf('{'); i !== -1; i = text.indexOf('{', i + 1)) {
     if (i + 1 < text.length && text[i + 1] !== '{') continue
-    const inert = braceIsInertText(context, before === null ? null : before + text.slice(0, i))
-    out += escape(text.slice(start, i)) + (inert ? GO_TEXT_BRACE : GO_ACTION_BRACE)
+    out += escape(text.slice(start, i)) + (braceIsInertInUrl(before + text.slice(0, i)) ? GO_TEXT_BRACE : GO_ACTION_BRACE)
     start = i + 1
   }
   return out + escape(text.slice(start))
@@ -486,33 +477,29 @@ function escapeContextAttrText(
 type LiteralWriter = (text: string) => string
 
 /**
- * The parts of a template-literal value, printed by `print` and joined. The
- * writer `print` gets for a part's literal text knows the literal text before
- * it that every render prints (`escapeContextAttrText`).
+ * The parts of a template literal in a URL attribute, printed by `print` and
+ * joined. The writer `print` gets for a part's literal text knows the literal
+ * text before it that every render prints: that of the `string` parts alone.
  */
-function joinTemplateParts<P extends { type: string; value?: string }>(
+function joinUrlTemplateParts<P extends { type: string; value?: string }>(
   parts: readonly P[],
-  context: GoBraceContext,
   escape: (text: string) => string,
   print: (part: P, literal: LiteralWriter) => string,
 ): string {
   let output = ''
-  let before: string | null = ''
+  let before = ''
   for (const part of parts) {
-    const known: string | null = before
-    const printed = print(part, text => escapeContextAttrText(text, context, known, escape))
-    output += printed
-    if (part.type === 'string') before = known === null ? null : known + part.value
-    // In a `style`, literal text that some renders skip may open or close a
-    // string, so nothing is known after a part that prints more than one
-    // action.
-    else if (context === 'style' && printed.lastIndexOf('{{') !== 0) before = null
+    const known = before
+    output += print(part, text => escapeUrlLiteral(text, known, escape))
+    if (part.type === 'string') before += part.value
   }
   return output
 }
 
-function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[], context: GoBraceContext): string {
-  return joinTemplateParts(parts, context, escapeAttrHtml, (part, literal) => renderTemplatePart(host, part, literal))
+function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[], isUrl: boolean): string {
+  return isUrl
+    ? joinUrlTemplateParts(parts, escapeAttrHtml, (part, literal) => renderTemplatePart(host, part, literal))
+    : parts.map(part => renderTemplatePart(host, part, escapeAttrText)).join('')
 }
 
 function renderTemplatePart(host: ElementAttrHost, part: IRTemplatePart, literal: LiteralWriter): string {
