@@ -34,6 +34,10 @@ gone. Read root `AGENTS.md` first.
    dispatch (`cycle-report.md`).
 5. **Report every tick.** A tick that produced no report is a tick the
    improvement cycle cannot learn from.
+6. **An unanswered decision stays visible.** It blocks its own item, never the
+   loop: go on with other work (step 3), and say in every closing message what is
+   waiting and for how long (step 10). "No change" is not a report while a person
+   is being waited for.
 
 ## Two modes
 
@@ -54,10 +58,14 @@ Every rule below names the mode it applies to. The differences are all here.
 - `git fetch origin`. Work from the remote default branch unless the task asks
   for another base. Never start from the last task's feature branch.
 - Read the task prompt for: the mode, the decision-queue location, the report
-  destination, the `Human co-author`, and any explicit scope (issue numbers, URLs,
-  limitation ids). If a scheduled tick has no decision queue, there is nowhere to
+  destination, the `Human co-author`, the contact channel, and any explicit scope
+  (issue numbers, URLs, limitation ids). If a scheduled tick has no decision queue, there is nowhere to
   put a question: stop and say so rather than guessing a location.
-- Read new answers in the decision queue and mark them applied.
+- Read new answers in the decision queue and mark them applied. Only the
+  maintainer's own answer counts, in the queue or in this session; copy an answer
+  given in the session into its entry at once. An unanswered merge approval whose PR
+  has been merged or closed by someone else is settled: record that on the entry, do
+  not ask about it again, and do not read it as permission to merge anything.
 - Settle **attribution** before any work that can commit, a dispatched child
   included (step 7, item 4 has the trailer rule). If the configured git author is an
   AI and the task prompt names no `Human co-author`, an unattended run queues that
@@ -83,15 +91,17 @@ Read each PR's state on its current head SHA and take the first row that matches
 
 | State | Action |
 | --- | --- |
-| An unanswered decision is queued for this PR (whatever its other state) | Nothing, in both modes; the queue owns it. Resume from the matching row below once the answer is applied |
+| The maintainer declined this PR: "no" to its merge approval, or an instruction to drop it. A "no" to another question about the PR (a design option, a dependency) only answers that question | Close it as step 9 says; no review, undraft or fix |
+| An unanswered decision is queued for this PR (whatever its other state), other than an advance merge approval (step 4) | Nothing, in both modes; the queue owns it. Resume from the matching row below once the answer is applied |
 | Draft whose description has no `Cold review: done <sha>` line, or whose `<sha>` is not the current head | Cold review of this head, by the PR's number (step 7, items 1 to 3). If it confirms a fix, make and push it, then cold-review the new head; repeat until a review of the current head confirms nothing. Only then write the line with that head's SHA by editing the description (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -F body=@file`). The PR already exists: open no PR and look for no claim. Do not call polish-pr or undraft here: evaluate the table again, and the next row undrafts the head the line names |
 | Draft whose description has the line for the current head | Undraft (step 8) and make sure a subscription exists; the undraft is what starts Pullfrog |
 | CI red, or an unaddressed review finding | polish-pr |
 | Final gate of polish-pr holds on this head | "Merge" |
 | Waiting for checks or a review | Nothing; make sure a subscription exists |
 
-The last two "waiting" rows end a scheduled tick; an ordinary run goes on to
-polish-pr in full (see "Two modes").
+In a scheduled tick, a row that leaves a PR waiting ends the work on **that PR**, not
+the tick: go on to the next PR, then to the claims and step 3. An ordinary run goes
+on to polish-pr in full (see "Two modes").
 
 In a scheduled tick, then **reconcile claims** (see "Claims") before picking new
 work. A stack goes bottom-up: propagate a lower-layer fix into the layers above
@@ -99,7 +109,11 @@ before looking at them, because a changed head invalidates their evidence.
 
 ### 3. Pick new work
 
-Use the task's explicit scope when it has one. Otherwise take the next item from
+An ordinary run takes only what the person named. In a scheduled tick, a scope in the
+task prompt is a **priority**, not a fence, unless it says "only": take its items
+first, and when none of them can advance now (done, waiting for a person, for CI or
+for another PR), go on to the ready trackers in the same tick.
+Without a scope, start there. Ready trackers are listed by
 `gh api -X GET repos/{owner}/{repo}/issues -f labels=tracker,ready -f state=open -f per_page=100`
 (the endpoint also lists PRs: skip entries that carry a `pull_request` key),
 highest priority label first. Use REST throughout: `gh issue` and `gh pr`
@@ -107,14 +121,16 @@ porcelain are refused in the loop's cloud sessions. Skip:
 
 - trackers labelled `needs-design` (they take no per-symptom fix; the design note
   comes first);
-- items waiting in the decision queue;
+- items waiting in the decision queue (an advance merge approval, step 4, does not
+  hold an item back);
+- items the maintainer declined (step 9), until they give a new direction;
 - items that already have an open loop PR (those are resumed in step 2);
 - items that are owned: a live claim, or a released claim naming a PR that is still
   open (see "Claims");
 - items that depend on an unmerged PR, unless you stack the dependent change.
 
-If nothing is left, record the tick as idle and stop. Do not invent work: backlog
-upkeep belongs to `triage-issues`.
+If nothing is left, go to step 10, which decides whether the whole tick was idle. Do not invent work:
+backlog upkeep belongs to `triage-issues`.
 
 For several items, record each exactly once, with its dependencies and the files
 it overlaps. Stack only dependent changes; keep unrelated work apart. Independent
@@ -139,6 +155,15 @@ items run in parallel dispatches.
   behaviour change it enables as separate commits (or PRs when either is large).
 - List the sibling shapes (`sibling-shapes.md`) and decide, for each, a fixture or
   why it cannot occur.
+- **Ask for the merge approval now** when the contract already points to a PR the
+  maintainer merges (step 9: Hono reference, `spec/`, or wide reach such as a public
+  export or code that stops compiling). In a scheduled tick, queue an *advance merge
+  approval* and dispatch without waiting for it; an ordinary run asks the person. On
+  top of the four parts, the entry states the approach, what users of the package
+  will notice, the conditions the finished PR must meet, and the tracker and claim
+  branch it is for (add the PR number at hand-off). It covers one PR. A retry of the
+  same contract keeps the entry and updates its branch. Improvement-cycle PRs have no
+  advance approval.
 
 ### 5. Dispatch the implementer
 
@@ -297,7 +322,8 @@ It does not extend to any other PR, such as a person's own PR, or one a person
 named that this run did not open (a `loop` PR named in an ordinary run included):
 polish it, and merge it only if that person says so. A PR whose `loop` label was
 removed is withdrawn: never merge it, even if this run opened it. Among the PRs
-above, the maintainer still merges these, and the run only polishes them:
+above, the run only polishes these, and the maintainer merges them unless an approval
+below covers the PR:
 
 - an improvement-cycle PR (changes only to skills, prompts, `AGENTS.md` rules or
   loop scripts);
@@ -311,10 +337,33 @@ above, the maintainer still merges these, and the run only polishes them:
   fixes are High, and sending all of them to a person would bring the waiting
   back. When unsure, treat it as qualifying and say why in the queue entry.
 
-For each of these, a scheduled tick queues a merge approval (see below) and moves
-on; an ordinary run asks the person instead, in the same four parts. The loop also
-does not merge a PR with an unresolved blocking finding or a gate that is not
-established.
+**Approval.** The maintainer's "yes" lets the run merge that one PR itself, on a head
+that still matches what the entry states: the approach, the visible effects, the
+reference output. Merging `main`, or a fix that changes none of these, still matches
+once the final gate holds on the new head; anything else is a difference to ask about.
+Improvement-cycle PRs are the exception: the entry asks the maintainer to merge #N or
+to answer "merge #N", a bare "yes" is not enough, and the entry stays unanswered until
+one of the two happens.
+
+- **Given in advance** (step 4): on the final head, the PR meets every condition of
+  the entry and holds nothing else from the list above. Quote the approval and check
+  the conditions one by one in the PR description. If anything went beyond it
+  (another public export, a wider break, a changed reference output it did not name),
+  ask again, naming only the difference. Approvals for one PR add up: a "yes" to the
+  difference, together with the first, covers the PR.
+- **Unanswered at the final gate:** the advance approval becomes an ordinary merge
+  approval. Update the entry once with the result and the head SHA; from then on the
+  unanswered-decision row of step 2 applies to it. Do not queue a second entry.
+- **"No"**, to either kind: the item ends. Never merge its PR under any
+  authorization; close the PR with a comment that gives the answer, keep the branch,
+  and do not ask again. Skip the item in step 3 until the maintainer gives a new
+  direction. A new direction (another approach, or a later "go ahead") is a new
+  contract, with a new claim and a new PR.
+
+For each PR in the list with no approval, given or pending, a scheduled tick queues a
+merge approval (see below) and moves on; an ordinary run asks the person instead, in
+the same four parts. The loop also does not merge a PR with an unresolved blocking finding
+or a gate that is not established.
 
 - **Method:** the repository allows merge commits only (squash, rebase and
   auto-merge are off). Merge with
@@ -346,9 +395,21 @@ established.
 ### 10. Close the tick
 
 Before ending, every open loop PR must have a subscription or be covered by the
-next scheduled tick. If neither holds you are about to stall: fix that first. Then
-write the cycle report (`cycle-report.md`) to the destination in the task prompt,
-including the skill version (`git rev-parse origin/main`) this tick ran.
+next scheduled tick. If neither holds you are about to stall: fix that first.
+Archive each child named in a `loop-claim-session` comment once its claim is released
+and its PR is merged or closed, or it produced none, after checking that its findings
+are recorded elsewhere. If nothing can advance until a decision is answered, send it
+as "Contact" says. Then write the cycle report (`cycle-report.md`) to the destination in the task prompt,
+including the skill version (`git rev-parse origin/main`) this tick ran. The tick is
+idle only by the definition there, over all its steps: one that merged a PR in step 2
+and then found no new work is not idle.
+
+While a decision is unanswered, the closing message **begins** with it: the item,
+the hours it has waited, and the four parts in short, so it can be answered from that
+message alone. A later message without the question hides the earlier one, so repeat it
+every time, in a question box too if the host has one that does not block the session.
+(PR #4254 was asked about once,
+then followed by about 30 "no change" messages, and waited 32 hours.)
 
 ## Claims
 
@@ -380,6 +441,7 @@ an edit, like every tracker comment here).
 
 | Child session | Action |
 | --- | --- |
+| The maintainer declined the merge approval that names this claim's branch, or said to drop the work (an older "no" on the same tracker does not count) | Stop the child if it is still working (`interrupt_session`), close its PR if there is one, and post `loop-claim-released reason=declined`. Do not enroll it or dispatch it again |
 | A PR exists on the claim's branch (any state, whatever the child is doing) | Hand off **once**: if the claim says `enroll=yes` and the PR is open, add the `loop` label if the child did not, and treat it as an open loop PR from here; if it says `enroll=no`, leave the label alone (a person owns it). Then post `loop-claim-released reason=handed-off pr=<n>`, so the claim is never revisited and a maintainer who later removes the label stays removed. A merged or closed PR is released the same way, without enrolling. Do not open a second PR |
 | Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
 | Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once on the next numbered branch (a failed turn is often transient); on the second release for the same tracker, queue a decision instead |
@@ -399,7 +461,15 @@ Each entry has the same four parts, so it can be answered in one line:
 4. **Question:** one sentence ending in a question mark.
 
 Add the time queued and what the loop does in the meantime. When an answer
-arrives, record the time answered. Never delete an unanswered entry.
+arrives, record the time answered. Never delete an unanswered entry or a "no".
+
+**Contact.** When nothing else can advance until a decision is answered, also send it
+through the contact channel the task prompt names (an email, for example): the same
+four parts, a link to the queue, and where to answer. One message per decision, never
+a status report: write `contacted: <UTC time>` on the entry when the send succeeds, and
+never send for an entry that has it. A failed send is reported and retried by the next
+tick. Without a channel in the prompt, say so in the report. The address stays in the
+task prompt, not in this repository.
 
 ## Findings outside this PR's scope
 
@@ -449,6 +519,7 @@ is reproduced as a fixture, and is folded into a tracker the same way.
 > Follow the implement-issues skill in scheduled mode: run one tick (this is what
 > allows enrolling PRs with the `loop` label and merging them). Decision queue: <location>.
 > Human co-author: <Name <email>, the maintainer's co-author trailer; it ends
-> every commit message>. Report destination: <location>. Scope: <omit for "next ready tracker", or issue
-> numbers>. Do not wait for me; queue what needs a decision and continue with
+> every commit message>. Report destination: <location>. Contact: <how to reach the
+> maintainer when nothing can advance without an answer>. Scope: <omit for "next ready
+> tracker"; issue numbers to take first; add "only" to stay inside them>. Do not wait for me; queue what needs a decision and continue with
 > other items. Merge only as the skill's "Merge" section allows.
