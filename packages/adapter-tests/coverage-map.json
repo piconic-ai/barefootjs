@@ -259,6 +259,38 @@
         "text"
       ]
     },
+    "array-const-callback-item": {
+      "kinds": [
+        "array-literal",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:!==",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "array-const-prop-method-item": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "identifier",
+        "member"
+      ],
+      "axes": [
+        "array-method:trim"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "array-element-index": {
       "kinds": [
         "binary",
@@ -907,6 +939,34 @@
         "identifier"
       ],
       "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "array-text-child-asserted-type": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "array-text-child-children-item": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
       "contexts": [
         "text"
       ]
@@ -32350,6 +32410,23 @@
         "text"
       ]
     },
+    "string-literal-php-tag": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "string-literal-union-alias-shapes": {
       "kinds": [
         "identifier",
@@ -32622,6 +32699,16 @@
         "attribute",
         "condition",
         "loop",
+        "text"
+      ]
+    },
+    "string-typed-children-prop": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
         "text"
       ]
     },

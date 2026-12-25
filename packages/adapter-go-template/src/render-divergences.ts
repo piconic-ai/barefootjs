@@ -389,9 +389,14 @@ export const renderDivergences: RenderDivergences = {
   // array stringified where JSX renders its items one after another.
   'array-text-child-untyped': { limitation: 'array-text-child' },
   'array-text-child-unresolved-type': { limitation: 'array-text-child' },
-  // Children nested in a component whose `children` prop is a `string[]`: the
-  // slice field cannot hold the rendered markup, so the render fails.
+  'array-text-child-asserted-type': { limitation: 'array-text-child' },
+  // A const array holding the result of a callback array method: no template
+  // binds the const, and the result cannot be read in its place.
+  'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
+  // Children nested in a component whose `children` prop is a `string[]` or a
+  // required `string`: the field cannot hold the rendered markup as markup.
   'array-typed-children-prop': { limitation: 'array-typed-children-prop' },
+  'string-typed-children-prop': { limitation: 'array-typed-children-prop' },
   // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
   // prints the boolean where JSX renders nothing.
   'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },

@@ -681,6 +681,12 @@ import { fixture as arrayTextChildComponent } from './array-text-child-component
 import { fixture as arrayTextChildMarkupItem } from './array-text-child-markup-item'
 import { fixture as arrayTextChildInherited } from './array-text-child-inherited'
 import { fixture as arrayTextChildUnresolvedType } from './array-text-child-unresolved-type'
+import { fixture as arrayTextChildAssertedType } from './array-text-child-asserted-type'
+import { fixture as arrayTextChildChildrenItem } from './array-text-child-children-item'
+import { fixture as stringTypedChildrenProp } from './string-typed-children-prop'
+import { fixture as arrayConstCallbackItem } from './array-const-callback-item'
+import { fixture as arrayConstPropMethodItem } from './array-const-prop-method-item'
+import { fixture as stringLiteralPhpTag } from './string-literal-php-tag'
 import { fixture as arrayTextChildUntyped } from './array-text-child-untyped'
 import { fixture as arrayTypedChildrenProp } from './array-typed-children-prop'
 import { fixture as rawTextArrayChild } from './raw-text-array-child'
@@ -2946,6 +2952,12 @@ export const jsxFixtures: JSXFixture[] = [
   arrayTextChildMarkupItem,
   arrayTextChildInherited,
   arrayTextChildUnresolvedType,
+  arrayTextChildAssertedType,
+  arrayTextChildChildrenItem,
+  stringTypedChildrenProp,
+  arrayConstCallbackItem,
+  arrayConstPropMethodItem,
+  stringLiteralPhpTag,
   arrayTextChildUntyped,
   arrayTypedChildrenProp,
   rawTextArrayChild,

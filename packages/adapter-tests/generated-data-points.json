@@ -144,6 +144,34 @@
       }
     }
   ],
+  "array-const-callback-item": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
+  "array-const-prop-method-item": [
+    {
+      "name": "gen:s:empty",
+      "props": {
+        "s": ""
+      }
+    },
+    {
+      "name": "gen:s:markup",
+      "props": {
+        "s": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:s:multibyte",
+      "props": {
+        "s": "日本語"
+      }
+    }
+  ],
   "array-element-index": [
     {
       "name": "gen:pair:empty",
@@ -29105,6 +29133,26 @@
       }
     }
   ],
+  "string-literal-php-tag": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語"
+      }
+    }
+  ],
   "string-padEnd": [
     {
       "name": "gen:value:empty",
@@ -29406,6 +29454,26 @@
       "name": "gen:value:multibyte",
       "props": {
         "value": "日本語"
+      }
+    }
+  ],
+  "string-typed-children-prop": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語"
       }
     }
   ],

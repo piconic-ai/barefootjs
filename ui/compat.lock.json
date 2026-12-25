@@ -4612,6 +4612,118 @@
           ]
         }
       },
+      "array-const-callback-item": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "component-const-callback-element-read"
+          ]
+        }
+      },
+      "array-text-child-asserted-type": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "array-text-child"
+          ]
+        }
+      },
       "array-text-child-unresolved-type": {
         "blade": {
           "kind": "render",
@@ -35308,6 +35420,14 @@
           ]
         }
       },
+      "string-typed-children-prop": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "array-typed-children-prop"
+          ]
+        }
+      },
       "style-object-markup-seed-value": {
         "go-template": {
           "kind": "render",
@@ -35750,6 +35870,14 @@
       "array-concat-string-argument": {
         "description": "Concatenating a string onto an array keeps the appended element",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-concat-string-argument.ts"
+      },
+      "array-const-callback-item": {
+        "description": "An array const holding a found element renders it",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-const-callback-item.ts"
+      },
+      "array-text-child-asserted-type": {
+        "description": "An array typed by an assertion or a return type renders its items one after another",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-asserted-type.ts"
       },
       "array-text-child-unresolved-type": {
         "description": "An array of a generic alias or utility type renders its items one after another",
@@ -37351,6 +37479,10 @@
         "description": "`.at(i)` on half of a surrogate pair keeps the lone surrogate: halves compare different and rejoin…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/string-at-lone-surrogate.ts"
       },
+      "string-typed-children-prop": {
+        "description": "Children nested in a component that types them as a string render in place",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/string-typed-children-prop.ts"
+      },
       "style-object-markup-seed-value": {
         "description": "A style object value holding markup characters is escaped once",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/style-object-markup-seed-value.ts"
@@ -38218,10 +38350,11 @@
     "array-text-child": {
       "title": "An array the compiler cannot tell from its type, in child position",
       "kind": "silent",
-      "given": "an array interpolated as a child whose type is `any`, or declared through a type the compiler does not resolve: a generic alias, a utility type such as `Pick`, the value of an `Object.entries` row, or the rest element of a destructured row (`<p>{xs}</p>` with `xs: any`)",
+      "given": "an array interpolated as a child whose type is `any`, or declared through a type the compiler does not resolve: a generic alias, a utility type such as `Pick`, the value of an `Object.entries` row, the rest element of a destructured row, a type assertion, or the declared return type of a function (`<p>{xs}</p>` with `xs: any`)",
       "expected": "the items render one after another, with no separator (`ab`)",
       "actual": "renders the array stringified: its items joined with commas (`a,b`), or the template runtime's own notation for an array",
       "fixtures": [
+        "array-text-child-asserted-type",
         "array-text-child-unresolved-type",
         "array-text-child-untyped"
       ],
@@ -38238,13 +38371,14 @@
       ]
     },
     "array-typed-children-prop": {
-      "title": "Children nested in a component whose `children` prop is an array of a primitive type",
+      "title": "Markup nested in a component whose `children` prop is declared `string` or `string[]`",
       "kind": "silent",
-      "given": "a component declaring `children: string[]` and a caller that nests its children (`<Box>{xs}</Box>`)",
+      "given": "a component declaring `children: string` or `children: string[]` as a required prop, and a caller that nests an element or an expression in it (`<Box><b>{label}</b></Box>`)",
       "expected": "the nested children render in place, as they do for any other `children` type",
-      "actual": "throws at render time: the generated `children` field holds a slice of strings, and the nested markup cannot be put in it",
+      "actual": "renders the nested markup as text (`children: string`), or fails the render (`children: string[]`, or an element with no expression in it): the generated `children` field is typed a string or a slice of strings",
       "fixtures": [
-        "array-typed-children-prop"
+        "array-typed-children-prop",
+        "string-typed-children-prop"
       ],
       "adapters": [
         "go-template"
@@ -38823,17 +38957,20 @@
     "component-const-callback-element-read": {
       "title": "A component const holding a found element, read as text",
       "kind": "silent",
-      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`), read as text",
+      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`), or an array const holding such a result (`[b.find(s => s)]`), read as text",
       "expected": "the found value renders (`y`)",
-      "actual": "renders the read empty with no diagnostic",
+      "actual": "renders the read empty with no diagnostic, or fails the server render",
       "fixtures": [
+        "array-const-callback-item",
         "component-const-callback-find-read"
       ],
       "adapters": [
         "blade",
         "erb",
+        "go-template",
         "jinja",
         "minijinja",
+        "mojolicious",
         "pebble",
         "twig",
         "xslate"
@@ -39834,12 +39971,13 @@
       ]
     },
     "markup-item-in-client-array-child": {
-      "title": "A JSX-valued prop inside an array child, rendered by the client",
+      "title": "Markup inside an array child, rendered by the client",
       "kind": "silent",
-      "given": "an array literal in child position that holds a JSX-valued prop (`<p>{[title, 1]}</p>` with `title={<b>x</b>}`)",
-      "expected": "the prop renders as markup beside the other items (`<b>x</b>1`)",
-      "actual": "renders the prop stringified on the client (`[object Object]1`)",
+      "given": "an array literal in child position that holds a JSX-valued prop (`<p>{[title, 1]}</p>` with `title={<b>x</b>}`) or the children (`<p>{[props.children, 1]}</p>`)",
+      "expected": "the item renders as markup beside the other items (`<b>x</b>1`)",
+      "actual": "renders the item as text on the client: a JSX-valued prop as `[object Object]`, the children with their tags spelled out",
       "fixtures": [
+        "array-text-child-children-item",
         "array-text-child-markup-item"
       ],
       "adapters": [

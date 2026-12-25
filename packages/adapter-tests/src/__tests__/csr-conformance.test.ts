@@ -44,6 +44,8 @@ const mountFixtures = new Set([
   // A value the component's init computes (a module call, a const read through a
   // prop, a literal const's method): the template-only evaluator omits init.
   'component-const-children-fallback-module-call-server',
+  'array-const-callback-item',
+  'array-const-prop-method-item',
   'memo-array-const-mapped-join-length',
   'memo-literal-const-method-length',
   'component-const-mapped-join-read',
