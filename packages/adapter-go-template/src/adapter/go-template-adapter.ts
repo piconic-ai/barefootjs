@@ -45,6 +45,7 @@ import {
   type TemplateSections,
   type ParsedExprEmitter,
   type PrimitivePlan,
+  type TextDisplay,
   type NilTestHelper,
   type PrimitiveInputs,
   collectOperandTyping,
@@ -121,6 +122,7 @@ import {
   planTest,
   planPrimitive,
   operandFacts,
+  planTextChild,
   planTextDisplay,
   rawTextChildError,
 } from '@barefootjs/jsx'
@@ -315,6 +317,16 @@ function isGoConstant(goExpr: string): boolean {
   } catch {
     return false
   }
+}
+
+/**
+ * The action a text child prints: `bf_child_text` over the lowered value
+ * itself when it is or may be an array, `bf_display` over the text sink when
+ * it may be a boolean, the text sink otherwise.
+ */
+function textDisplaySink(display: TextDisplay, goExpr: string, sinkExpr: string): string {
+  if (display === 'items') return `bf_child_text ${wrapIfMultiToken(goExpr)}`
+  return display === 'display' ? `bf_display ${wrapIfMultiToken(sinkExpr)}` : sinkExpr
 }
 
 /**
@@ -5081,10 +5093,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // resolves via early returns (`null`/`undefined`, inlined consts) on the
     // `bf build` hot path.
     const classify: { parsed?: ParsedExpr } = {}
-    const goExpr = this.convertExpressionToGo(expr.expr, classify, expr.parsed)
-    // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`).
-    const displayParsed = expr.parsed ?? classify.parsed
-    const display = displayParsed ? planTextDisplay(displayParsed, this.primitives.typing()) : 'plain'
+    // A boolean text child renders nothing, an array its items one after
+    // another (#3824, `planTextDisplay`).
+    const plan = expr.parsed && planTextChild(expr.parsed, this.primitives.typing(), this.state.computedConsts)
+    const source = plan && plan.parsed !== expr.parsed ? stringifyParsedExpr(plan.parsed) : expr.expr
+    const goExpr = this.convertExpressionToGo(source, classify, plan?.parsed)
+    const display = plan?.display ?? (classify.parsed ? planTextDisplay(classify.parsed, this.primitives.typing()) : 'plain')
     if (display === 'empty') return expr.slotId ? `{{bfTextStart "${expr.slotId}"}}{{bfTextEnd}}` : ''
 
     // If the lowered expression is already template text, don't wrap it again
@@ -5125,8 +5139,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         : this.textNillablePropNameOf(classify.parsed) !== null
           ? `bf_string ${wrapIfMultiToken(goExpr)}`
           : this.numericTextExpression(goExpr, classify.parsed ?? expr.parsed)
-    // One that may be a boolean is blanked at render time by `bf_display`.
-    const finalExpr = display === 'display' ? `bf_display ${wrapIfMultiToken(sinkExpr)}` : sinkExpr
+    const finalExpr = textDisplaySink(display, goExpr, sinkExpr)
 
     // Mark expressions with slotId using comment nodes for client JS to find.
     // This includes reactive expressions AND loop-param-dependent expressions.

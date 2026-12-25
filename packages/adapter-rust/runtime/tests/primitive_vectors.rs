@@ -24,6 +24,7 @@ fn call_binding(fn_name: &str, a: &[JsValue]) -> Option<JsValue> {
         "truthy" => JsValue::Bool(runtime::js_truthy(&a[0])),
         "to_number" => JsValue::Number(runtime::js_to_number(&a[0])),
         "to_string" => JsValue::String(runtime::js_to_string(&a[0])),
+        "child_text" => JsValue::String(runtime::child_text(&runtime::js_to_mj(&a[0])).to_string()),
         "get" => runtime::js_get(&a[0], &a[1]),
         "strict_eq" => JsValue::Bool(runtime::js_strict_eq(&a[0], &a[1])),
         "lt" => JsValue::Bool(runtime::js_relational("<", &a[0], &a[1])),

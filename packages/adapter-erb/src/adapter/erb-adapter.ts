@@ -687,12 +687,13 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // display plan applies to the fallback only (`childrenFallbackOutput`).
     const fallbackRead = rawTextPart ? null : this.childrenFallbackOutput(expr)
     if (fallbackRead) return this.wrapTextSlot(expr, fallbackRead)
-    // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`).
-    const display = expr.parsed ? planTextDisplay(expr.parsed, this.operandTypingAt()) : 'plain'
-    const converted = this.convertExpressionToRuby(expr.expr, expr.parsed)
+    // A boolean text child renders nothing, an array its items one after
+    // another (#3824, `planTextDisplay`).
+    const { display, parsed } = expr.parsed ? this.textChildPlan(expr.parsed) : { display: 'plain', parsed: undefined }
+    const converted = this.convertExpressionToRuby(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `<%= bf.text_start("${expr.slotId}") %><%= bf.text_end %>` : ''
     const rubyExpr = display === 'display' ? `bf.display(${converted})` : converted
-    if (rawTextPart) return rubyExpr
+    if (rawTextPart) return display === 'items' ? `bf.child_text(${converted})` : rubyExpr
 
     // A read of the `children` prop (`IRExpression.childrenRead`, decided in
     // Phase 1 from the binding, #3539) is pre-rendered HTML — captured via the
@@ -712,8 +713,21 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // escape-everything path. Emitting the same `bf.h(...)` wrap here would
     // double-encode markup the runtime already rendered. A `?? fallback` /
     // `|| fallback` read took `childrenFallbackOutput` above.
-    const wrapped = expr.childrenRead === 'bare' || expr.childrenRead === 'nullish-empty' ? rubyExpr : `bf.h(${rubyExpr})`
+    const isChildrenRead = expr.childrenRead === 'bare' || expr.childrenRead === 'nullish-empty'
+    const wrapped = display === 'items'
+      ? this.itemsOutput(converted, isChildrenRead)
+      : isChildrenRead ? rubyExpr : `bf.h(${rubyExpr})`
     return this.wrapTextSlot(expr, wrapped)
+  }
+
+  /**
+   * The Ruby value an `items` display prints: escaped, except that a
+   * `children` prop typed as an array still holds the captured markup when
+   * the caller nested its children, and that prints as it is.
+   */
+  private itemsOutput(ruby: string, isChildrenRead: boolean): string {
+    const items = `bf.h(bf.child_text(${ruby}))`
+    return isChildrenRead ? `((${ruby}).is_a?(Array) ? ${items} : ${ruby})` : items
   }
 
   /** `<%= value %>`, between the text slot's markers when the expression has one. */
@@ -740,18 +754,21 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     const chain = op && read ? fallbackChainParts(read, op) : null
     if (!chain) return null
     const children = this.convertExpressionToRuby(stringifyParsedExpr(chain.head), chain.head)
+    const isItems = planTextDisplay(chain.head, this.operandTypingAt()) === 'items'
+    const markup = isItems ? this.itemsOutput(children, true) : children
     const fallback = this.fallbackTextOutput(chain.fallback)
-    if (op === '??') return `((${children}).nil? ? ${fallback} : ${children})`
-    return `(${truthyTest(this.testPlan(chain.head), children)} ? ${children} : ${fallback})`
+    if (op === '??') return `((${children}).nil? ? ${fallback} : ${markup})`
+    return `(${truthyTest(this.testPlan(chain.head), children)} ? ${markup} : ${fallback})`
   }
 
   /** The Ruby value a fallback prints as a text child on its own: escaped text, or nothing for a boolean (`planTextDisplay`). */
   private fallbackTextOutput(fallback: ParsedExpr): string {
     // Spelled before an empty display is elided, so an unsupported fallback
     // is still refused (BF101), as `renderExpression` does.
-    const ruby = this.convertExpressionToRuby(stringifyParsedExpr(fallback), fallback)
-    const display = planTextDisplay(fallback, this.operandTypingAt())
+    const { display, parsed } = this.textChildPlan(fallback)
+    const ruby = this.convertExpressionToRuby(stringifyParsedExpr(parsed), parsed)
     if (display === 'empty') return "''"
+    if (display === 'items') return this.itemsOutput(ruby, false)
     return `bf.h(${display === 'display' ? `bf.display(${ruby})` : ruby})`
   }
 

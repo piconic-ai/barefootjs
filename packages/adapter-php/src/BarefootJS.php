@@ -422,6 +422,49 @@ final class BarefootJS
         return is_bool($value) ? '' : $value;
     }
 
+    /**
+     * The text of a JSX child whose value is or may be an array: its items
+     * one after another, nested arrays flattened, each printed as a child on
+     * its own (nothing for `null`, `undefined`, a boolean or an object). Any
+     * other value prints as `string(display($value))`. Markup among the items
+     * (a captured slot) stays markup.
+     *
+     * @return string|\Stringable
+     */
+    public function child_text($value)
+    {
+        if (!Evaluator::isJsArray($value)) {
+            return $this->string($this->display($value));
+        }
+        $items = $this->childItems($value);
+        if (array_filter($items, is_object(...)) === []) {
+            return implode('', $items);
+        }
+        $raw = $this->backend->mark_raw('');
+        $isMarkup = fn ($item) => is_object($raw) && $item instanceof $raw;
+        return $this->backend->mark_raw(
+            implode('', array_map(fn ($item) => $isMarkup($item) ? (string) $item : $this->htmlEscape($item), $items)),
+        );
+    }
+
+    /**
+     * The printed values of a JSX array child, nested arrays flattened.
+     *
+     * @return list<string|\Stringable>
+     */
+    private function childItems(array $items): array
+    {
+        $printed = [];
+        foreach ($items as $item) {
+            if (Evaluator::isJsArray($item)) {
+                array_push($printed, ...$this->childItems($item));
+            } elseif (!Undefined::isNullish($item) && (is_scalar($item) || $item instanceof \Stringable)) {
+                $printed[] = $this->string($this->display($item));
+            }
+        }
+        return $printed;
+    }
+
     public function text_start(string $slotId): string
     {
         return "<!--bf:{$slotId}-->";

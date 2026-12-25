@@ -48,6 +48,7 @@ class PrimitiveVectorsTest {
       Map.entry("truthy", a -> BF.truthy(a.get(0))),
       Map.entry("to_number", a -> BF.to_number(a.get(0))),
       Map.entry("to_string", a -> BF.to_string(a.get(0))),
+      Map.entry("child_text", a -> BF.child_text(a.get(0))),
       Map.entry("get", a -> BF.get(a.get(0), a.get(1))),
       Map.entry("strict_eq", a -> BF.eq(a.get(0), a.get(1))),
       Map.entry("lt", a -> BF.lt(a.get(0), a.get(1))),

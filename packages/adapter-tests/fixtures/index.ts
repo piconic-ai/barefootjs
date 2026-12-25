@@ -673,6 +673,17 @@ import { fixture as elementSpreadPropsLoopRowLive } from './element-spread-props
 import { fixture as openRestSpreadChildChildren } from './open-rest-spread-child-children'
 import { fixture as propsObjectSpreadChildChildren } from './props-object-spread-child-children'
 import { fixture as arrayTextChild } from './array-text-child'
+import { fixture as arrayTextChildShapes } from './array-text-child-shapes'
+import { fixture as arrayTextChildConst } from './array-text-child-const'
+import { fixture as arrayTextChildLoopRow } from './array-text-child-loop-row'
+import { fixture as arrayTextChildState } from './array-text-child-state'
+import { fixture as arrayTextChildComponent } from './array-text-child-component'
+import { fixture as arrayTextChildMarkupItem } from './array-text-child-markup-item'
+import { fixture as arrayTextChildInherited } from './array-text-child-inherited'
+import { fixture as arrayTextChildUnresolvedType } from './array-text-child-unresolved-type'
+import { fixture as arrayTextChildUntyped } from './array-text-child-untyped'
+import { fixture as arrayTypedChildrenProp } from './array-typed-children-prop'
+import { fixture as rawTextArrayChild } from './raw-text-array-child'
 import { fixture as childrenElementReadIntoState } from './children-element-read-into-state'
 import { fixture as childrenAbsentReadIntoState } from './children-absent-read-into-state'
 import { fixture as childrenMarkupNullishSeed } from './children-markup-nullish-seed'
@@ -2927,6 +2938,17 @@ export const jsxFixtures: JSXFixture[] = [
   openRestSpreadChildChildren,
   propsObjectSpreadChildChildren,
   arrayTextChild,
+  arrayTextChildShapes,
+  arrayTextChildConst,
+  arrayTextChildLoopRow,
+  arrayTextChildState,
+  arrayTextChildComponent,
+  arrayTextChildMarkupItem,
+  arrayTextChildInherited,
+  arrayTextChildUnresolvedType,
+  arrayTextChildUntyped,
+  arrayTypedChildrenProp,
+  rawTextArrayChild,
   childrenElementReadIntoState,
   childrenAbsentReadIntoState,
   childrenMarkupNullishSeed,

@@ -53,7 +53,6 @@ import {
   type AttrValueEmitter,
   parseExpression,
   planTest,
-  planTextDisplay,
   planTestOfSource,
   stringifyParsedExpr,
   providerObjectMembers,
@@ -672,11 +671,15 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`);
     // one that may be a boolean is displayed through `$bf.display`, after
     // every boolean its value can be is materialized as a JSON boolean.
-    const parsed = expr.parsed ?? parseExpression(expr.expr.trim())
-    const display = planTextDisplay(parsed, this.operandTypingAt())
-    const converted = this.convertExpressionToKolon(expr.expr, expr.parsed, 'rendered', undefined, display === 'display')
+    // An array renders its items one after another (`$bf.child_text`), its
+    // booleans materialized too.
+    const { display, parsed } = this.textChildPlan(expr.parsed ?? parseExpression(expr.expr.trim()))
+    const materialize = display === 'display' || display === 'items'
+    const converted = this.convertExpressionToKolon(expr.expr, display === 'items' ? parsed : expr.parsed, 'rendered', undefined, materialize)
     if (display === 'empty') return expr.slotId ? `<: $bf.text_start("${expr.slotId}") | mark_raw :><: $bf.text_end() | mark_raw :>` : ''
-    const perlExpr = this.jsStringOutput(parsed, display === 'display' ? `$bf.display(${converted})` : converted)
+    const perlExpr = display === 'items'
+      ? `$bf.child_text(${converted})`
+      : this.jsStringOutput(parsed, display === 'display' ? `$bf.display(${converted})` : converted)
     if (rawTextPart) return perlExpr
 
     if (expr.slotId) {

@@ -3,6 +3,7 @@
  * operation file is listed here; the generator writes one `<fn>.json` per
  * entry and the freshness test fails on a stray or missing JSON file.
  */
+import { child_text } from './child_text'
 import { ge } from './ge'
 import { get } from './get'
 import { gt } from './gt'
@@ -21,6 +22,7 @@ export const primitiveOps: readonly PrimitiveOp[] = [
   truthy,
   to_number,
   to_string,
+  child_text,
   get,
   strict_eq,
   lt,

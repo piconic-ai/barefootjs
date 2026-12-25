@@ -658,6 +658,854 @@
       }
     }
   ],
+  "array-text-child-component": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": [],
+        "rows": [
+          {
+            "id": "1",
+            "tags": [
+              "c",
+              "d"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>"
+        ],
+        "rows": []
+      }
+    }
+  ],
+  "array-text-child-const": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": "",
+        "on": true,
+        "ids": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>",
+        "on": true,
+        "ids": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語",
+        "on": true,
+        "ids": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "label": "l",
+        "on": false,
+        "ids": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "gen:ids:empty",
+      "props": {
+        "label": "l",
+        "on": true,
+        "ids": []
+      }
+    },
+    {
+      "name": "gen:own:empty",
+      "props": {
+        "label": "l",
+        "on": true,
+        "ids": [
+          "1",
+          "2"
+        ],
+        "own": []
+      }
+    }
+  ],
+  "array-text-child-inherited": [
+    {
+      "name": "gen:notes:empty",
+      "props": {
+        "tags": [
+          "a",
+          "<b>"
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "array-text-child-loop-row": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": [],
+        "aliased": [
+          {
+            "id": "1",
+            "tags": [
+              "c",
+              "d"
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "1",
+            "tags": [
+              "e",
+              "f"
+            ]
+          }
+        ],
+        "grid": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ]
+        ],
+        "xs": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "name": "gen:grid:empty",
+      "props": {
+        "rows": [
+          {
+            "id": "1",
+            "tags": [
+              "a",
+              "<b>"
+            ],
+            "notes": [
+              "n",
+              "m"
+            ],
+            "more": {
+              "tags": [
+                "r",
+                "s"
+              ]
+            }
+          },
+          {
+            "id": "2",
+            "tags": []
+          }
+        ],
+        "aliased": [
+          {
+            "id": "1",
+            "tags": [
+              "c",
+              "d"
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "1",
+            "tags": [
+              "e",
+              "f"
+            ]
+          }
+        ],
+        "grid": [],
+        "xs": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "rows": [
+          {
+            "id": "1",
+            "tags": [
+              "a",
+              "<b>"
+            ],
+            "notes": [
+              "n",
+              "m"
+            ],
+            "more": {
+              "tags": [
+                "r",
+                "s"
+              ]
+            }
+          },
+          {
+            "id": "2",
+            "tags": []
+          }
+        ],
+        "aliased": [
+          {
+            "id": "1",
+            "tags": [
+              "c",
+              "d"
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "1",
+            "tags": [
+              "e",
+              "f"
+            ]
+          }
+        ],
+        "grid": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ]
+        ],
+        "xs": []
+      }
+    }
+  ],
+  "array-text-child-shapes": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": [],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:opt:absent",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:opt:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:absent:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true,
+        "absent": []
+      }
+    },
+    {
+      "name": "gen:nullable:union:1",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": null,
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:mixed:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:nested:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": false
+      }
+    }
+  ],
+  "array-text-child-state": [
+    {
+      "name": "gen:initial:empty",
+      "props": {
+        "initial": [],
+        "__instanceId": "ArrayTextChildState_test"
+      }
+    }
+  ],
   "array-toReversed": [
     {
       "name": "gen:items:empty",
@@ -671,6 +1519,14 @@
       "name": "gen:nums:empty",
       "props": {
         "nums": []
+      }
+    }
+  ],
+  "array-typed-children-prop": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
       }
     }
   ],
@@ -21019,6 +21875,14 @@
         "ok": true,
         "base": "/items",
         "tag": "日本語"
+      }
+    }
+  ],
+  "raw-text-array-child": [
+    {
+      "name": "gen:rules:empty",
+      "props": {
+        "rules": []
       }
     }
   ],

@@ -33,6 +33,7 @@ BINDINGS = {
     "truthy": bf.truthy,
     "to_number": bf.to_number,
     "to_string": bf.to_string,
+    "child_text": bf.child_text,
     "get": bf.get,
     "strict_eq": bf.strict_eq,
     "lt": bf.lt,

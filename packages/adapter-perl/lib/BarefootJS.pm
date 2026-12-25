@@ -1366,6 +1366,32 @@ sub display ($self, $value) {
     return _is_json_bool($value) ? '' : $value;
 }
 
+# The text of a JSX child whose value is or may be an array: its items one
+# after another, nested arrays flattened, each printed as a child on its own
+# (nothing for `undef`, `UNDEF`, a JSON boolean or an object). Any other value
+# prints as it would without the array: a number and a nil through `string`, a
+# string or the engine's markup as it is. Markup among the items (a captured
+# slot) keeps the result markup.
+sub child_text ($self, $value) {
+    if (ref($value) ne 'ARRAY') {
+        $value = $self->display($value);
+        return ref($value) && !_nullish($value) ? $value : $self->string($value);
+    }
+    my @items = grep { !_nullish($_) && !_is_json_bool($_) && (!ref($_) || blessed($_)) } _flat_items($value);
+    # A blessed item is an object, unless it is the engine's own markup wrapper.
+    my $raw_class = (grep { ref($_) } @items) ? ref($self->backend->mark_raw('')) : '';
+    my $is_markup = sub ($item) { $raw_class ne '' && ref($item) eq $raw_class };
+    @items = grep { !ref($_) || $is_markup->($_) } @items;
+    return CORE::join('', map { $self->string($_) } @items) unless grep { ref($_) } @items;
+    return $self->backend->mark_raw(
+        CORE::join('', map { $is_markup->($_) ? "$_" : _html_escape($self->string($_)) } @items));
+}
+
+# The items of an array, nested arrays flattened.
+sub _flat_items ($items) {
+    return map { ref($_) eq 'ARRAY' ? _flat_items($_) : $_ } @$items;
+}
+
 # A decoded JSON boolean (`Mojo::JSON::true` / `false`, a `JSON::PP::Boolean`).
 sub _is_json_bool ($value) {
     my $ref = ref($value);

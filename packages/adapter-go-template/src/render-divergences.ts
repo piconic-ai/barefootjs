@@ -385,9 +385,13 @@ export const renderDivergences: RenderDivergences = {
   // row renders without the keys the caller passed.
   'element-spread-props-in-signal-loop-row': { limitation: 'props-spread-element-in-signal-loop-row' },
   'element-spread-props-loop-row-live': { limitation: 'props-spread-element-in-signal-loop-row' },
-  // An array in child position: the template prints the array stringified
-  // where JSX renders its items one after another.
-  'array-text-child': { limitation: 'array-text-child' },
+  // An array the compiler cannot tell from its type, in child position: the template prints the
+  // array stringified where JSX renders its items one after another.
+  'array-text-child-untyped': { limitation: 'array-text-child' },
+  'array-text-child-unresolved-type': { limitation: 'array-text-child' },
+  // Children nested in a component whose `children` prop is a `string[]`: the
+  // slice field cannot hold the rendered markup, so the render fails.
+  'array-typed-children-prop': { limitation: 'array-typed-children-prop' },
   // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
   // prints the boolean where JSX renders nothing.
   'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },

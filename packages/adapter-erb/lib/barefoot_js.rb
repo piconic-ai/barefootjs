@@ -394,6 +394,20 @@ module BarefootJS
       value == true || value == false ? '' : value
     end
 
+    # The text of a JSX child whose value is or may be an array: its items one
+    # after another, nested arrays flattened, each printed as a child on its
+    # own (nothing for `nil`, `undefined`, a boolean or an object). Any other
+    # value passes through `display`. A `SafeString` among the items (a
+    # captured slot) keeps the result one, for `h`.
+    def child_text(value)
+      return display(value) unless value.is_a?(Array)
+
+      items = value.flatten.grep(->(item) { item.is_a?(String) || item.is_a?(Symbol) || item.is_a?(Numeric) })
+      return items.map { |item| string(item) }.join unless items.any?(SafeString)
+
+      SafeString.new(items.map { |item| h(item) }.join)
+    end
+
     def text_start(slot_id)
       "<!--bf:#{slot_id}-->"
     end

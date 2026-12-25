@@ -29026,7 +29026,13 @@
               ]
             },
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
               ]
@@ -30735,7 +30741,13 @@
               ]
             },
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
               ]
@@ -32366,9 +32378,21 @@
               ]
             },
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
               "limitations": [
                 "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-typed-children-prop",
+              "limitations": [
+                "array-typed-children-prop"
               ]
             },
             {
@@ -33903,6 +33927,12 @@
               ]
             },
             {
+              "fixture": "raw-text-array-child",
+              "limitations": [
+                "dynamic-text-in-style-script-element"
+              ]
+            },
+            {
               "fixture": "raw-text-backslash-escape",
               "limitations": [
                 "dynamic-text-in-style-script-element"
@@ -34663,7 +34693,13 @@
               ]
             },
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
               ]
@@ -36372,7 +36408,13 @@
               ]
             },
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
               ]
@@ -38081,7 +38123,13 @@
               ]
             },
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
               ]
@@ -39754,7 +39802,13 @@
         "pebble": {
           "gaps": [
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
               ]
@@ -41415,7 +41469,13 @@
               ]
             },
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
               ]
@@ -43124,7 +43184,13 @@
               ]
             },
             {
-              "fixture": "array-text-child",
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
+              "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
               ]
@@ -61300,6 +61366,12 @@
         "blade": {
           "gaps": [
             {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -62619,6 +62691,12 @@
         "erb": {
           "gaps": [
             {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -63859,6 +63937,12 @@
         },
         "go-template": {
           "gaps": [
+            {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
@@ -65629,6 +65713,12 @@
         "jinja": {
           "gaps": [
             {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -66947,6 +67037,12 @@
         },
         "minijinja": {
           "gaps": [
+            {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
@@ -68267,6 +68363,12 @@
         "mojolicious": {
           "gaps": [
             {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -69549,6 +69651,12 @@
         },
         "pebble": {
           "gaps": [
+            {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
@@ -70844,6 +70952,12 @@
         },
         "twig": {
           "gaps": [
+            {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
             {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
@@ -72164,6 +72278,12 @@
         "xslate": {
           "gaps": [
             {
+              "fixture": "array-text-child-unresolved-type",
+              "limitations": [
+                "array-text-child"
+              ]
+            },
+            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -73469,10 +73589,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/jsx/src/expression-parser.ts#L187"
       },
       "example": {
-        "fixture": "at-sign-beside-brace",
-        "description": "A literal @ beside a literal brace, bang, @ or newline in static text and literal attribute values",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/at-sign-beside-brace.ts",
-        "code": "props.b"
+        "fixture": "array-text-child-unresolved-type",
+        "description": "An array of a generic alias or utility type renders its items one after another",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-text-child-unresolved-type.ts",
+        "code": "post.tags"
       }
     },
     "object-literal": {

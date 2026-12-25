@@ -1981,6 +1981,46 @@ fn safe(s: impl Into<String>) -> MjValue {
     MjValue::from_safe_string(s.into())
 }
 
+/// The text of a JSX child whose value is or may be an array: its items one
+/// after another, nested arrays flattened, each printed as a child on its own
+/// (nothing for null, undefined, a boolean or an object). Any other value
+/// prints as `bf.string(bf.display(value))`. A safe string among the items (a
+/// captured slot) keeps the result safe.
+pub fn child_text(value: &MjValue) -> MjValue {
+    if !is_list(value) {
+        return match value.kind() {
+            ValueKind::Bool => MjValue::from(""),
+            ValueKind::String if value.is_safe() => value.clone(),
+            _ => MjValue::from(js_string(&mj_to_js(value))),
+        };
+    }
+    let mut items = Vec::new();
+    collect_child_items(value, &mut items);
+    if !items.iter().any(MjValue::is_safe) {
+        return MjValue::from(items.iter().map(|item| js_string(&mj_to_js(item))).collect::<String>());
+    }
+    safe(items.iter().map(|item| {
+        let text = js_string(&mj_to_js(item));
+        if item.is_safe() { text } else { escape_html_chars(&text) }
+    }).collect::<String>())
+}
+
+fn is_list(value: &MjValue) -> bool {
+    matches!(value.kind(), ValueKind::Seq | ValueKind::Iterable)
+}
+
+/// The values a JSX array child prints, nested arrays flattened, into `out`.
+fn collect_child_items(list: &MjValue, out: &mut Vec<MjValue>) {
+    let Ok(iter) = list.try_iter() else { return };
+    for item in iter {
+        if is_list(&item) {
+            collect_child_items(&item, out);
+        } else if matches!(item.kind(), ValueKind::String | ValueKind::Number) {
+            out.push(item);
+        }
+    }
+}
+
 /// The text of a `<style>` / `<script>` element (`tag`). The HTML parser
 /// decodes no character reference there, so the value is NOT HTML-escaped
 /// (`a[href="x"]` must reach the CSS parser as written). Each `<` that could
@@ -2304,6 +2344,12 @@ impl Object for BfInstance {
         if method == "display" {
             let value = args.first().cloned().unwrap_or_else(|| MjValue::from(()));
             return Ok(if value.kind() == ValueKind::Bool { MjValue::from("") } else { value });
+        }
+
+        // The text of a JSX child whose value is or may be an array: also
+        // dispatched before the `mj_to_js` conversion, for a safe item.
+        if method == "child_text" {
+            return Ok(child_text(&args.first().cloned().unwrap_or_else(|| MjValue::from(()))));
         }
 
         // Boxes for a value-position JS `l || r` / `l && r` (#3824): the

@@ -155,7 +155,6 @@ import {
   isAriaBooleanAttr,
   isBooleanResultExpr,
   planTest,
-  planTextDisplay,
   planTestOfSource,
   isExplicitStringCall,
   hasClientInteractivity,
@@ -602,11 +601,14 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     // classify, expr.parsed)`) so a resolved bare-identifier
     // `.map`/`.filter`/… callback (`resolveCallbackMethodFunctionReferences`,
     // #2206) isn't lost to a fresh, unresolved re-parse of the raw string.
-    // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`).
-    const display = expr.parsed ? planTextDisplay(expr.parsed, this.operandTypingAt()) : 'plain'
-    const converted = this.convertExpressionToJinja(expr.expr, expr.parsed)
+    // A boolean text child renders nothing, an array its items one after
+    // another (#3824, `planTextDisplay`).
+    const { display, parsed } = expr.parsed ? this.textChildPlan(expr.parsed) : { display: 'plain', parsed: undefined }
+    const converted = this.convertExpressionToJinja(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `{{ bf.text_start("${expr.slotId}") | safe }}{{ bf.text_end() | safe }}` : ''
-    const jinjaExpr = `bf.string(${display === 'display' ? `bf.display(${converted})` : converted})`
+    const jinjaExpr = display === 'items'
+      ? `bf.child_text(${converted})`
+      : `bf.string(${display === 'display' ? `bf.display(${converted})` : converted})`
     if (rawTextPart) return jinjaExpr
 
     if (expr.slotId) {
