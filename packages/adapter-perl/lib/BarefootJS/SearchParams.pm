@@ -1,5 +1,5 @@
 package BarefootJS::SearchParams;
-our $VERSION = "0.45.0";
+our $VERSION = "0.46.0";
 use strict;
 use warnings;
 use utf8;
