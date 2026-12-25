@@ -3641,6 +3641,26 @@
       }
     }
   ],
+  "children-attribute-text": [
+    {
+      "name": "gen:s:empty",
+      "props": {
+        "s": ""
+      }
+    },
+    {
+      "name": "gen:s:markup",
+      "props": {
+        "s": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:s:multibyte",
+      "props": {
+        "s": "日本語"
+      }
+    }
+  ],
   "children-body-const-fallback-read": [
     {
       "name": "gen:label:empty",

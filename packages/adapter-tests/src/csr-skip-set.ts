@@ -409,6 +409,9 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // `template-time-children-read-into-state`, which the go-template refusal
   // cites, so it cannot also be a render divergence citing the other entry.
   'children-text-read-into-state',
+  // Every component in the fixture is a server component, which ships no
+  // client JS (#4100): the server render is its contract.
+  'children-attribute-text',
 ])
 
 /**
