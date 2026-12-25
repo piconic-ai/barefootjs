@@ -9,8 +9,8 @@
  * a read it cannot prove.
  */
 
-import { asCallbackMethodCall, bareGetterCallName, isBooleanAttr, isEventHandlerName } from '@barefootjs/jsx'
-import type { AttrValue, IRNode, IRTemplatePart, MemoInfo, ParsedExpr } from '@barefootjs/jsx'
+import { asCallbackMethodCall, bareGetterCallName, BindingScope, isBooleanAttr, isEventHandlerName } from '@barefootjs/jsx'
+import type { AttrValue, IRNode, IRTemplatePart, MemoInfo, ParsedExpr, ScopeFrame } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { isGoUrlAttrName } from '../lib/go-emit.ts'
@@ -20,9 +20,6 @@ type Loop = Extract<IRNode, { type: 'loop' }>
 
 /** What a position does with a value: print it as text, print it in a string, test it, or loop over it. */
 type Sink = (values: KnownValues) => boolean
-
-/** The names of enclosing loop rows and callbacks: what each can be, null for one that reads no part of the memo. */
-type Names = ReadonlyMap<string, KnownValues | undefined>
 
 const STRING: KnownValues = [{ kind: 'string' }]
 /** The kinds a child takes into a prop it declares with this Go type. */
@@ -46,25 +43,29 @@ function attributeSink(name: string): Sink {
 export function readsAreProven(ctx: GoEmitContext, memo: string, isFollowed: (other: MemoInfo) => boolean): boolean {
   const { currentRoot, currentMemos, currentSignals } = ctx.state
   const reads = new MemoReads(ctx, memo)
+  const component = BindingScope.forComponent(ctx.state.propsObjectName)
   return currentRoot !== null &&
-    currentSignals.every(signal => signal.parsed !== undefined && !reads.reads(signal.parsed, new Map())) &&
-    currentMemos.every(other => other.name === memo || !reads.reach(other) || isFollowed(other) ||
-      (reads.isScalar(other) && readsAreProven(ctx, other.name, isFollowed))) &&
-    reads.node(currentRoot, new Map())
+    currentSignals.every(signal => signal.parsed !== undefined && !reads.reads(signal.parsed, component)) &&
+    currentMemos.every(other => other.name === memo || !reads.reach(other, component) || isFollowed(other) ||
+      (reads.isScalar(other, component) && readsAreProven(ctx, other.name, isFollowed))) &&
+    reads.node(currentRoot, component)
 }
 
 class MemoReads {
+  /** What each row name that holds a part of the memo can be, by the frame that binds it. */
+  private readonly rowValues = new WeakMap<ScopeFrame, ReadonlyMap<string, KnownValues>>()
+
   constructor(private readonly ctx: GoEmitContext, private readonly memo: string) {}
 
   /** Whether another memo is built from this one. Its own reads then have to be proven too. */
-  reach(other: MemoInfo): boolean {
+  reach(other: MemoInfo, component: BindingScope): boolean {
     const body = this.bodyOf(other)
-    return other.deps.includes(this.memo) || (body !== undefined && this.reads(body, new Map()))
+    return other.deps.includes(this.memo) || (body !== undefined && this.reads(body, component))
   }
 
-  isScalar(other: MemoInfo): boolean {
+  isScalar(other: MemoInfo, component: BindingScope): boolean {
     const body = this.bodyOf(other)
-    return body !== undefined && areScalarsOrNil(this.values(body, new Map()))
+    return body !== undefined && areScalarsOrNil(this.values(body, component))
   }
 
   private bodyOf(memo: MemoInfo): ParsedExpr | undefined {
@@ -72,54 +73,54 @@ class MemoReads {
     return step?.kind === 'derived' ? step.parsed : memo.parsed
   }
 
-  node(node: IRNode, names: Names): boolean {
+  node(node: IRNode, scope: BindingScope): boolean {
     if ('clientOnly' in node && node.clientOnly) return true
-    const children = (list: readonly IRNode[]) => list.every(child => this.node(child, names))
+    const children = (list: readonly IRNode[]) => list.every(child => this.node(child, scope))
     switch (node.type) {
       case 'text':
       case 'slot':
         return true
       case 'expression':
-        return node.parsed !== undefined && this.expression(node.parsed, areTextChildren, names)
+        return node.parsed !== undefined && this.expression(node.parsed, areTextChildren, scope)
       case 'fragment':
         return children(node.children)
       case 'async':
-        return this.node(node.fallback, names) && children(node.children)
+        return this.node(node.fallback, scope) && children(node.children)
       case 'conditional':
-        return this.condition(node.parsedCondition, names) && children([node.whenTrue, node.whenFalse])
+        return this.condition(node.parsedCondition, scope) && children([node.whenTrue, node.whenFalse])
       case 'if-statement':
-        return node.scopeVariables.length === 0 && this.condition(node.parsedCondition, names) &&
+        return node.scopeVariables.length === 0 && this.condition(node.parsedCondition, scope) &&
           children(node.alternate ? [node.consequent, node.alternate] : [node.consequent])
       case 'element':
-        if (node.rawTextHost && this.reads(node.children, names)) return false
-        return node.attrs.every(attr => this.attribute(attr, names, attributeSink(attr.name))) && children(node.children)
+        if (node.rawTextHost && this.reads(node.children, scope)) return false
+        return node.attrs.every(attr => this.attribute(attr, scope, attributeSink(attr.name))) && children(node.children)
       case 'component':
-        return node.props.every(prop => this.attribute(prop, names, this.childSink(node.name, prop.name))) && children(node.children)
+        return node.props.every(prop => this.attribute(prop, scope, this.childSink(node.name, prop.name))) && children(node.children)
       case 'provider':
-        return !this.reads(node.valueProp, names) && children(node.children)
+        return !this.reads(node.valueProp, scope) && children(node.children)
       case 'loop':
-        return this.loop(node, names)
+        return this.loop(node, scope)
     }
   }
 
-  private condition(test: ParsedExpr | undefined, names: Names): boolean {
-    return test !== undefined && this.expression(test, areScalarsOrNil, names)
+  private condition(test: ParsedExpr | undefined, scope: BindingScope): boolean {
+    return test !== undefined && this.expression(test, areScalarsOrNil, scope)
   }
 
-  private attribute(attr: { name: string; value: AttrValue; clientOnly?: boolean }, names: Names, sink: Sink): boolean {
+  private attribute(attr: { name: string; value: AttrValue; clientOnly?: boolean }, scope: BindingScope, sink: Sink): boolean {
     const { name, value, clientOnly, ...rest } = attr
     if (clientOnly || isEventHandlerName(name) || name === 'ref') return true
-    if (value.kind === 'jsx-children') return value.children.every(child => this.node(child, names))
+    if (value.kind === 'jsx-children') return value.children.every(child => this.node(child, scope))
     if (value.kind === 'template') {
-      return !this.reads(rest, names) && (sink(STRING) || !this.reads(value, names)) && value.parts.every(part => this.templatePart(part, names))
+      return !this.reads(rest, scope) && (sink(STRING) || !this.reads(value, scope)) && value.parts.every(part => this.templatePart(part, scope))
     }
     if (value.kind === 'expression') {
       if (!value.parsed) return false
-      if (!this.reads([value.parsed, rest], names)) return true
-      if (value.presenceOrUndefined || this.reads(rest, names)) return false
-      return this.expression(value.parsed, sink, names)
+      if (!this.reads([value.parsed, rest], scope)) return true
+      if (value.presenceOrUndefined || this.reads(rest, scope)) return false
+      return this.expression(value.parsed, sink, scope)
     }
-    return value.kind === 'spread' ? value.parsed !== undefined && !this.reads(value, names) : true
+    return value.kind === 'spread' ? value.parsed !== undefined && !this.reads(value, scope) : true
   }
 
   /** A child takes a string, a number or a boolean into a prop it declares as one. A prop of any other type may be read by member there. */
@@ -129,57 +130,68 @@ class MemoReads {
     return values => kind !== undefined && areOfKind(values, shape?.optParamNames.has(prop) ? [kind, 'nil'] : [kind])
   }
 
-  private templatePart(part: IRTemplatePart, names: Names): boolean {
+  private templatePart(part: IRTemplatePart, scope: BindingScope): boolean {
     if (part.type === 'string') return true
-    if (part.type === 'expression') return this.expression(part.parsed, areScalars, names)
+    if (part.type === 'expression') return this.expression(part.parsed, areScalars, scope)
     // The branches of a ternary part and the cases of a lookup are literal text.
-    if (part.type === 'ternary') return this.condition(part.parsedCondition, names)
+    if (part.type === 'ternary') return this.condition(part.parsedCondition, scope)
     const { currentPropsParams, propsObjectName } = this.ctx.state
     return currentPropsParams.some(({ name, sourceName = name }) => part.key === name || part.key === `${propsObjectName}.${sourceName}`)
   }
 
-  private loop(loop: Loop, names: Names): boolean {
-    if (loop.childComponent || loop.flatMapCallback || loop.iterationShape || loop.objectIteration || loop.method) return !this.reads(loop, names)
-    const { arrayParsed: array, filterPredicate: filter, sortComparator: sort } = loop
-    if (!array || !this.expression(array, areArrays, names)) return false
-    const rows = this.reads(array, names) ? this.values(array, names) : undefined
-    const row = rows === undefined ? undefined : valuesAt(this.ctx, rows, ['0'])
-    if (filter && !(filter.predicate && this.expression(filter.predicate, areScalarsOrNil, new Map([...names, [filter.param, row]])))) return false
-    if (sort && !this.callback(sort.arrow, [row, row], names)) return false
-    const inRow = this.withLocals(loop.preamble, new Map([...names, ...this.rowNames(loop, rows)]))
-    return inRow !== null && loop.children.every(child => this.node(child, inRow))
+  private loop(loop: Loop, scope: BindingScope): boolean {
+    if (loop.childComponent || loop.flatMapCallback || loop.iterationShape || loop.objectIteration || loop.method) return !this.reads(loop, scope)
+    const { arrayParsed: array, filterPredicate: filter, sortComparator: sort, preamble } = loop
+    if (!array || !this.expression(array, areArrays, scope)) return false
+    const rows = this.reads(array, scope) ? this.values(array, scope) : undefined
+    if (filter && !(filter.predicate && this.expression(filter.predicate, areScalarsOrNil, this.enterCallback(scope, [filter.param], rows)))) return false
+    if (sort && !this.callback(sort.arrow, 2, rows, scope)) return false
+    const inRow = scope.enterLoopRow(loop)
+    if (rows !== undefined) this.bindRow(loop, rows, inRow)
+    return (!preamble || this.bindLocals(preamble, inRow)) && loop.children.every(child => this.node(child, inRow))
   }
 
-  /** What each name the row binds can be, for the rows `rows`. */
-  private rowNames(loop: Loop, rows: KnownValues | undefined): [string, KnownValues | undefined][] {
-    const at = (path: readonly string[]) => rows === undefined ? undefined : valuesAt(this.ctx, rows, ['0', ...path])
-    const bindings = (loop.paramBindings ?? []).map((binding): [string, KnownValues | undefined] => {
+  private bindRow(loop: Loop, rows: KnownValues, scope: BindingScope): void {
+    if (!loop.paramBindings?.length) this.bind(loop.param, valuesAt(this.ctx, rows, ['0']), scope)
+    for (const binding of loop.paramBindings ?? []) {
       const path = binding.rest ? undefined : binding.segments?.map(segment => segment.kind === 'field' ? segment.key : String(segment.index))
-      return [binding.name, path || rows === undefined ? at(path ?? []) : null]
-    })
-    const param: [string, KnownValues | undefined][] = bindings.length ? bindings : [[loop.param, at([])]]
-    return loop.index ? [...param, [loop.index, undefined]] : param
+      this.bind(binding.name, path ? valuesAt(this.ctx, rows, ['0', ...path]) : null, scope)
+    }
   }
 
-  /** `names` with the locals of a loop body's statements, null when one of them can't be told. */
-  private withLocals(preamble: Loop['preamble'], names: Names): Names | null {
-    if (!preamble) return names
-    if (!preamble.declarations || preamble.segments.some(segment => segment.kind !== 'js')) return null
-    const inRow = new Map(names)
-    for (const { name, valueParsed } of preamble.declarations) {
-      if (!this.expression(valueParsed, isKnown, inRow)) return null
-      inRow.set(name, this.reads(valueParsed, inRow) ? this.values(valueParsed, inRow) : undefined)
-    }
-    return inRow
+  /** Bind the locals of a loop body's statements. False when one of them can't be told. */
+  private bindLocals(preamble: NonNullable<Loop['preamble']>, scope: BindingScope): boolean {
+    if (!preamble.declarations || preamble.segments.some(segment => segment.kind !== 'js')) return false
+    return preamble.declarations.every(({ name, valueParsed }) => {
+      if (this.reads(valueParsed, scope)) this.bind(name, this.values(valueParsed, scope), scope)
+      return this.expression(valueParsed, isKnown, scope)
+    })
+  }
+
+  private bind(name: string, values: KnownValues, scope: BindingScope): void {
+    const frame = scope.lookup(name)?.frame
+    if (frame) this.rowValues.set(frame, new Map([...(this.rowValues.get(frame) ?? []), [name, values]]))
+  }
+
+  /** The scope of a callback whose parameters are each one of `rows`, undefined for rows that are no part of the memo. */
+  private enterCallback(scope: BindingScope, params: readonly string[], rows: KnownValues | undefined): BindingScope {
+    const inner = scope.enterCallback(params)
+    if (rows !== undefined) for (const name of params) this.bind(name, valuesAt(this.ctx, rows, ['0']), inner)
+    return inner
+  }
+
+  private rowValuesOf(name: string, scope: BindingScope): KnownValues | undefined {
+    const hit = scope.lookup(name)
+    return hit ? this.rowValues.get(hit.frame)?.get(name) : undefined
   }
 
   /** Whether `expr` reads the memo only in forms the template follows, and every value it can have suits `sink`. */
-  private expression(expr: ParsedExpr, sink: Sink, names: Names): boolean {
-    return !this.reads(expr, names) || (sink(this.values(expr, names)) && this.isForm(expr, sink, names))
+  private expression(expr: ParsedExpr, sink: Sink, scope: BindingScope): boolean {
+    return !this.reads(expr, scope) || (sink(this.values(expr, scope)) && this.isForm(expr, sink, scope))
   }
 
-  private isForm(expr: ParsedExpr, sink: Sink, names: Names): boolean {
-    const every = (parts: readonly ParsedExpr[], partSink: Sink) => parts.every(part => this.expression(part, partSink, names))
+  private isForm(expr: ParsedExpr, sink: Sink, scope: BindingScope): boolean {
+    const every = (parts: readonly ParsedExpr[], partSink: Sink) => parts.every(part => this.expression(part, partSink, scope))
     switch (expr.kind) {
       case 'conditional':
         return sink !== areArrays && every([expr.test], areScalarsOrNil) && every([expr.consequent, expr.alternate], isKnown)
@@ -193,67 +205,64 @@ class MemoReads {
       case 'template-literal':
         return every(expr.parts.flatMap(part => part.type === 'expression' ? [part.expr] : []), areScalars)
       default:
-        return this.isChain(expr, names)
+        return this.isChain(expr, scope)
     }
   }
 
   /** A member read, an index or an array method, down to the memo or a row of it. */
-  private isChain(expr: ParsedExpr, names: Names): boolean {
+  private isChain(expr: ParsedExpr, scope: BindingScope): boolean {
     if (bareGetterCallName(expr) === this.memo) return true
-    if (expr.kind === 'identifier') return names.get(expr.name) !== undefined
-    if (expr.kind === 'member') return this.isChain(expr.object, names)
-    if (expr.kind === 'index-access') return expr.index.kind === 'literal' && this.isChain(expr.object, names)
-    if (expr.kind === 'array-method') return this.isMethod(expr.method, expr.object, expr.args, names)
+    if (expr.kind === 'identifier') return this.rowValuesOf(expr.name, scope) !== undefined
+    if (expr.kind === 'member') return this.isChain(expr.object, scope)
+    if (expr.kind === 'index-access') return expr.index.kind === 'literal' && this.isChain(expr.object, scope)
+    if (expr.kind === 'array-method') return this.isMethod(expr.method, expr.object, expr.args, scope)
     const callback = asCallbackMethodCall(expr)
-    if (callback) return this.isRowCallback(callback, names)
+    if (callback) return this.isRowCallback(callback, scope)
     return expr.kind === 'call' && expr.callee.kind === 'member' && !expr.callee.computed &&
-      this.isMethod(expr.callee.property, expr.callee.object, expr.args, names)
+      this.isMethod(expr.callee.property, expr.callee.object, expr.args, scope)
   }
 
-  private isMethod(method: string, receiver: ParsedExpr, args: readonly ParsedExpr[], names: Names): boolean {
-    if (!this.isChain(receiver, names) || !args.every(arg => this.expression(arg, areScalars, names))) return false
-    const values = this.values(receiver, names)
+  private isMethod(method: string, receiver: ParsedExpr, args: readonly ParsedExpr[], scope: BindingScope): boolean {
+    if (!this.isChain(receiver, scope) || !args.every(arg => this.expression(arg, areScalars, scope))) return false
+    const values = this.values(receiver, scope)
     if (SAME_ROWS.has(method) || method === 'at') return areArrays(values)
     return (LIST_METHODS.has(method) && areArrays(values) && areScalars(valuesAt(this.ctx, values, ['0']))) ||
       (STRING_METHODS.has(method) && areScalars(values))
   }
 
-  private isRowCallback({ method, object, arrow }: NonNullable<ReturnType<typeof asCallbackMethodCall>>, names: Names): boolean {
-    if (!this.isChain(object, names)) return false
-    const rows = this.values(object, names)
-    const row = valuesAt(this.ctx, rows, ['0'])
+  private isRowCallback({ method, object, arrow }: NonNullable<ReturnType<typeof asCallbackMethodCall>>, scope: BindingScope): boolean {
+    if (!this.isChain(object, scope)) return false
+    const rows = this.values(object, scope)
     if (!areArrays(rows)) return false
-    if (method === 'sort' || method === 'toSorted') return this.callback(arrow, [row, row], names)
-    return ['filter', 'find', 'findLast', 'some', 'every'].includes(method) && this.callback(arrow, [row], names)
+    if (method === 'sort' || method === 'toSorted') return this.callback(arrow, 2, rows, scope)
+    return ['filter', 'find', 'findLast', 'some', 'every'].includes(method) && this.callback(arrow, 1, rows, scope)
   }
 
-  /** A callback whose own names are its parameters, each a row of the memo. */
-  private callback(arrow: ParsedExpr, params: readonly (KnownValues | undefined)[], names: Names): boolean {
-    if (arrow.kind !== 'arrow' || arrow.params.length > params.length) return false
-    return this.expression(arrow.body, areScalarsOrNil, new Map([...names, ...arrow.params.map((name, i) => [name, params[i]] as const)]))
+  /** A callback of at most `arity` parameters, each one of `rows`. */
+  private callback(arrow: ParsedExpr, arity: number, rows: KnownValues | undefined, scope: BindingScope): boolean {
+    return arrow.kind === 'arrow' && arrow.params.length <= arity &&
+      this.expression(arrow.body, areScalarsOrNil, this.enterCallback(scope, arrow.params, rows))
   }
 
-  private values(expr: ParsedExpr, names: Names): KnownValues {
-    return knownValues(this.ctx, expr, name => names.has(name) ? names.get(name) ?? null : undefined)
+  private values(expr: ParsedExpr, scope: BindingScope): KnownValues {
+    return knownValues(this.ctx, expr, name => scope.isBound(name) ? this.rowValuesOf(name, scope) ?? null : undefined)
   }
 
   /** Whether any part of `value`, an expression or an IR subtree, reads the memo, a row of it, or a local that may hold a read. */
-  reads(value: unknown, names: Names, seen: ReadonlySet<string> = new Set()): boolean {
-    if (Array.isArray(value)) return value.some(item => this.reads(item, names, seen))
+  reads(value: unknown, scope: BindingScope, seen: ReadonlySet<string> = new Set()): boolean {
+    if (Array.isArray(value)) return value.some(item => this.reads(item, scope, seen))
     if (typeof value !== 'object' || value === null) return false
     const expr = value as ParsedExpr
-    if (expr.kind === 'identifier') return names.has(expr.name) ? names.get(expr.name) !== undefined : this.localReads(expr.name, seen)
-    const inner = expr.kind === 'arrow' ? new Map([...names, ...expr.params.map(name => [name, undefined] as const)]) : names
+    if (expr.kind === 'identifier') return scope.isBound(expr.name) ? this.rowValuesOf(expr.name, scope) !== undefined : this.localReads(expr.name, scope, seen)
+    const inner = expr.kind === 'arrow' ? scope.enterCallback(expr.params) : scope
     return Object.values(value).some(item => this.reads(item, inner, seen))
   }
 
-  /** A local whose value is not in the tree may hold any read. */
-  private localReads(name: string, seen: ReadonlySet<string>): boolean {
+  /** A local of the component whose value is not in the tree may hold any read. */
+  private localReads(name: string, scope: BindingScope, seen: ReadonlySet<string>): boolean {
     if (name === this.memo) return true
-    if (seen.has(name)) return false
-    const { localConstants, localFunctionNames } = this.ctx.state
-    const local = localConstants.find(constant => constant.name === name && !constant.isModule)
-    if (!local) return localFunctionNames.has(name)
-    return !local.parsed || local.parsed.kind === 'unsupported' || this.reads(local.parsed, new Map(), new Set([...seen, name]))
+    const local = this.ctx.state.componentLocals.get(name)
+    if (local === undefined || seen.has(name)) return false
+    return local === null || this.reads(local, scope, new Set([...seen, name]))
   }
 }

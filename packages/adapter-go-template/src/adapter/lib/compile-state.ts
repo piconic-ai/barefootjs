@@ -189,8 +189,8 @@ export class CompileState {
   /** The current IR's tree, for a decision that needs every read of a memo. */
   currentRoot: IRNode | null = null
 
-  /** The functions declared in the current component's body. */
-  localFunctionNames: ReadonlySet<string> = new Set()
+  /** The consts and functions of the current component's body: the initializer, null when no tree holds it. */
+  componentLocals: ReadonlyMap<string, ParsedExpr | null> = new Map()
 
   /** `followedMemoShape`'s answer per memo of the current IR. */
   readonly followedMemos = new Map<string, SeedShape | undefined>()

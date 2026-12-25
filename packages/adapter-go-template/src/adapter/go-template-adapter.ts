@@ -959,7 +959,11 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       this.state.localConstants.filter(c => !c.isModule && c.containsArrow).map(c => c.name),
     )
     this.state.currentRoot = ir.root
-    this.state.localFunctionNames = new Set((ir.metadata.localFunctions ?? []).filter(f => !f.isModule).map(f => f.name))
+    this.state.componentLocals = new Map([
+      ...(ir.metadata.localFunctions ?? []).filter(f => !f.isModule).map(f => [f.name, null] as const),
+      ...(ir.metadata.localConstants ?? []).filter(c => !c.isModule)
+        .map(c => [c.name, c.parsed && c.parsed.kind !== 'unsupported' ? c.parsed : null] as const),
+    ])
     this.state.followedMemos.clear()
     this.state.currentMemos = ir.metadata.memos ?? []
     this.state.currentSignals = ir.metadata.signals ?? []
