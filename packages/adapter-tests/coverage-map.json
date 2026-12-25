@@ -15384,6 +15384,23 @@
         "text"
       ]
     },
+    "memo-object-literal-lowered-handed-on": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-object-literal-member-keys": {
       "kinds": [
         "binary",
@@ -15571,36 +15588,6 @@
         "text"
       ]
     },
-    "memo-object-literal-spread-absent-untyped-member": {
-      "kinds": [
-        "call",
-        "identifier",
-        "literal",
-        "member",
-        "object-literal"
-      ],
-      "axes": [
-        "literal:string"
-      ],
-      "contexts": [
-        "text"
-      ]
-    },
-    "memo-object-literal-spread-absent-untyped-member-client": {
-      "kinds": [
-        "call",
-        "identifier",
-        "literal",
-        "member",
-        "object-literal"
-      ],
-      "axes": [
-        "literal:string"
-      ],
-      "contexts": [
-        "text"
-      ]
-    },
     "memo-object-literal-spread-call": {
       "kinds": [
         "arrow",
@@ -15612,6 +15599,23 @@
       ],
       "axes": [
         "literal:number"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-spread-lowered-memo": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
       ],
       "contexts": [
         "text"
@@ -15656,6 +15660,35 @@
       ],
       "axes": [],
       "contexts": [
+        "text"
+      ]
+    },
+    "memo-object-literal-static-rows": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal"
+      ],
+      "axes": [
+        "array-method:slice",
+        "binary:!==",
+        "binary:===",
+        "literal:number",
+        "literal:string",
+        "member:optional",
+        "sort-direction:asc",
+        "sort-key:string",
+        "sort-target:field"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
         "text"
       ]
     },

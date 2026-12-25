@@ -29,7 +29,7 @@ import type { PropFallbackVar } from '../lib/types.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
-import { handsOnSourceKeys, objectMemoReadShape, objectMemoSeed, resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
+import { evaluatedMemoShape, handsOnSourceKeys, objectMemoReadShape, resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
 import { computeMemoInitialValue, computeMemoInitialValueOrNull, evaluatedAsGoType, isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, defaultedBindingGo, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
@@ -434,15 +434,16 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
   const step = staticSeedStep(ctx, 'memo', memo.name)
   const destination = { kind: 'field', goType } as const
   const aggregate = settledAggregate(ctx, step, destination)
+  const evaluatedShape = aggregate ? undefined : sourceKeyedShape(ctx, memo, goType)
   return {
     name: memo.name,
     goType: aggregate?.goType ?? goType,
-    shape: aggregate?.shape ?? sourceKeyedShape(ctx, memo, goType),
+    shape: aggregate?.shape ?? evaluatedShape,
     aggregate,
     seed: (fallbacks, record = false) => step && aggregate !== undefined
       ? aggregateSeed(ctx, step, goType, aggregate, record)
       : constructorSeed(ctx, 'memo', memo.name, destination, onDrop =>
-        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
+        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined, mapObject: evaluatedShape?.kind === 'object' }),
     forward: (fallbacks, target) => aggregate !== undefined
       ? forwardAggregate(ctx, step, destination, aggregate, target)
       : ctx.state.hoistedMemoLocals.get(memo.name) ??
@@ -458,9 +459,7 @@ function sourceKeyedShape(
   memo: ComponentIR['metadata']['memos'][number],
   goType: string,
 ): SeedShape | undefined {
-  const seed = isSourceMapField(goType) ? objectMemoSeed(ctx, memo, 'field') : null
-  if (seed) return seed.keys === 'source' ? seed.shape : undefined
-  return objectMemoReadShape(ctx, memo)
+  return (isSourceMapField(goType) ? evaluatedMemoShape(ctx, memo) : undefined) ?? objectMemoReadShape(ctx, memo)
 }
 
 /** Re-encode a represented aggregate for the child's distinct Input storage. */

@@ -57,7 +57,7 @@ import { evaluateChildPropValue, evaluateUntypedChildPropValue, resolveLocalGett
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { objectLiteralToGoComposite, unboxToGoScalar } from '../value/value-lowering.ts'
 import { forwardSettledMember, getterFieldRepresentation, signalConstructorSeed } from '../type/state-fields.ts'
-import { BOXED_CHILD_VALUE, type ConstructorDestination } from '../value/static-constructor-value.ts'
+import { BOXED_CONSTRUCTOR_VALUE, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { isOptInputParam } from './input-opt.ts'
 import { finalPropWriters, isFinalPropWriter, isPropsObjectSpread, resolvePropsSpreadCall } from './props-spread.ts'
 
@@ -561,7 +561,7 @@ function scalarArraySignalSeed(site: ChildCallSite, jsxName: string, parsedValue
 }
 
 function childInputDestination(shape: ChildComponentShape | undefined, name: string): ConstructorDestination {
-  return shape?.constructorInputs.get(name) ?? BOXED_CHILD_VALUE
+  return shape?.constructorInputs.get(name) ?? BOXED_CONSTRUCTOR_VALUE
 }
 
 function childObjectMemberDestination(
@@ -572,7 +572,7 @@ function childObjectMemberDestination(
   const target = childInputDestination(shape, name)
   if (target.kind !== 'child-input') return target
   const field = target.structs.get(target.goType)?.find(field => field.tsName === key)
-  return field ? { ...target, goType: field.goType } : BOXED_CHILD_VALUE
+  return field ? { ...target, goType: field.goType } : BOXED_CONSTRUCTOR_VALUE
 }
 
 /**

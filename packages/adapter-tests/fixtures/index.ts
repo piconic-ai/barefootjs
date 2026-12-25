@@ -2304,6 +2304,9 @@ import { fixture as memoObjectLiteralOverMemo } from './memo-object-literal-over
 import { fixture as memoObjectLiteralMemberRows } from './memo-object-literal-member-rows'
 import { fixture as memoObjectLiteralArithmeticMember } from './memo-object-literal-arithmetic-member'
 import { fixture as memoObjectLiteralRecordChildProp } from './memo-object-literal-record-child-prop'
+import { fixture as memoObjectLiteralLoweredHandedOn } from './memo-object-literal-lowered-handed-on'
+import { fixture as memoObjectLiteralSpreadLoweredMemo } from './memo-object-literal-spread-lowered-memo'
+import { fixture as memoObjectLiteralStaticRows } from './memo-object-literal-static-rows'
 import { fixture as memoObjectLiteralWholeUse } from './memo-object-literal-whole-use'
 import { fixture as memoObjectLiteralWholeUseClient } from './memo-object-literal-whole-use-client'
 import { fixture as memoObjectLiteralRowText } from './memo-object-literal-row-text'
@@ -2312,8 +2315,6 @@ import { fixture as memoObjectLiteralUntypedPropMember } from './memo-object-lit
 import { fixture as memoObjectLiteralWholeChildProp } from './memo-object-literal-whole-child-prop'
 import { fixture as memoObjectLiteralArrayMemberText } from './memo-object-literal-array-member-text'
 import { fixture as memoObjectLiteralArrayMemberAttribute } from './memo-object-literal-array-member-attribute'
-import { fixture as memoObjectLiteralSpreadAbsentUntypedMember } from './memo-object-literal-spread-absent-untyped-member'
-import { fixture as memoObjectLiteralSpreadAbsentUntypedMemberClient } from './memo-object-literal-spread-absent-untyped-member-client'
 import { fixture as memoObjectLiteralNegatedMember } from './memo-object-literal-negated-member'
 import { fixture as memoObjectLiteralHyphenTextMember } from './memo-object-literal-hyphen-text-member'
 import { fixture as memoObjectLiteralJoinMember } from './memo-object-literal-join-member'
@@ -4265,6 +4266,9 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralMemberRows,
   memoObjectLiteralArithmeticMember,
   memoObjectLiteralRecordChildProp,
+  memoObjectLiteralLoweredHandedOn,
+  memoObjectLiteralSpreadLoweredMemo,
+  memoObjectLiteralStaticRows,
   memoObjectLiteralWholeUse,
   memoObjectLiteralWholeUseClient,
   memoObjectLiteralRowText,
@@ -4273,8 +4277,6 @@ export const jsxFixtures: JSXFixture[] = [
   memoObjectLiteralWholeChildProp,
   memoObjectLiteralArrayMemberText,
   memoObjectLiteralArrayMemberAttribute,
-  memoObjectLiteralSpreadAbsentUntypedMember,
-  memoObjectLiteralSpreadAbsentUntypedMemberClient,
   memoObjectLiteralNegatedMember,
   memoObjectLiteralHyphenTextMember,
   memoObjectLiteralJoinMember,

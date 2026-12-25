@@ -1188,25 +1188,13 @@ func evalObjectLiteral(properties any, env map[string]any) any {
 	for _, p := range props {
 		prop, _ := p.(map[string]any)
 		if prop["kind"] == "spread" {
-			out.spread(ownMembers(EvalNode(prop["expr"], env)))
+			out.spread(EvalNode(prop["expr"], env))
 			continue
 		}
 		key, _ := prop["key"].(string)
 		out.fields[key] = EvalNode(prop["value"], env)
 	}
 	return out.value()
-}
-
-// ownMembers is a spread operand as the map its members spread from. A Go
-// struct (a declared object prop) has its fields as members, under their JSON
-// tags, which hold the source keys. An absent Opt field is no member. An
-// optional field Go holds as a plain nil (`any`, `Record`, a mixed union) is
-// copied as null, since nothing tells its absence from a passed null.
-func ownMembers(operand any) any {
-	if rv := reflect.Indirect(reflect.ValueOf(operand)); rv.Kind() == reflect.Struct {
-		return Omit(operand)
-	}
-	return operand
 }
 
 func mergeObjects(sources []any) objectResult {

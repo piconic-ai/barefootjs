@@ -1650,6 +1650,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
+              ]
+            },
+            {
               "fixture": "memo-object-literal-whole-use",
               "limitations": [
                 "object-memo-whole-use"
@@ -5884,6 +5890,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
+              ]
+            },
+            {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -8558,6 +8570,12 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -13203,6 +13221,12 @@
               "fixture": "memo-object-literal-arithmetic-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -19107,15 +19131,27 @@
               ]
             },
             {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "fixture": "memo-object-literal-spread-lowered-memo",
               "limitations": [
-                "object-spread-absent-untyped-member"
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
               ]
             },
             {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -21802,12 +21838,6 @@
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
-              ]
-            },
-            {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
-              "limitations": [
-                "object-spread-after-entry"
               ]
             },
             {
@@ -33560,15 +33590,27 @@
               ]
             },
             {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "fixture": "memo-object-literal-spread-lowered-memo",
               "limitations": [
-                "object-spread-absent-untyped-member"
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
               ]
             },
             {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -37365,12 +37407,6 @@
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
-              ]
-            },
-            {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
-              "limitations": [
-                "object-spread-after-entry"
               ]
             },
             {
@@ -49336,9 +49372,21 @@
               ]
             },
             {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "fixture": "memo-object-literal-spread-lowered-memo",
               "limitations": [
-                "object-spread-absent-untyped-member"
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -52421,12 +52469,6 @@
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
-              ]
-            },
-            {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
-              "limitations": [
-                "object-spread-after-entry"
               ]
             },
             {
@@ -59682,6 +59724,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-spread-lowered-memo",
+              "limitations": [
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -65270,15 +65324,27 @@
               ]
             },
             {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "fixture": "memo-object-literal-spread-lowered-memo",
               "limitations": [
-                "object-spread-absent-untyped-member"
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
               ]
             },
             {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -68193,12 +68259,6 @@
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
-              ]
-            },
-            {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
-              "limitations": [
-                "object-spread-after-entry"
               ]
             },
             {
@@ -75892,15 +75952,27 @@
               ]
             },
             {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "fixture": "memo-object-literal-spread-lowered-memo",
               "limitations": [
-                "object-spread-absent-untyped-member"
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
               ]
             },
             {
               "fixture": "memo-object-literal-spread-unresolved-call",
               "limitations": [
                 "unbound-name"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -77355,12 +77427,6 @@
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
-              ]
-            },
-            {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
-              "limitations": [
-                "object-spread-after-entry"
               ]
             },
             {
@@ -87579,6 +87645,12 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
+              ]
+            },
+            {
               "fixture": "tag-cloud",
               "limitations": [
                 "statement-body-callback"
@@ -88720,6 +88792,12 @@
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -92061,6 +92139,12 @@
               "fixture": "loop-row-child-children-attrs",
               "limitations": [
                 "loop-row-child-children-attrs-frozen"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -96751,6 +96835,18 @@
               "fixture": "memo-object-literal-negated-member",
               "limitations": [
                 "object-memo-typed-as-scalar"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -102949,9 +103045,21 @@
               ]
             },
             {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
+              "fixture": "memo-object-literal-spread-lowered-memo",
               "limitations": [
-                "object-spread-absent-untyped-member"
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
               ]
             },
             {
@@ -105380,12 +105488,6 @@
               "fixture": "memo-object-literal-row-text",
               "limitations": [
                 "object-text-child"
-              ]
-            },
-            {
-              "fixture": "memo-object-literal-spread-absent-untyped-member",
-              "limitations": [
-                "object-spread-after-entry"
               ]
             },
             {
@@ -111319,6 +111421,18 @@
               ]
             },
             {
+              "fixture": "memo-object-literal-spread-lowered-memo",
+              "limitations": [
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
+              "fixture": "memo-object-literal-spread-prop",
+              "limitations": [
+                "object-memo-spread-go-value"
+              ]
+            },
+            {
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
@@ -114600,6 +114714,12 @@
         "go-template": {
           "gaps": [
             {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-over-element",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -114697,7 +114817,16 @@
         "hono": {},
         "blade": {},
         "erb": {},
-        "go-template": {},
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
+              ]
+            }
+          ]
+        },
         "jinja": {},
         "minijinja": {},
         "mojolicious": {},
@@ -114793,7 +114922,16 @@
         "hono": {},
         "blade": {},
         "erb": {},
-        "go-template": {},
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
+              ]
+            }
+          ]
+        },
         "jinja": {},
         "minijinja": {},
         "mojolicious": {},
@@ -114817,7 +114955,16 @@
         "hono": {},
         "blade": {},
         "erb": {},
-        "go-template": {},
+        "go-template": {
+          "gaps": [
+            {
+              "fixture": "memo-object-literal-static-rows",
+              "limitations": [
+                "static-object-rows-array-method"
+              ]
+            }
+          ]
+        },
         "jinja": {},
         "minijinja": {},
         "mojolicious": {},

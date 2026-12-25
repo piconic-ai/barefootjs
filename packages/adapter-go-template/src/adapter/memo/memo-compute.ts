@@ -39,7 +39,7 @@ import {
 } from '../value/value-lowering.ts'
 import { embeddedPropMemberChain } from '../value/prop-member-seed.ts'
 import { appliesDefaultOnNil, defaultedBindingGo, evaluatedDefaultBindingGo, isConcreteStringPropField, resolvePropGoType } from '../props/prop-types.ts'
-import { BOXED_CHILD_VALUE, BOXED_CONSTRUCTOR_VALUE, BOXED_OPERAND_VALUE, constructorSeed, destinationGoType, isSourceMapField, objectMemoUse, type ConstructorDestination } from '../value/static-constructor-value.ts'
+import { BOXED_CONSTRUCTOR_VALUE, constructorSeed, type ConstructorDestination } from '../value/static-constructor-value.ts'
 import { getterFieldRepresentation, signalConstructorSeed } from '../type/state-fields.ts'
 import { typeInfoToGo } from '../type/type-codegen.ts'
 import { parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
@@ -56,7 +56,7 @@ import {
   propNameForPropsBinding,
   propsMemberName,
 } from './memo-seed-shape.ts'
-import { resolveBlockBodyMemoModuleConst, objectMemoSeed, passesObjectOn } from './memo-value.ts'
+import { resolveBlockBodyMemoModuleConst, computeObjectMemoInitialValue } from './memo-value.ts'
 
 // The boxed-arithmetic decision lives with the seed classification; re-exported
 // for the adapter's existing import.
@@ -359,8 +359,7 @@ function evaluatedAsGoSlice(evaluated: string, goType: string): string | null {
  * or `(u().age ?? 0) + 1` over an object signal. A no-argument `toUpperCase` / `toLowerCase` / `trim` call, which
  * the evaluator does not run, wraps the evaluated receiver in its runtime
  * helper. The caller converts the evaluated result to the destination's Go type. Null when the body is outside the evaluator's surface or
- * reads a name with no SSR value. `child`: the result reaches a child's Input,
- * so an object memo it hands over keeps the keys the child reads.
+ * reads a name with no SSR value.
  */
 export function evalExprGo(
   ctx: GoEmitContext,
@@ -369,10 +368,9 @@ export function evalExprGo(
   propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string>,
-  child = false,
 ): string | null {
   const method = body.kind === 'array-method'
-    ? evalDirectMethodGo(body, expr => evalExprGo(ctx, expr, signals, propsParams, propFallbackVars, resolving, child))
+    ? evalDirectMethodGo(body, expr => evalExprGo(ctx, expr, signals, propsParams, propFallbackVars, resolving))
     : undefined
   if (method !== undefined) return method
   // `.reduce(fn, init)` / `.reduceRight(fn, init)`, which the evaluator does
@@ -380,9 +378,9 @@ export function evalExprGo(
   // template's `bf_reduce_eval`) over the evaluated receiver.
   const fold = asCallbackMethodCall(body)
   if (fold && (fold.method === 'reduce' || fold.method === 'reduceRight')) {
-    return foldEvalGo(ctx, fold, signals, propsParams, propFallbackVars, resolving, child)
+    return foldEvalGo(ctx, fold, signals, propsParams, propFallbackVars, resolving)
   }
-  const evaluable = evaluatorBodyGo(ctx, body, new Set(), signals, propsParams, propFallbackVars, resolving, child && passesObjectOn(body))
+  const evaluable = evaluatorBodyGo(ctx, body, new Set(), signals, propsParams, propFallbackVars, resolving)
   return evaluable === null ? null : `bf.EvalExpr("${escapeGoString(evaluable.json)}", ${evaluable.env})`
 }
 
@@ -425,7 +423,6 @@ function evaluatorBodyGo(
   propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string>,
-  child: boolean,
 ): { json: string; env: string } | null {
   // Env readers are per-request readers the evaluator can't invoke.
   const knownGetterNames = new Set<string>(
@@ -439,7 +436,7 @@ function evaluatorBodyGo(
   const entries: string[] = []
   for (const name of freeVarsInBody(materialized, params, supportsGoEvalMethod)) {
     if (name === 'undefined') continue
-    const goExpr = evalEnvValueGo(ctx, name, signals, propsParams, propFallbackVars, resolving, child)
+    const goExpr = evalEnvValueGo(ctx, name, signals, propsParams, propFallbackVars, resolving)
     if (goExpr === null) return null
     entries.push(`${JSON.stringify(name)}: ${goExpr}`)
   }
@@ -461,17 +458,16 @@ function foldEvalGo(
   propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string>,
-  child: boolean,
 ): string | null {
   const [accName, itemName] = fold.arrow.params
   if (accName === undefined || itemName === undefined || fold.args.length !== 1) return null
   if (unboundCallbackParamRead(fold.method, fold.arrow, 'evaluator') !== null) return null
   const init = fold.args[0]!
-  const initGo = seedLiteralToEvalGo(ctx, init) ?? evalExprGo(ctx, init, signals, propsParams, propFallbackVars, resolving, child)
+  const initGo = seedLiteralToEvalGo(ctx, init) ?? evalExprGo(ctx, init, signals, propsParams, propFallbackVars, resolving)
   if (initGo === null) return null
-  const recv = evalExprGo(ctx, fold.object, signals, propsParams, propFallbackVars, resolving, child)
+  const recv = evalExprGo(ctx, fold.object, signals, propsParams, propFallbackVars, resolving)
   if (recv === null) return null
-  const reducer = evaluatorBodyGo(ctx, fold.arrow.body, new Set([accName, itemName]), signals, propsParams, propFallbackVars, resolving, child)
+  const reducer = evaluatorBodyGo(ctx, fold.arrow.body, new Set([accName, itemName]), signals, propsParams, propFallbackVars, resolving)
   if (reducer === null) return null
   const direction = fold.method === 'reduceRight' ? 'right' : 'left'
   return `bf.FoldEval(${recv}, "${escapeGoString(reducer.json)}", ${JSON.stringify(accName)}, ${JSON.stringify(itemName)}, ${initGo}, "${direction}", ${reducer.env})`
@@ -673,7 +669,6 @@ function evalEnvValueGo(
   propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string>,
-  child: boolean,
 ): string | null {
   if (resolving.has(name)) return null
   const field = getterFieldRepresentation(ctx, name)
@@ -687,7 +682,7 @@ function evalEnvValueGo(
     goExpr = signalSeedValueGo(ctx, signal, propsParams, propFallbackVars, signal.type, BOXED_CONSTRUCTOR_VALUE, 'evaluator', resolving)
   } else if (memo) {
     if (ctx.state.seedStep('memo', name)?.kind === 'refuse') return null
-    goExpr = memoEnvValueGo(ctx, memo, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]), child)
+    goExpr = memoEnvValueGo(ctx, memo, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]))
   } else if (param) {
     // The binding itself, with its destructure default. A hoisted
     // `propFallbackVars` local is a sibling signal's `x ?? d` seed, whose
@@ -758,7 +753,6 @@ function memoEnvValueGo(
   propsParams: { name: string; sourceName?: string; type?: TypeInfo; defaultValue?: string }[],
   propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
   resolving: ReadonlySet<string>,
-  child: boolean,
 ): string | null {
   if (isNullishIdentityMemo(ctx, memo, signals, resolving)) return 'nil'
   if (memo.parsed && memoArithmeticYieldsNaN(ctx, memo.parsed)) return 'bf.Number(nil)'
@@ -769,10 +763,9 @@ function memoEnvValueGo(
   const boxed = memo.parsed !== undefined && readsBoxedDependentDefaultProp(ctx, memo.parsed)
   const step = ctx.state.seedStep('memo', memo.name)
   const parsed = step?.kind === 'derived' ? step.parsed : memo.parsed
-  const destination = child ? BOXED_CHILD_VALUE : BOXED_OPERAND_VALUE
   return constructorSeed(ctx, 'memo', memo.name, BOXED_CONSTRUCTOR_VALUE, () =>
-    (boxed ? null : computeMemoInitialValueOrNull(ctx, memo, signals, propsParams, propFallbackVars, resolving, destination)) ??
-    (parsed ? evalExprGo(ctx, parsed, signals, propsParams, propFallbackVars, resolving, child) : null),
+    (boxed ? null : computeMemoInitialValueOrNull(ctx, memo, signals, propsParams, propFallbackVars, resolving)) ??
+    (parsed ? evalExprGo(ctx, parsed, signals, propsParams, propFallbackVars, resolving) : null),
   { record: false, evaluate: false, preferStatic: memo.parsedBlock !== undefined })
 }
 
@@ -1573,33 +1566,14 @@ export function computeMemoInitialValueOrNull(
     )
   }
 
-  return objectMemoInitialGo(ctx, memo, destination, body =>
-    evalExprGo(ctx, body, signals, propsParams, propFallbackVars, new Set([...resolving, memo.name]), objectMemoUse(destination) === 'child'))
-}
+  // Object-returning block-body memo derived from `searchParams()`. Computes a
+  // Go `map[string]interface{}` whose values are lowered from the request
+  // query, so `.Params.Sort` etc. resolve at execute time instead of reading a
+  // nil map; null for any unsupported shape (→ nil fallback).
+  const objMemo = computeObjectMemoInitialValue(ctx, memo)
+  if (objMemo !== null) return objMemo
 
-/**
- * A memo returning an object literal, as {@link objectMemoSeed} decided it for
- * `destination`. An evaluated object goes in a `map[string]interface{}` field
- * only when no branch may be something else. Null for a destination that holds
- * no map.
- */
-function objectMemoInitialGo(
-  ctx: GoEmitContext,
-  memo: Parameters<typeof objectMemoSeed>[1],
-  destination: ConstructorDestination,
-  evaluate: (body: ParsedExpr) => string | null,
-): string | null {
-  const goType = destinationGoType(destination)
-  const use = objectMemoUse(destination)
-  if (use !== 'child' && !isSourceMapField(goType)) return null
-  const seed = objectMemoSeed(ctx, memo, use)
-  // A child's Input field of another type takes the literal as it is.
-  if (seed?.keys === 'field') return seed.lowered
-  if (!seed || !isSourceMapField(goType)) return null
-  const evaluated = evaluate(seed.body)
-  if (evaluated === null) return seed.lowered
-  if (evaluatedAsGoType(evaluated, goType) !== null) return evaluated
-  return seed.shape.kind === 'object' && seed.shape.access === 'map' ? `bf.Merge(${evaluated})` : null
+  return null
 }
 
 /**

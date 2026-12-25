@@ -57,19 +57,21 @@ describe('seed and read agree on the key spelling', () => {
   const params = createMemo(() => { const sp = searchParams(); return { sort: sp.get('sort') ?? 'date' } })
   const text = createMemo(() => params().sort + '!')
   return <p>{params().sort}{text()}</p>`))
-    expect(types).toContain('"Sort": ')
+    expect(types).not.toContain('"sort": ')
     expect(template).toContain('.Params.Sort')
-    // The evaluator reads the member by its source key.
-    expect(types).toContain('"params": map[string]interface{}{\n\t\t"sort": ')
   })
 
-  test('two keys that share one Go name keep their source spelling', () => {
-    const { types, template } = compile(component(`
-  const m = createMemo(() => { const name = props.name; return { name, Name: 'upper' } })
-  return <p>{m().name}{m().Name}</p>`, 'props: { name: string }'))
-    expect(types).not.toContain('"Name": in.Name')
-    expect(template).toContain('bf_get_exact .M "name"')
-    expect(template).toContain('bf_get_exact .M "Name"')
+  test.each([
+    ['a struct prop', '...props.item', 'props: { item: Item }'],
+    ['an untyped prop', '...props.item', 'props: { item: any }'],
+    ['a memo kept with Go field keys', '...low()', 'props: { x: string }'],
+  ])('a memo that spreads %s is read as Go fields', (_label, spread, props) => {
+    const low = spread === '...low()' ? 'const low = createMemo(() => { const x = props.x; return { name: x } })' : ''
+    const { template } = compile(component(`
+  ${low}
+  const m = createMemo(() => ({ ${spread}, n: 1 }))
+  return <p>{m().name}</p>`, props))
+    expect(template).toContain('.M.Name')
   })
 
   test('an object that may be a struct is not stored in a map-typed field', () => {
@@ -164,11 +166,13 @@ describe('member values on a real Go render', () => {
     expect(html).toContain('<p lang="" data-off="false" data-zero="0">[][][][0]</p>')
   })
 
-  test('a spread struct prop overlays the entries before it, its absent fields excepted', async () => {
+  test('rows holding a memo kept with Go field keys render its members', async () => {
     const html = await render(component(`
-  const m = createMemo(() => ({ name: 'before', note: 'before', ...props.item, last: 1 }))
-  return <p>{m().name}|{m().note}|{m().last}</p>`, 'props: { item: Item }'), { item: { name: 'n' } })
-    expect(html).toContain('<p>n|before|1</p>')
+  const [searchParams] = createSearchParams()
+  const params = createMemo(() => { const sp = searchParams(); return { sort: sp.get('sort') ?? 'date' } })
+  const list = createMemo(() => [params()])
+  return <ul>{list().map(item => <li key={item.sort}>{item.sort}</li>)}</ul>`))
+    expect(html).toContain('>date</li>')
   })
 
   test('a key missing by case only reads as undefined at every depth', async () => {

@@ -27,22 +27,13 @@ export type ChildInputDestination = {
 }
 
 export type ConstructorDestination =
-  /** `use`: an untyped value that no field of this component holds ({@link objectMemoUse}). */
-  | { kind: 'field'; goType: string; use?: 'child' | 'operand' }
+  | { kind: 'field'; goType: string }
   | ChildInputDestination
   | { kind: 'arithmetic' }
 
 const SOURCE_MAP = 'map[string]interface{}'
 const SOURCE_MAP_TYPE = 'bf.SourceMap'
 export const BOXED_CONSTRUCTOR_VALUE = { kind: 'field', goType: 'interface{}' } as const
-export const BOXED_CHILD_VALUE = { kind: 'field', goType: 'interface{}', use: 'child' } as const
-export const BOXED_OPERAND_VALUE = { kind: 'field', goType: 'interface{}', use: 'operand' } as const
-
-/** Where the object of a memo goes: its own field, a child's Input, or an operand of the evaluator. */
-export function objectMemoUse(destination: ConstructorDestination): 'field' | 'child' | 'operand' {
-  if (destination.kind === 'child-input') return 'child'
-  return destination.kind === 'field' ? destination.use ?? 'field' : 'field'
-}
 
 export function destinationGoType(destination: ConstructorDestination): string {
   if (destination.kind === 'arithmetic') return 'float64'
@@ -58,6 +49,8 @@ interface ConstructorOptions {
   fallbacks?: ReadonlyMap<string, PropFallbackVar>
   resolving?: ReadonlySet<string>
   evaluate?: boolean
+  /** The evaluated value is certainly an object, so a map field can hold it. */
+  mapObject?: boolean
 }
 
 /** Resolve one seed using Go lowering, then the settled plan's value or expression. */
@@ -67,7 +60,7 @@ export function constructorSeed(
   name: string,
   destination: ConstructorDestination,
   lower: (onDrop: () => void) => string | null,
-  { record = true, roundNumber = false, preferStatic = false, fallbacks, resolving = new Set(), evaluate = true }: ConstructorOptions = {},
+  { record = true, roundNumber = false, preferStatic = false, fallbacks, resolving = new Set(), evaluate = true, mapObject = false }: ConstructorOptions = {},
 ): string | null {
   if (resolving.has(name)) return null
   const state = ctx.state
@@ -85,7 +78,7 @@ export function constructorSeed(
     return unread
   }
   if (step?.kind !== 'derived') return legacy
-  const evaluated = value ?? (evaluate ? evaluateSeed(ctx, step.parsed, goType, fallbacks, new Set([...resolving, name]), objectMemoUse(destination) === 'child') : null)
+  const evaluated = value ?? (evaluate ? evaluateSeed(ctx, step.parsed, goType, fallbacks, new Set([...resolving, name]), mapObject) : null)
   return finishConstructorSeed(ctx, step, evaluated, before, record, step.parsed.kind)
 }
 
@@ -114,11 +107,12 @@ function evaluateSeed(
   goType: string,
   fallbacks: ReadonlyMap<string, PropFallbackVar> | undefined,
   resolving: ReadonlySet<string>,
-  child: boolean,
+  mapObject: boolean,
 ): string | null {
   const { currentSignals, currentPropsParams } = ctx.state
-  const value = evalExprGo(ctx, parsed, currentSignals, currentPropsParams, fallbacks ?? new Map(), resolving, child)
-  return value === null ? null : evaluatedAsGoType(value, goType)
+  const value = evalExprGo(ctx, parsed, currentSignals, currentPropsParams, fallbacks ?? new Map(), resolving)
+  if (value === null) return null
+  return evaluatedAsGoType(value, goType) ?? (mapObject && goType === SOURCE_MAP ? `bf.Merge(${value})` : null)
 }
 
 export function finishConstructorSeed(
@@ -282,7 +276,7 @@ function objectLiteralShape(literal: Extract<ParsedExpr, { kind: 'object-literal
     members.clear()
     const spread = objectResultShape(prop.expr, reads)
     if (spread?.kind === 'object') spread.members.forEach((shape, key) => members.set(key, shape))
-    if (reads.host(prop.expr) || (spread?.kind === 'object' && isHostValue(spread.rest))) rest = HOST_VALUE
+    if (spread?.kind === 'object' && isHostValue(spread.rest)) rest = HOST_VALUE
   }
   return { kind: 'object', access: 'map', members, rest }
 }

@@ -155,7 +155,7 @@ export function evaluateUntypedChildPropValue(
   // prop would otherwise read the prop and drop the const's default.
   return evalExprGo(
     ctx, inlineComputedConsts(value, ctx.state.computedConsts), ir.metadata.signals,
-    ir.metadata.propsParams, propFallbackVars, new Set(), true,
+    ir.metadata.propsParams, propFallbackVars, new Set(),
   )
 }
 

@@ -335,8 +335,6 @@ export const conformancePins: ConformancePins = {
   // lookup does, so the read refuses rather than rendering `undefined`.
   'record-const-index-inherited-key': [{ code: 'BF101', severity: 'error', limitation: 'record-const-index-unknown-keys' }],
   'module-const-inherited-key': [{ code: 'BF101', severity: 'error', limitation: 'const-literal-inherited-key' }],
-  // minijinja builds an object literal only when its spread comes first.
-  'memo-object-literal-spread-absent-untyped-member': [{ code: 'BF101', severity: 'error', limitation: 'object-spread-after-entry' }],
   'module-const-object-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'const-object-spread-unresolved' }],
   'module-const-object-spread-unresolved-member': [{ code: 'BF101', severity: 'error', limitation: 'const-object-spread-unresolved' }],
   'module-const-object-spread-unresolved-let': [{ code: 'BF101', severity: 'error', limitation: 'const-object-spread-unresolved' }],

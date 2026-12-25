@@ -597,7 +597,6 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
-              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -1212,7 +1211,6 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
-              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -1955,7 +1953,6 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
-              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -3713,7 +3710,6 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
-              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -4313,7 +4309,6 @@
               "nested-callback-in-filter-predicate",
               "object-array-literal-child-prop",
               "object-equality-by-contents",
-              "object-spread-after-entry",
               "off-subset-callback-body",
               "opaque-local-accessor-call",
               "props-nested-destructure",
@@ -15767,25 +15762,20 @@
           ]
         }
       },
-      "memo-object-literal-spread-absent-untyped-member": {
+      "memo-object-literal-spread-lowered-memo": {
         "go-template": {
           "kind": "render",
           "limitations": [
-            "object-spread-absent-untyped-member"
+            "object-memo-spread-go-value"
           ]
-        },
-        "minijinja": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
+        }
+      },
+      "memo-object-literal-spread-prop": {
+        "go-template": {
+          "kind": "render",
           "limitations": [
-            "object-spread-after-entry"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "memo-object-literal-spread-absent-untyped-member-client"
-          }
+            "object-memo-spread-go-value"
+          ]
         }
       },
       "memo-object-literal-spread-unresolved-call": {
@@ -15905,6 +15895,14 @@
             "state": "escapable",
             "twin": "memo-object-literal-spread-unresolved-call-client"
           }
+        }
+      },
+      "memo-object-literal-static-rows": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "static-object-rows-array-method"
+          ]
         }
       },
       "memo-object-literal-typed-child-prop": {
@@ -36487,13 +36485,21 @@
         "description": "A row object of an object memo printed as text renders nothing",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-row-text.ts"
       },
-      "memo-object-literal-spread-absent-untyped-member": {
-        "description": "An absent optional member of a spread prop does not replace the entry before it",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-absent-untyped-member.ts"
+      "memo-object-literal-spread-lowered-memo": {
+        "description": "An entry added to a spread of a query-derived memo renders",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-lowered-memo.ts"
+      },
+      "memo-object-literal-spread-prop": {
+        "description": "A memo spreading an object prop renders the spread members",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-prop.ts"
       },
       "memo-object-literal-spread-unresolved-call": {
         "description": "A memo returning an object literal that spreads a call the static evaluator cannot resolve renders…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-unresolved-call.ts"
+      },
+      "memo-object-literal-static-rows": {
+        "description": "Rows of an all-literal object memo are found, sorted and sliced by their members",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-static-rows.ts"
       },
       "memo-object-literal-typed-child-prop": {
         "description": "A child reads a member of an object memo passed as a prop with a named type",
@@ -37774,10 +37780,6 @@
       "memo-object-body-reads-typeof-const-client": {
         "description": "The client-directive escape of memo-object-body-reads-typeof-const",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-body-reads-typeof-const-client.ts"
-      },
-      "memo-object-literal-spread-absent-untyped-member-client": {
-        "description": "The client-directive escape of a spread that follows another entry",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-object-literal-spread-absent-untyped-member-client.ts"
       },
       "memo-object-literal-spread-unresolved-call-client": {
         "description": "The client-directive escape of a memo spreading a call the static evaluator cannot resolve",
@@ -40301,6 +40303,20 @@
         "BF101"
       ]
     },
+    "object-memo-spread-go-value": {
+      "title": "An object memo that spreads a value held under Go field names",
+      "kind": "silent",
+      "given": "a memo returning an object literal that spreads an object prop (`({ ...props.item, n: 1 })`), a signal, or a memo derived from the query string (`({ ...params(), n: 1 })`)",
+      "expected": "the spread members and the entries beside them render",
+      "actual": "renders the members the constructor does not write as Go fields empty with no diagnostic",
+      "fixtures": [
+        "memo-object-literal-spread-lowered-memo",
+        "memo-object-literal-spread-prop"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
     "object-memo-typed-as-scalar": {
       "title": "An object memo typed as a scalar by what is inside it",
       "kind": "silent",
@@ -40380,35 +40396,6 @@
       "adapters": [
         "mojolicious",
         "xslate"
-      ]
-    },
-    "object-spread-absent-untyped-member": {
-      "title": "An absent optional member of a spread object prop",
-      "kind": "silent",
-      "given": "an object literal that spreads an object prop over an entry of the same name (`({ size: \"default\", ...props.item })`), where the member is optional, typed as a union, `any` or a record, and left out by the caller",
-      "expected": "the entry written before the spread stays",
-      "actual": "renders the member empty",
-      "fixtures": [
-        "memo-object-literal-spread-absent-untyped-member"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
-    "object-spread-after-entry": {
-      "title": "An object spread that is not the first entry of its literal",
-      "kind": "refusal",
-      "given": "an object literal computed at render whose spread follows another entry (`({ size: \"default\", ...props.item })`)",
-      "expected": "the spread members replace the entries before it",
-      "actual": "the compiler refuses with BF101",
-      "fixtures": [
-        "memo-object-literal-spread-absent-untyped-member"
-      ],
-      "adapters": [
-        "minijinja"
-      ],
-      "diagnostics": [
-        "BF101"
       ]
     },
     "object-spread-onto-child-component": {
@@ -41199,6 +41186,19 @@
       ],
       "diagnostics": [
         "BF101"
+      ]
+    },
+    "static-object-rows-array-method": {
+      "title": "Rows of an all-literal object read through an array method",
+      "kind": "silent",
+      "given": "an array of objects inside a signal or memo whose values are all literals (`createMemo(() => ({ rows: [{ id: \"a\" }] }))`), read through `find` / `findLast` and a member, `slice`, or `toSorted` with `localeCompare`",
+      "expected": "the found member renders, the rows are sorted, and the sliced rows render their members",
+      "actual": "renders the member empty, or the rows unsorted, with no diagnostic",
+      "fixtures": [
+        "memo-object-literal-static-rows"
+      ],
+      "adapters": [
+        "go-template"
       ]
     },
     "string-at-lone-surrogate": {

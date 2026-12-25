@@ -411,8 +411,9 @@ export const renderDivergences: RenderDivergences = {
   'memo-object-literal-hyphen-text-member': { limitation: 'object-memo-typed-as-scalar' },
   // The `.join()` types the whole object memo a string, with the same result.
   'memo-object-literal-join-member': { limitation: 'object-memo-typed-as-scalar' },
-  // The child reads its prop by Go field name, which the object's source keys do not spell.
+  // A row object prints in Go's notation (`map[id:v]`).
   'memo-object-literal-row-text': { limitation: 'object-text-child' },
+  // The child reads its prop by Go field name, which the object's source keys do not spell.
   'memo-object-literal-record-child-prop': { limitation: 'object-memo-whole-child-prop' },
   'memo-object-literal-typed-child-prop': { limitation: 'object-memo-whole-child-prop' },
   // A member of an untyped prop is a Go field read, which finds no source key.
@@ -420,8 +421,11 @@ export const renderDivergences: RenderDivergences = {
   // An array prints in Go's notation (`[a b]`).
   'memo-object-literal-array-member-text': { limitation: 'array-text-child' },
   'memo-object-literal-array-member-attribute': { limitation: 'array-attribute-value' },
-  // Go holds the absent member as nil, which the spread copies as null.
-  'memo-object-literal-spread-absent-untyped-member': { limitation: 'object-spread-absent-untyped-member' },
+  // The spread struct or Go-keyed map keeps the memo's reads on Go field names.
+  'memo-object-literal-spread-prop': { limitation: 'object-memo-spread-go-value' },
+  'memo-object-literal-spread-lowered-memo': { limitation: 'object-memo-spread-go-value' },
+  // The rows are Go values with source keys, read by Go field name through these methods.
+  'memo-object-literal-static-rows': { limitation: 'static-object-rows-array-method' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
   // The comparison is typed a number, so it renders as text.
   'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
