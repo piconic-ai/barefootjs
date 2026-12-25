@@ -63,7 +63,9 @@ Every rule below names the mode it applies to. The differences are all here.
   put a question: stop and say so rather than guessing a location.
 - Read new answers in the decision queue and mark them applied. Only the
   maintainer's own answer counts, in the queue or in this session; copy an answer
-  given in the session into its entry at once.
+  given in the session into its entry at once. An unanswered merge approval whose PR
+  has been merged or closed by someone else is settled: record that on the entry, do
+  not ask about it again, and do not read it as permission to merge anything.
 - Settle **attribution** before any work that can commit, a dispatched child
   included (step 7, item 4 has the trailer rule). If the configured git author is an
   AI and the task prompt names no `Human co-author`, an unattended run queues that
@@ -89,6 +91,7 @@ Read each PR's state on its current head SHA and take the first row that matches
 
 | State | Action |
 | --- | --- |
+| The maintainer answered "no" to the entry for this PR | Close it as step 9 says; no review, undraft or fix |
 | An unanswered decision is queued for this PR (whatever its other state), other than an advance merge approval (step 4) | Nothing, in both modes; the queue owns it. Resume from the matching row below once the answer is applied |
 | Draft whose description has no `Cold review: done <sha>` line, or whose `<sha>` is not the current head | Cold review of this head, by the PR's number (step 7, items 1 to 3). If it confirms a fix, make and push it, then cold-review the new head; repeat until a review of the current head confirms nothing. Only then write the line with that head's SHA by editing the description (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -F body=@file`). The PR already exists: open no PR and look for no claim. Do not call polish-pr or undraft here: evaluate the table again, and the next row undrafts the head the line names |
 | Draft whose description has the line for the current head | Undraft (step 8) and make sure a subscription exists; the undraft is what starts Pullfrog |
@@ -126,7 +129,7 @@ porcelain are refused in the loop's cloud sessions. Skip:
   open (see "Claims");
 - items that depend on an unmerged PR, unless you stack the dependent change.
 
-If nothing is left, record the tick as idle and go to step 10. Do not invent work:
+If nothing is left, go to step 10, which decides whether the whole tick was idle. Do not invent work:
 backlog upkeep belongs to `triage-issues`.
 
 For several items, record each exactly once, with its dependencies and the files
@@ -350,7 +353,7 @@ one of the two happens.
   difference, together with the first, covers the PR.
 - **Unanswered at the final gate:** the advance approval becomes an ordinary merge
   approval. Update the entry once with the result and the head SHA; from then on the
-  first row of step 2 applies to it. Do not queue a second entry.
+  unanswered-decision row of step 2 applies to it. Do not queue a second entry.
 - **"No"**, to either kind: the item ends. Never merge its PR under any
   authorization; close the PR with a comment that gives the answer, keep the branch,
   and do not ask again. Skip the item in step 3 until the maintainer gives a new
@@ -397,7 +400,9 @@ Archive each child named in a `loop-claim-session` comment once its claim is rel
 and its PR is merged or closed, or it produced none, after checking that its findings
 are recorded elsewhere. If nothing can advance until a decision is answered, send it
 as "Contact" says. Then write the cycle report (`cycle-report.md`) to the destination in the task prompt,
-including the skill version (`git rev-parse origin/main`) this tick ran.
+including the skill version (`git rev-parse origin/main`) this tick ran. The tick is
+idle only by the definition there, over all its steps: one that merged a PR in step 2
+and then found no new work is not idle.
 
 While a decision is unanswered, the closing message **begins** with it: the item,
 the hours it has waited, and the four parts in short, so it can be answered from that
