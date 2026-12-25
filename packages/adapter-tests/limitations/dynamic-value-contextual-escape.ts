@@ -14,5 +14,6 @@ export default defineLimitation({
     'template-delimiter-contextual-escape',
     'url-attr-branch-before-value',
     'attr-template-literal-omitted-by-ternary',
+    'url-attr-branch-absent-value',
   ],
 })

@@ -13720,12 +13720,6 @@
               "limitations": [
                 "string-at-lone-surrogate"
               ]
-            },
-            {
-              "fixture": "url-attr-branch-number-value",
-              "limitations": [
-                "large-number-beside-literal-branch"
-              ]
             }
           ]
         },
@@ -35595,18 +35589,6 @@
               ]
             },
             {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
-              ]
-            },
-            {
-              "fixture": "url-attr-branch-number-value",
-              "limitations": [
-                "large-number-beside-literal-branch"
-              ]
-            },
-            {
               "fixture": "url-attr-many-branches-before-value",
               "limitations": [
                 "url-with-many-branches"
@@ -51368,12 +51350,6 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "url-attr-branch-number-value",
-              "limitations": [
-                "large-number-beside-literal-branch"
               ]
             },
             {
@@ -77518,12 +77494,6 @@
               ]
             },
             {
-              "fixture": "url-attr-branch-number-value",
-              "limitations": [
-                "large-number-beside-literal-branch"
-              ]
-            },
-            {
               "fixture": "url-attr-many-branches-before-value",
               "limitations": [
                 "url-with-many-branches"
@@ -90999,12 +90969,6 @@
               "limitations": [
                 "static-literal-loop-component-row"
               ]
-            },
-            {
-              "fixture": "url-attr-branch-number-value",
-              "limitations": [
-                "large-number-beside-literal-branch"
-              ]
             }
           ]
         },
@@ -98366,12 +98330,6 @@
               "limitations": [
                 "statement-body-callback"
               ]
-            },
-            {
-              "fixture": "url-attr-branch-number-value",
-              "limitations": [
-                "large-number-beside-literal-branch"
-              ]
             }
           ]
         },
@@ -105167,12 +105125,6 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "url-attr-branch-number-value",
-              "limitations": [
-                "large-number-beside-literal-branch"
               ]
             },
             {

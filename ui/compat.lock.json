@@ -36301,12 +36301,6 @@
             "absent-value-beside-literal-branch"
           ]
         },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        },
         "jinja": {
           "kind": "render",
           "limitations": [
@@ -36341,14 +36335,6 @@
           "kind": "render",
           "limitations": [
             "absent-value-beside-literal-branch"
-          ]
-        }
-      },
-      "url-attr-branch-number-value": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "large-number-beside-literal-branch"
           ]
         }
       },
@@ -38093,10 +38079,6 @@
         "description": "An absent optional prop beside a ternary in a template-literal attribute renders as `undefined`",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-branch-absent-value.ts"
       },
-      "url-attr-branch-number-value": {
-        "description": "A number beside a ternary or lookup in a template-literal attribute is spelled as JS spells it",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-branch-number-value.ts"
-      },
       "url-attr-many-branches-before-value": {
         "description": "A value after many lookups that reach different parts of a URL renders",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-many-branches-before-value.ts"
@@ -38784,7 +38766,6 @@
       "adapters": [
         "blade",
         "erb",
-        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",
@@ -40142,6 +40123,7 @@
         "attr-template-literal-omitted-by-ternary",
         "contextual-escape-dynamic-value",
         "template-delimiter-contextual-escape",
+        "url-attr-branch-absent-value",
         "url-attr-branch-before-value"
       ],
       "adapters": [
@@ -40523,19 +40505,6 @@
         "BF021"
       ],
       "reason": "The shape is refused in the shared JSX-to-IR phase, identically on every adapter including the reference: the classifier has no structured node for it, and the only alternative was splicing raw JSX source text into the emitted client JS untyped. Passing the elements as `children`, or lifting the ternary into a single JSX element, is the supported form."
-    },
-    "large-number-beside-literal-branch": {
-      "title": "A large number beside a ternary or a `Record` lookup in a template-literal attribute",
-      "kind": "silent",
-      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and a number of seven digits or more as another interpolation (`href={`${on ? '/x/' : '/y/'}${n}`}`)",
-      "expected": "the number as JavaScript spells it (`href=\"/x/1234567890\"`)",
-      "actual": "renders it with an exponent (`href=\"/x/1.23456789e+09\"`)",
-      "fixtures": [
-        "url-attr-branch-number-value"
-      ],
-      "adapters": [
-        "go-template"
-      ]
     },
     "literal-const-method-shorthand-read": {
       "title": "A method shorthand or getter of a literal const object read by the component",

@@ -128,14 +128,10 @@ export const renderDivergences: RenderDivergences = {
   'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // The `type` of a script decides how html/template reads its body (`emitBareAttr`).
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
-  // An absent value beside a ternary in a template literal is not converted to text.
-  'url-attr-branch-absent-value': { limitation: 'absent-value-beside-literal-branch' },
   // A `null` first arm is lowered to an empty string.
   'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
   // Each value of the literal is converted to a string first, which html/template quotes.
   'handler-literal-number-argument': { limitation: 'handler-literal-value-as-string' },
-  // Go prints a float64 with an exponent unless `bf_text` spells it.
-  'url-attr-branch-number-value': { limitation: 'large-number-beside-literal-branch' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -512,6 +508,8 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'template-delimiter-contextual-escape:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
   'url-attr-branch-before-value:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
   'url-attr-branch-before-value:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
+  'url-attr-branch-absent-value:gen:d:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'url-attr-branch-absent-value:gen:d:multibyte': { limitation: 'dynamic-value-contextual-escape' },
   'attr-template-literal-omitted-by-ternary:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
   'attr-template-literal-omitted-by-ternary:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
 
