@@ -1,5 +1,67 @@
 # @barefootjs/jsx
 
+## 0.46.0
+
+### Minor Changes
+
+- 96c0262: Template adapters other than go-template now report BF101 when the server render reads a member of a signal or memo that holds the whole props object, such as `createMemo(() => ({ ...props }))` read as `m().title`.
+  
+  Their templates have no variable for `props` itself, so such a read rendered empty or failed at render time. A signal or memo that is just the props object (`props`, `({ ...props })`), or is computed from one that is, is also no longer written into these templates when the server never reads it, which fixes a render failure on ERB and Mojolicious.
+  
+  **Breaking.** A component that built and rendered correctly can be refused now, where the read did not show in the server output: the prop was not passed, or the read sat in a condition that was false on the server or in a `.map` over an empty list. Read the prop from `props` where it is used, or defer the read with `/* @client */`. For a read in a `.map` preamble local, put the marker on the whole `.map`.
+- e03d3d1: Template adapters no longer render a memo or signal such as `'n=' + tags().length` or `rows().filter(r => tags().includes(r)).join('|')` as empty or `NaN`.
+  
+  Their type was guessed from an operand inside them. A memo or signal guessed `number` is now typed a string when its expression proves it is one, and one guessed `boolean` when it is a `.filter(…).join(…)` call. Local constants are unchanged.
+  
+  On Mojolicious and Xslate, booleans filtered and joined into such a string are now spelled `1`, not `true`, wherever the string is concatenated, interpolated or passed to `String()`.
+  
+  **Breaking.** On go-template the field of such a value on the generated `Props` struct (not `Input`) becomes `string`. Hand-written code assigning a number or bool to it stops compiling; assign a string instead.
+- 74a7380: The template adapters now report BF101 when a `"use client"` component's own markup reads a const that no template can compute: one built by an array method with a callback, or a method or getter of an object literal.
+  
+  For example, `const joined = props.items.map(s => s.toUpperCase()).join(', ')` read as `{joined}`, or `{api.count()}` with `const api = { count() { return props.items.length } }`. Before, such a read rendered empty, took the wrong branch, or failed the server render.
+  
+  **Breaking.** A component that compiled before can now fail to compile. To keep it, compute the value in your backend and pass it as a prop, or defer the read to the client with `/* @client */` at the start of the enclosing `{…}`. One exception: for a condition or ternary inside a loop row that is a component, where the array is a module, local or inline array, or a prop reached through `!`, `??` or `as`, the marker compiles but can render nothing (it does when the loop is not itself under a condition or inside another row). Pass the value as a prop there.
+  
+  This includes reads that used to render correctly: one behind a condition that is false on the server (such as `{open() && <b>{joined}</b>}` in a closed menu or dialog), one in a loop over an empty list, one inside a child's children that the child does not render, and one whose server value happened to match the empty result (a false condition or boolean attribute, the `.length` of an empty list).
+  
+  Reads in places where `/* @client */` was seen not to work are not refused. These include an attribute on an element under a condition (`{open && <p title={joined}>t</p>}`) or in a nested loop, and text under a component inside a loop row, where the client does not declare the const; anything under a component returned from an `if` branch (the final return after a guard included); text in a root fragment or its elements; and returned conditions or the condition at a loop row's root. Also not refused: values passed to a child component or a context provider, element spreads, early `return` conditions, `key`, the content of `<textarea>`, HTML `<title>` and `<style>`, server components (no `"use client"`), and reads through a second const (`const b = joined + '!'`). Text whose kind the syntax does not show is not refused either: a `find()` result read as `{found}`, or a method that returns a prop, still renders empty without a diagnostic on Blade, ERB, Jinja, MiniJinja, Pebble, Twig and Xslate.
+
+### Patch Changes
+
+- 48c54fc: Apply default callback parameters when statically evaluating array transformations for server rendering.
+- f4a7e72: Report BF101 when a computed child attribute reads a value changed by a component-body statement, even if a later static spread overwrites the attribute.
+- f2bd523: Report BF101 when a child can read a prop whose value depends on a component-body statement that does not run during server rendering. Continue to accept child props known to be read only on the client.
+- 2e13291: Allow client-only mounts to pass values written during component initialization to children. For server templates, check the winning child input after static spreads and follow direct same-file forwarding to the component that reads it.
+- a081a8c: Keep component render literals from replacing references that can be mutated or compared by identity. Preserve undefined in generated client literals and allow static mapped arrays to join with a local constant separator.
+- 5fdc8f1: Report BF101 when render templates cannot preserve the identity of a statically evaluated component constant, including client registrations emitted for Hono. Keep scalar reads such as array length available when the reference comparison occurs only in an event handler or effect.
+- 043d04c: Allow client-only reads of destructured bindings when client initialization preserves writes made by defaults. Continue to refuse server reads and out-of-order client reads that would lose the write, including writes reached through a directly called local helper.
+- 4ec4f84: Report BF101 when a writing destructuring default would call a component helper before its declaration in client initialization.
+- 9be551c: Report BF101 when rendering would lose an assignment that a destructured prop default makes to an earlier binding.
+- 6983a44: Render child props from component-local object and array literals that read signals or memos, including nested const references and object spreads. Report BF101 when the template cannot access a binding required to build the value. Allow Go type generation to consume serialized IR for client-only memos that read these literals.
+- b7c4fdc: Resolve bare local functions consistently in JSX text, branch tests, scalar and JSX fallbacks, and template-literal interpolations. A function renders as an empty child, remains truthy and non-nullish for branch selection, and contributes its source when interpolated into a string.
+- 90d0635: Keep named callbacks and other opaque function reads available to the existing adapter lowering paths. Report BF101 for explicit function string coercion or a call that a JSX fallback would evaluate twice. Fold short-circuited function reads before checking for reachable calls.
+- 98b1146: Resolve local function members before template prop lookup, and report BF101 for unsupported local function coercions or a JSX fallback that would call a callback-taking helper twice.
+- 2947b66: Preserve short-circuit evaluation when a markup expression reads a local function. Function reads used as JSX children or tests keep their JavaScript behavior, and observable function values whose runtime source cannot be established report BF101.
+- cff4467: Template adapters now render a call of a function that returns a markup-looking string, such as `'<s>missing</s>'`, instead of leaving it empty.
+  
+  The function was mistaken for a JSX helper because its body contained `</` or `/>` inside a string, comment or regular expression.
+- 1a1c6d5: Resolve module array constants used as template method receivers so these calls use the declared array during server rendering.
+- 475f84f: Fix module-level `var` declarations in a loop header producing a Hono module that fails to parse, or one that runs the header initializer a second time.
+  
+  A destructured `for-of` / `for-in` header (`for (var [a] of list)`) that has to be kept for server rendering is now kept as the whole loop instead of a bare `var [a]`. A `catch` binding pattern with a writing default is kept the same way. When the loop is already kept, its header declaration is no longer repeated after it.
+- 2726da8: Match JavaScript when rendering module array membership with nested booleans or named constant needles, and when joining a sliced or flattened module array.
+- 15234b8: Skip evaluating non-literal local consts passed to same-file child props that template rendering never reads, while preserving inputs needed for independent hydration. The separately imported child case remains tracked in the conformance registry.
+- 905f2aa: Render a bare local function as empty JSX text even when a prop shares its name. Resolve the read where it appears so a branch-local function leaves an outer value visible outside its block.
+- 31f9d46: Preserve outer props captured by filter predicates in client templates and during hydration, allow repeatable calls to the shared evaluator's global built-ins, and report BF101 when a server template cannot evaluate a non-synchronous array callback.
+- 4067216: Preserve outer destructured prop reads in client templates and hydration when an authored callback parameter shadows the compiler's props parameter.
+- 648324b: Report BF101 for server-template reads of component constants whose initializers contain an unavailable imported helper call. CSR continues evaluating those initializers and dynamic date fields in JavaScript.
+- 490a6dd: Settle constant date fields and record reductions during compilation. Report BF101 when a render reads an imported initializer whose value cannot be proved.
+- 555cece: Render proven component constants consistently across server templates and client mounts, including `void` fallbacks and callback transforms over static arrays. Report BF101 when the template reads an initializer in these shapes whose value cannot be proven.
+- 1b422dd: Preserve JavaScript values for straight-line compound assignments and writes to uninitialized locals, including prop values captured by event handlers before a later call or mutation. Allow independent local and prop-backed folds in the same component and reads of signal getters and memo accessors in later seeds. Report BF101 when reassignment timing cannot be represented.
+- f1c462d: Report BF101 when a template reads a component constant that depends on an unavailable import, including imports whose local name shadows a JavaScript builtin.
+- 346027f: Render prop-derived component constants such as `Math.max`, string uppercase conversions, and filtered array counts in client templates. Template adapters now lower filtered array counts through their existing predicate support and retain BF101 for unsupported predicates.
+- @barefootjs/shared@0.46.0
+
 ## 0.45.0
 
 ### Minor Changes

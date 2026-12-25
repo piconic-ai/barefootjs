@@ -1,5 +1,14 @@
 # @barefootjs/client
 
+## 0.46.0
+
+### Patch Changes
+
+- a081a8c: Keep component render literals from replacing references that can be mutated or compared by identity. Preserve undefined in generated client literals and allow static mapped arrays to join with a local constant separator.
+- 5fdc8f1: Report BF101 when render templates cannot preserve the identity of a statically evaluated component constant, including client registrations emitted for Hono. Keep scalar reads such as array length available when the reference comparison occurs only in an event handler or effect.
+- 0bc0531: Verify that client-side template rendering preserves case-sensitive SVG attribute names alongside hyphenated presentation attributes, including when an element merges spread attributes.
+- @barefootjs/shared@0.46.0
+
 ## 0.45.0
 
 ### Patch Changes

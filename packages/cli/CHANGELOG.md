@@ -1,5 +1,15 @@
 # @barefootjs/cli
 
+## 0.46.0
+
+### Patch Changes
+
+- Updated dependencies [a081a8c]
+- Updated dependencies [5fdc8f1]
+- Updated dependencies [0bc0531]
+  - @barefootjs/client@0.46.0
+  - @barefootjs/shared@0.46.0
+
 ## 0.45.0
 
 ### Patch Changes

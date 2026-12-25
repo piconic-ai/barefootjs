@@ -1,5 +1,16 @@
 # @barefootjs/hono
 
+## 0.46.0
+
+### Patch Changes
+
+- a081a8c: Keep component render literals from replacing references that can be mutated or compared by identity. Preserve undefined in generated client literals and allow static mapped arrays to join with a local constant separator.
+- 5fdc8f1: Report BF101 when render templates cannot preserve the identity of a statically evaluated component constant, including client registrations emitted for Hono. Keep scalar reads such as array length available when the reference comparison occurs only in an event handler or effect.
+- 9be551c: Report BF101 when rendering would lose an assignment that a destructured prop default makes to an earlier binding.
+- 475f84f: Fix module-level `var` declarations in a loop header producing a Hono module that fails to parse, or one that runs the header initializer a second time.
+  
+  A destructured `for-of` / `for-in` header (`for (var [a] of list)`) that has to be kept for server rendering is now kept as the whole loop instead of a bare `var [a]`. A `catch` binding pattern with a writing default is kept the same way. When the loop is already kept, its header declaration is no longer repeated after it.
+
 ## 0.45.0
 
 No changes in this release.

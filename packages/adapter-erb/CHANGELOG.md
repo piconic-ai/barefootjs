@@ -1,5 +1,12 @@
 # @barefootjs/erb
 
+## 0.46.0
+
+### Patch Changes
+
+- 9be551c: Report BF101 when rendering would lose an assignment that a destructured prop default makes to an earlier binding.
+- @barefootjs/shared@0.46.0
+
 ## 0.45.0
 
 ### Patch Changes
