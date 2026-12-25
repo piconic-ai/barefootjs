@@ -59,12 +59,18 @@ export function isGoContextAttrName(name: string): boolean {
   return lower.startsWith('xmlns:') || local === 'content' || isGoNonPlainAttrName(local)
 }
 
+/** `isGoContextAttrName` for an event handler alone. */
+export function isGoHandlerAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  return isGoContextAttrName(name) && !lower.startsWith('xmlns:') && goLocalAttrName(lower).startsWith('on')
+}
+
 /** `isGoContextAttrName` for a URL or a `srcset` alone. */
 export function isGoUrlContextAttrName(name: string): boolean {
   const lower = name.toLowerCase()
   const local = goLocalAttrName(lower)
-  return isGoContextAttrName(name)
-    && (lower.startsWith('xmlns:') || (local !== 'content' && local !== 'style' && !local.startsWith('on')))
+  return isGoContextAttrName(name) && !isGoHandlerAttrName(name)
+    && (lower.startsWith('xmlns:') || (local !== 'content' && local !== 'style'))
 }
 
 /**

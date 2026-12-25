@@ -95,6 +95,7 @@ import {
   rewriteNilReadingsDeep,
   isNilReadingFallback,
   needsToString,
+  planToString,
   dangerousInnerHtmlDiagnostic,
   resolveStaticLoopSource,
   collectLoopBoundNames,
@@ -6391,6 +6392,21 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return result
   }
 
+  /**
+   * `expr` as one value of a template literal, for a caller that lowers the
+   * value itself (`lower`): read and converted as the dispatcher and
+   * {@link templateLiteral} do each part of a literal, so a literal split
+   * into attribute parts prints a value as a whole one does.
+   */
+  private templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => string): string {
+    const typing = this.primitives.typing()
+    const value = inlineComputedConsts(expr, this.state.computedConsts)
+    const read = rewriteNilReadings({ kind: 'template-literal', parts: [{ type: 'expression', expr: value }] }, typing)
+    const { parts } = read as Extract<ParsedExpr, { kind: 'template-literal' }>
+    const plans = parts.map(p => (p.type === 'expression' ? planToString(p.expr, typing, this.primitives.nativeSafe) : null))
+    return this.templateLiteral(parts, lower, plans)
+  }
+
   arrow(params: string[], _body: ParsedExpr, _emit: (e: ParsedExpr) => string): string {
     // A standalone arrow has no Go template form — it only ever reaches an
     // adapter as a callback argument (handled by `callbackMethod`). Route to the
@@ -8103,6 +8119,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     ctx: this.emitCtx,
     renderParsedExpr: (expr) => this.renderParsedExpr(expr),
     isTemplateFragment: (go, kind) => this.isTemplateFragment(go, kind),
+    templateValueText: (expr, lower) => this.templateValueText(expr, lower),
     numericTextExpression: (goExpr, expr) => this.numericTextExpression(goExpr, expr),
     nillablePropFieldRef: (propName, viaPropsObject) => this.nillablePropFieldRef(propName, viaPropsObject),
     isBound: (name) => this.scope.isBound(name),

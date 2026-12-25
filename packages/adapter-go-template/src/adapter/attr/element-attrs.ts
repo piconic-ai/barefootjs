@@ -37,6 +37,7 @@ import {
   escapeGoStaticText,
   escapeGoString,
   isGoContextAttrName,
+  isGoHandlerAttrName,
   isGoUrlContextAttrName,
   wrapIfMultiToken,
 } from '../lib/go-emit.ts'
@@ -64,6 +65,11 @@ export interface ElementAttrHost {
   renderParsedExpr(expr: ParsedExpr): string
   /** Whether a lowered Go string already carries its own `{{...}}` actions. */
   isTemplateFragment(go: string, kind?: ParsedExpr['kind']): boolean
+  /**
+   * `expr` as one value of a template literal, its Go form given by `lower`:
+   * read and converted to text as a literal without a branch does it.
+   */
+  templateValueText(expr: ParsedExpr, lower: (value: ParsedExpr) => string): string
   /** The JS number spelling of a value printed as text (`bf_text` / `bf_string`). */
   numericTextExpression(goExpr: string, expr: ParsedExpr | undefined): string
   /** The root field of the nillable prop `propName` names, or null. */
@@ -482,16 +488,25 @@ function tryLowerStyleObject(host: ElementAttrHost, value: ExpressionAttr): stri
   return `{{bf_style_object ${args.join(' ')}}}`
 }
 
-function renderTemplateExpression(host: ElementAttrHost, expr: JsSourceText, parsed: ParsedExpr): string {
-  if (parsed.kind === 'template-literal') {
-    return parsed.parts.map(part => {
-      if (part.type === 'string') return escapeAttrText(part.value)
-      const rendered = host.renderParsedExpr(part.expr)
-      return host.isTemplateFragment(rendered, part.expr.kind) ? rendered : '{{' + rendered + '}}'
-    }).join('')
+/**
+ * An expression part of a template-literal attribute. With `converts`, it is
+ * printed as a value of a literal without a branch is (`templateValueText`);
+ * else it is printed as Go holds it.
+ */
+function renderTemplateExpression(host: ElementAttrHost, expr: JsSourceText, parsed: ParsedExpr, converts: boolean): string {
+  const print = (value: ParsedExpr, lower: (value: ParsedExpr) => string): string => {
+    if (converts) return host.templateValueText(value, lower)
+    const rendered = lower(value)
+    return host.isTemplateFragment(rendered, value.kind) ? rendered : '{{' + rendered + '}}'
   }
-  const rendered = host.ctx.convertExpressionToGo(expr, undefined, parsed)
-  return host.isTemplateFragment(rendered, parsed.kind) ? rendered : '{{' + rendered + '}}'
+  if (parsed.kind === 'template-literal') {
+    return parsed.parts.map(part => part.type === 'string'
+      ? escapeAttrText(part.value)
+      : print(part.expr, value => host.renderParsedExpr(value))).join('')
+  }
+  // The source text stands for the value only while nothing has rewritten it.
+  return print(parsed, value =>
+    host.ctx.convertExpressionToGo(value === parsed ? expr : stringifyParsedExpr(value), undefined, value))
 }
 
 /**
@@ -515,7 +530,12 @@ function escapeAttrText(s: string): string {
 }
 
 function renderTemplateLiteralParts(host: ElementAttrHost, parts: IRTemplatePart[], name: string): string {
-  const pieces = parts.map(part => templatePiece(host, part))
+  // A ternary or a `Record` lookup splits the literal into parts here, so its
+  // other values are converted here. Not in a handler: html/template writes a
+  // Go value there as the JavaScript value of its type, and a string made
+  // from it as a quoted string.
+  const converts = !isGoHandlerAttrName(name) && parts.some(part => part.type === 'ternary' || part.type === 'lookup')
+  const pieces = parts.map(part => templatePiece(host, part, converts))
   if (isGoUrlContextAttrName(name)) return joinUrl(host, name, escapeAttrHtml, pieces)
   return pieces.map(piece => {
     if (piece.kind === 'text') return escapeAttrText(piece.text)
@@ -540,12 +560,12 @@ function joinUrl(host: ElementAttrHost, name: string, escape: (text: string) => 
 }
 
 /** One template part with its expressions rendered. Literal text stays as written, for the caller to escape. */
-function templatePiece(host: ElementAttrHost, part: IRTemplatePart): UrlPiece {
+function templatePiece(host: ElementAttrHost, part: IRTemplatePart, converts: boolean): UrlPiece {
   switch (part.type) {
     case 'string':
       return { kind: 'text', text: part.value }
     case 'expression':
-      return { kind: 'value', go: renderTemplateExpression(host, part.expr, part.parsed), steps: valueSteps(part.parsed) }
+      return { kind: 'value', go: renderTemplateExpression(host, part.expr, part.parsed, converts), steps: valueSteps(part.parsed) }
     case 'ternary': {
       const { condition: when, preamble } = host.ctx.convertConditionToGo(part.condition, part.parsedCondition)
       return { kind: 'branch', preamble, arms: [{ when, text: part.whenTrue }], otherwise: part.whenFalse }
