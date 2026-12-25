@@ -73,8 +73,10 @@ export function escapeBladeSingleQuoted(s: string): string {
  * JSX string `'{{ 1 }}'` rendered `<?php echo e(1); ?>` (#3767), and an `@`
  * right after a non-word character (`'@if(…)'`) starts a directive.
  *
- * A `{` before `{` or `!`, a `}` before `}` or after `!`, and an `@` after a
- * non-word character are written as `"\x7b"`, `"\x7d"` and `"\x40"` and
+ * A `{` before `{` or `!`, a `}` before `}` or after `!`, an `@` after a
+ * non-word character, and a `<` before `?` (Blade compiles only what is outside
+ * a PHP tag, so a literal `<?php` hid the echo around it) are written as
+ * `"\x7b"`, `"\x7d"`, `"\x40"` and `"\x3c"` and
  * concatenated with the single-quoted runs around them, inside parentheses so
  * the concatenation binds as one operand. Any other text stays a plain
  * single-quoted literal.
@@ -103,6 +105,7 @@ function isBladeSyntaxInString(ch: string, prev: string | undefined, next: strin
   if (ch === '{') return next === '{' || next === '!'
   if (ch === '}') return next === '}' || prev === '!'
   if (ch === '@') return prev === undefined || !/\w/.test(prev)
+  if (ch === '<') return next === '?'
   return false
 }
 
