@@ -12556,6 +12556,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -12947,6 +12953,12 @@
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -13948,6 +13960,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -14763,6 +14781,12 @@
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -15620,6 +15644,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-typeof-filter-callback",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -16029,6 +16059,12 @@
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -16889,6 +16925,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -17259,12 +17307,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -18106,6 +18148,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -18476,12 +18530,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -19485,6 +19533,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -19873,12 +19927,6 @@
               "fixture": "object-entries-typed-object-signal",
               "limitations": [
                 "object-entries-typed-object-signal"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -20924,6 +20972,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -21294,12 +21354,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -22183,6 +22237,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -22553,12 +22613,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -23406,6 +23460,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -23776,12 +23842,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -24653,6 +24713,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -25023,12 +25089,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -25900,6 +25960,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -26270,12 +26342,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -27141,6 +27207,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -27511,12 +27589,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -29812,6 +29884,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -30376,6 +30454,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -30890,12 +30980,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -31551,6 +31635,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -32058,6 +32148,18 @@
               "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -32575,12 +32677,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -33215,6 +33311,12 @@
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
               ]
             },
             {
@@ -34040,6 +34142,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -34578,12 +34686,6 @@
               "fixture": "object-entries-typed-object-signal",
               "limitations": [
                 "object-entries-typed-object-signal"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -35599,6 +35701,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -36169,6 +36277,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -36683,12 +36803,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -37338,6 +37452,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -37902,6 +38022,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -38416,12 +38542,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -39077,6 +39197,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -39605,6 +39731,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -40119,18 +40257,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-non-finite-text",
-              "limitations": [
-                "object-prop-member-non-finite-text"
               ]
             },
             {
@@ -40780,6 +40906,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -41332,6 +41464,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -41846,12 +41984,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -42471,6 +42603,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -43035,6 +43173,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -43549,12 +43699,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -44210,6 +44354,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -44750,6 +44900,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -45264,18 +45426,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-non-finite-text",
-              "limitations": [
-                "object-prop-member-non-finite-text"
               ]
             },
             {
@@ -47058,6 +47208,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -47518,12 +47680,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -48401,6 +48557,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -48861,12 +49029,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -49942,6 +50104,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -50420,12 +50588,6 @@
               "fixture": "object-entries-typed-object-signal",
               "limitations": [
                 "object-entries-typed-object-signal"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -51645,6 +51807,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -52105,12 +52279,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -53030,6 +53198,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -53490,12 +53664,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -54391,6 +54559,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -54851,12 +55031,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -55776,6 +55950,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -56236,12 +56416,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -57143,6 +57317,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -57603,12 +57789,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -58504,6 +58684,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -58964,12 +59156,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -59632,6 +59818,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -59641,12 +59839,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -59918,6 +60110,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -59927,12 +60131,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -60300,6 +60498,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -60321,12 +60525,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -60706,6 +60904,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -60715,12 +60925,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -61022,6 +61226,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -61031,12 +61241,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -61314,6 +61518,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -61323,12 +61539,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -61630,6 +61840,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -61639,12 +61855,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -61934,6 +62144,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -61943,12 +62165,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -62226,6 +62442,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
@@ -62235,12 +62463,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -62605,6 +62827,12 @@
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
               ]
             },
             {
@@ -63130,6 +63358,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -63518,12 +63758,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -63948,6 +64182,12 @@
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
               ]
             },
             {
@@ -64419,6 +64659,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -64807,12 +65059,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -65213,6 +65459,12 @@
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
               ]
             },
             {
@@ -65948,6 +66200,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -66354,12 +66612,6 @@
               "fixture": "nested-loop-child-component-rest-own-child",
               "limitations": [
                 "nested-loop-row-child-own-child-no-rebuild"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -67015,6 +67267,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -67543,6 +67801,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -67931,12 +68201,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -68355,6 +68619,12 @@
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
               ]
             },
             {
@@ -68880,6 +69150,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -69268,12 +69544,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -69701,6 +69971,12 @@
               ]
             },
             {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
+              ]
+            },
+            {
               "fixture": "callback-index-param",
               "limitations": [
                 "callback-index-param"
@@ -70181,6 +70457,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -70569,18 +70857,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-non-finite-text",
-              "limitations": [
-                "object-prop-member-non-finite-text"
               ]
             },
             {
@@ -71005,6 +71281,12 @@
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
               ]
             },
             {
@@ -71524,6 +71806,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -71912,12 +72200,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -72324,6 +72606,12 @@
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
               ]
             },
             {
@@ -72849,6 +73137,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -73237,12 +73537,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -73667,6 +73961,12 @@
               "fixture": "body-statement-write-through-holder",
               "limitations": [
                 "body-statement-write-read-as-declared"
+              ]
+            },
+            {
+              "fixture": "boolean-text-child-unresolved-type",
+              "limitations": [
+                "boolean-text-child-unresolved-type"
               ]
             },
             {
@@ -74168,6 +74468,18 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-string-of-filter-join",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -74556,18 +74868,6 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-non-finite-text",
-              "limitations": [
-                "object-prop-member-non-finite-text"
               ]
             },
             {
@@ -90147,6 +90447,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -90256,6 +90562,12 @@
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -90579,6 +90891,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -90806,6 +91124,12 @@
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -91063,6 +91387,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-typeof-through-memo",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -91172,6 +91502,12 @@
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -94954,6 +95290,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -95009,6 +95351,12 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -95073,6 +95421,12 @@
               "fixture": "memo-type-mixed-choice-length",
               "limitations": [
                 "type-guessed-from-inner-operand"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -95194,6 +95548,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -95276,6 +95636,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -95337,6 +95703,12 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -95434,6 +95806,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -95522,6 +95900,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -95583,6 +95967,12 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
               ]
             },
             {
@@ -101535,6 +101925,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -101863,12 +102259,6 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -102554,6 +102944,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -102882,12 +103278,6 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -104096,12 +104486,6 @@
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
-              ]
-            },
-            {
               "fixture": "object-spread-branch-child",
               "limitations": [
                 "object-spread-onto-child-component"
@@ -105108,6 +105492,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -105436,12 +105826,6 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -106494,12 +106878,6 @@
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
-              ]
-            },
-            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -107188,6 +107566,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -107516,12 +107900,6 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -108574,12 +108952,6 @@
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
-              ]
-            },
-            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -109286,6 +109658,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -109614,12 +109992,6 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -110317,6 +110689,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-concat",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-number-of-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -110645,12 +111023,6 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -111473,15 +111845,21 @@
               ]
             },
             {
-              "fixture": "module-let-reassigned-const-read-delete",
+              "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
-                "module-let-reassigned-const-read"
+                "memo-nullish-fallback-type"
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
+              "fixture": "memo-type-nullish-boolean-member-concat",
               "limitations": [
-                "object-prop-member-boolean-text-child"
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-delete",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -111735,15 +112113,21 @@
               ]
             },
             {
-              "fixture": "module-let-reassigned-const-read-delete",
+              "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
-                "module-let-reassigned-const-read"
+                "memo-nullish-fallback-type"
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
+              "fixture": "memo-type-nullish-boolean-member-concat",
               "limitations": [
-                "object-prop-member-boolean-text-child"
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-delete",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -112093,6 +112477,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-length-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -112108,12 +112498,6 @@
               "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
                 "module-let-reassigned-const-read"
-              ]
-            },
-            {
-              "fixture": "object-prop-member-boolean-text-child",
-              "limitations": [
-                "object-prop-member-boolean-text-child"
               ]
             },
             {
@@ -112475,15 +112859,21 @@
               ]
             },
             {
-              "fixture": "module-let-reassigned-const-read-delete",
+              "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
-                "module-let-reassigned-const-read"
+                "memo-nullish-fallback-type"
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
+              "fixture": "memo-type-nullish-boolean-member-concat",
               "limitations": [
-                "object-prop-member-boolean-text-child"
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-delete",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -112767,15 +113157,15 @@
               ]
             },
             {
-              "fixture": "module-let-reassigned-const-read-delete",
+              "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
-                "module-let-reassigned-const-read"
+                "memo-nullish-fallback-type"
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
+              "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
-                "object-prop-member-boolean-text-child"
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -113035,15 +113425,21 @@
               ]
             },
             {
-              "fixture": "module-let-reassigned-const-read-delete",
+              "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
-                "module-let-reassigned-const-read"
+                "memo-nullish-fallback-type"
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
+              "fixture": "memo-type-nullish-boolean-member-concat",
               "limitations": [
-                "object-prop-member-boolean-text-child"
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-delete",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -113321,15 +113717,15 @@
               ]
             },
             {
-              "fixture": "module-let-reassigned-const-read-delete",
+              "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
-                "module-let-reassigned-const-read"
+                "memo-nullish-fallback-type"
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
+              "fixture": "module-let-reassigned-const-read-delete",
               "limitations": [
-                "object-prop-member-boolean-text-child"
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -113601,15 +113997,21 @@
               ]
             },
             {
-              "fixture": "module-let-reassigned-const-read-delete",
+              "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
-                "module-let-reassigned-const-read"
+                "memo-nullish-fallback-type"
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
+              "fixture": "memo-type-nullish-boolean-member-concat",
               "limitations": [
-                "object-prop-member-boolean-text-child"
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-delete",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {
@@ -113869,15 +114271,21 @@
               ]
             },
             {
-              "fixture": "module-let-reassigned-const-read-delete",
+              "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
-                "module-let-reassigned-const-read"
+                "memo-nullish-fallback-type"
               ]
             },
             {
-              "fixture": "object-prop-member-boolean-text-child",
+              "fixture": "memo-type-nullish-boolean-member-concat",
               "limitations": [
-                "object-prop-member-boolean-text-child"
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "module-let-reassigned-const-read-delete",
+              "limitations": [
+                "module-let-reassigned-const-read"
               ]
             },
             {

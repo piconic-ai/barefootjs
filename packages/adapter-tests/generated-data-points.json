@@ -15309,6 +15309,30 @@
       }
     }
   ],
+  "memo-type-nullish-boolean-fallback": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    },
+    {
+      "name": "gen:cfg:object:+label",
+      "props": {
+        "cfg": {
+          "label": ""
+        }
+      }
+    }
+  ],
+  "memo-type-nullish-boolean-member-concat": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    }
+  ],
   "memo-typeof-block-return": [
     {
       "name": "gen:x:empty",

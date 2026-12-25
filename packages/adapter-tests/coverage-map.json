@@ -2070,6 +2070,16 @@
         "text"
       ]
     },
+    "boolean-text-child-unresolved-type": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "boolean-value-positions": {
       "kinds": [
         "array-literal",
@@ -16362,6 +16372,40 @@
         "text"
       ]
     },
+    "memo-type-nullish-boolean-fallback": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "memo-type-nullish-boolean-member-concat": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-type-nullish-length-fallback": {
       "kinds": [
         "array-literal",
@@ -21546,6 +21590,28 @@
       ],
       "axes": [],
       "contexts": [
+        "text"
+      ]
+    },
+    "object-prop-member-text-child-shapes": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string",
+        "logical:??",
+        "logical:||",
+        "member:optional"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
         "text"
       ]
     },
