@@ -16713,6 +16713,14 @@
           ]
         }
       },
+      "memo-type-nullish-boolean-member-local": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "memo-nullish-fallback-type"
+          ]
+        }
+      },
       "memo-type-nullish-boolean-member-test": {
         "go-template": {
           "kind": "render",
@@ -26623,6 +26631,62 @@
           "kind": "render",
           "limitations": [
             "object-entries-typed-object-signal"
+          ]
+        }
+      },
+      "object-prop-member-getter-alias-text-child": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "object-prop-member-through-getter-alias"
           ]
         }
       },
@@ -36835,6 +36899,10 @@
         "description": "A memo holding a boolean member of an object prop concatenates as true or false",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-boolean-member-concat.ts"
       },
+      "memo-type-nullish-boolean-member-local": {
+        "description": "A memo holding a false member of an object prop renders nothing through a const and behind ??",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-boolean-member-local.ts"
+      },
       "memo-type-nullish-boolean-member-test": {
         "description": "A memo holding a false member of an object prop is falsy",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-nullish-boolean-member-test.ts"
@@ -37198,6 +37266,10 @@
       "object-entries-typed-object-signal": {
         "description": "Object.entries over a signal typed with a named object type lists its members",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/object-entries-typed-object-signal.ts"
+      },
+      "object-prop-member-getter-alias-text-child": {
+        "description": "A boolean member of an object prop renders nothing, and an infinite one Infinity, through an alias…",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/object-prop-member-getter-alias-text-child.ts"
       },
       "object-spread-branch-child": {
         "description": "an object spread inside an untaken early-return branch is not evaluated at init (#3861)",
@@ -40415,12 +40487,13 @@
     "memo-nullish-fallback-type": {
       "title": "A memo typed by its `??` fallback over a value of another type",
       "kind": "silent",
-      "given": "a memo `a ?? b` whose left side holds another type than its fallback: a string over a fallback ending in `.length` (`createMemo(() => name() ?? tags().length)`), or a member of an object-typed prop over a boolean or string literal (`createMemo(() => props.cfg.label ?? false)`, `createMemo(() => props.cfg.off ?? 'none')` in a concatenation or a test)",
+      "given": "a memo `a ?? b` whose left side holds another type than its fallback: a string over a fallback ending in `.length` (`createMemo(() => name() ?? tags().length)`), or a member of an object-typed prop over a boolean or string literal (`createMemo(() => props.cfg.label ?? false)`, `createMemo(() => props.cfg.off ?? 'none')` in a concatenation or a test, or as a text child through a const or behind another `??`)",
       "expected": "the memo holds the left value and renders it",
-      "actual": "renders `NaN`, nothing, or the runtime language's own spelling of the boolean, takes `false` as truthy, or fails the render",
+      "actual": "renders `NaN`, nothing, or the runtime language's own spelling of the boolean, the text `false`, takes `false` as truthy, or fails the render",
       "fixtures": [
         "memo-type-nullish-boolean-fallback",
         "memo-type-nullish-boolean-member-concat",
+        "memo-type-nullish-boolean-member-local",
         "memo-type-nullish-boolean-member-test",
         "memo-type-nullish-length-fallback",
         "memo-type-nullish-over-element"
@@ -40735,6 +40808,27 @@
       ],
       "adapters": [
         "go-template"
+      ]
+    },
+    "object-prop-member-through-getter-alias": {
+      "title": "Member of an object-typed prop read through an alias of its getter, as a text child",
+      "kind": "silent",
+      "given": "a boolean or infinite number member of an object-typed prop held by a signal or memo, read as a text child through a second name for the getter (`const read = shown`, `{read()}`)",
+      "expected": "a boolean renders nothing, an infinity renders `Infinity` / `-Infinity`, as through the getter itself",
+      "actual": "renders the boolean as text (`true` / `false`, or `1` / `0`), or the infinity in the runtime language's own spelling (`Inf`)",
+      "fixtures": [
+        "object-prop-member-getter-alias-text-child"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "object-spread-onto-child-component": {

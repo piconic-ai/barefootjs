@@ -186,6 +186,9 @@ export const renderDivergences: RenderDivergences = {
   // A boolean the compiler cannot tell from its type (a `Record` value, a
   // member of an `any`), as a text child: prints where JSX renders nothing.
   'boolean-text-child-unresolved-type': { limitation: 'boolean-text-child-unresolved-type' },
+  // A member of an object-typed prop read through an alias of the getter that
+  // holds it (`const read = shown`): the alias loses the member's type.
+  'object-prop-member-getter-alias-text-child': { limitation: 'object-prop-member-through-getter-alias' },
   // A memo typed by its `??` fallback over a member of an object-typed prop: a
   // string over `false` renders nothing.
   'memo-type-nullish-boolean-fallback': { limitation: 'memo-nullish-fallback-type' },

@@ -16406,6 +16406,22 @@
         "text"
       ]
     },
+    "memo-type-nullish-boolean-member-local": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:??"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "memo-type-nullish-boolean-member-test": {
       "kinds": [
         "call",
@@ -21596,6 +21612,17 @@
         "literal:string",
         "logical:??"
       ],
+      "contexts": [
+        "text"
+      ]
+    },
+    "object-prop-member-getter-alias-text-child": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [],
       "contexts": [
         "text"
       ]

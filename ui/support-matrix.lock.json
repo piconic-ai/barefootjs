@@ -17310,6 +17310,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -18533,6 +18539,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -19539,6 +19551,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-local",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-boolean-member-test",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -19933,6 +19951,12 @@
               "fixture": "object-entries-typed-object-signal",
               "limitations": [
                 "object-entries-typed-object-signal"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -21363,6 +21387,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -22622,6 +22652,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -23848,6 +23884,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -25095,6 +25137,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -26351,6 +26399,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -27595,6 +27649,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -30989,6 +31049,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -32686,6 +32752,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -34154,6 +34226,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-local",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-boolean-member-test",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -34698,6 +34776,12 @@
               "fixture": "object-entries-typed-object-signal",
               "limitations": [
                 "object-entries-typed-object-signal"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -36818,6 +36902,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -38557,6 +38647,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -40269,6 +40365,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -41999,6 +42101,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "opaque-local-accessor-call",
               "limitations": [
                 "opaque-local-accessor-call"
@@ -43711,6 +43819,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -45438,6 +45552,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -50117,6 +50237,12 @@
             },
             {
               "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-local",
               "limitations": [
                 "memo-nullish-fallback-type"
               ]
@@ -60522,6 +60648,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-local",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-boolean-member-test",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -63785,6 +63917,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "open-body-rest-spread-child-omits-keys",
               "limitations": [
                 "open-body-rest-declared-key"
@@ -65086,6 +65224,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "open-body-rest-spread-child-omits-keys",
               "limitations": [
                 "open-body-rest-declared-key"
@@ -66230,6 +66374,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-local",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-boolean-member-test",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -66642,6 +66792,12 @@
               "fixture": "nested-loop-child-component-rest-own-child",
               "limitations": [
                 "nested-loop-row-child-own-child-no-rebuild"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -68234,6 +68390,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "open-body-rest-spread-child-omits-keys",
               "limitations": [
                 "open-body-rest-declared-key"
@@ -69577,6 +69739,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "open-body-rest-spread-child-omits-keys",
               "limitations": [
                 "open-body-rest-declared-key"
@@ -70887,6 +71055,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -72233,6 +72407,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "open-body-rest-spread-child-omits-keys",
               "limitations": [
                 "open-body-rest-declared-key"
@@ -73570,6 +73750,12 @@
               ]
             },
             {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
               "fixture": "open-body-rest-spread-child-omits-keys",
               "limitations": [
                 "open-body-rest-declared-key"
@@ -74898,6 +75084,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "object-prop-member-getter-alias-text-child",
+              "limitations": [
+                "object-prop-member-through-getter-alias"
               ]
             },
             {
@@ -104167,6 +104359,12 @@
               ]
             },
             {
+              "fixture": "memo-type-nullish-boolean-member-local",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
               "fixture": "memo-type-nullish-boolean-member-test",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -112514,6 +112712,12 @@
             },
             {
               "fixture": "memo-type-nullish-boolean-fallback",
+              "limitations": [
+                "memo-nullish-fallback-type"
+              ]
+            },
+            {
+              "fixture": "memo-type-nullish-boolean-member-local",
               "limitations": [
                 "memo-nullish-fallback-type"
               ]
