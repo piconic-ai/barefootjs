@@ -44,5 +44,9 @@ class ChildrenTextTest < Minitest::Test
 
   def test_only_children_take_a_host_string_as_markup
     assert_equal '<p>a|a|&lt;i&gt;t&lt;/i&gt;</p>', render_box('a', title: HostMarkup.new('<i>t</i>'))
+
+    shared = HostMarkup.new('<b>x</b>')
+    assert_equal '<p><b>x</b>|<b>x</b>|&lt;b&gt;x&lt;/b&gt;</p>', render_box(shared, title: shared),
+                 'one string object passed as both props'
   end
 end
