@@ -1,5 +1,48 @@
 # @barefootjs/go-template
 
+## 0.47.0
+
+### Minor Changes
+
+- ae6a074: The template adapters now render an array child as its items one after another, as Hono and the client do: `<p>{tags}</p>` with `tags: string[]` prints `ab`, not `a,b`.
+  
+  Before, the server printed the array itself: `a,b` on Blade, ERB, Jinja, MiniJinja, Pebble and Twig, `[a b]` on Go, `ARRAY(0x…)` on Mojolicious and Xslate. Now each item prints as a child of its own: `null`, `undefined` and booleans print nothing, nested arrays flatten, strings are escaped. This covers props, members of an object prop, signals, memos, loop rows, component children, `??` / ternary operands and array method results.
+  
+  It also covers a const holding an array literal (`const TAGS = ['a', 'b']` read as `{TAGS}`), which rendered empty, or failed the render on Go and Mojolicious.
+  
+  The compiler has to know that the value is or may be an array, from its declared type or from the expression. A value typed `any` prints as before; declare its type, or write `{tags.join('')}`. To keep the commas, write `{tags.join(',')}`.
+  
+  Templates compiled with this version call a new runtime helper (`child_text`, `bf_child_text` on Go), so update the runtime package together with the compiler.
+
+### Patch Changes
+
+- 822e7f5: Print a literal `{` before an expression as written in a template-literal URL attribute: `` href={`/p{${id}}`} `` rendered `/p%7b…}`.
+  
+  The value after the brace is escaped as before. A brace with no literal text before it in the URL still prints escaped, and so does one that stands in a `style` or an event handler, or belongs to a conditional or nested template literal, because html/template decides from it how to escape what follows.
+- 0a55b5d: A value in a template-literal attribute that also holds a ternary between string literals or a `Record` lookup now prints as it does in the same literal without it, and as Hono prints it. A number of seven digits or more no longer prints with an exponent (`/x/1.23456789e+09` is now `/x/1234567890`), and an absent optional value prints `undefined` instead of nothing. Event-handler attributes are unchanged.
+- bd69401: Render branches in URL attributes, template literals in an omitting ternary, and attributes without a value.
+  
+  - A value after a ternary or a `Record` lookup with literal text in only some arms, in a URL attribute (`` href={`${on ? '/x' : ''}${a}`} ``), failed at render time with "appears in an ambiguous context within a URL". The rest of the attribute is now written into each arm, so the value is escaped as it is after the text of the arm taken.
+  - A template literal in a ternary that omits the attribute (`` href={on ? `/p/${a}` : undefined} ``) compiled to a template Go cannot parse. It renders. In a URL, `style` or event-handler attribute, one that chooses between texts inside (`` `/p${more ? "?q=" : ""}${a}` ``, a `Record` lookup, a const holding one) is refused with BF101.
+  - An attribute written without a value (`<p title data-x>`) renders `true` as the JSX reference does, unless it is a boolean attribute (`disabled`). It rendered the name alone. The `type` of a `<script>` still does.
+- a69c376: A number or a boolean in the template literal of a string event handler is now written as a JavaScript number or boolean, as Hono writes it: `` onclick={`f(${n})`} `` calls `f` with `42`, not with the string `"42"`, so a strict comparison with a number in `f` (`id === 42`) matches, and one with a string no longer does. This applies when every value of the literal is known from its type to be a number or a boolean, and none is joined to a name or a number beside it or follows a `-`. Any other handler renders as before, with every value quoted: one that also holds a string (`` `f(${n}, ${name})` ``) or an optional value, one whose number turns out to be `NaN` or infinite, and `` `select${n}()` ``. A value inside a string or a template literal of the handler keeps its text.
+  
+  Regenerated templates call a new runtime helper, `bf_handler_value`, so update the Go runtime module to the matching release together with them.
+- 099c55b: Fix how a brace in a JavaScript template literal inside an event-handler attribute is emitted.
+- f96c582: Render the literal text of a `<script>` whose `type` is only known at render time (`type={maybe}`, `type={kind}`, a spread, a literal type before a spread) as written.
+  
+  html/template reads no type there and parses the text as JavaScript, so a data block such as `https://example.test/docs` or `it's` failed at render time with "ends in a non-text context", and a comment in the text was dropped. A `type={maybe}` with an optional prop failed on every Go release; `type={kind}` fails since the Go patch releases that read an empty type as JavaScript (1.25.10, 1.26.4 and 1.27 do; 1.25.6 and 1.26.2 do not).
+  
+  Literal text holding `{{`, and a dynamic `dangerouslySetInnerHTML`, were refused with BF101 on a `<script>` whose literal type stands before a spread. They now render too.
+- fc9318e: The template adapters now render nothing for a boolean member of an object-typed prop, as Hono and the client do: `<p>{props.cfg.on}</p>` printed `true` (`1` on Mojolicious and Xslate).
+  
+  This covers a member read directly, behind `??` or `||`, in a ternary, through a const, signal or memo, and off a loop row. Two reads still print the boolean: an alias of a signal or memo getter (`const read = shown`), and, on Go, a memo such as `createMemo(() => props.cfg.off ?? 'none')` read through a const (`const via = shown()`) or behind another `??`.
+  
+  On Mojolicious and Xslate, a number member holding an infinity now prints `Infinity` / `-Infinity`, not `Inf` / `-Inf`.
+  
+  The compiler has to resolve the member's type. A value of a `Record<string, boolean>` or of an `any` prints as before, and so does a member of a utility type (`Readonly<Cfg>`, `Pick<Cfg, 'on'>`), an indexed access type (`Root['cfg']`) or a generic type (`Box<boolean>`).
+- @barefootjs/shared@0.47.0
+
 ## 0.46.0
 
 ### Minor Changes
