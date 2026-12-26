@@ -68,7 +68,7 @@ async function mount(body: string): Promise<HTMLElement> {
     import { Row } from './Row'
     import { Badge } from './Badge'
     const FIXED = { a: 'x', b: 'X' }
-    const SECTIONS = [{ id: 'g', fields: FIXED }]
+    const SECTIONS = [{ id: 'g', fields: FIXED, list: ['x', 'X'] }]
     export function ${name}() {
       const [o, setO] = createSignal<Record<string, string>>({ a: 'x', b: 'X' })
       const [s, setS] = createSignal('-')
@@ -176,5 +176,12 @@ describe('Object.entries().map(([k, v]) => …) client rows', () => {
     expect(rows(el)).toEqual(['a=x', 'b=X'])
     click(el, 'li:nth-of-type(2)')
     expect(status(el)).toBe('bX')
+  })
+
+  // The wrapped source starts with `[`, at the head of a statement.
+  test('array entries() nested in a static outer array', async () => {
+    const el = await mount(`<div>{SECTIONS.map(g => <ul key={g.id}>{g.list.entries().map(pair => <li key={pair[1]} onClick={() => setS(pair[0] + pair[1])}>{pair[0] + pair[1]}</li>)}</ul>)}</div>`)
+    click(el, 'li:nth-of-type(2)')
+    expect(status(el)).toBe('1X')
   })
 })

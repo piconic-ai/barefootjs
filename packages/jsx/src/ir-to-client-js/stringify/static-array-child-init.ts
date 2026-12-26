@@ -94,6 +94,11 @@ function stringifyOne(lines: string[], plan: StaticArrayChildInitPlan): void {
   }
 }
 
+/** `[...x.entries()]` opening a line would subscript the line above it. */
+function statementStart(expr: string): string {
+  return expr.startsWith('[') ? `;${expr}` : expr
+}
+
 /** Spell a `ChildScopesLookup` as the runtime call that finds every scope. */
 function childScopesCall(containerVar: string, lookup: ChildScopesLookup): string {
   return lookup.by === 'slot'
@@ -186,7 +191,7 @@ function emitInnerLoopNested(lines: string[], plan: InnerLoopNestedInitPlan): vo
   } else {
     lines.push(`      const __ic = __outerEl`)
   }
-  lines.push(`      ${innerArrayExpr}.forEach((${innerParam}, ${innerIndexParam}) => {`)
+  lines.push(`      ${statementStart(innerArrayExpr)}.forEach((${innerParam}, ${innerIndexParam}) => {`)
   lines.push(`        const __innerEl = __ic.children[${innerOffsetExpr}]`)
   lines.push(`        if (!__innerEl) return`)
   // Inner `.map()` callback preamble — must precede the per-component
@@ -295,7 +300,7 @@ function emitComponentRootedInnerLoop(lines: string[], plan: ComponentRootedInne
   for (const stmt of outerPreludeStatements) {
     lines.push(`      ${stmt}`)
   }
-  lines.push(`      ${innerArrayExpr}.forEach((${innerParam}${innerIndexParam ? `, ${innerIndexParam}` : ''}) => {`)
+  lines.push(`      ${statementStart(innerArrayExpr)}.forEach((${innerParam}${innerIndexParam ? `, ${innerIndexParam}` : ''}) => {`)
   for (const stmt of innerPreludeStatements) {
     lines.push(`        ${stmt}`)
   }
