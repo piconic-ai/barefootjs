@@ -157,6 +157,20 @@ function isStringLoopValue(type: LoopValueType): boolean {
     (type.unionTypes !== undefined && type.unionTypes.length > 0 && type.unionTypes.every(isStringLoopValue))
 }
 
+/** The string typing of a plain row param. An `Object.keys()` one is a property key, always a string. */
+function itemStringTyping(loop: LoopBindingSource): Pick<ScopeBinding, 'stringValue'> {
+  if (loop.objectIteration === 'keys') return { stringValue: true }
+  return loop.itemType ? { stringValue: isStringLoopValue(loop.itemType) } : {}
+}
+
+/**
+ * The `index` of an `Object.entries()` row is its property key, a string;
+ * every other one is a position, a number.
+ */
+function indexBinding(loop: LoopBindingSource): ScopeBinding {
+  return loop.objectIteration === 'entries' ? { source: 'index', stringValue: true } : { source: 'index' }
+}
+
 /**
  * The type at `segments` below `type`, through object types, named types
  * (`namedFields`) and array elements; null when a step is not known.
@@ -322,19 +336,12 @@ export class BindingScope {
     } else {
       bindings.set(loop.param, {
         source: 'item',
-        // An `Object.keys()` row is a property key: always a string.
-        ...(loop.objectIteration === 'keys'
-          ? { stringValue: true }
-          : loop.itemType ? { stringValue: isStringLoopValue(loop.itemType) } : {}),
+        ...itemStringTyping(loop),
         ...(rowType ? { row: { itemType: rowType, segments: [] } } : {}),
         ...rowRead([]),
       })
     }
-    // The `index` of an `Object.entries()` row is its property key, a string;
-    // every other one is a position, a number.
-    if (loop.index != null) {
-      bindings.set(loop.index, { source: 'index', ...(loop.objectIteration === 'entries' ? { stringValue: true } : {}) })
-    }
+    if (loop.index != null) bindings.set(loop.index, indexBinding(loop))
     for (const name of loop.preamble?.declaredNames ?? []) {
       const initializer = loop.preamble?.declarations?.find(d => d.name === name)?.valueParsed
       bindings.set(name, { source: 'preamble', ...(initializer ? { initializer } : {}) })

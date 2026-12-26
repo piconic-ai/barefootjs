@@ -302,7 +302,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // nesting-depth suffix keeps an inner destructure loop from shadowing an
   // outer one's range var.
   let rangeValue = supportableDestructure ? `__bf_item${host.loopBindingStack().length}` : param
-  if (loop.iterationShape === 'keys' || (!rowsChild && bindsObjectKey(loop))) {
+  if (bindsRangeKey(loop, rowsChild !== undefined)) {
     rangeIndex = param
     rangeValue = '_'
   }
@@ -363,6 +363,11 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
  */
 function bindsObjectKey(loop: IRLoop): boolean {
   return loop.objectIteration === 'keys' && !loop.index && !loop.paramBindings?.length
+}
+
+/** Whether the callback param is the first `{{range}}` variable: an index, or a map key. */
+function bindsRangeKey(loop: IRLoop, rowsField: boolean): boolean {
+  return loop.iterationShape === 'keys' || (!rowsField && bindsObjectKey(loop))
 }
 
 /**
