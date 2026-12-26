@@ -30,6 +30,7 @@ import type {
   IRIfStatement,
   IRLoop,
   IRMetadata,
+  IRTemplatePart,
   PreambleValueDeclaration,
 } from '../types.ts'
 import { refuseNonPrimitiveStrictEquality, type NonPrimitiveEqualitySink } from './non-primitive-equality.ts'
@@ -44,6 +45,7 @@ import { searchParamsLocalNames } from './env-signal.ts'
 import { BaseAdapter, type AdapterGenerateOptions, type AdapterOutput } from './interface.ts'
 import { type LoopPlan, type LoopPlanContext, planLoop } from './loop-plan.ts'
 import { collectBooleanTypedProps, collectNullableOptionalProps } from './prop-classes.ts'
+import { childrenPropNames, splitLiteralValue } from './split-literal-value.ts'
 import { templateNameCollisionErrors } from './template-name-collisions.ts'
 
 type DerivedSeedStep = Extract<SsrSeedStep, { kind: 'derived' }>
@@ -177,6 +179,8 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    */
   protected restPropsName: string | null = null
   protected propsParams: { name: string; optional: boolean }[] = []
+  /** Names bound to the component's own `children` (`childrenPropNames`). */
+  private childrenNames: ReadonlySet<string> = new Set()
   /** Props whose declared TS type is boolean (`collectBooleanTypedProps`). */
   protected booleanTypedProps: Set<string> = new Set()
   /** Names (signal getters + props) whose value is a string (`stringValueNamesFor`). */
@@ -307,6 +311,18 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
   /** {@link planTextChild} at the current scope, over the component's constants. */
   protected textChildPlan(parsed: ParsedExpr): TextChildPlan {
     return planTextChild(parsed, this.operandTypingAt(), this.computedConsts)
+  }
+
+  /** {@link splitLiteralValue} at the current scope: a value of a template-literal attribute split into `parts`. */
+  protected splitLiteralValue(
+    parts: readonly IRTemplatePart[],
+    value: Extract<IRTemplatePart, { type: 'expression' }>,
+  ): ParsedExpr {
+    return splitLiteralValue(parts, value, {
+      typing: this.operandTypingAt(),
+      computedConsts: this.computedConsts,
+      childrenNames: this.childrenNames,
+    })
   }
 
   /** `render()` under `scope`, the current scope restored afterwards. */
@@ -504,6 +520,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
     // like `id={props.id}` gets the template's presence guard. This mutates
     // the IR: a harness that serialized it before `generate` doesn't see it.
     augmentInheritedPropAccesses(ir)
+    this.childrenNames = childrenPropNames(ir.metadata)
     this.propsParams = ir.metadata.propsParams.map(p => ({ name: p.name, optional: p.optional }))
     this.booleanTypedProps = collectBooleanTypedProps(ir)
     this.localConstants = ir.metadata.localConstants ?? []

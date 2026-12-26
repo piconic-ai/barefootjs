@@ -1345,7 +1345,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
       if (part.type === 'string') {
         parts.push(`'${escapeJinjaSingleQuoted(part.value)}'`)
       } else if (part.type === 'expression') {
-        parts.push(`bf.string(${this.convertExpressionToJinja(part.expr, part.parsed)})`)
+        parts.push(`bf.string(${this.convertExpressionToJinja(part.expr, this.splitLiteralValue(literalParts, part))})`)
       } else if (part.type === 'ternary') {
         const cond = this.convertConditionToJinja(part.condition)
         parts.push(

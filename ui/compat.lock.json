@@ -36440,56 +36440,6 @@
           }
         }
       },
-      "url-attr-branch-absent-value": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "absent-value-beside-literal-branch"
-          ]
-        }
-      },
       "url-attr-many-branches-before-value": {
         "go-template": {
           "kind": "refusal",
@@ -38243,10 +38193,6 @@
         "description": "A method call outside the catalogue, outside a callback, refuses (BF101) instead of rendering a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/unlowered-method-call.ts"
       },
-      "url-attr-branch-absent-value": {
-        "description": "An absent optional prop beside a ternary in a template-literal attribute renders as `undefined`",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-branch-absent-value.ts"
-      },
       "url-attr-many-branches-before-value": {
         "description": "A value after many lookups that reach different parts of a URL renders",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/url-attr-many-branches-before-value.ts"
@@ -38922,26 +38868,6 @@
     }
   },
   "limitations": {
-    "absent-value-beside-literal-branch": {
-      "title": "An absent optional value beside a ternary or a `Record` lookup in a template-literal attribute",
-      "kind": "silent",
-      "given": "a template literal as an attribute value that holds a ternary between two string literals or a `Record` lookup, and as another interpolation an optional prop that is not passed (`href={`${on ? '/x/' : '/y/'}${d}`}`)",
-      "expected": "the text JavaScript converts the value to (`href=\"/x/undefined\"`)",
-      "actual": "renders nothing for the value (`href=\"/x/\"`)",
-      "fixtures": [
-        "url-attr-branch-absent-value"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
-      ]
-    },
     "ambient-locale-date-formatting": {
       "title": "Ambient-locale Date formatting",
       "kind": "by-design",

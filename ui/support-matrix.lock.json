@@ -31647,12 +31647,6 @@
               "limitations": [
                 "unlowered-method-call"
               ]
-            },
-            {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
-              ]
             }
           ]
         },
@@ -33337,12 +33331,6 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
               ]
             }
           ]
@@ -37554,12 +37542,6 @@
               "limitations": [
                 "unlowered-method-call"
               ]
-            },
-            {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
-              ]
             }
           ]
         },
@@ -39317,12 +39299,6 @@
               "limitations": [
                 "unlowered-method-call"
               ]
-            },
-            {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
-              ]
             }
           ]
         },
@@ -41050,12 +41026,6 @@
               "limitations": [
                 "unlowered-method-call"
               ]
-            },
-            {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
-              ]
             }
           ]
         },
@@ -42758,12 +42728,6 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
               ]
             }
           ]
@@ -44528,12 +44492,6 @@
               "limitations": [
                 "unlowered-method-call"
               ]
-            },
-            {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
-              ]
             }
           ]
         },
@@ -46272,12 +46230,6 @@
               "fixture": "unlowered-method-call",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "url-attr-branch-absent-value",
-              "limitations": [
-                "absent-value-beside-literal-branch"
               ]
             }
           ]

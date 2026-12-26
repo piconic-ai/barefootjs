@@ -1065,6 +1065,8 @@ import { fixture as templateDelimiterContextualEscapeBranch } from './template-d
 import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-value'
 import { fixture as urlAttrBranchNumberValue } from './url-attr-branch-number-value'
 import { fixture as urlAttrBranchAbsentValue } from './url-attr-branch-absent-value'
+import { fixture as attrBranchValueText } from './attr-branch-value-text'
+import { fixture as attrBranchRenderedChildren } from './attr-branch-rendered-children'
 import { fixture as handlerLiteralNumberArgument } from './handler-literal-number-argument'
 import { fixture as attrOmittedLiteralChoiceOfText } from './attr-omitted-literal-choice-of-text'
 import { fixture as attrOmittedLiteralChoiceOfTextClient } from './attr-omitted-literal-choice-of-text-client'
@@ -3281,6 +3283,8 @@ export const jsxFixtures: JSXFixture[] = [
   urlAttrBranchBeforeValue,
   urlAttrBranchNumberValue,
   urlAttrBranchAbsentValue,
+  attrBranchValueText,
+  attrBranchRenderedChildren,
   handlerLiteralNumberArgument,
   attrOmittedLiteralChoiceOfText,
   attrOmittedLiteralChoiceOfTextClient,

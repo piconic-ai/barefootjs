@@ -1542,7 +1542,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       if (part.type === 'string') {
         parts.push(kolonStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(this.convertExpressionToKolon(part.expr, part.parsed))
+        parts.push(this.convertExpressionToKolon(part.expr, this.splitLiteralValue(literalParts, part)))
       } else if (part.type === 'ternary') {
         const cond = this.kolonTest(part.condition, this.convertExpressionToKolon(part.condition))
         parts.push(`(${cond} ? ${kolonStringLiteral(part.whenTrue)} : ${kolonStringLiteral(part.whenFalse)})`)
