@@ -13602,6 +13602,12 @@
               ]
             },
             {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
+              ]
+            },
+            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -17334,12 +17340,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -21411,12 +21411,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -22676,12 +22670,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -23908,12 +23896,6 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -25161,12 +25143,6 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -26423,12 +26399,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -27676,12 +27646,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -28197,12 +28161,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -28571,6 +28529,12 @@
               ]
             },
             {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
+              ]
+            },
+            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -28755,12 +28719,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -28939,12 +28897,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -29102,12 +29054,6 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -29289,12 +29235,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -29473,12 +29413,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "server-value-extra-module-loose-array-equality",
               "limitations": [
                 "unbound-name"
@@ -29636,12 +29570,6 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -30073,6 +30001,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -31187,12 +31121,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -31836,6 +31764,18 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -35103,6 +35043,12 @@
               ]
             },
             {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
+              ]
+            },
+            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -35998,6 +35944,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -37106,12 +37058,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -37761,6 +37707,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -38863,12 +38815,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -39524,6 +39470,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -40602,12 +40554,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -41251,6 +41197,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -42341,12 +42293,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -42966,6 +42912,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -44080,12 +44032,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -44735,6 +44681,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -45822,12 +45774,6 @@
               "fixture": "props-object-non-props-name-operand-typing",
               "limitations": [
                 "props-object-non-props-name-operand-typing"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -51164,6 +51110,12 @@
               "fixture": "raw-text-style-script-escape",
               "limitations": [
                 "dynamic-text-in-style-script-element"
+              ]
+            },
+            {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
               ]
             },
             {
@@ -61074,6 +61026,12 @@
               ]
             },
             {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
@@ -63400,6 +63358,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
@@ -64325,12 +64289,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -64758,6 +64716,18 @@
               "fixture": "children-fallback-const-row-shadow",
               "limitations": [
                 "children-fallback-const-shadowed-read"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -67891,6 +67861,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
@@ -68810,12 +68786,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -69249,6 +69219,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -70165,12 +70141,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -70610,6 +70580,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -71496,12 +71472,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -71935,6 +71905,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -72845,12 +72821,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -73272,6 +73242,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -74200,12 +74176,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -74639,6 +74609,12 @@
               "fixture": "children-fallback-value-shapes",
               "limitations": [
                 "children-fallback-boolean-display"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -75540,12 +75516,6 @@
               "fixture": "props-object-non-props-name-operand-typing",
               "limitations": [
                 "props-object-non-props-name-operand-typing"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -82327,6 +82297,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -82369,12 +82345,6 @@
               ]
             },
             {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
-              ]
-            },
-            {
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
@@ -82406,6 +82376,12 @@
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
+              ]
+            },
+            {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
               ]
             },
             {
@@ -82527,6 +82503,12 @@
               ]
             },
             {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
+              ]
+            },
+            {
               "fixture": "string-at-lone-surrogate",
               "limitations": [
                 "string-at-lone-surrogate"
@@ -82591,6 +82573,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -82630,12 +82618,6 @@
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
                 "const-literal-inherited-key"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -82673,6 +82655,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -82712,12 +82700,6 @@
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
                 "const-literal-inherited-key"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -82755,6 +82737,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -82776,12 +82764,6 @@
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
                 "const-literal-inherited-key"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -82819,6 +82801,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -82858,12 +82846,6 @@
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
                 "const-literal-inherited-key"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -82895,6 +82877,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -82934,12 +82922,6 @@
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
                 "const-literal-inherited-key"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -82977,6 +82959,12 @@
               ]
             },
             {
+              "fixture": "children-text-in-attribute-template-literal",
+              "limitations": [
+                "children-text-escaped-twice-in-attribute"
+              ]
+            },
+            {
               "fixture": "filter-predicate-shape-loop",
               "limitations": [
                 "unlowerable-loop-filter-predicate"
@@ -82998,12 +82986,6 @@
               "fixture": "module-const-inherited-key-child-prop",
               "limitations": [
                 "const-literal-inherited-key"
-              ]
-            },
-            {
-              "fixture": "received-markup-in-attribute",
-              "limitations": [
-                "received-markup-in-attribute"
               ]
             },
             {
@@ -91535,6 +91517,12 @@
               ]
             },
             {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
+              ]
+            },
+            {
               "fixture": "reduce-nonliteral-seed",
               "limitations": [
                 "callback-outside-evaluator"
@@ -96213,6 +96201,12 @@
               "fixture": "preamble-cells",
               "limitations": [
                 "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
               ]
             },
             {
@@ -105452,6 +105446,12 @@
               ]
             },
             {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
+              ]
+            },
+            {
               "fixture": "record-const-index-inherited-key",
               "limitations": [
                 "record-const-index-unknown-keys"
@@ -113437,6 +113437,12 @@
               ]
             },
             {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
+              ]
+            },
+            {
               "fixture": "server-value-component-const-imported-helper-fallback",
               "limitations": [
                 "imported-helper-initial-value"
@@ -115369,6 +115375,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "received-markup-in-attribute-shapes",
+              "limitations": [
+                "received-markup-in-attribute"
               ]
             }
           ]

@@ -453,7 +453,7 @@ export function Widget(props: P) {
   return <button id={props.id}>x</button>
 }
 `)
-    expect(template).toContain('<% if (!bf->is_nullish($id)) { %>id="<%= $id %>"<% } %>')
+    expect(template).toContain('<% if (!bf->is_nullish($id)) { %>id="<%= bf->attr_value(scalar($id)) %>"<% } %>')
   })
 })
 
@@ -489,9 +489,9 @@ function C({ rows }: { rows?: number }) {
 }
 `)
     // A number prints through `bf->string`, as JS stringifies it (#3783).
-    expect(template).toContain('<% if (!bf->is_nullish($rows)) { %>rows="<%= bf->string($rows) %>"<% } %>')
+    expect(template).toContain('<% if (!bf->is_nullish($rows)) { %>rows="<%= bf->attr_value(scalar(bf->string($rows))) %>"<% } %>')
     // Must NOT emit the bare unconditional form.
-    expect(template).not.toMatch(/(?<!\{ %>)rows="<%= bf->string\(\$rows\) %>"/)
+    expect(template).not.toMatch(/(?<!\{ %>)rows="<%= bf->attr_value\(scalar\(bf->string\(\$rows\)\)\) %>"/)
   })
 
   test('leaves a defaulted attr unconditional (scope did not widen)', () => {
@@ -502,7 +502,7 @@ function C({ placeholder = '' }: { placeholder?: string }) {
 `)
     // `placeholder` has a destructure default → never undef → unconditional,
     // exactly like Hono's placeholder="".
-    expect(template).toContain('placeholder="<%= $placeholder %>"')
+    expect(template).toContain('placeholder="<%= bf->attr_value(scalar($placeholder)) %>"')
     expect(template).not.toContain('defined $placeholder')
   })
 })

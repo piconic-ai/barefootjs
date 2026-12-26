@@ -180,7 +180,7 @@ export function Widget(props: P) {
 }
 `)
     expect(template).toContain('{% if not bf.is_nullish(id) %}')
-    expect(template).toContain('id="{{ bf.string(id) }}"')
+    expect(template).toContain('id="{{ bf.attr_value(bf.string(id)) }}"')
   })
 })
 
@@ -216,7 +216,7 @@ function C({ rows }: { rows?: number }) {
 }
 `)
     expect(template).toContain('{% if not bf.is_nullish(rows) %}')
-    expect(template).toContain('rows="{{ bf.string(rows) }}"')
+    expect(template).toContain('rows="{{ bf.attr_value(bf.string(rows)) }}"')
   })
 
   test('leaves a defaulted attr unconditional (scope did not widen)', () => {
@@ -227,7 +227,7 @@ function C({ placeholder = '' }: { placeholder?: string }) {
 `)
     // `placeholder` has a destructure default → never null → unconditional, exactly
     // like Hono's placeholder="".
-    expect(template).toContain('placeholder="{{ bf.string(placeholder) }}"')
+    expect(template).toContain('placeholder="{{ bf.attr_value(bf.string(placeholder)) }}"')
     expect(template).not.toContain('is not null')
   })
 })

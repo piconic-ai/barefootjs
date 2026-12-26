@@ -209,9 +209,9 @@ export const renderDivergences: RenderDivergences = {
   'spread-closed-rest-svg-case-keys': { limitation: 'closed-rest-svg-camel-key-name' },
   // A closed rest key `HIDDEN` holding a string renders as a bare boolean.
   'spread-closed-rest-boolean-case-keys': { limitation: 'rest-key-boolean-name-case' },
-  // Markup the component receives (children, a JSX-valued prop) bound into
-  // an attribute renders unescaped there, so its quotes end the value.
-  'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
+  // Text-only JSX children read into a template-literal attribute are
+  // escaped twice.
+  'children-text-in-attribute-template-literal': { limitation: 'children-text-escaped-twice-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
   // A const no template binds, handed to a child or a provider rather than read here.

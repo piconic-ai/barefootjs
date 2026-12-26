@@ -27,6 +27,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -399,6 +400,66 @@ public final class Bf {
       return "";
     }
     return JsValue.jsString(v);
+  }
+
+  /**
+   * The print of a dynamic attribute value. Markup a component received (JSX
+   * children, a JSX-valued prop) is a {@link SafeString}, which autoescape
+   * would leave as it is inside an attribute too, so it is escaped here. Any
+   * other value is returned unchanged for autoescape.
+   */
+  public Object attr_value(Object v) {
+    if (!(v instanceof SafeString)) {
+      return v;
+    }
+    return new SafeString(escapeMarkupAttr(v.toString()));
+  }
+
+  private static final Pattern MARKUP_TAG = Pattern.compile("<[^<>]*>");
+  private static final Pattern MARKUP_START_TAG = Pattern.compile("<([A-Za-z][^\\s/>]*)");
+  private static final Pattern AMP_NOT_REFERENCE =
+      Pattern.compile("&(?!(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+);)");
+  private static final Set<String> VOID_ELEMENTS = Set.of(
+      "area", "base", "br", "col", "embed", "hr", "img", "input",
+      "link", "meta", "param", "source", "track", "wbr");
+
+  /**
+   * Rendered markup as the text of an attribute value. {@code <}, {@code >},
+   * {@code "} and {@code '} are always escaped. {@code &} is escaped inside a
+   * tag and inside an element, so the value reads back as the markup itself;
+   * text outside any element is already escaped, so its character references
+   * are kept and it is not encoded twice. Shared cases:
+   * {@code adapter-tests/vectors/attr-markup.json}.
+   */
+  static String escapeMarkupAttr(String html) {
+    StringBuilder out = new StringBuilder(html.length());
+    Matcher tags = MARKUP_TAG.matcher(html);
+    int depth = 0;
+    int textStart = 0;
+    while (tags.find()) {
+      appendAttrText(out, html.substring(textStart, tags.start()), depth > 0);
+      String tag = tags.group();
+      if (tag.startsWith("</")) {
+        depth = Math.max(depth - 1, 0);
+      } else {
+        Matcher start = MARKUP_START_TAG.matcher(tag);
+        if (start.lookingAt() && !tag.endsWith("/>")
+            && !VOID_ELEMENTS.contains(start.group(1).toLowerCase(Locale.ROOT))) {
+          depth++;
+        }
+      }
+      appendAttrText(out, tag, true);
+      textStart = tags.end();
+    }
+    appendAttrText(out, html.substring(textStart), depth > 0);
+    return out.toString();
+  }
+
+  private static void appendAttrText(StringBuilder out, String text, boolean encodeReferences) {
+    String source = encodeReferences
+        ? text.replace("&", "&amp;")
+        : AMP_NOT_REFERENCE.matcher(text).replaceAll("&amp;");
+    out.append(source.replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&#34;").replace("'", "&#39;"));
   }
 
   /**

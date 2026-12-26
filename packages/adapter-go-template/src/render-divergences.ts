@@ -446,6 +446,7 @@ export const renderDivergences: RenderDivergences = {
   // Markup the component receives (children, a JSX-valued prop) bound into
   // an attribute renders as its text only (`title="hello"`).
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
+  'received-markup-in-attribute-shapes': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
   // A const no template binds, handed to a child or a provider rather than read here.
