@@ -323,6 +323,26 @@ export function Badge({ user }: { user: User }) {
 
 Pre-compute the value in your Go handler and pass it as a prop (`{ user, vip }: { user: User; vip: boolean }`). A condition has no `/* @client */` escape: forcing it to a fixed value at SSR would be a correctness hazard. See [Go Template Adapter](../adapters/go-template-adapter.md).
 
+<a id="bf104"></a>
+
+### BF104 — Unsupported Loop Destructure
+
+A `.map()` callback destructures its row in a shape the template cannot bind. One such case is a loop over `Object.keys()`, `Object.values()`, `Object.entries()` or `keys()`, whose template loop binds a single name.
+
+```tsx
+// ❌ BF104 on template adapters
+{Object.values(props.rows).map(({ name }) => <li key={name}>{name}</li>)}
+```
+
+#### Fix
+
+Name the row and read its fields:
+
+```tsx
+// ✅ Fixed
+{Object.values(props.rows).map(row => <li key={row.name}>{row.name}</li>)}
+```
+
 <a id="bf105"></a>
 
 ### BF105 — Two Names Become the Same Template Variable
@@ -703,6 +723,7 @@ export function Page({ id, rows }: { id: string; rows: string[] }) {
 | BF065 | Markup writes a component binding while it renders |
 | BF101 | No template-language lowering for the expression |
 | BF102 | Adapter-specific condition not supported |
+| BF104 | Unsupported loop destructure |
 | BF105 | Two names become the same template variable |
 | BF120 | Two permanent nodes in one file with the same literal key |
 | BF121 | Function, signal or memo passed to a component rendered in another scope unit |
