@@ -520,7 +520,7 @@ function staticBlockMemoGoType(ctx: GoEmitContext, memo: StateMemo): string | nu
  */
 function constructorRowsLocals(ctx: GoEmitContext, ir: ComponentIR): Set<string> {
   const taken = new Set(['scopeID'])
-  for (const nested of findNestedComponents(ir.root)) {
+  for (const nested of findNestedComponents(ir)) {
     taken.add(`${nested.name.charAt(0).toLowerCase()}${nested.name.slice(1)}s`)
   }
   for (const { varName } of ctx.state.rowsFields.values()) taken.add(varName)

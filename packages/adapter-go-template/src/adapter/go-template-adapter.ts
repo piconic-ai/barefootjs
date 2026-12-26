@@ -964,7 +964,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.currentPropsParams = ir.metadata.propsParams ?? []
     this.state.currentPropDefaults = appliedPropDefaults(ir.metadata)
     this.state.rowsFields = allocateRowsFields(
-      findNestedComponents(ir.root),
+      findNestedComponents(ir),
       this.state.currentPropsParams,
       [...(ir.metadata.signals ?? []).map(s => s.getter), ...(ir.metadata.memos ?? []).map(m => m.name)],
     )
@@ -1130,7 +1130,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // length. Built before rendering — `.length` can precede the loop in source.
     this.state.memoBackedLoopSlice = new Map()
     this.state.scalarWrapperRowLoops = new Set()
-    for (const nested of findNestedComponents(ir.root)) {
+    for (const nested of findNestedComponents(ir)) {
       const memoName = this.extractMemoNameFromLoopArray(nested.loopArray)
       if (memoName) this.state.memoBackedLoopSlice.set(memoName, this.nestedRowsField(nested))
       if (nested.loopMarkerId && this.wrapperRowScalarItemGoType(ir, nested)) {
@@ -2067,7 +2067,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     this.prepareStateTypes(ir, lines)
 
-    const nestedComponents = findNestedComponents(ir.root)
+    const nestedComponents = findNestedComponents(ir)
 
     resolveNestedLoopItemTypes(this.typeSynthesisHost, lines, ir, componentName, nestedComponents)
 

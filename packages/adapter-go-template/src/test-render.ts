@@ -928,7 +928,7 @@ function buildDynamicChildLoopSeeding(
   const propsParams = ir.metadata.propsParams
   const inputLines: string[] = []
   const propsLines: string[] = []
-  const nestedSites = findNestedComponents(ir.root) as NestedComponentInfo[]
+  const nestedSites = findNestedComponents(ir) as NestedComponentInfo[]
   const rowsFields = allocateRowsFields(
     nestedSites,
     propsParams,

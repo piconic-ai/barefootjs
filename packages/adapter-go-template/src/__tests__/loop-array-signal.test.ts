@@ -37,7 +37,7 @@ function sourceSignals(ir: ComponentIR, aliases: ReadonlyMap<string, string> = n
   state.currentPropsParams = ir.metadata.propsParams
   state.getterAliases = new Map(aliases)
   const ctx = { state } as GoEmitContext
-  return findNestedComponents(ir.root).map(n => loopGetterField(ctx, n.loopArrayParsed)?.signal?.getter ?? null)
+  return findNestedComponents(ir).map(n => loopGetterField(ctx, n.loopArrayParsed)?.signal?.getter ?? null)
 }
 
 describe('loopGetterField', () => {

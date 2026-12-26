@@ -932,6 +932,7 @@ import { fixture as inlineArrayMap } from './inline-array-map'
 import { fixture as objectKeysStringType } from './object-keys-string-type'
 import { fixture as objectEntriesMap } from './object-entries-map'
 import { fixture as objectEntriesPair } from './object-entries-pair'
+import { fixture as objectIterationComponentRows } from './object-iteration-component-rows'
 import { fixture as objectEntriesHole } from './object-entries-hole'
 import { fixture as arrayEntriesPair } from './array-entries-pair'
 import { fixture as mapKeyIndex } from './map-key-index'
@@ -3217,6 +3218,7 @@ export const jsxFixtures: JSXFixture[] = [
   objectKeysStringType,
   objectEntriesMap,
   objectEntriesPair,
+  objectIterationComponentRows,
   objectEntriesHole,
   arrayEntriesPair,
   mapKeyIndex,

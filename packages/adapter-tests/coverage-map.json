@@ -21951,6 +21951,17 @@
         "text"
       ]
     },
+    "object-iteration-component-rows": {
+      "kinds": [
+        "identifier",
+        "index-access"
+      ],
+      "axes": [],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
     "object-keys-string-type": {
       "kinds": [
         "binary",

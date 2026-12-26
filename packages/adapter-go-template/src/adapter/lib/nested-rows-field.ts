@@ -5,7 +5,7 @@
  * four can never name it differently.
  */
 
-import type { BindingScope, ParsedExpr } from '@barefootjs/jsx'
+import type { BindingScope, IRLoop, IRMetadata, ParsedExpr } from '@barefootjs/jsx'
 import { capitalizeFieldName } from './go-naming.ts'
 
 /**
@@ -17,9 +17,39 @@ import { capitalizeFieldName } from './go-naming.ts'
  * per loop site. It ranges over its own array instead, and its row
  * component renders like one nested in an element row, through the
  * once-built slot instance with the row's props and key applied per row.
+ *
+ * A loop over an object's keys or values (`rangesOverObject`) has no field
+ * either, and renders the same way: the constructor can't build its rows,
+ * so a field would stay empty, while `{{range}}` walks the map itself.
  */
-export function isRowsFieldLoop(loop: { readonly childComponent?: unknown }, enclosing: BindingScope): boolean {
-  return loop.childComponent !== undefined && !enclosing.insideLoopRow()
+export function isRowsFieldLoop(
+  loop: Pick<IRLoop, 'childComponent' | 'objectIteration' | 'arrayParsed'>,
+  enclosing: BindingScope,
+  propsParams: IRMetadata['propsParams'],
+  propsObjectName: string | null | undefined,
+): boolean {
+  return loop.childComponent !== undefined
+    && !enclosing.insideLoopRow()
+    && !rangesOverObject(loop, propsParams, propsObjectName)
+}
+
+/**
+ * `Object.entries/keys/values(x).map(…)`, except `Object.values` of an array
+ * prop, an array literal or a local const: the constructor builds those rows
+ * from the elements themselves.
+ */
+function rangesOverObject(
+  loop: Pick<IRLoop, 'objectIteration' | 'arrayParsed'>,
+  propsParams: IRMetadata['propsParams'],
+  propsObjectName: string | null | undefined,
+): boolean {
+  if (!loop.objectIteration) return false
+  if (loop.objectIteration !== 'values') return true
+  const source = loop.arrayParsed
+  if (!source || source.kind === 'array-literal') return false
+  const prop = loopDrivingProp(source, propsParams, propsObjectName)
+  if (prop) return prop.type.kind !== 'array'
+  return source.kind !== 'identifier'
 }
 
 interface PropsParamLike {

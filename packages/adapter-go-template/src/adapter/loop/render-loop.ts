@@ -195,6 +195,12 @@ function readsJsValuedProp(host: LoopRenderHost, array: ParsedExpr | undefined):
   return name !== null && state.nillablePropNames.has(name)
 }
 
+/** `isRowsFieldLoop` for a loop at the current tree position. */
+function isRowsField(host: LoopRenderHost, loop: Pick<IRLoop, 'childComponent' | 'objectIteration' | 'arrayParsed'>): boolean {
+  const { state } = host.ctx
+  return isRowsFieldLoop(loop, host.scope(), state.currentPropsParams, state.propsObjectName)
+}
+
 /** Render a `.map()` loop as a Go-template `{{range}}` (the adapter's `renderLoop`). */
 export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // clientOnly loops: emit SSR markers so the client can insert DOM nodes. The
@@ -237,7 +243,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // The loop's rows field, when it has one (`isRowsFieldLoop`). A
   // child-component loop inside another loop's row has none: it ranges over
   // its own array like an element-row loop.
-  const rowsChild = isRowsFieldLoop(loop, host.scope()) ? loop.childComponent : undefined
+  const rowsChild = isRowsField(host, loop) ? loop.childComponent : undefined
   const bakedChildLoop = rowsChild
     ? host.getBakedStaticChildLoop(loop.markerId, rowsChild, loop.arrayParsed, loop.param, loop.key ?? undefined)
     : null
@@ -474,7 +480,7 @@ function renderLoopRow(
   // An `Object.keys()` param is the range's key too, a string where the
   // array's is a number: it binds like the key of an `entries()` row.
   const prevScope = host.scope()
-  const rowsLoop = isRowsFieldLoop(loop, prevScope)
+  const rowsLoop = isRowsField(host, loop)
   const objectKey = !rowsLoop && bindsObjectKey(loop)
   const scopeLoop: LoopBindingSource = pair
     ? { param, index: loop.index, paramBindings: [{ name: param, segments: [] }], preamble: loop.preamble }
@@ -940,8 +946,10 @@ function wrapperDatumField(host: LoopRenderHost, loop: {
   childComponent?: IRLoopChildComponent
   param: string
   markerId: string
+  objectIteration?: IRLoop['objectIteration']
+  arrayParsed?: ParsedExpr
 }): string | null {
-  if (!loop.childComponent || !isRowsFieldLoop(loop, host.scope())) return null
+  if (!loop.childComponent || !isRowsField(host, loop)) return null
   // A scalar wrapper row carries the bare value itself (`scalarWrapperRowLoops`).
   if (host.ctx.state.scalarWrapperRowLoops.has(loop.markerId)) return SCALAR_ROW_ITEM_FIELD
   for (const prop of loop.childComponent.props) {
