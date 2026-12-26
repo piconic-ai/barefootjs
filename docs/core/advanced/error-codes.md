@@ -327,12 +327,7 @@ Pre-compute the value in your Go handler and pass it as a prop (`{ user, vip }: 
 
 ### BF104 — Unsupported Loop Destructure
 
-A `.map()` callback destructures its row in a shape the template cannot bind. One such case is a loop over `Object.keys()`, `Object.values()`, `Object.entries()` or `keys()`, whose template loop binds a single name.
-
-```tsx
-// ❌ BF104 on template adapters
-{Object.values(props.rows).map(({ name }) => <li key={name}>{name}</li>)}
-```
+A `.map()` callback destructures its row in a shape the template cannot bind. Only template adapters raise it. One such shape is a destructured row of `Object.keys()`, `Object.values()`, `Object.entries()` or `keys()`, such as `Object.values(o).map(({ name }) => ...)`: those template loops bind a single name. (`Object.entries(o).map(([k, v]) => ...)` is supported.)
 
 #### Fix
 
@@ -340,7 +335,9 @@ Name the row and read its fields:
 
 ```tsx
 // ✅ Fixed
-{Object.values(props.rows).map(row => <li key={row.name}>{row.name}</li>)}
+export function ValueRows(props: { rows: Record<string, { name: string }> }) {
+  return <ul>{Object.values(props.rows).map(row => <li key={row.name}>{row.name}</li>)}</ul>
+}
 ```
 
 <a id="bf105"></a>
