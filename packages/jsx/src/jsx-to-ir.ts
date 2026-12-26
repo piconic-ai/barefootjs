@@ -7977,7 +7977,7 @@ function buildPreambleSegments(
   let refusalNode: ts.Node | undefined
 
   // Which local does this leaf accumulate into? The `push`/`unshift` receiver
-  // (`out.push(<td/>)`) or the declaration target of a leaf-bearing
+  // (`out.push(<td/>)`), the assignment target, or the declaration target of a leaf-bearing
   // initializer (`const out = xs.map(x => <td/>)`). Only these names get the
   // `{out}` array-join child emission — a value-only local must keep its
   // plain interpolation (pinned by client-js-generation.test.ts #520).
@@ -7994,6 +7994,11 @@ function buildPreambleSegments(
       }
       if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) {
         builders.add(n.name.text)
+        return
+      }
+      // `out = [<b/>, t]` after `let out`.
+      if (ts.isBinaryExpression(n) && ts.isIdentifier(n.left) && bindingFill(n)) {
+        builders.add(n.left.text)
         return
       }
     }
