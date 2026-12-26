@@ -523,21 +523,16 @@ function loopSourceRowShape(host: LoopRenderHost, array: ParsedExpr | undefined,
   if (rowType === null && array.kind !== 'call' && readsJsValuedProp(host, array)) return { kind: 'reflective' }
 }
 
-/** The seed shape a destructure binding's `segments` path reads off a row of `shape`. */
-function seedShapeAtPath(shape: SeedShape | undefined, segments: readonly LoopBindingPathSegment[]): SeedShape | undefined {
-  return segments.reduce<SeedShape | undefined>(
-    (current, segment) => seedMember(current, segment.kind === 'field' ? segment.key : String(segment.index)),
-    shape,
-  )
-}
-
 function registerSeedRow(host: LoopRenderHost, loop: IRLoop, shape: SeedShape): void {
   const hit = host.scope().lookup(loop.paramBindings?.[0]?.name ?? loop.param)
   if (hit?.depth !== 0 || loop.iterationShape === 'keys') return
   const bindings = new Map<string, SeedShape>()
   if (!loop.paramBindings?.length) bindings.set(loop.param, shape)
   for (const binding of loop.paramBindings ?? []) {
-    const member = seedShapeAtPath(shape, binding.segments ?? [])
+    const member = (binding.segments ?? []).reduce<SeedShape | undefined>(
+      (current, segment) => seedMember(current, segment.kind === 'field' ? segment.key : String(segment.index)),
+      shape,
+    )
     if (member) bindings.set(binding.name, member)
   }
   host.seedRowBindings.set(hit.frame, bindings)
@@ -959,8 +954,7 @@ function buildDestructureBindingMap(
     callbackLowering: { adapterName: 'Go template' },
     spellStatic: () => null,
   })
-  const base = `$${rangeVar}`
-  const bindings = new Map(spellDestructureLocals(plan, base, goDestructureSpelling(base, seedRow)).map(({ name, value }) => [name, value]))
+  const bindings = new Map(spellDestructureLocals(plan, `$${rangeVar}`, goDestructureSpelling(seedRow)).map(({ name, value }) => [name, value]))
   const restExcludes = new Map<string, { parent: string; excludeKeys: string[] }>()
   for (const b of loop.paramBindings ?? []) {
     // An object rest's own value is its bare parent accessor.
@@ -971,21 +965,11 @@ function buildDestructureBindingMap(
   return { bindings, restExcludes }
 }
 
-/**
- * How a destructure binding reads off the range var of a row of `shape`. The
- * `length` read is the one a `.length` member takes (`renderFieldMemberRead`):
- * `bf_length`, or the exact-key getter over a source-keyed map. The value it
- * reads is reached by the JS index read (`bf_get`), since Go's `index` on a
- * string is a byte, which has no length.
- */
-function goDestructureSpelling(base: string, shape: SeedShape | undefined): DestructureSpelling {
+/** How a destructure binding reads off the range var of a row of `shape`. */
+function goDestructureSpelling(shape: SeedShape | undefined): DestructureSpelling {
   return {
     accessor: (item, segments) => buildSegmentAccessor(item, segments, shape),
-    length: (_parent, segments) => {
-      const parent = buildSegmentAccessor(base, segments, shape, true)
-      const getter = seedMemberGetter(seedShapeAtPath(shape, segments))
-      return getter === 'bf_get_exact' ? `(${renderGoGet(parent, '"length"', getter)})` : `(bf_length ${parent})`
-    },
+    length: (parent) => `(bf_length ${parent})`,
     slice: (parent, from) => `(bf_slice ${parent} ${from})`,
     omit: (parent) => parent,
   }
@@ -1000,12 +984,11 @@ function goDestructureSpelling(base: string, shape: SeedShape | undefined): Dest
  * `data-priority` → `DataPriority`) — Go dot-syntax only requires the EMITTED
  * name to be a legal identifier, not the original JS key. An `index` step
  * has no dot-notation form. A settled row uses the same missing-element-safe
- * accessor as a direct index read, as does every row under `jsIndex`; other
- * rows keep the native `index` form.
+ * accessor as a direct index read; other rows keep the native `index` form.
  */
-function buildSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[], shape?: SeedShape, jsIndex = false): string {
+function buildSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[], shape?: SeedShape): string {
   let acc = base
-  const settled = shape !== undefined || jsIndex
+  const settled = shape !== undefined
   let throughIndex = false
   for (const seg of segments) {
     const key = seg.kind === 'field' ? seg.key : String(seg.index)

@@ -30250,6 +30250,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -31040,6 +31052,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -31983,6 +32001,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -32749,6 +32779,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -33779,6 +33815,24 @@
               "fixture": "destructure-length-component-row",
               "limitations": [
                 "loop-component-row-length-prop"
+              ]
+            },
+            {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-primitive-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
               ]
             },
             {
@@ -36163,6 +36217,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -36953,6 +37019,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -37920,6 +37992,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -38704,6 +38788,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -39653,6 +39743,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -40431,6 +40533,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -41392,6 +41500,12 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -42176,6 +42290,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -43113,6 +43233,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -43903,6 +44035,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -44852,6 +44990,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -45642,6 +45792,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -63472,6 +63628,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -64112,6 +64280,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -64809,6 +64983,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -65425,6 +65611,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -66167,6 +66359,24 @@
               "fixture": "destructure-length-component-row",
               "limitations": [
                 "loop-component-row-length-prop"
+              ]
+            },
+            {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-primitive-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
               ]
             },
             {
@@ -67969,6 +68179,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -68609,6 +68831,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -69330,6 +69558,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -69964,6 +70204,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -70667,6 +70913,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -71289,6 +71547,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -72010,6 +72274,12 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -72644,6 +72914,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -73353,6 +73629,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -73993,6 +74281,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {
@@ -74696,6 +74990,18 @@
               ]
             },
             {
+              "fixture": "destructure-length-string-character",
+              "limitations": [
+                "destructured-length-of-string-character"
+              ]
+            },
+            {
+              "fixture": "destructure-length-untyped-row",
+              "limitations": [
+                "destructured-length-untyped-row"
+              ]
+            },
+            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -75336,6 +75642,12 @@
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
+              ]
+            },
+            {
+              "fixture": "object-values-destructured-row",
+              "limitations": [
+                "destructured-object-iteration-row"
               ]
             },
             {

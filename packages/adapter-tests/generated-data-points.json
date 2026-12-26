@@ -9568,6 +9568,30 @@
       }
     }
   ],
+  "destructure-length-string-character": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "destructure-length-untyped-primitive-row": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "destructure-length-untyped-row": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
   "destructured-object-prop-nested": [
     {
       "name": "gen:user:object:minimal",

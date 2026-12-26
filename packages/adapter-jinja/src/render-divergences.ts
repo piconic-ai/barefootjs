@@ -40,6 +40,11 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // `module-const-arrow-helper` / `module-function-helper-chain` already do
 // — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // `length` destructured off an `any` row: the types do not prove a string or
+  // an array, so it stays a field read.
+  'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
+  // `length` destructured off a character of a string row.
+  'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
   // An attribute written without a value prints its name alone.
   'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },

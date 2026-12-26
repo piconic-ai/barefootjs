@@ -8988,6 +8988,42 @@
         "text"
       ]
     },
+    "destructure-length-string-character": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "destructure-length-untyped-primitive-row": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "destructure-length-untyped-row": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "destructure-nested-object-in-map": {
       "kinds": [
         "array-literal",
@@ -22094,6 +22130,30 @@
       "contexts": [
         "attribute",
         "condition",
+        "text"
+      ]
+    },
+    "object-values-destructured-row": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "object-values-named-row": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
         "text"
       ]
     },

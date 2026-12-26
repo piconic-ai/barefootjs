@@ -1378,6 +1378,13 @@ export interface LoopParamBinding {
    */
   segments?: readonly LoopBindingPathSegment[]
   /**
+   * Set on a `length` binding when the type checker proves that the value it
+   * is destructured from is a string or an array: JS then reads their own
+   * `.length`, which is no field of the row. Unset for an object's `length`
+   * field, and for a value the types leave open (`any`, a nullable one).
+   */
+  ownLength?: true
+  /**
    * Client JS only: the row accessor call this binding reads through
    * (`__bfItem_l0()`), set on the bindings of a nested destructured `.map()`
    * row so its render callback does not shadow an enclosing row's

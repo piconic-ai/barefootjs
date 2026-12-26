@@ -48,21 +48,21 @@ describe('a destructured `length` where the range value is the row', () => {
   test.each([
     ['props.words.map(({ length }) => <li key={length}>{length}</li>)', ['3:3', '2:2']],
     ['Object.values(props.o).map(({ length }) => <li key={length}>{length}</li>)', ['4:4', '1:1']],
-    // Go's `index` on a string is a byte, which has no length.
-    ['props.words.map(([{ length }], i) => <li key={i}>{length}</li>)', ['0:1', '1:1']],
   ])('is its length: %s', async (rows, expected) => {
     const rendered = await renderedRows(rows)
     if (rendered) expect(rendered).toEqual(expected)
   })
 })
 
-describe('a destructured `length` where the range value is not the row', () => {
+describe('a destructured `length` the range value does not answer', () => {
   test.each([
     'Object.keys(props.o).map(({ length }) => <li key={length}>{length}</li>)',
     'Object.entries(props.o).map(({ length }) => <li key={length}>{length}</li>)',
     'Object.entries(props.o).map(([k, { length }]) => <li key={k}>{length}</li>)',
     'props.words.entries().map(([i, { length }]) => <li key={i}>{length}</li>)',
-  ])('is not the length of the range value: %s', (rows) => {
+    // Go's `index` on a string is a byte, not the character JS destructures.
+    'props.words.map(([{ length }], i) => <li key={i}>{length}</li>)',
+  ])('stays a field read: %s', (rows) => {
     const { errors, template } = compiled(rows)
     expect(errors).toEqual([])
     expect(template).toMatch(/\.Length\b|"length"/)

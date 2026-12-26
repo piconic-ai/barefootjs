@@ -10,6 +10,10 @@ PRs are mostly a sibling the first fixture did not cover.
   generic (`createMemo<number>`); a nullable union.
 - **Indirection:** a direct read, through a memo, through a memo of a memo
   (an identity memo, then arithmetic over it).
+- **Receiver:** a read whose meaning depends on the value (`length`, an index):
+  off a string, an array, an object with a field of that name, a number, an
+  `any` value, one character of a string, and a row that the loop item is not
+  (`entries()`, `keys()`).
 - **Position:** attribute, text, condition, loop row, and a prop forwarded
   into a child whose input is concrete.
 - **Sharing:** one type or struct used by two components in one file, where

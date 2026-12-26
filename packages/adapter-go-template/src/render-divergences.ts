@@ -117,6 +117,12 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
+  // `length` destructured off an `any` row: the types do not prove a string or
+  // an array, so it stays a field read.
+  'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
+  'destructure-length-untyped-primitive-row': { limitation: 'destructured-length-untyped-row' },
+  // `length` destructured off a character of a string row.
+  'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
   // html/template cannot tell which part of a URL a value in a style's `url(…)` stands in.
   'style-url-branch-before-value': { limitation: 'style-url-ambiguous-after-branch' },
   // html/template drops the comments of literal markup in the template.

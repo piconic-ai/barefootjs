@@ -3,8 +3,8 @@ import { createFixture } from '../src/types'
 /**
  * Where the rows of a destructured `length` come from and where the binding
  * is read (sibling of `destructure-length-in-map`): props, an inline
- * constant array, a memo that filters, a sorted source, an outer row's
- * nested array and the first character of a string row; in an attribute, a template literal, a comparison,
+ * constant array, a memo that filters, a sorted source and an outer row's
+ * nested array; in an attribute, a template literal, a comparison,
  * arithmetic, a condition and a child component's prop.
  */
 export const fixture = createFixture({
@@ -18,7 +18,7 @@ function Count(props: { n: number }) {
   return <b>{props.n}</b>
 }
 
-export function LengthSources(props: { words: string[]; groups: string[][]; names: string[] }) {
+export function LengthSources(props: { words: string[]; groups: string[][] }) {
   const [names] = createSignal<string[]>(['carol', 'al', 'bob'])
   const long = createMemo(() => names().filter(({ length }) => length > 2))
   return (
@@ -38,9 +38,6 @@ export function LengthSources(props: { words: string[]; groups: string[][]; name
         ))}
       </ul>
       <ul>
-        {props.names.map(([{ length }], i) => <li key={i}>{length}</li>)}
-      </ul>
-      <ul>
         {['one', 'three'].map(({ length }) => <li key={length}>{length}</li>)}
       </ul>
       <ul>
@@ -53,7 +50,7 @@ export function LengthSources(props: { words: string[]; groups: string[][]; name
   )
 }
 `,
-  props: { words: ['abc', 'a', ''], groups: [['xx', 'y'], []], names: ['ab', 'c'] },
+  props: { words: ['abc', 'a', ''], groups: [['xx', 'y'], []] },
   expectedHtml: `
     <div bf-s="test">
       <ul bf="s3">
@@ -69,21 +66,17 @@ export function LengthSources(props: { words: string[]; groups: string[][]; name
         <li bf="s5" data-key="1" title="0"></li>
       </ul>
       <ul bf="s8">
-        <li data-key="0"><!--bf:s7-->1<!--/--></li>
-        <li data-key="1"><!--bf:s7-->1<!--/--></li>
+        <li data-key="3"><!--bf:s7-->3<!--/--></li>
+        <li data-key="5"><!--bf:s7-->5<!--/--></li>
       </ul>
       <ul bf="s10">
-        <li data-key="3"><!--bf:s9-->3<!--/--></li>
         <li data-key="5"><!--bf:s9-->5<!--/--></li>
+        <li data-key="3"><!--bf:s9-->3<!--/--></li>
       </ul>
       <ul bf="s12">
-        <li data-key="5"><!--bf:s11-->5<!--/--></li>
+        <li data-key="2"><!--bf:s11-->2<!--/--></li>
         <li data-key="3"><!--bf:s11-->3<!--/--></li>
-      </ul>
-      <ul bf="s14">
-        <li data-key="2"><!--bf:s13-->2<!--/--></li>
-        <li data-key="3"><!--bf:s13-->3<!--/--></li>
-        <li data-key="5"><!--bf:s13-->5<!--/--></li>
+        <li data-key="5"><!--bf:s11-->5<!--/--></li>
       </ul>
     </div>
   `,

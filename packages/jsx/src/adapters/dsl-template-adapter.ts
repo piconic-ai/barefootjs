@@ -363,7 +363,9 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    * Record the refusals `plan` decided for `loop`, at the loop's location:
    * BF104 for a destructure pattern no template binds, then BF101 for a
    * source naming a computed const no template binds (#3473). The plan
-   * decides; the adapter only words them.
+   * decides; the adapter only words them. A pattern over `Object.values()` /
+   * `Object.entries()` / `keys()` is BF104 too: those for-headers bind the
+   * param itself, so the pattern would be written into the template.
    */
   protected recordLoopPlanRefusals(loop: IRLoop, plan: LoopPlan<unknown>, spelling: LoopRefusalSpelling): void {
     const loc = loop.loc ?? { file: this.componentName + '.tsx', start: { line: 1, column: 0 }, end: { line: 1, column: 0 } }
@@ -374,6 +376,18 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
         message: spelling.destructureMessage(loop.param),
         loc,
         suggestion: { message: spelling.destructureSuggestion },
+      })
+    }
+    if (plan.destructure === 'lowerable' && (loop.objectIteration || loop.iterationShape === 'keys')) {
+      this.errors.push({
+        code: 'BF104',
+        severity: 'error',
+        message: `Loop callback destructures the row of an object or \`keys()\` iteration (\`${loop.param}\`), whose template loop binds a single name.`,
+        loc,
+        suggestion: {
+          message: 'Name the row and read its fields in the body: `Object.values(o).map(v => <li>{v.name}</li>)`.',
+          escape: [{ kind: 'rewrite' }],
+        },
       })
     }
     const constant = plan.unresolvableConst

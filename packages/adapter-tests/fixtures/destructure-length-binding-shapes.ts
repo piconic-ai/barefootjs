@@ -4,8 +4,8 @@ import { createFixture } from '../src/types'
  * The spellings of a `length` binding in a `.map()` callback (sibling of
  * `destructure-length-in-map`): renamed, with a default that never applies
  * (a string and an array always have a `length`), and nested under a field
- * or an index (of an array and of a string), beside an array rest whose
- * `.length` is a member read.
+ * or an index, beside an array rest whose `.length` is a member read. A
+ * field called `items` is also a method of a Python dict.
  * `'a😀'` counts two UTF-16 code units for the emoji.
  */
 export const fixture = createFixture({
@@ -18,7 +18,7 @@ import { createSignal } from '@barefootjs/client'
 export function LengthBindings() {
   const [words] = createSignal<string[]>(['abc', 'a😀', ''])
   const [pairs] = createSignal<string[][]>([['xx', 'y'], ['zzz']])
-  const [names] = createSignal<string[]>(['ab', 'c'])
+  const [carts] = createSignal<{ items: string[] }[]>([{ items: ['a', 'b'] }, { items: [] }])
   const [tagged] = createSignal<{ name: string; tags: string[] }[]>([
     { name: 'ab', tags: ['p'] },
     { name: 'c', tags: [] },
@@ -46,7 +46,7 @@ export function LengthBindings() {
         ))}
       </ul>
       <ul>
-        {names().map(([{ length }], i) => (
+        {carts().map(({ items: { length } }, i) => (
           <li key={i}>{length}</li>
         ))}
       </ul>
@@ -75,8 +75,8 @@ export function LengthBindings() {
         <li data-key="3"><!--bf:s9-->3<!--/-->+<!--bf:s10-->0<!--/--></li>
       </ul>
       <ul bf="s13">
-        <li data-key="0"><!--bf:s12-->1<!--/--></li>
-        <li data-key="1"><!--bf:s12-->1<!--/--></li>
+        <li data-key="0"><!--bf:s12-->2<!--/--></li>
+        <li data-key="1"><!--bf:s12-->0<!--/--></li>
       </ul>
     </div>
   `,
