@@ -9,12 +9,36 @@ import { TestAdapter } from '../../../jsx/src/adapters/test-adapter'
 import { writeFileSync, mkdtempSync } from 'fs'
 import { join } from 'path'
 import { tmpdir } from 'os'
+import ts from 'typescript'
 
 beforeAll(() => {
   if (typeof window === 'undefined') GlobalRegistrator.register()
 })
 
 const adapter = new TestAdapter()
+const runtimePath = join(__dirname, '../../src/runtime/index.ts')
+
+/**
+ * Point the compiled module's runtime import at the runtime source and drop
+ * the `/* @bf-child:… *\/` marker imports, by walking the module's top-level
+ * import declarations (the AGENTS.md rule: no regex over JS syntax).
+ */
+function rewriteImports(clientJs: string): string {
+  const sf = ts.createSourceFile('client.mjs', clientJs, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
+  const edits: { start: number; end: number; text: string }[] = []
+  for (const stmt of sf.statements) {
+    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue
+    const spec = stmt.moduleSpecifier
+    if (spec.text === '@barefootjs/client/runtime') {
+      edits.push({ start: spec.getStart(sf), end: spec.getEnd(), text: JSON.stringify(runtimePath) })
+    } else if (!stmt.importClause && spec.text.startsWith('/* @bf-child:')) {
+      edits.push({ start: stmt.getStart(sf), end: stmt.getEnd(), text: '' })
+    }
+  }
+  let out = clientJs
+  for (const e of edits.sort((a, b) => b.start - a.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end)
+  return out
+}
 
 async function mount(source: string, filename: string, name: string): Promise<HTMLElement> {
   const result = compileJSX(source, filename, { adapter })
@@ -24,13 +48,9 @@ async function mount(source: string, filename: string, name: string): Promise<HT
   }
   const clientJs = result.files.find((f) => f.type === 'clientJs')?.content
   if (!clientJs) throw new Error('No client JS emitted')
-  const runtimePath = join(__dirname, '../../src/runtime/index.ts')
-  const rewritten = clientJs
-    .replace(/from\s+['"]@barefootjs\/client\/runtime['"]/g, `from '${runtimePath}'`)
-    .replace(/^import '\/\* @bf-child:\w+ \*\/'\n/gm, '')
   const dir = mkdtempSync(join(tmpdir(), 'bf-entries-pair-'))
   const file = join(dir, `${filename.replace(/\W/g, '_')}.mjs`)
-  writeFileSync(file, rewritten)
+  writeFileSync(file, rewriteImports(clientJs))
   await import(file)
   const { createComponent } = await import(runtimePath)
   const el = createComponent(name, {}) as HTMLElement
@@ -88,4 +108,26 @@ describe('entries() pair patterns: mount and click', () => {
     expect(el.querySelector('ol')!.textContent).toBe('empty')
     expect(el.querySelector('p')!.textContent).toBe('a')
   })
+
+  // The delegated lookup uses these names itself.
+  for (const [name, local] of [['LoneItem', 'item'], ['LoneKey', 'key'], ['LoneOuterKey', 'outerKey']]) {
+    test(`a lone index named ${local} keeps its click handler`, async () => {
+      const el = await mount(`
+        'use client'
+        import { createSignal } from '@barefootjs/client'
+        export function ${name}() {
+          const [items] = createSignal<string[]>(['x', 'y'])
+          const [picked, setPicked] = createSignal(-1)
+          return (
+            <div>
+              <ul>{items().entries().map(([${local}]) => <li key={${local}} onClick={() => setPicked(${local})}>{${local}}</li>)}</ul>
+              <pre>{picked()}</pre>
+            </div>
+          )
+        }
+      `, `${name}.tsx`, name!)
+      click(el.querySelectorAll('li')[1]!)
+      expect(el.querySelector('pre')!.textContent).toBe('1')
+    })
+  }
 })
