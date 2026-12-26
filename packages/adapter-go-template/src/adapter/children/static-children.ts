@@ -28,7 +28,7 @@ import { resolveJsxChildrenProp } from '@barefootjs/shared'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { slotIdToFieldSuffix } from '../lib/go-naming.ts'
-import { isRowsFieldLoop, rangesOverRecord } from '../lib/nested-rows-field.ts'
+import { isRowsFieldLoop } from '../lib/nested-rows-field.ts'
 import type { StaticChildInstance } from '../lib/types.ts'
 
 /**
@@ -39,6 +39,8 @@ import type { StaticChildInstance } from '../lib/types.ts'
  */
 export interface StaticChildrenHost {
   readonly ctx: GoEmitContext
+  /** `rangesOverRecord` for this component's loop. */
+  rangesOverRecord(loop: IRLoop): boolean
   /** The concatenated text of all-text children, else null. */
   extractTextChildren(children: IRNode[]): string | null
   /** The rendered HTML of purely static, non-text children, else null. */
@@ -225,7 +227,7 @@ function collectLoopInstances(
   // the row component of a child-component loop inside another loop's row,
   // which has no rows field (`isRowsFieldLoop`), unless that loop is
   // client-only: it renders no row on the server.
-  const rowComponentOnly = loop.childComponent !== undefined && (loop.clientOnly === true || (isRowsFieldLoop(loop, scope) && !rangesOverRecord(loop, host.ctx.state)))
+  const rowComponentOnly = loop.childComponent !== undefined && (loop.clientOnly === true || (isRowsFieldLoop(loop, scope) && !host.rangesOverRecord(loop)))
   const rowScope = scope.enterLoopRow(loop)
   for (const child of loop.children) {
     collectStaticChildInstancesRecursive(

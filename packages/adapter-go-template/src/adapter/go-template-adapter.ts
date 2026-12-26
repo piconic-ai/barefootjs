@@ -139,7 +139,7 @@ import {
   toJsonTag,
 } from "./lib/go-naming.ts"
 import { isFieldlessRowType, loopKeyToGoRowExpr, rowItemPath, type LoopRowBinding, type LoopRowShape, type LoweredLoopKey } from './lib/loop-row-path.ts'
-import { allocateRowsFields, loopDrivingProp, nestedRowsFieldName, rowsFieldSiteKey, type RowsFieldSite } from './lib/nested-rows-field.ts'
+import { allocateRowsFields, loopDrivingProp, nestedRowsFieldName, rangesOverRecord, rowsFieldSiteKey, type RowsFieldSite } from './lib/nested-rows-field.ts'
 
 import {
   escapeGoString,
@@ -1996,6 +1996,20 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    */
   private isOrphanedClientOnlyNested(nested: NestedComponentInfo): boolean {
     return !!nested.clientOnly && !nested.isDynamic && !nested.isPropDerived
+  }
+
+  /** `rangesOverRecord`, with what this adapter knows of the row component. */
+  private rangesOverRecordLoop(loop: IRLoop): boolean {
+    const comp = loop.children[0]
+    if (!loop.childComponent || comp?.type !== 'component') return false
+    const declaredName = this.resolveChildName(comp.name)
+    return rangesOverRecord(loop, comp, this.state, {
+      rendersComponents: this.childrenWithOwnChildren.has(declaredName),
+      staleWhenOverridden: prop =>
+        (!!derivedFieldReading(this.derivedFieldDepsAt(comp, declaredName), prop)
+          || !!nestedForwardOf(this.childNestedInputForwards.get(declaredName), prop, this.rowCallPassedKeys(comp)))
+        && this.repropsSpec(declaredName) === undefined,
+    })
   }
 
   /** The Input/Props field holding a child-component loop site's rows (`allocateRowsFields`). */
@@ -8279,6 +8293,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     staticLoopBindings: () => this.staticLoopBindings(),
     refuseComputedConstLoopSource: (loop) => this.refuseComputedConstLoopSource(loop),
     nestedRowsField: (site) => this.nestedRowsField(site),
+    rangesOverRecord: (loop) => this.rangesOverRecordLoop(loop),
     scalarLiteralLoopGoType: (arrayParsed, itemType) => this.scalarLiteralLoopGoType(arrayParsed, itemType),
     lookupDestructureBinding: (name) => this.lookupDestructureBinding(name),
     isOuterRowItem: (name) => this.isOuterRowItem(name),
@@ -8301,6 +8316,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   /** The adapter-owned children bakes and provider-context lowering the static child-instance collection (`children/static-children.ts`) reads. */
   private readonly staticChildrenHost: StaticChildrenHost = {
     ctx: this.emitCtx,
+    rangesOverRecord: (loop) => this.rangesOverRecordLoop(loop),
     extractTextChildren: (children) => this.extractTextChildren(children),
     extractHtmlChildren: (children) => this.extractHtmlChildren(children),
     extractScopedHtmlChildren: (children) => this.extractScopedHtmlChildren(children),

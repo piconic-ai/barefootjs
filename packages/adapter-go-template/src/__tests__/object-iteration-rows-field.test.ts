@@ -68,3 +68,37 @@ export function Row({ label, tags }: { label: string; tags: string[] }) {
     }
   })
 })
+
+describe('a record loop the constructor could not build a row of', () => {
+  const rows = (props: string) => `export function Rows({ record, other }: { record: Record<string, string>; other: string }) {
+  return <ul>{Object.entries(record).map(([k, v]) => <Row key={k} ${props} />)}</ul>
+}`
+  const compile = (props: string) => {
+    const adapter = new GoTemplateAdapter()
+    const source = `import { Row } from './row'\n${rows(props)}`
+    return compileJSX(source, 'Rows.tsx', { adapter, siblingTemplatesRegistered: true, outputIR: true })
+  }
+
+  test.each(['label={k} item={{ name: other }}', 'label={k} item={{ name: v }}', 'label={String(v)}', 'label={k} tone={record.a}'])(
+    '%s keeps the rows field alone, with no new diagnostic',
+    props => {
+      const result = compile(props)
+      expect(result.errors).toEqual([])
+      expect(result.files.find(f => f.path.endsWith('.tmpl'))!.content).not.toContain('{{if .Rows}}')
+      const adapter = new GoTemplateAdapter()
+      adapter.generate(JSON.parse(result.files.find(f => f.type === 'ir')!.content), { siblingTemplatesRegistered: true })
+      expect(adapter.generateTypes(JSON.parse(result.files.find(f => f.type === 'ir')!.content))).not.toContain('RowSlot')
+    },
+  )
+
+  test('a JSON round-tripped IR, the loop inside JSX children, does not throw', () => {
+    const source = `import { Row } from './row'
+import { Box } from './box'
+export function Rows({ record }: { record: Record<string, string> }) {
+  return <Box>{Object.keys(record).map(k => <Row key={k} label={record[k]} />)}</Box>
+}`
+    const result = compileJSX(source, 'Rows.tsx', { adapter: new GoTemplateAdapter(), siblingTemplatesRegistered: true, outputIR: true })
+    const ir = JSON.parse(result.files.find(f => f.type === 'ir')!.content)
+    expect(() => new GoTemplateAdapter().generate(ir, { siblingTemplatesRegistered: true })).not.toThrow()
+  })
+})

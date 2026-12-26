@@ -5,7 +5,7 @@
  * four can never name it differently.
  */
 
-import type { BindingScope, IRLoop, IRMetadata, ParsedExpr, TypeInfo } from '@barefootjs/jsx'
+import type { BindingScope, IRComponent, IRLoop, IRMetadata, ParsedExpr, TypeInfo } from '@barefootjs/jsx'
 import type { CompileState } from './compile-state.ts'
 import { capitalizeFieldName } from './go-naming.ts'
 
@@ -23,20 +23,62 @@ export function isRowsFieldLoop(loop: { readonly childComponent?: unknown }, enc
   return loop.childComponent !== undefined && !enclosing.insideLoopRow()
 }
 
+/** What the adapter knows of a row component, from its own compile. */
+export interface RowChildFacts {
+  /** It renders components of its own, built under its scope id. */
+  readonly rendersComponents: boolean
+  /** A per-row value of this prop can't reach what its constructor derives from it. */
+  staleWhenOverridden(propName: string): boolean
+}
+
 /**
- * Whether a rows-field loop walks the keys or values of a record
- * (`Object.entries/keys/values(record).map(…)`). The constructor can't build
- * rows from a map, so the template ranges over the map itself unless the
- * caller filled the rows field. Only a source whose declared type is a
- * `Record` counts: an array or an untyped source keeps the rows field alone.
+ * The one decision whether a rows-field loop over a record also walks the map
+ * itself (`Object.entries/keys/values(record).map(…)`), for a caller that
+ * left the field empty. It does only when every row can be built that way:
+ * the constructor computes each prop, or the row re-applies it. Otherwise the
+ * loop renders its rows field alone, with no slot instance and no diagnostic
+ * of its own. Only a source declared as a `Record` counts.
  */
-export function rangesOverRecord(
-  loop: Pick<IRLoop, 'childComponent' | 'objectIteration' | 'arrayParsed' | 'clientOnly'>,
-  state: CompileState,
-): boolean {
-  if (!loop.childComponent || !loop.objectIteration || loop.clientOnly) return false
+export function rangesOverRecord(loop: IRLoop, row: IRComponent, state: CompileState, child: RowChildFacts): boolean {
+  if (!loop.childComponent || !loop.objectIteration || loop.clientOnly || child.rendersComponents) return false
   const type = loop.arrayParsed && sourceType(loop.arrayParsed, state)
-  return !!type && isRecordType(type, state.currentTypeDefinitions, new Set())
+  if (!type || !isRecordType(type, state.currentTypeDefinitions, new Set())) return false
+  const rowNames = new Set([loop.param, loop.index ?? '', ...(loop.paramBindings ?? []).map(b => b.name)])
+  return rowBuildable(row, rowNames, state, child)
+}
+
+function rowBuildable(
+  { props, children }: IRComponent,
+  rowNames: ReadonlySet<string>,
+  state: CompileState,
+  child: RowChildFacts,
+): boolean {
+  const computable = (value: ParsedExpr | undefined): boolean =>
+    !!value && (value.kind === 'literal'
+      || !!loopDrivingProp(value, state.currentPropsParams, state.propsObjectName)
+      || readsRow(value, rowNames, state))
+  const propOk = (prop: (typeof props)[number]): boolean => {
+    if (prop.value.kind === 'literal' || prop.value.kind === 'boolean-shorthand') return true
+    return prop.value.kind === 'expression' && computable(prop.value.parsed)
+      && (prop.name === 'key' || !child.staleWhenOverridden(prop.name))
+  }
+  const childOk = (node: (typeof children)[number]): boolean =>
+    node.type === 'text' || (node.type === 'expression' && computable(node.parsed))
+  return props.every(propOk)
+    && children.every(childOk)
+    && (children.length === 0 || !child.staleWhenOverridden('children'))
+}
+
+/** A row binding, or a member or index read that reaches one (`record[k]`, `v.name`). */
+function readsRow(value: ParsedExpr, rowNames: ReadonlySet<string>, state: CompileState): boolean {
+  if (value.kind === 'identifier') return rowNames.has(value.name)
+  const isProp = (e: ParsedExpr) => !!loopDrivingProp(e, state.currentPropsParams, state.propsObjectName)
+  const part = (e: ParsedExpr) => e.kind === 'literal' || isProp(e) || readsRow(e, rowNames, state)
+  if (value.kind === 'member') return readsRow(value.object, rowNames, state)
+  if (value.kind === 'index-access') {
+    return part(value.object) && part(value.index) && (readsRow(value.object, rowNames, state) || readsRow(value.index, rowNames, state))
+  }
+  return false
 }
 
 /** The declared type of a prop read, or of a signal or memo getter call. */

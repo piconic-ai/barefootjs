@@ -45,7 +45,7 @@ import { SCALAR_ROW_ITEM_FIELD } from '../lib/constants.ts'
 import { emitBfSort, emitSortEval, renderGoGet, wrapIfMultiToken } from '../lib/go-emit.ts'
 import { capitalizeFieldName, goFieldNameForKey } from '../lib/go-naming.ts'
 import { isFieldlessRowType } from '../lib/loop-row-path.ts'
-import { isRowsFieldLoop, rangesOverRecord, type RowsFieldSite } from '../lib/nested-rows-field.ts'
+import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
@@ -84,6 +84,8 @@ export interface LoopRenderHost {
   setInnermostDestructureRangeVar(rangeVar: string | null): void
   /** Whether the position being rendered is a scalar wrapper row's call site. */
   scalarWrapperRowCallSite(): boolean
+  /** `rangesOverRecord` for this component's loop. */
+  rangesOverRecord(loop: IRLoop): boolean
   setScalarWrapperRowCallSite(callSite: boolean): void
   /** The `$name` aliases of enclosing range variables a `.filter()` predicate reads. */
   filterCaptureAliases(): Map<string, string>
@@ -203,28 +205,26 @@ function readsJsValuedProp(host: LoopRenderHost, array: ParsedExpr | undefined):
 export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   const rowsField = isRowsFieldLoop(loop, host.scope())
   const child = loop.childComponent
-  if (!rowsField || !child || !rangesOverRecord(loop, host.ctx.state)) return renderLoopRange(host, loop, rowsField)
+  if (!rowsField || !child || !host.rangesOverRecord(loop) || !hasRowReadSets(loop)) return renderLoopRange(host, loop, rowsField)
   const field = host.nestedRowsField({ name: child.name, loopMarkerId: loop.markerId })
+  // A scalar wrapper row is a shape of the rows field's structs, not of the
+  // map's values, so the map's rows render without it.
   const filled = renderLoopRange(host, loop, true)
-  const walked = renderMapRows(host, loop)
-  return walked === null ? filled : `{{if .${field}}}${filled}{{else}}${walked}{{end}}`
-}
-
-/**
- * The rows rendered off the map itself, or null when a row can't be rebuilt
- * there: the loop then renders the rows field alone, as for any other source,
- * rather than refusing code whose caller fills it.
- */
-function renderMapRows(host: LoopRenderHost, loop: IRLoop): string | null {
-  const { errors, scalarWrapperRowLoops } = host.ctx.state
-  const reported = errors.length
-  // A scalar wrapper row is a shape of the rows field's structs, not of the map's values.
+  const { scalarWrapperRowLoops } = host.ctx.state
   const scalarRows = scalarWrapperRowLoops.delete(loop.markerId)
   const walked = renderLoopRange(host, loop, false)
   if (scalarRows) scalarWrapperRowLoops.add(loop.markerId)
-  // A repeat of what the rows-field pass already said is no new refusal.
-  const said = new Set(errors.slice(0, reported).map(e => e.message))
-  return errors.splice(reported).every(e => said.has(e.message)) ? walked : null
+  return `{{if .${field}}}${filled}{{else}}${walked}{{end}}`
+}
+
+/**
+ * Whether the row's props still say what they read. A JSON round-tripped IR
+ * lost those `Set`s, so its template renders the rows field alone. The types
+ * don't ask: the harness round-trips only the IR it generates them from.
+ */
+function hasRowReadSets(loop: IRLoop): boolean {
+  const row = loop.children[0]
+  return row?.type === 'component' && row.props.every(p => !p.freeIdentifiers || p.freeIdentifiers instanceof Set)
 }
 
 /** One `{{range}}` of a loop, over its rows field (`rowsField`) or its own array. */
