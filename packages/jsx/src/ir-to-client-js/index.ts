@@ -12,6 +12,7 @@ import type {
   TemplateCallAcceptor,
 } from '../adapters/interface.ts'
 import { collectElements, computeLoopSiblingOffsets } from './collect-elements.ts'
+import { withObjectEntriesRows } from './object-entries-rows.ts'
 import { generateInitFunction } from './generate-init.ts'
 import { buildReferencesGraph, graphUsedIdentifiers } from './build-references.ts'
 import { extractedChildrenProp, writtenPropLocals } from './phases/props-extraction.ts'
@@ -97,6 +98,7 @@ export function generateClientJsWithSourceMap(
   adapterCapabilities?: AdapterCapabilities,
   profile?: boolean,
 ): ClientJsResult {
+  ir = withObjectEntriesRows(ir)
   // #2777 — installed for the whole body (not just via `compiler.ts`'s
   // `setActiveComponentScope`) because this function is also called
   // directly, bypassing `compiler.ts` entirely: the CSR-conformance

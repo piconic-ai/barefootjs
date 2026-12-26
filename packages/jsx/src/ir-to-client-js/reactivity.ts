@@ -653,6 +653,8 @@ export function collectLoopChildEventsWithNesting(
             // though delegated-handler index binding is handled separately
             // by `indexBindingLine` in `stringify/event-delegation.ts` (#2189).
             index: l.index,
+            objectIteration: l.objectIteration,
+            iterationShape: l.iterationShape,
             key: l.key,
             markerId: l.markerId,
             containerSlotId: scope.lastElementSlotId,

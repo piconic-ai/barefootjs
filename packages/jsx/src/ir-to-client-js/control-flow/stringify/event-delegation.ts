@@ -44,6 +44,7 @@
  * listener would.
  */
 
+import { applyObjectIterationWrap } from '../../utils.ts'
 import { toDomEventName, varSlotId, substituteLoopBindings, buildLoopChildIndexSubtraction, DATA_KEY, keyAttrName, NON_BUBBLING_EVENTS } from '../../utils.ts'
 import { extractFreeIdentifiersFromText } from '../../csr-substitute.ts'
 import { identifierPattern } from '../../../identifier-pattern.ts'
@@ -277,7 +278,7 @@ function emitKeyedLookup(
       ? substituteLoopBindings(rawKey, nested.paramBindings, 'item')
       : rawKey.replace(identifierPattern(nested.param, 'g'), 'item')
     const outerRef = hasBindings ? '__bfLoopItem' : param
-    ls.push(`      const ${nested.param} = ${outerRef} !== undefined ? ${nested.array}.find(item => String(${innerKeyExpr}) === innerKey${nested.depth}) : undefined`)
+    ls.push(`      const ${nested.param} = ${outerRef} !== undefined ? ${applyObjectIterationWrap(nested, nested.array)}.find(item => String(${innerKeyExpr}) === innerKey${nested.depth}) : undefined`)
   }
   const outerGuard = hasBindings ? '__bfLoopItem' : param
   const allParams = [outerGuard, ...ev.nestedLoops.map(n => n.param)]
@@ -453,7 +454,7 @@ function emitNestedIndexParams(
     const offsetSuffix = buildLoopChildIndexSubtraction(nested.offset)
     ls.push(`${indent}const ${idxVarName} = ${rowVarName}.parentElement === ${containerVarName} ? Array.from(${containerVarName}.children).indexOf(${rowVarName})${offsetSuffix} : -1`)
     guardNames.push(`${idxVarName} >= 0`)
-    paramLines.push(`const ${nested.param} = ${nested.array}[${idxVarName}]`)
+    paramLines.push(`const ${nested.param} = ${applyObjectIterationWrap(nested, nested.array)}[${idxVarName}]`)
     scopeVar = rowVarName
   }
   return { guardNames, paramLines }

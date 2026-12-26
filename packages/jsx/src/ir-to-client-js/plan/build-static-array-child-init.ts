@@ -17,6 +17,7 @@
  * stringifier never inspects raw IR.
  */
 
+import { applyObjectIterationWrap } from '../utils.ts'
 import type { IRLoopChildComponent, MapCallbackPreamble } from '../../types.ts'
 import type { ClientJsContext, LoopChildReactiveAttr, NestedLoop, TopLevelLoop } from '../types.ts'
 import { varSlotId, attrValueToString, buildLoopChildIndexExpr } from '../utils.ts'
@@ -227,7 +228,7 @@ function buildInnerLoopNestedPlan(
     outerOffsetExpr: buildLoopChildIndexExpr(outerIndexParam, elem.offset),
     outerPreludeStatements: staticPreludeStatements(elem.preamble),
     innerContainerSlotId: innerLoop.containerSlotId ?? null,
-    innerArrayExpr: innerLoop.array,
+    innerArrayExpr: applyObjectIterationWrap(innerLoop, innerLoop.array),
     innerParam: innerLoop.param,
     innerIndexParam,
     innerOffsetExpr: buildLoopChildIndexExpr(innerIndexParam, innerLoop.offset),
@@ -276,7 +277,7 @@ function buildComponentRootedInnerLoopPlan(
     // byte-identical output.
     outerIndexParam: elem.index,
     outerPreludeStatements: staticPreludeStatements(elem.preamble),
-    innerArrayExpr: innerLoop.array,
+    innerArrayExpr: applyObjectIterationWrap(innerLoop, innerLoop.array),
     innerParam: innerLoop.param,
     innerIndexParam: innerLoop.index,
     innerPreludeStatements: staticPreludeStatements(innerLoop.preamble),
