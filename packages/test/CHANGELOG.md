@@ -1,5 +1,17 @@
 # @barefootjs/test
 
+## 0.47.0
+
+### Patch Changes
+
+- Updated dependencies [ae6a074]
+- Updated dependencies [ac20b6c]
+- Updated dependencies [f1d5e71]
+- Updated dependencies [10a4ba5]
+- Updated dependencies [4e9db39]
+- Updated dependencies [fc9318e]
+  - @barefootjs/jsx@0.47.0
+
 ## 0.46.0
 
 ### Patch Changes

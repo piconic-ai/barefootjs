@@ -1,5 +1,27 @@
 # @barefootjs/erb
 
+## 0.47.0
+
+### Minor Changes
+
+- 4542ae0: ERB: a string or number passed as the `children` attribute now renders as text, as Hono renders it.
+  
+  `<Box children={s} />`, a spread that carries `children`, and a wrapper that forwards it all print the value as text. Children written as JSX (`<Box><b>x</b></Box>`) render as markup, as before.
+  
+  **Breaking.** A Ruby host that passes finished markup as `children` says so on the value:
+  
+  - Wrap a plain string with the backend: `bf.island('Card', children: bf.backend.mark_raw(html))`.
+  - The same goes for a Proc passed to `island` or `render_child` as `children`: return `bf.backend.mark_raw(html)` from it. A plain string it returns renders as text.
+  - The result of `bf.island` can be passed as it is, but a string built from it (`+`, `join`, `strip`, `to_s`, interpolation) is a plain string, so wrap that too.
+  - A string that answers `html_safe?` (Rails' `capture { ... }`) needs no change when it is passed to `island` or `render_child`. A host that fills the template variables itself wraps it; that includes `derive_vars_from_defaults(...).merge(props)` passed straight to `render_named`.
+  
+  Recompile the templates to get the new output.
+
+### Patch Changes
+
+- ac20b6c: A value in a template-literal attribute that also holds a ternary between string literals or a `Record` lookup now prints as it does in the same literal without it, and as Hono prints it. An absent optional value prints `undefined` instead of nothing (`/x/` is now `/x/undefined`). On Mojolicious and Xslate, a prop typed `boolean` prints `true` / `false` instead of `1` / `0`, and a required prop typed as an array of strings, numbers or booleans prints its items instead of a memory address; other arrays, untyped values, and props read through a props object not named `props` print there as before when present. Give the prop a default (`{ d = '' }`) to print nothing. Recompile the templates to get the new output.
+- @barefootjs/shared@0.47.0
+
 ## 0.46.0
 
 ### Patch Changes
