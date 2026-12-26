@@ -248,6 +248,21 @@ describe('planLoop', () => {
     expect(spelled('{ length, size }')).toEqual(['length = length(it; 0)', 'size = it.size'])
   })
 
+  test('`length` off an iteration whose item is not the row stays a field read', () => {
+    const lengthOf = (source: string, param: string) =>
+      plan(`export function Test(props: { a: string[]; o: Record<string, string> }) { return <ul>{${source}.map((${param}) => <li>x</li>)}</ul> }`)
+        .destructureLocals.find(l => l.name === 'length')?.value
+    const field = { kind: 'field', key: 'length', isIdent: true }
+    expect(lengthOf('props.a', '{ length }')).toEqual({ kind: 'length', segments: [] })
+    expect(lengthOf('props.a.values()', '{ length }')).toEqual({ kind: 'length', segments: [] })
+    expect(lengthOf('Object.values(props.o)', '{ length }')).toEqual({ kind: 'length', segments: [] })
+    for (const source of ['props.a.entries()', 'Object.entries(props.o)']) {
+      expect(lengthOf(source, '{ length }')).toEqual({ kind: 'path', segments: [field] } as never)
+      expect(lengthOf(source, '[k, { length }]')).toEqual({ kind: 'path', segments: [{ kind: 'index', index: 1 }, field] } as never)
+    }
+    expect(lengthOf('Object.keys(props.o)', '{ length }')).toEqual({ kind: 'path', segments: [field] } as never)
+  })
+
   test('an unlowerable destructure binds no locals', () => {
     const refused = plan(`export function Test(props: { rows: { a: string; b: string }[] }) { return <ul>{props.rows.map(({ a, ...rest }) => <li key={a}>{String(rest)}</li>)}</ul> }`)
     expect(refused).toMatchObject({ destructure: 'unlowerable', destructureLocals: [] })

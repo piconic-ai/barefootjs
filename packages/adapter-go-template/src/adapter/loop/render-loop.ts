@@ -16,11 +16,11 @@
 import {
   isLowerableLoopDestructure,
   missingFilterPredicateRefusal,
+  planLoop,
   sortComparatorFromArrow,
   spellDestructureLocals,
   type BindingScope,
   type DestructureSpelling,
-  type DestructureValue,
   type IRComponent,
   type IRLoop,
   type IRLoopChildComponent,
@@ -28,7 +28,6 @@ import {
   type IRProp,
   type LoopBindingPathSegment,
   type LoopBindingSource,
-  type LoopParamBinding,
   type ParsedExpr,
   type ScopeFrame,
   type SourceLocation,
@@ -561,7 +560,7 @@ function bindLoopRowVars(
 ): boolean {
   if (supportableDestructure) {
     // Bindings resolve against the synthetic `$__bf_item` range var.
-    const built = buildDestructureBindingMap(loop, rangeValue, seedRow)
+    const built = buildDestructureBindingMap(host, loop, rangeValue, seedRow)
     // A binding to a `bf.Opt[T]` row field reads its JS value (`bf_js`).
     for (const b of loop.paramBindings ?? []) {
       const accessor = built.bindings.get(b.name)
@@ -928,9 +927,8 @@ function renderPredicateCondition(host: LoopRenderHost, pred: ParsedExpr, param:
  *
  *   - fixed binding (any depth): the FULL `segments` path over the range var
  *     (`id` → `$item.Id`, `head` in `cells: [head]` → `(index $item.Cells 0)`,
- *     `k` in `[k, v]` → `(index $item 0)`). A path that ends in `length` is
- *     the `.length` read of the value it ends on (`bf_length`), as the shared
- *     `spellDestructureLocals` decides it for every adapter.
+ *     `k` in `[k, v]` → `(index $item 0)`), or the `.length` read of the
+ *     value the path ends on (`bf_length`) where the shared loop plan says so.
  *   - array-rest (`[first, ...tail]`): the PARENT `segments` prefix wrapped in
  *     `bf_slice` (`tail` → `(bf_slice $item 1)`) — this IS the binding's whole
  *     value, so it composes correctly both bare and under `.length` (`len
@@ -945,6 +943,7 @@ function renderPredicateCondition(host: LoopRenderHost, pred: ParsedExpr, param:
  *     by `emitSpread`'s `bf_omit` lowering, not through this binding value.
  */
 function buildDestructureBindingMap(
+  host: LoopRenderHost,
   loop: IRLoop,
   rangeVar: string,
   seedRow: SeedShape | undefined,
@@ -952,15 +951,18 @@ function buildDestructureBindingMap(
   bindings: Map<string, string>
   restExcludes: Map<string, { parent: string; excludeKeys: string[] }>
 } {
-  const bound = loop.paramBindings ?? []
-  const locals = spellDestructureLocals(
-    { destructureLocals: bound.map(b => ({ name: b.name, value: destructureValue(b) })) },
-    `$${rangeVar}`,
-    goDestructureSpelling(`$${rangeVar}`, seedRow, rangeValueIsRow(loop)),
-  )
-  const bindings = new Map(locals.map(({ name, value }) => [name, value]))
+  // Only the plan's destructure decision is read here.
+  const plan = planLoop(loop, {
+    scope: host.scope(),
+    localConstants: host.ctx.state.localConstants,
+    resolveLiteralConst: () => null,
+    callbackLowering: { adapterName: 'Go template' },
+    spellStatic: () => null,
+  })
+  const base = `$${rangeVar}`
+  const bindings = new Map(spellDestructureLocals(plan, base, goDestructureSpelling(base, seedRow)).map(({ name, value }) => [name, value]))
   const restExcludes = new Map<string, { parent: string; excludeKeys: string[] }>()
-  for (const b of bound) {
+  for (const b of loop.paramBindings ?? []) {
     // An object rest's own value is its bare parent accessor.
     if (b.rest?.kind === 'object') {
       restExcludes.set(b.name, { parent: bindings.get(b.name)!, excludeKeys: b.rest.exclude.map(k => k.key) })
@@ -970,37 +972,16 @@ function buildDestructureBindingMap(
 }
 
 /**
- * Whether the value a `{{range}}` over `loop` binds is the callback's row. It
- * is not for `Object.keys(o)`, whose row is the key, nor for an `entries()`
- * iteration, whose row is a pair the range binds apart.
- */
-function rangeValueIsRow(loop: IRLoop): boolean {
-  return loop.iterationShape !== 'entries' && loop.objectIteration !== 'keys' && loop.objectIteration !== 'entries'
-}
-
-/** What a destructure binding reads off the row. */
-function destructureValue(b: LoopParamBinding): DestructureValue {
-  const segments = b.segments ?? []
-  if (!b.rest) return { kind: 'path', segments }
-  return b.rest.kind === 'array'
-    ? { kind: 'slice', segments, from: b.rest.from }
-    : { kind: 'omit', segments, exclude: b.rest.exclude.map(k => k.key) }
-}
-
-/**
  * How a destructure binding reads off the range var of a row of `shape`. The
  * `length` read is the one a `.length` member takes (`renderFieldMemberRead`):
  * `bf_length`, or the exact-key getter over a source-keyed map. The value it
  * reads is reached by the JS index read (`bf_get`), since Go's `index` on a
- * string is a byte, which has no length. Where the range value is not the row
- * (`valueIsRow` false) its length would be a wrong number, so `length` stays a
- * field read there.
+ * string is a byte, which has no length.
  */
-function goDestructureSpelling(base: string, shape: SeedShape | undefined, valueIsRow: boolean): DestructureSpelling {
+function goDestructureSpelling(base: string, shape: SeedShape | undefined): DestructureSpelling {
   return {
     accessor: (item, segments) => buildSegmentAccessor(item, segments, shape),
     length: (_parent, segments) => {
-      if (!valueIsRow) return buildSegmentAccessor(base, [...segments, { kind: 'field', key: 'length', isIdent: true }], shape)
       const parent = buildSegmentAccessor(base, segments, shape, true)
       const getter = seedMemberGetter(seedShapeAtPath(shape, segments))
       return getter === 'bf_get_exact' ? `(${renderGoGet(parent, '"length"', getter)})` : `(bf_length ${parent})`
