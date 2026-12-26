@@ -726,8 +726,8 @@ function readSettledMember(receiver: unknown, key: string): unknown {
 
 /** What a read of a loop / callback binding (and a field path below it) proves. */
 function bindingFacts(binding: ScopeBinding, path: readonly string[], namedFields: NamedTypeFields): OperandFacts {
-  if (path.length === 0 && binding.source === 'index') return { types: new Set<OperandType>(['number']), index: true }
   if (path.length === 0 && binding.stringValue === true) return factsOf('string')
+  if (path.length === 0 && binding.source === 'index') return { types: new Set<OperandType>(['number']), index: true }
   if (!binding.row) return UNKNOWN_FACTS
   const segments = [...binding.row.segments, ...path.map(key => ({ kind: 'field' as const, key, isIdent: true }))]
   return factsOfType(loopValueTypeAt(binding.row.itemType, segments, namedFields))

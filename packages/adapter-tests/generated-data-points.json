@@ -20009,6 +20009,18 @@
       }
     }
   ],
+  "object-keys-string-type": [
+    {
+      "name": "gen:list:empty",
+      "props": {
+        "record": {
+          "a": 2,
+          "x": 1
+        },
+        "list": []
+      }
+    }
+  ],
   "object-prop-member-boolean-text-child": [
     {
       "name": "gen:cfg:object:minimal",
