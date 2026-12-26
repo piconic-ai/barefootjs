@@ -7962,6 +7962,8 @@ function bindingFill(node: ts.Node): { names: ts.BindingName[]; from: ts.Express
   if (ts.isBinaryExpression(node) && ts.isIdentifier(node.left)) {
     const op = node.operatorToken.kind
     const assigns = op === ts.SyntaxKind.EqualsToken || op === ts.SyntaxKind.PlusEqualsToken
+      || op === ts.SyntaxKind.QuestionQuestionEqualsToken || op === ts.SyntaxKind.BarBarEqualsToken
+      || op === ts.SyntaxKind.AmpersandAmpersandEqualsToken
     return assigns ? { names: [node.left], from: [node.right] } : undefined
   }
   if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return undefined
