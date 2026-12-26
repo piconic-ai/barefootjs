@@ -1375,7 +1375,7 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
       chainedArray = `[...${chainedArray}.entries()]`
       callbackParam = loop.index
         ? `([${loop.index}${indexAnnotation}, ${loop.param}${paramAnnotation}])`
-        : `(${loop.param}${paramAnnotation})`
+        : `(${loop.param}${paramAnnotation}${indexParam})`
     } else if (loop.iterationShape === 'keys') {
       chainedArray = `[...${chainedArray}.keys()]`
       callbackParam = `(${loop.param}${paramAnnotation}${syntheticParam})`
