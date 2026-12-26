@@ -228,8 +228,17 @@ describe('planLoop', () => {
     ])
   })
 
-  test('a path ending in `length` is a length read of the value it ends on, not a field lookup', () => {
-    const spelled = (param: string) => spellDestructureLocals(
+  // One compile per test: each analyzes a component against a type program.
+  test.each([
+    ['{ length }', ['length = length(it; 0)']],
+    ['{ length: n = 1 }', ['n = length(it; 0)']],
+    ['{ name: { length } }', ['length = length(it.name; 1)']],
+    ['[{ length }, ...tail]', ['length = length(it[0]; 1)', 'tail = slice(it, 1)']],
+    // A field read through `length` is an object's own field.
+    ['{ length: { unit } }', ['unit = it.length.unit']],
+    ['{ length, size }', ['length = length(it; 0)', 'size = it.size']],
+  ])('a path ending in `length` is a length read of the value it ends on, not a field lookup: %s', (param, expected) => {
+    const spelled = spellDestructureLocals(
       plan(`export function Test(props: { rows: any[] }) { return <ul>{props.rows.map((${param}) => <li>x</li>)}</ul> }`),
       'it',
       {
@@ -238,29 +247,24 @@ describe('planLoop', () => {
         slice: (parent, from) => `slice(${parent}, ${from})`,
         omit: (parent, keys) => `omit(${parent}, ${keys.join('|')})`,
       },
-    ).map(({ name, value }) => `${name} = ${value}`)
-    expect(spelled('{ length }')).toEqual(['length = length(it; 0)'])
-    expect(spelled('{ length: n = 1 }')).toEqual(['n = length(it; 0)'])
-    expect(spelled('{ name: { length } }')).toEqual(['length = length(it.name; 1)'])
-    expect(spelled('[{ length }, ...tail]')).toEqual(['length = length(it[0]; 1)', 'tail = slice(it, 1)'])
-    // A field read through `length` is an object's own field.
-    expect(spelled('{ length: { unit } }')).toEqual(['unit = it.length.unit'])
-    expect(spelled('{ length, size }')).toEqual(['length = length(it; 0)', 'size = it.size'])
+    )
+    expect(spelled.map(({ name, value }) => `${name} = ${value}`)).toEqual(expected)
   })
 
-  test('`length` off an iteration whose item is not the row stays a field read', () => {
-    const lengthOf = (source: string, param: string) =>
-      plan(`export function Test(props: { a: string[]; o: Record<string, string> }) { return <ul>{${source}.map((${param}) => <li>x</li>)}</ul> }`)
-        .destructureLocals.find(l => l.name === 'length')?.value
-    const field = { kind: 'field', key: 'length', isIdent: true }
-    expect(lengthOf('props.a', '{ length }')).toEqual({ kind: 'length', segments: [] })
-    expect(lengthOf('props.a.values()', '{ length }')).toEqual({ kind: 'length', segments: [] })
-    expect(lengthOf('Object.values(props.o)', '{ length }')).toEqual({ kind: 'length', segments: [] })
-    for (const source of ['props.a.entries()', 'Object.entries(props.o)']) {
-      expect(lengthOf(source, '{ length }')).toEqual({ kind: 'path', segments: [field] } as never)
-      expect(lengthOf(source, '[k, { length }]')).toEqual({ kind: 'path', segments: [{ kind: 'index', index: 1 }, field] } as never)
-    }
-    expect(lengthOf('Object.keys(props.o)', '{ length }')).toEqual({ kind: 'path', segments: [field] } as never)
+  const FIELD = { kind: 'field', key: 'length', isIdent: true }
+  test.each([
+    ['props.a', '{ length }', { kind: 'length', segments: [] }],
+    ['props.a.values()', '{ length }', { kind: 'length', segments: [] }],
+    ['Object.values(props.o)', '{ length }', { kind: 'length', segments: [] }],
+    // The item is not the row: `length` stays a field read.
+    ['props.a.entries()', '{ length }', { kind: 'path', segments: [FIELD] }],
+    ['props.a.entries()', '[k, { length }]', { kind: 'path', segments: [{ kind: 'index', index: 1 }, FIELD] }],
+    ['Object.entries(props.o)', '{ length }', { kind: 'path', segments: [FIELD] }],
+    ['Object.entries(props.o)', '[k, { length }]', { kind: 'path', segments: [{ kind: 'index', index: 1 }, FIELD] }],
+    ['Object.keys(props.o)', '{ length }', { kind: 'path', segments: [FIELD] }],
+  ])('what `length` reads off a row of %s destructured as %s', (source, param, expected) => {
+    const { destructureLocals } = plan(`export function Test(props: { a: string[]; o: Record<string, string> }) { return <ul>{${source}.map((${param}) => <li>x</li>)}</ul> }`)
+    expect(destructureLocals.find(l => l.name === 'length')?.value).toEqual(expected as never)
   })
 
   test('an unlowerable destructure binds no locals', () => {
