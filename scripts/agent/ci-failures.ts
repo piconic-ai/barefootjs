@@ -4,13 +4,14 @@
 //
 // --max caps the lines per failed job (default 60). The full log of one job:
 // gh api repos/<owner>/<repo>/actions/jobs/<id>/logs
-import { clip, ghJson, ghList, ghText, parsePr } from './gh'
+import { clip, ghJson, ghList, ghLog, parsePr } from './gh'
+import { bucket } from './pr-status'
 
 /** The lines of a job log that explain the failure, whatever runner wrote it. */
 export function failureLines(log: string): string[] {
   const lines = log
     .split('\n')
-    .map((l) => l.replace(/\x1b\[[0-9;]*m/g, '').replace(/^\uFEFF?\d{4}-\d\d-\d\dT[\d:.]+Z ?/, '').trimEnd())
+    .map((l) => Bun.stripANSI(l).replace(/[\x00-\x08\x0b-\x1f\x7f]/g, '').replace(/^\uFEFF?\d{4}-\d\d-\d\dT[\d:.]+Z ?/, '').trimEnd())
   const keep = new Set<number>()
   const add = (from: number, to: number) => {
     for (let i = Math.max(0, from); i <= Math.min(lines.length - 1, to); i++) keep.add(i)
@@ -23,12 +24,12 @@ export function failureLines(log: string): string[] {
       add(from, i)
     } else if (/^\s*--- FAIL|^FAIL\b|^panic: |^not ok |^error(\[\w+\])?: |^(Failures|Errors):$|^Traceback /.test(line)) {
       add(i, i + 10)
-    } else if (/##\[error\]|^\s*\d+ fail$|^Failed Tests:|test result: FAILED/.test(line)) {
+    } else if (/##\[error\]|^\s*[1-9]\d* fail$|^Failed Tests:|test result: FAILED/.test(line)) {
       add(i, i)
     }
   })
-  // An `##[error]` line alone rarely says why: keep the tail before it too.
-  if ([...keep].every((i) => lines[i]!.includes('##[error]'))) {
+  // An `##[error]` line or a failure count alone rarely says why: keep the tail too.
+  if ([...keep].every((i) => /##\[error\]|^\s*\d+ fail$/.test(lines[i]!))) {
     const end = lines.findIndex((l) => l.includes('##[error]Process completed'))
     const last = end < 0 ? lines.length - 1 : end
     add(last - 30, last)
@@ -50,15 +51,16 @@ async function main(target: string, max: number) {
     const head = (await ghJson(`repos/${repo}/pulls/${n}`)).head.sha
     const runs = await ghList(`repos/${repo}/commits/${head}/check-runs?filter=latest`, 'check_runs')
     jobs = []
-    for (const c of runs.filter((c: any) => c.conclusion === 'failure')) {
+    const failed = runs.filter((c: any) => bucket(c) === 'fail')
+    for (const c of failed) {
       const id = c.details_url?.match(/\/job\/(\d+)/)?.[1]
       if (id) jobs.push({ id, name: c.name })
-      else console.log(`${c.name}: failed (no job log: ${c.details_url})`)
+      else console.log(`${c.name}: ${c.conclusion} (no job log: ${c.details_url})`)
     }
-    if (!runs.some((c: any) => c.conclusion === 'failure')) console.log('No failed job.')
+    if (!failed.length) console.log('No failed job.')
   }
   for (const { id, name } of jobs) {
-    const out = failureLines(await ghText(`repos/${repo}/actions/jobs/${id}/logs`))
+    const out = failureLines(await ghLog(`repos/${repo}/actions/jobs/${id}/logs`))
     console.log(`== ${name} (job ${id})`)
     for (const l of out.slice(0, max)) console.log(l)
     if (out.length > max) console.log(`... ${out.length - max} more lines (--max ${out.length})`)

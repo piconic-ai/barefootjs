@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { failureLines } from '../../agent/ci-failures'
 import { hunksByFile, isGenerated } from '../../agent/diff-brief'
-import { bucket, findingLines } from '../../agent/pr-status'
+import { bucket, findingLines, plainLines } from '../../agent/pr-status'
 
 const stamp = (lines: string[]) => lines.map((l) => `2026-01-01T00:00:00.0000000Z ${l}`).join('\n')
 
@@ -25,6 +25,15 @@ describe('ci-failures', () => {
     expect(out[0]).toBe('  Problem 1: advisory')
   })
 
+  test('does not take a zero failure count as the reason', () => {
+    const out = failureLines(stamp(['build: missing module', ' 0 fail', '##[error]Process completed with exit code 2.']))
+    expect(out).toContain('build: missing module')
+  })
+
+  test('strips terminal escapes', () => {
+    expect(failureLines(stamp(['\x1b]0;title\x07\x1b[31mnot ok 1\x1b[0m\x1b[2K']))).toEqual(['not ok 1'])
+  })
+
   test('falls back to the tail before the step failed', () => {
     const out = failureLines(stamp(['composer: advisory blocks install', '##[error]Process completed with exit code 2.', 'cleanup']))
     expect(out[0]).toBe('composer: advisory blocks install')
@@ -40,6 +49,19 @@ describe('pr-status', () => {
 
   test('keeps the verdict and findings of a review', () => {
     expect(findingLines('<!-- m -->\nintro\n### Issue\nP1 wrong output\n<sup>footer')).toEqual(['### Issue', 'P1 wrong output'])
+  })
+})
+
+describe('pr-status review format', () => {
+  const badge = '<a href="x"><picture><source srcset="p1.svg"><img alt="P1" src="p1.png"></picture></a>'
+
+  test('reduces a severity badge to its label', () => {
+    expect(plainLines(`${badge} wrong output`)).toEqual(['P1 wrong output'])
+  })
+
+  test('keeps the bullets of a findings section only', () => {
+    const body = '- summary bullet\n### Non-blocking\n\n- **A step hides a failure.** detail'
+    expect(findingLines(body)).toEqual(['### Non-blocking', '- **A step hides a failure.** detail'])
   })
 })
 

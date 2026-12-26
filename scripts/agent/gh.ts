@@ -6,6 +6,17 @@ export async function ghText(path: string): Promise<string> {
   return $`gh api ${path}`.quiet().text()
 }
 
+/**
+ * A job log. Newer `gh` refuses a response with terminal escapes unless told to
+ * allow them, and older `gh` does not know the flag. The caller strips them.
+ */
+export async function ghLog(path: string): Promise<string> {
+  const res = await $`gh api --allow-escape-sequences ${path}`.quiet().nothrow()
+  if (res.exitCode === 0) return res.text()
+  if (res.stderr.toString().includes('unknown flag')) return ghText(path)
+  throw new Error(`gh api ${path}: ${res.stderr.toString().trim()}`)
+}
+
 export async function ghJson<T = any>(path: string): Promise<T> {
   return JSON.parse(await ghText(path)) as T
 }
