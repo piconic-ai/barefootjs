@@ -24,7 +24,7 @@ import type {
   LoopParamBinding,
 } from '../../../types.ts'
 import { AttrValueOf, pickAttrMeta } from '../../../types.ts'
-import { wrapLoopParamAsAccessor, attrValueToString, rowBoundNames, unionNames, type ShadowableWrap } from '../../utils.ts'
+import { wrapLoopParamAsAccessor, attrValueToString, rowBoundNames, unionNames, applyObjectIterationWrap, type ShadowableWrap } from '../../utils.ts'
 import { addCondAttrToTemplate, irChildrenToJsExpr } from '../../html-template.ts'
 import type { ReactiveAttrSlot } from './reactive-effects.ts'
 
@@ -357,7 +357,7 @@ export function buildBranchInnerLoopsPlan(
       // is the IR slot the analyzer's `loop` domBinding uses (#1795 Phase 3).
       slotId: csl ?? '?',
       containerExpr,
-      arrayExpr: wrapOuter(inner.array),
+      arrayExpr: applyObjectIterationWrap(inner, wrapOuter(inner.array)),
       keyFn: loopKeyFn(inner),
       paramHead,
       paramUnwrap,

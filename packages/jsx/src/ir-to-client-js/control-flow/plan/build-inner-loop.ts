@@ -44,6 +44,7 @@ import {
 } from '../../utils.ts'
 import { buildChildRefBindings } from '../shared.ts'
 import { buildLoopChainExpr } from '../../../loop-chain.ts'
+import { applyObjectIterationWrap } from '../../utils.ts'
 import { renderPreamble, irToHtmlTemplate } from '../../html-template.ts'
 import { buildLoopChildConditionalsPlan } from './build-loop-child-arm.ts'
 import type { LoopChildConditionalPlan } from './loop-child-arm.ts'
@@ -157,12 +158,14 @@ export function buildInnerLoopsPlan(args: BuildInnerLoopsArgs): InnerLoopsPlan {
 
     // The inner `.filter()` / `.toSorted()` chain (#3694), so the rows
     // reconciled are the rows the template rendered.
-    const arrayExpr = wrapOuter(buildLoopChainExpr({
+    // Wrapped like a top-level loop's array, or `Object.entries(o)` rows
+    // reconcile against the object itself.
+    const arrayExpr = applyObjectIterationWrap(inner, wrapOuter(buildLoopChainExpr({
       base: inner.array,
       filterPredicate: inner.filterPredicate,
       sortComparator: inner.sortComparator,
       chainOrder: inner.chainOrder,
-    }))
+    })))
 
     const childLevelsPlan = childLevels.length > 0
       ? buildInnerLoopsPlan({
