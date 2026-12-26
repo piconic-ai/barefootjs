@@ -128,13 +128,15 @@ porcelain are refused in the loop's cloud sessions. Skip:
 
 An unmerged PR, one that waits for a person included, holds back neither work
 that depends on it nor work on the same files: stack that work on its branch.
+Implement, review and run CI on the upper PR as usual; "Merge" holds it until the
+layer below has landed.
 
 If nothing is left, go to step 10, which decides whether the whole tick was idle. Do not invent work:
 backlog upkeep belongs to `triage-issues`.
 
 For several items, record each exactly once, with its dependencies and the files
-it overlaps. Stack only dependent changes; keep unrelated work apart. Independent
-items run in parallel dispatches.
+it overlaps. Stack changes that depend on, or share files with, each other or an
+open PR; keep unrelated work apart. Independent items run in parallel dispatches.
 
 ### 4. Write the contract
 
@@ -347,7 +349,10 @@ the item in step 3 until the maintainer gives a new direction. A new direction
 a new PR.
 
 The loop does not merge a PR with an unresolved blocking finding or a gate that is
-not established.
+not established. It merges, or asks about, only a PR whose base is `main`: a
+stacked PR waits until the layer below has landed and its final gate holds against
+`main` (`AGENTS.md`, "CI on stacked PRs"). If the lower PR is declined, rebuild the
+upper change on `main` in a new PR, or drop it if it needs the declined one.
 
 - **Method:** the repository allows merge commits only (squash, rebase and
   auto-merge are off). Merge with
