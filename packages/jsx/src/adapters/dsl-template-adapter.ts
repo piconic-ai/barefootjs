@@ -143,6 +143,20 @@ export interface LoopRefusalSpelling {
   unresolvableConst: string | ((constant: ConstantInfo) => void)
 }
 
+/**
+ * Whether an expression of the loop's row reads `name`: its key, or anything in
+ * its children or preamble. Text nodes are not expressions.
+ */
+function readsName(loop: IRLoop, name: string): boolean {
+  const read = new RegExp(`(?<![.\\w$])${name.replaceAll('$', '\\$')}(?![\\w$])`)
+  const visit = (value: unknown, field: string): boolean => {
+    if (typeof value === 'string') return /^(expr|condition|key|raw|array)$/.test(field) && read.test(value)
+    if (!value || typeof value !== 'object' || field === 'loc') return false
+    return Object.entries(value).some(([k, v]) => visit(v, Array.isArray(value) ? field : k))
+  }
+  return visit(loop.key, 'key') || visit(loop.children, 'children') || visit(loop.preamble, 'preamble')
+}
+
 export abstract class DslTemplateAdapter extends BaseAdapter {
   readonly usesStashSeeds = true
   // ===========================================================================
@@ -391,6 +405,22 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
             loop.objectIteration === 'entries'
               ? 'Bind the key and the value, and read the value\'s fields in the body: `Object.entries(o).map(([k, v]) => <li key={k}>{v.name}</li>)`.'
               : 'Name the row and read its fields in the body: `Object.values(o).map(v => <li>{v.name}</li>)`.',
+          escape: [{ kind: 'rewrite' }],
+        },
+      })
+    }
+    // An `entries()` row bound to one name: the template loop binds the key and
+    // the value apart and no backend builds the pair, so the name would read
+    // the value.
+    const isEntries = loop.objectIteration === 'entries' || loop.iterationShape === 'entries'
+    if (isEntries && !loop.index && plan.destructure === 'none' && readsName(loop, loop.param)) {
+      this.errors.push({
+        code: 'BF104',
+        severity: 'error',
+        message: `Loop callback reads an \`entries()\` pair as one value (\`${loop.param}\`), which the template loop does not bind.`,
+        loc,
+        suggestion: {
+          message: 'Destructure the key and the value: `Object.entries(o).map(([k, v]) => <li key={k}>{v}</li>)`.',
           escape: [{ kind: 'rewrite' }],
         },
       })

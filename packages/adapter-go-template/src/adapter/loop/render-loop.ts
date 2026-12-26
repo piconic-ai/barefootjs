@@ -196,6 +196,37 @@ function readsJsValuedProp(host: LoopRenderHost, array: ParsedExpr | undefined):
 }
 
 /** Render a `.map()` loop as a Go-template `{{range}}` (the adapter's `renderLoop`). */
+/**
+ * Refuse an `entries()` row bound to one name that the row reads
+ * (`pair => pair[0]`): `{{range}}` binds the key and the value apart, so the
+ * name would read the value. The same refusal as `DslTemplateAdapter`'s.
+ */
+function checkEntriesPairRead(host: LoopRenderHost, loop: IRLoop): void {
+  const isEntries = loop.objectIteration === 'entries' || loop.iterationShape === 'entries'
+  if (!isEntries || loop.index || loop.paramBindings || !readsName(loop, loop.param)) return
+  host.ctx.state.errors.push({
+    code: 'BF104',
+    severity: 'error',
+    message: `Loop callback reads an \`entries()\` pair as one value (\`${loop.param}\`), which the template loop does not bind.`,
+    loc: host.makeLoc(),
+    suggestion: {
+      message: 'Destructure the key and the value: `Object.entries(o).map(([k, v]) => <li key={k}>{v}</li>)`.',
+      escape: [{ kind: 'rewrite' }],
+    },
+  })
+}
+
+/** Whether an expression of the loop's row (its key, children or preamble) reads `name`. */
+function readsName(loop: IRLoop, name: string): boolean {
+  const read = new RegExp(`(?<![.\\w$])${name.replaceAll('$', '\\$')}(?![\\w$])`)
+  const visit = (value: unknown, field: string): boolean => {
+    if (typeof value === 'string') return /^(expr|condition|key|raw|array)$/.test(field) && read.test(value)
+    if (!value || typeof value !== 'object' || field === 'loc') return false
+    return Object.entries(value).some(([k, v]) => visit(v, Array.isArray(value) ? field : k))
+  }
+  return visit(loop.key, 'key') || visit(loop.children, 'children') || visit(loop.preamble, 'preamble')
+}
+
 export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // clientOnly loops: emit SSR markers so the client can insert DOM nodes. The
   // marker id disambiguates sibling `.map()` calls under the same parent.
@@ -204,6 +235,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   }
 
   const supportableDestructure = checkLoopDestructure(host, loop)
+  checkEntriesPairRead(host, loop)
 
   // A loop array that's a bare reference to a local const (module- or
   // function-scope, #2946) with a computed initializer (`const entries =
