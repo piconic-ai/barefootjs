@@ -377,7 +377,11 @@ export function exhaustiveAttrValue(value: never): never {
 }
 
 /**
- * Reconstruct the `Object.entries/keys/values(x)` call the compiler
+ * The expression a client loop iterates, from the loop's raw `array`: every
+ * emitter that reads a loop's source goes through here (top-level, nested,
+ * branch arm, static-array init, event lookup).
+ *
+ * Reconstructs the `Object.entries/keys/values(x)` call the compiler
  * stripped off at IR-build time (`isObjectIteratorCall`, `jsx-to-ir.ts`)
  * for the CLIENT's array expression — unlike a template adapter, the
  * client runs real JS, so it just re-wraps the plain object `x` (the
@@ -399,7 +403,7 @@ export function exhaustiveAttrValue(value: never): never {
  * and unaffected — that's `destructureLoopParam`'s job
  * (`control-flow/shared.ts`), driven entirely by `param`/`paramBindings`.
  */
-export function applyObjectIterationWrap(
+export function wrapLoopSource(
   node: { objectIteration?: 'entries' | 'keys' | 'values'; iterationShape?: 'entries' | 'keys'; index?: string | null },
   arrayExpr: string,
 ): string {
@@ -425,7 +429,7 @@ export function buildChainedArrayExpr(elem: TopLevelLoop | BranchLoop): string {
     filterPredicate: elem.filterPredicate,
     chainOrder: elem.chainOrder,
   })
-  return applyObjectIterationWrap(elem, chained)
+  return wrapLoopSource(elem, chained)
 }
 
 /**
