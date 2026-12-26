@@ -10,6 +10,7 @@ import { compileJSX } from '../../../jsx/src/compiler'
 import { TestAdapter } from '../../../jsx/src/adapters/test-adapter'
 import { writeFileSync, mkdtempSync, rmSync } from 'fs'
 import { join } from 'path'
+import ts from 'typescript'
 import { tmpdir } from 'os'
 
 beforeAll(() => {
@@ -17,6 +18,29 @@ beforeAll(() => {
 })
 
 const adapter = new TestAdapter()
+const runtimePath = join(__dirname, '../../src/runtime/index.ts')
+
+/**
+ * Point the compiled module's runtime import at the runtime source and drop
+ * the `/* @bf-child:… *\/` marker imports, by walking the module's top-level
+ * import declarations (the AGENTS.md rule: no regex over JS syntax).
+ */
+function rewriteImports(clientJs: string): string {
+  const sf = ts.createSourceFile('client.mjs', clientJs, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
+  const edits: { start: number; end: number; text: string }[] = []
+  for (const stmt of sf.statements) {
+    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue
+    const spec = stmt.moduleSpecifier
+    if (spec.text === '@barefootjs/client/runtime') {
+      edits.push({ start: spec.getStart(sf), end: spec.getEnd(), text: JSON.stringify(runtimePath) })
+    } else if (!stmt.importClause && spec.text.startsWith('/* @bf-child:')) {
+      edits.push({ start: stmt.getStart(sf), end: stmt.getEnd(), text: '' })
+    }
+  }
+  let out = clientJs
+  for (const e of edits.sort((a, b) => b.start - a.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end)
+  return out
+}
 
 async function load(source: string, filename: string): Promise<void> {
   const result = compileJSX(source, filename, { adapter })
@@ -25,9 +49,7 @@ async function load(source: string, filename: string): Promise<void> {
   const runtimePath = join(__dirname, '../../src/runtime/index.ts')
   const dir = mkdtempSync(join(tmpdir(), 'bf-tuple-'))
   const file = join(dir, `${filename}.mjs`)
-  writeFileSync(file, clientJs
-    .replace(/from\s+['"]@barefootjs\/client\/runtime['"]/g, `from '${runtimePath}'`)
-    .replace(/^import '\/\* @bf-child:\w+ \*\/'\n/gm, ''))
+  writeFileSync(file, rewriteImports(clientJs))
   try {
     await import(file)
   } finally {
@@ -44,7 +66,9 @@ async function mount(body: string): Promise<HTMLElement> {
     'use client'
     import { createSignal } from '@barefootjs/client'
     import { Row } from './Row'
+    import { Badge } from './Badge'
     const FIXED = { a: 'x', b: 'X' }
+    const SECTIONS = [{ id: 'g', fields: FIXED }]
     export function ${name}() {
       const [o, setO] = createSignal<Record<string, string>>({ a: 'x', b: 'X' })
       const [s, setS] = createSignal('-')
@@ -75,7 +99,7 @@ const li = `<li key={k} onClick={() => setS(k + v)}>{k}={v}:{s()}</li>`
 const shapes: Record<string, string> = {
   'plain element row': `<ul>{Object.entries(o()).map(([k, v]) => ${li})}</ul>`,
   'component row': `<ul>{Object.entries(o()).map(([k, v]) => <Row key={k} k={k} v={v} s={s()} pick={() => setS(k + v)} />)}</ul>`,
-  'element row holding a component': `<ul>{Object.entries(o()).map(([k, v]) => <li key={k} onClick={() => setS(k + v)}>{k}={v}:{s()}<Row2 /></li>)}</ul>`,
+  'element row holding a component': `<ul>{Object.entries(o()).map(([k, v]) => <li key={k} onClick={() => setS(k + v)}>{k}={v}:{s()}<Badge k={k} v={v} /></li>)}</ul>`,
   'nested in a loop': `<div>{groups().map(g => <ul key={g}>{Object.entries(o()).map(([k, v]) => ${li})}</ul>)}</div>`,
   'nested in a conditional in a loop': `<div>{groups().map(g => <div key={g}>{on() ? <ul>{Object.entries(o()).map(([k, v]) => ${li})}</ul> : null}</div>)}</div>`,
   'inside a conditional': `<div>{on() ? <ul>{Object.entries(o()).map(([k, v]) => ${li})}</ul> : null}</div>`,
@@ -89,6 +113,12 @@ describe('Object.entries().map(([k, v]) => …) client rows', () => {
         return <li onClick={() => props.pick()}>{props.k}={props.v}:{props.s}</li>
       }
     `, 'Row.tsx')
+    await load(`
+      'use client'
+      export function Badge(props: { k: string; v: string }) {
+        return <b>({props.k}{props.v})</b>
+      }
+    `, 'Badge.tsx')
   })
   beforeEach(() => {
     document.body.innerHTML = ''
@@ -96,15 +126,21 @@ describe('Object.entries().map(([k, v]) => …) client rows', () => {
 
   for (const [label, body] of Object.entries(shapes)) {
     test(label, async () => {
-      const el = await mount(body.replace('<Row2 />', ''))
-      expect(rows(el)).toEqual(['a=x:-', 'b=X:-'])
+      const el = await mount(body)
+      // The registered child, where the row holds one, renders after the row text.
+      const badges = body.includes('<Badge')
+      const want = (...list: string[]) => list.map((r) => {
+        const [k, v] = r.split(':')[0].split('=')
+        return badges ? `${r}(${k}${v})` : r
+      })
+      expect(rows(el)).toEqual(want('a=x:-', 'b=X:-'))
       click(el, 'li:nth-of-type(2)')
       expect(status(el)).toBe('bX')
-      expect(rows(el)).toEqual(['a=x:bX', 'b=X:bX'])
+      expect(rows(el)).toEqual(want('a=x:bX', 'b=X:bX'))
       click(el, '.set')
-      expect(rows(el)).toEqual(['b=Y:bX', 'c=z:bX'])
+      expect(rows(el)).toEqual(want('b=Y:bX', 'c=z:bX'))
       click(el, 'li:nth-of-type(2)')
-      expect(rows(el)).toEqual(['b=Y:cz', 'c=z:cz'])
+      expect(rows(el)).toEqual(want('b=Y:cz', 'c=z:cz'))
     })
   }
 
@@ -131,5 +167,14 @@ describe('Object.entries().map(([k, v]) => …) client rows', () => {
     expect(rows(el)).toEqual(['a=x:-', 'b=X:-'])
     click(el, 'li:nth-of-type(2)')
     expect(rows(el)).toEqual(['a=x:bX', 'b=X:bX'])
+  })
+
+  // The outer array never changes, so the inner rows are initialized (and
+  // their delegated events looked up) through the static-loop paths.
+  test('nested in a static outer array', async () => {
+    const el = await mount(`<div>{SECTIONS.map(g => <ul key={g.id}>{Object.entries(g.fields).map(([k, v]) => <li key={k} onClick={() => setS(k + v)}>{k}={v}</li>)}</ul>)}</div>`)
+    expect(rows(el)).toEqual(['a=x', 'b=X'])
+    click(el, 'li:nth-of-type(2)')
+    expect(status(el)).toBe('bX')
   })
 })
