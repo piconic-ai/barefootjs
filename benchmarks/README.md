@@ -344,8 +344,8 @@ UTF-8 bytes a server writes, not at the returned string; stopping at the
 string left out about half of Solid's work (see `ssr/bench-ssr.ts`). Ending
 at the bytes also adds the encode itself to every framework, in proportion
 to its HTML. BarefootJS
-renders faster than React and hydrates between the two, with a client
-payload in Solid's range; its HTML is the largest because props ride in the
+renders and hydrates faster than React, and hydrates no slower than Solid,
+with a client payload in Solid's range; its HTML is the largest because props ride in the
 `bf-p` attribute (see limitations). The post-hydration heap is where the
 lazy row graph shows most clearly: BarefootJS hydrates the same 1,000-row
 DOM with the smallest JS heap of the three.
