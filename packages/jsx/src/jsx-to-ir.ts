@@ -6129,6 +6129,9 @@ function entriesTupleBindings(
   if (second && !ts.isIdentifier(second.name)) return null
   // A rest slot holds an array, so it can't stand in for the other slot's name.
   if (first?.dotDotDotToken || (second?.dotDotDotToken && !first)) return null
+  // A default beside an omitted slot stays in the authored pattern, which the
+  // two names cannot carry.
+  if ((!first || !second) && (first?.initializer || second?.initializer)) return null
   const key = first?.name as ts.Identifier | undefined
   const value = second?.name as ts.Identifier | undefined
   return { index: key?.text ?? '__bf_k', param: value?.text ?? '__bf_v', itemTypeNode: value }

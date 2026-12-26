@@ -103,6 +103,8 @@ describe('loop lowering decides the same on every DSL adapter (#3473)', () => {
       'props.rows.entries().map(([, { name }]) => <li key={name}>{name}</li>)',
       'props.rows.entries().map(([i, { name }]) => <li key={i}>{name}</li>)',
       'props.rows.entries().map(([...pair]) => <li key={pair[0]}>{pair[0]}</li>)',
+      "Object.entries(props.byId).map(([, v = 'none']) => <li>{String(v)}</li>)",
+      "props.rows.entries().map(([i = 0]) => <li key={i}>{i}</li>)",
     ]
     for (const pattern of patterns) {
       const source = `
