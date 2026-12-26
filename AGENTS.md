@@ -127,6 +127,26 @@ Required usage:
 - Before editing a stateful component (`"use client"`): run `bf debug graph <component>` to understand its reactive structure.
 - Reading the source is only acceptable when CLI output is insufficient (e.g. class-composition patterns, internal helpers, `...props` spread behavior).
 
+## Keeping Output Small
+
+Every line a command prints costs tokens for the rest of the session. Before reading
+a PR's state, a CI log or a large diff, use the tool in `scripts/agent/`:
+
+| Instead of | Run |
+|---|---|
+| reading the PR, its checks, reviews and comments one by one | `bun scripts/agent/pr-status.ts <PR>` |
+| reading a failed job's whole log | `bun scripts/agent/ci-failures.ts <PR or job URL>` |
+| reading a whole diff to find what changed | `bun scripts/agent/diff-brief.ts origin/main...HEAD`, then `git diff ... -- <file>` |
+
+These need only `bun` and `gh` (REST), not `bun install`. Fall back to the raw
+command when a tool drops something you need.
+
+**Improve the tools as you work.** When you repeat the same read or filtering, or
+most of an output was noise, add or fix a tool in `scripts/agent/` (with a test in
+`scripts/lib/__tests__/agent-tools.test.ts`) in a separate small PR. If that is out
+of scope now, name it in one line at the end of your report. Such a PR is an
+improvement-cycle PR (`implement-issues` "Merge").
+
 ## Complexity
 
 [cccc](https://github.com/moznion/cccc) measures every function's cognitive and cyclomatic
