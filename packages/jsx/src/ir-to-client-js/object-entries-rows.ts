@@ -4,7 +4,8 @@
  * a map natively. The client iterates the real `Object.entries(o)` array, so
  * each row item IS the `[key, value]` tuple and there is no index binding.
  * Restate such a loop as the ordinary array destructure it is in JS, so every
- * client loop path reads `k` / `v` off the row item (#951's machinery).
+ * client loop path reads `k` / `v` off the row item (#951's machinery). Array
+ * `.entries()` loops with a left-out slot are restated the same way.
  */
 
 import type { ComponentIR, IRLoop, LoopParamBinding } from '../types.ts'
@@ -13,15 +14,30 @@ function tupleBinding(name: string, index: number): LoopParamBinding {
   return { name, path: `[${index}]`, segments: [{ kind: 'index', index }] }
 }
 
+/** The name Phase 1 gives a slot the callback left out. */
+function isOmittedSlot(name: string): boolean {
+  return name === '__bf_k' || name === '__bf_v'
+}
+
+/**
+ * Array `.entries()` loops need this only when a slot was left out (`([i])`,
+ * `([, v])`): the client then keeps the authored pattern's shape, which the
+ * delegated row lookups destructure off the row item.
+ */
 function asDestructuredRow(loop: IRLoop): IRLoop {
-  if (loop.objectIteration !== 'entries' || loop.index === null) return loop
+  if (loop.index === null) return loop
+  const slots = [loop.index, loop.param]
+  const restates = loop.objectIteration === 'entries'
+    || (loop.iterationShape === 'entries' && slots.some(isOmittedSlot))
+  if (!restates) return loop
+  const names = slots.map(name => (isOmittedSlot(name) ? '' : name))
   return {
     ...loop,
-    param: `[${loop.index}, ${loop.param}]`,
+    param: `[${names.join(', ')}]`,
     index: null,
     indexType: undefined,
     paramType: undefined,
-    paramBindings: [tupleBinding(loop.index, 0), tupleBinding(loop.param, 1)],
+    paramBindings: names.flatMap((name, i) => (name ? [tupleBinding(name, i)] : [])),
   }
 }
 

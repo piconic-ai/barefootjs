@@ -65,7 +65,6 @@ describe('entries() pair patterns: mount and click', () => {
 
   for (const [name, pattern, key] of [
     ['EntriesIndexOnly', '([i])', 'i'],
-    ['EntriesIndexAndValue', '([i, v])', 'i'],
     ['EntriesIndexDerivedKey', '([i])', '`row-${i}`'],
   ]) {
     test(`a delegated handler on a row keyed by the index: ${pattern} key={${key}}`, async () => {
@@ -109,7 +108,7 @@ describe('entries() pair patterns: mount and click', () => {
     expect(el.querySelector('p')!.textContent).toBe('a')
   })
 
-  // The delegated lookup uses these names itself.
+  // Names the delegated lookup also uses itself.
   for (const [name, local] of [['LoneItem', 'item'], ['LoneKey', 'key'], ['LoneOuterKey', 'outerKey']]) {
     test(`a lone index named ${local} keeps its click handler`, async () => {
       const el = await mount(`

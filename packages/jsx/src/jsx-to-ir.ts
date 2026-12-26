@@ -6134,10 +6134,6 @@ function entriesTupleBindings(
   if ((!first || !second) && (first?.initializer || second?.initializer)) return null
   const key = first?.name as ts.Identifier | undefined
   const value = second?.name as ts.Identifier | undefined
-  // The delegated event lookup names its own callback parameter and locals
-  // these, so keep the authored pattern when the one name left collides.
-  const lone = !first ? value : !second ? key : undefined
-  if (lone && ['item', 'key', 'outerKey'].includes(lone.text)) return null
   return { index: key?.text ?? '__bf_k', param: value?.text ?? '__bf_v', itemTypeNode: value }
 }
 
