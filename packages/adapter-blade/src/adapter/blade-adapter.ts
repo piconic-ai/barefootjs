@@ -349,6 +349,7 @@ import type { BladeAdapterOptions } from './lib/types.ts'
 /** How a lowered loop destructure binding reads off the row item. */
 const DESTRUCTURE_SPELLING: DestructureSpelling = {
   accessor: bladeLoopBindingAccessor,
+  length: (parent) => `$bf->length(${parent})`,
   slice: (parent, from) => `$bf->slice(${parent}, ${from}, $bf->undefined())`,
   omit: (parent, keys) => `$bf->omit(${parent}, [${keys.map((k) => bladeStringLiteral(k)).join(', ')}])`,
 }

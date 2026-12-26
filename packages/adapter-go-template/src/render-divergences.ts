@@ -117,6 +117,12 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
+  // `length` destructured off an `any` row: the types do not prove a string or
+  // an array, so it stays a field read.
+  'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
+  'destructure-length-untyped-primitive-row': { limitation: 'destructured-length-untyped-row' },
+  // `length` destructured off a character of a string row.
+  'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
   // html/template cannot tell which part of a URL a value in a style's `url(…)` stands in.
   'style-url-branch-before-value': { limitation: 'style-url-ambiguous-after-branch' },
   // html/template drops the comments of literal markup in the template.
@@ -222,9 +228,10 @@ export const renderDivergences: RenderDivergences = {
   // payload carries the member's keys capitalised.
   'intersection-member-index-signature-named-owner': { limitation: 'go-declined-intersection-nested-payload-keys' },
   // The unresolved string .at() call leaves the signal's title and text empty.
-  // A `.map()` callback destructuring `length` off a string or array row
-  // reads the row's field, which a string or list does not have.
-  'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },
+  // Component rows that read the row's `length` are the host's to supply:
+  // the constructor builds none, and the harness's stand-in for the host reads
+  // `item.Length`, which does not compile on a string or a slice.
+  'destructure-length-component-row': { limitation: 'loop-component-row-length-prop' },
   // A JSX prop holding a nested component, forwarded by the receiving
   // component to a grandchild prop, renders nothing in the grandchild.
   'jsx-prop-nested-component-forwarded': { limitation: 'nested-component-in-jsx-prop-forwarded' },

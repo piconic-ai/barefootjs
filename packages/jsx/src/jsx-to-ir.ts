@@ -4987,6 +4987,36 @@ function unboundFilterParamReason(
   return unbound === null ? undefined : unboundCallbackParamReason('filter', unbound)
 }
 
+/** Whether every value of `type` is an array or a tuple, or one that `also` admits. */
+function isArrayValued(type: ts.Type, checker: ts.TypeChecker, also: (type: ts.Type) => boolean = () => false): boolean {
+  if (type.isUnion()) return type.types.every(member => isArrayValued(member, checker, also))
+  return checker.isArrayType(type) || checker.isTupleType(type) || also(type)
+}
+
+const isStringType = (type: ts.Type): boolean => (type.flags & ts.TypeFlags.StringLike) !== 0
+
+/**
+ * `LoopParamBinding.ownLength` of the binding `key` in `pattern`: set for a
+ * `length` destructured from a value the checker types as a string or an
+ * array. Every array pattern around it has to read an array: one over a
+ * string iterates it by code point (`[{ length }]` off `'😀a'` is 2), which no
+ * index read gives. A pattern with a default is left out, since the template
+ * adapters read the value without applying it.
+ */
+function ownLengthMark(
+  pattern: ts.ObjectBindingPattern, key: string, checker: ts.TypeChecker | null | undefined,
+): Pick<LoopParamBinding, 'ownLength'> {
+  if (key !== 'length' || !checker) return {}
+  if (!isArrayValued(checker.getTypeAtLocation(pattern), checker, isStringType)) return {}
+  let current: ts.BindingPattern = pattern
+  while (!current.parent.initializer) {
+    if (!ts.isBindingElement(current.parent)) return { ownLength: true }
+    current = current.parent.parent
+    if (ts.isArrayBindingPattern(current) && !isArrayValued(checker.getTypeAtLocation(current), checker)) return {}
+  }
+  return {}
+}
+
 /**
  * Build the list of destructured bindings for a `.map()` callback parameter.
  *
@@ -5003,6 +5033,7 @@ function unboundFilterParamReason(
  */
 function extractLoopParamBindings(
   pattern: ts.BindingName,
+  checker?: ts.TypeChecker | null,
 ): LoopParamBinding[] | { unsupported: true } | null {
   if (ts.isIdentifier(pattern)) return null
 
@@ -5126,7 +5157,7 @@ function extractLoopParamBindings(
       const path = appendDotAccess(prefix, keyText)
       const nextSegments = [...segments, { kind: 'field', key: keyText, isIdent: keyIsIdent } as const]
       if (ts.isIdentifier(el.name)) {
-        bindings.push({ name: el.name.text, path, segments: nextSegments })
+        bindings.push({ name: el.name.text, path, segments: nextSegments, ...ownLengthMark(p, keyText, checker) })
       } else {
         walk(el.name, path, nextSegments)
       }
@@ -6108,7 +6139,7 @@ function loopParamBindingsOrRefuse(
   firstParam: ts.ParameterDeclaration,
   ctx: TransformContext,
 ): LoopParamBinding[] | undefined {
-  const bindingResult = extractLoopParamBindings(firstParam.name)
+  const bindingResult = extractLoopParamBindings(firstParam.name, ctx.analyzer.checker)
   if (bindingResult && !Array.isArray(bindingResult)) {
     ctx.analyzer.errors.push(
       createError(ErrorCodes.UNSUPPORTED_DESTRUCTURE_REST,

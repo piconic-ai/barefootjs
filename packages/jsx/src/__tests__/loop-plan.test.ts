@@ -218,6 +218,7 @@ describe('planLoop', () => {
     ])
     const spelled = spellDestructureLocals(tuple, 'it', {
       accessor: (item, segments) => item + segments.map((s) => (s.kind === 'index' ? `[${s.index}]` : `.${s.key}`)).join(''),
+      length: (parent) => `length(${parent})`,
       slice: (parent, from) => `slice(${parent}, ${from})`,
       omit: (parent, keys) => `omit(${parent}, ${keys.join('|')})`,
     })
@@ -225,6 +226,67 @@ describe('planLoop', () => {
       { name: 'head', value: 'it[0]' },
       { name: 'tail', value: 'slice(it, 1)' },
     ])
+  })
+
+  // One compile per test: each analyzes a component against a type program.
+  const TYPES = `type Item = { name: string; tags: string[]; size: { length: number }; maybe?: string; loose: any }`
+  test.each([
+    // The declared type proves a string or an array: a length read.
+    ['string[]', '{ length }', ['length = length(it)']],
+    ["('a' | 'bc')[]", '{ length }', ['length = length(it)']],
+    ['string[][]', '{ length: n = 1 }', ['n = length(it)']],
+    ['Item[]', '{ name: { length } }', ['length = length(it.name)']],
+    ['Item[]', '{ tags: { length } }', ['length = length(it.tags)']],
+    ['string[][]', '[{ length }, ...tail]', ['length = length(it[0])', 'tail = slice(it, 1)']],
+    ['Item[][]', '[{ name: { length } }]', ['length = length(it[0].name)']],
+    ['readonly (readonly string[])[]', '{ length }', ['length = length(it)']],
+    ['[string, string[]][]', '[k, { length }]', ['k = it[0]', 'length = length(it[1])']],
+    ['(string | string[])[]', '{ length }', ['length = length(it)']],
+    // An object's own field, and a read past it.
+    ['Item[]', '{ size: { length } }', ['length = it.size.length']],
+    ['Item[]', '{ length, name }', ['length = it.length', 'name = it.name']],
+    ['Item[]', '{ length: { unit } }', ['unit = it.length.unit']],
+    // Not proven: a number has no length, an absent value none to read.
+    ['any[]', '{ length }', ['length = it.length']],
+    ['unknown[]', '{ length }', ['length = it.length']],
+    ['number[]', '{ length }', ['length = it.length']],
+    ['(string | null)[]', '{ length }', ['length = it.length']],
+    ['Item[]', '{ loose: { length } }', ['length = it.loose.length']],
+    ['Item[]', '{ maybe: { length } }', ['length = it.maybe.length']],
+    // The adapters read the value without the pattern's default.
+    ['Item[]', "{ maybe: { length } = 'abc' }", ['length = it.maybe.length']],
+    // An array pattern iterates a string by code point; an index does not.
+    ['string[]', '[{ length }]', ['length = it[0].length']],
+    ['Item[]', '{ name: [{ length }] }', ['length = it.name[0].length']],
+  ])('what a path ending in `length` reads off a row of %s destructured as %s', (type, param, expected) => {
+    const spelled = spellDestructureLocals(
+      plan(`${TYPES}\nexport function Test(props: { rows: ${type} }) { return <ul>{props.rows.map((${param}) => <li>x</li>)}</ul> }`),
+      'it',
+      {
+        accessor: (item, segments) => item + segments.map((s) => (s.kind === 'index' ? `[${s.index}]` : `.${s.key}`)).join(''),
+        length: (parent) => `length(${parent})`,
+        slice: (parent, from) => `slice(${parent}, ${from})`,
+        omit: (parent, keys) => `omit(${parent}, ${keys.join('|')})`,
+      },
+    )
+    expect(spelled.map(({ name, value }) => `${name} = ${value}`)).toEqual(expected)
+  })
+
+  const FIELD = { kind: 'field', key: 'length', isIdent: true }
+  test.each([
+    ['props.a', '{ length }', { kind: 'length', segments: [] }],
+    ['props.a.values()', '{ length }', { kind: 'length', segments: [] }],
+    ['Object.values(props.o)', '{ length }', { kind: 'length', segments: [] }],
+    // The item is not the row: `length` stays a field read.
+    ['props.a.entries()', '{ length }', { kind: 'path', segments: [FIELD] }],
+    ['props.a.entries()', '[k, { length }]', { kind: 'path', segments: [{ kind: 'index', index: 1 }, FIELD] }],
+    ['Object.entries(props.o)', '{ length }', { kind: 'path', segments: [FIELD] }],
+    ['Object.entries(props.o)', '[k, { length }]', { kind: 'path', segments: [{ kind: 'index', index: 1 }, FIELD] }],
+    ['Object.keys(props.o)', '{ length }', { kind: 'path', segments: [FIELD] }],
+    ['props.a.keys()', '{ length }', { kind: 'path', segments: [FIELD] }],
+  ])('what `length` reads off a row of %s destructured as %s', (source, param, expected) => {
+    const { destructureLocals } = plan(`export function Test(props: { a: string[]; o: Record<string, string> }) { return <ul>{${source}.map((${param}) => <li>x</li>)}</ul> }`)
+    expect(destructureLocals.find(l => l.name === 'length')?.value).toEqual(expected as never)
   })
 
   test('an unlowerable destructure binds no locals', () => {

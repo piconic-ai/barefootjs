@@ -168,6 +168,7 @@ function rubyAccessorFromSegments(base: string, segments: readonly LoopBindingPa
  */
 const DESTRUCTURE_SPELLING: DestructureSpelling = {
   accessor: rubyAccessorFromSegments,
+  length: (parent) => `bf.length(${parent})`,
   // Native Ruby range-slice has different past-end nil semantics than JS
   // `Array.prototype.slice` (`arr[4..]` is `nil` where `arr.slice(4)` is
   // `[]`) — route through the runtime's `slice` helper (barefoot_js.rb) so

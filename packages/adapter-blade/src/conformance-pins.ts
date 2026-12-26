@@ -10,6 +10,8 @@
 import type { ConformancePins } from '@barefootjs/jsx'
 
 export const conformancePins: ConformancePins = {
+  // The for-header of an object iteration binds the param itself.
+  'object-values-destructured-row': [{ code: 'BF104', severity: 'error', limitation: 'destructured-object-iteration-row' }],
   'signal-const-object-child-prop-shadow': [{ code: 'BF101', severity: 'error', limitation: 'reactive-aggregate-shadowed-getter' }],
   'component-const-render-alias-write': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],
   'component-const-render-direct-identity': [{ code: 'BF101', severity: 'error', limitation: 'component-const-render-reference' }],

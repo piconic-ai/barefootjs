@@ -301,6 +301,7 @@ import type { PebbleAdapterOptions } from './lib/types.ts'
 /** How a lowered loop destructure binding reads off the row item. */
 const DESTRUCTURE_SPELLING: DestructureSpelling = {
   accessor: pebbleAccessorFromSegments,
+  length: (parent) => `bf.length(${parent})`,
   // The end the destructure leaves out is JS `undefined` (to the length);
   // a `null` end would coerce to 0.
   slice: (parent, from) => `bf.slice(${parent}, ${from}, bf.undefined())`,

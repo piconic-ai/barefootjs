@@ -40,6 +40,11 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // `module-const-arrow-helper` / `module-function-helper-chain` already do
 // — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // `length` destructured off an `any` row: the types do not prove a string or
+  // an array, so it stays a field read.
+  'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
+  // `length` destructured off a character of a string row.
+  'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
   // An attribute written without a value prints its name alone.
   'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
@@ -104,9 +109,6 @@ export const renderDivergences: RenderDivergences = {
   // renders an empty array (`0`).
   // A const object whose members read a signal, passed bare as a child
   // component prop, reaches the child without its value.
-  // A `.map()` callback destructuring `length` off a string or array row
-  // reads the row's field, which a string or list does not have.
-  'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },
   // `props-object-non-props-name-operand-typing` used to sit here: a props
   // object not named `props` left its members untyped, and the native `+`
   // over them did not concatenate. Since the runtime carries `undefined`

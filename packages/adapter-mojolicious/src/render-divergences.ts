@@ -27,6 +27,11 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // refuses loudly with BF101 at compile time instead of silently crashing
 // Perl `strict`-mode template execution — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // `length` destructured off an `any` row: the types do not prove a string or
+  // an array, so it stays a field read.
+  'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
+  // `length` destructured off a character of a string row.
+  'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
   // An attribute written without a value prints its name alone.
   'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
@@ -89,9 +94,6 @@ export const renderDivergences: RenderDivergences = {
   // An imported child can ignore the prop, but Perl still evaluates the
   // parent's undeclared variable when constructing the child call.
   'imported-child-unused-const-prop': { limitation: 'imported-child-unused-const-prop' },
-  // A `.map()` callback destructuring `length` off a string or array row
-  // reads the row's field, which a string or list does not have.
-  'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },
   // A props object parameter not named `props` (`function C(p)`): its
   // members are not typed as the component's props, so `p.label + p.n`
   // does not concatenate (or the boolean `p.on` prints as `1`). Since the

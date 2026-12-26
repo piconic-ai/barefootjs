@@ -94,11 +94,9 @@ export function jinjaIdent(name: string): string {
  *
  *   - `{ kind: 'index', index }` → `[N]` (a Python list index — same postfix
  *     Jinja uses for dict-key lookup, so this is unambiguous either way).
- *   - `{ kind: 'field', key, isIdent: true }` → `.key` (bare attribute
- *     access — Jinja resolves it against a dict transparently).
- *   - `{ kind: 'field', key, isIdent: false }` → `[<quoted key>]` (e.g. a
- *     `'data-priority'` sibling key can't be a bare Jinja attribute, same
- *     reasoning as `jinjaHashKey` on dict-literal keys).
+ *   - `{ kind: 'field', key }` → `[<quoted key>]`, never `.key`: Jinja tries
+ *     a Python attribute first there, so a field named `items` would read the
+ *     dict's own method (the member emitters avoid `.` for the same reason).
  *
  * `base` is the already-`jinjaIdent`-mangled loop variable (or a parent
  * accessor expression when called recursively); an empty `segments` array
@@ -110,13 +108,7 @@ export function jinjaAccessorFromSegments(
 ): string {
   let acc = base
   for (const seg of segments) {
-    if (seg.kind === 'index') {
-      acc += `[${seg.index}]`
-    } else if (seg.isIdent) {
-      acc += `.${seg.key}`
-    } else {
-      acc += `[${jinjaHashKey(seg.key)}]`
-    }
+    acc += seg.kind === 'index' ? `[${seg.index}]` : `[${jinjaHashKey(seg.key)}]`
   }
   return acc
 }
