@@ -30,8 +30,18 @@
 #     nothing) while any package is missing from npm or JSR and prints the
 #     steps; once done, re-run the failed run and it completes normally.
 #
+#   Prerequisites for CPAN (one-time setup on GitHub):
+#     Environment "pause", restricted to the branch main and to the tags of
+#     a release (@barefootjs/* and v*, for a recovery dispatch), with the
+#     secret PAUSE_TOKEN: a token of PAUSE for this repository, which expires
+#     after 180 days at most. Create it on
+#     https://pause.perl.org/pause/authenquery?ACTION=new_token, then run
+#     (it asks for the token):
+#       gh secret set PAUSE_TOKEN --env pause --repo piconic-ai/barefootjs
+#
 # Native runtimes:
-#   - cpan-release publishes Perl dists that correspond to bumped npm packages.
+#   - cpan-release builds the Perl dists that correspond to bumped npm
+#     packages, and cpan-upload sends them to PAUSE.
 #   - pypi-release / rubygems-release / crates-release / packagist-*-release
 #     follow the same pattern for first-party Python, Ruby, Rust, and PHP
 #     runtimes: when the corresponding adapter package is published by
@@ -244,8 +254,12 @@ jobs:
     needs: release
     if: needs.release.outputs.published == 'true' || (github.event_name == 'workflow_dispatch' && inputs.force_native_release)
     runs-on: ubuntu-latest
-    # Same backstop: a stalled CPAN upload shouldn't hold the run open for 6h.
+    # Same backstop: a stalled CPAN build shouldn't hold the run open for 6h.
     timeout-minutes: 30
+    outputs:
+      built: ${{ steps.cpan-build.outputs.built }}
+      # The files input of cpan-upload, in upload order
+      files: ${{ steps.cpan-build.outputs.files }}
     # contents: the Perl version sync below pushes to main.
     # id-token/attestations/artifact-metadata: build provenance of the dists,
     # so a tarball from CPAN can be checked with `gh attestation verify`.
@@ -260,10 +274,13 @@ jobs:
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
 
+      # A release tag points at the commit before the sync, so a recovery
+      # dispatched on a tag syncs the working tree for the build, and has no
+      # branch to push to.
       - name: Sync Perl versions and commit
         run: |
           bun scripts/sync-perl-versions.ts
-          if ! git diff --quiet; then
+          if [ "$GITHUB_REF_TYPE" = branch ] && ! git diff --quiet; then
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git config user.name "github-actions[bot]"
             git add packages/adapter-perl packages/adapter-mojolicious packages/adapter-xslate
@@ -279,11 +296,11 @@ jobs:
       - name: Install Perl build tools
         # Workflow tooling only; each dist's prereqs come from its cpanfile
         # via `cpanm --installdeps` below.
-        run: cpanm --notest Module::CPANfile CPAN::Uploader
+        run: cpanm --notest Module::CPANfile
 
       # Build, attest, then upload: every dist is built and tested before
-      # anything reaches CPAN, and each one is attested before it is
-      # uploaded.
+      # anything reaches CPAN, and each one is attested before cpan-upload
+      # takes it.
       - name: Build CPAN dists
         id: cpan-build
         env:
@@ -342,6 +359,9 @@ jobs:
 
           if [ -s "$dists/upload-order.txt" ]; then
             echo "built=true" >> "$GITHUB_OUTPUT"
+            # JSON is YAML: an explicit list, which the upload follows in order
+            files=$(jq -Rnc '[inputs | {filename: ., content: "cpan-dists/\(.)"}]' < "$dists/upload-order.txt")
+            echo "files=$files" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Attest build provenance of the CPAN dists
@@ -350,17 +370,55 @@ jobs:
         with:
           subject-path: ${{ runner.temp }}/cpan-dists/*.tar.gz
 
-      - name: Upload to CPAN
+      - name: Hand the dists to cpan-upload
         if: steps.cpan-build.outputs.built == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dists
+          path: ${{ runner.temp }}/cpan-dists/*.tar.gz
+          if-no-files-found: error
+          retention-days: 30 # as long as a job can be run again
+          overwrite: true
+
+  # Apart from the build, so that nothing coming from CPAN runs with what it
+  # takes to publish. Being a job of its own, it can also be run again without
+  # rebuilding, e.g. after having replaced an expired token. PAUSE does not
+  # accept the same file twice: once a dist has been accepted, a rerun stops
+  # on it.
+  cpan-upload:
+    needs: cpan-release
+    if: needs.cpan-release.outputs.built == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pause # has PAUSE_TOKEN
+    permissions:
+      attestations: read
+    env:
+      FILES: ${{ needs.cpan-release.outputs.files }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dists
+          path: cpan-dists
+
+      # Other jobs of this run could replace the artifact
+      - name: Verify that the dists come from this workflow
+        shell: bash
         env:
-          PAUSE_ID: ${{ secrets.PAUSE_ID }}
-          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # In build order: core before the backends that depend on it.
-          while read -r tarball; do
-            echo "Uploading $tarball to CPAN..."
-            cpan-upload -u "$PAUSE_ID" -p "$PAUSE_PASSWORD" "$RUNNER_TEMP/cpan-dists/$tarball"
-          done < "$RUNNER_TEMP/cpan-dists/upload-order.txt"
+          jq -r '.[].content' <<< "$FILES" | while read -r dist; do
+            gh attestation verify "$dist" --repo "$GITHUB_REPOSITORY" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+          done
+
+      - name: Upload to CPAN
+        uses: skaji/action-pause-upload@5a97e01abbc706d80964d6ea1e52c43293b4d8a5 # v1.0.0
+        with:
+          # Only the verified files, core before the backends that depend on it
+          files: ${{ env.FILES }}
+          pause-token: ${{ secrets.PAUSE_TOKEN }}
 
   pypi-release:
     needs: release
