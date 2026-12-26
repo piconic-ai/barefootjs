@@ -38,6 +38,7 @@ $testFiles = [
     'test_scope_id_vectors.php',
     'test_scope_ids.php',
     'test_undefined.php',
+    'test_attr_markup.php',
 ];
 
 $results = [];

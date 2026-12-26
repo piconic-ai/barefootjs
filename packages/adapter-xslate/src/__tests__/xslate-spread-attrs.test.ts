@@ -167,7 +167,7 @@ export function Widget(props: P) {
 }
 `)
     expect(template).toContain(': if (!$bf.is_nullish($id)) {')
-    expect(template).toContain('id="<: $id :>"')
+    expect(template).toContain('id="<: $bf.attr_value($id) :>"')
   })
 })
 
@@ -204,7 +204,7 @@ function C({ rows }: { rows?: number }) {
 `)
     expect(template).toContain(': if (!$bf.is_nullish($rows)) {')
     // A number prints through `$bf.string`, as JS stringifies it (#3783).
-    expect(template).toContain('rows="<: $bf.string($rows) :>"')
+    expect(template).toContain('rows="<: $bf.attr_value($bf.string($rows)) :>"')
   })
 
   test('leaves a defaulted attr unconditional (scope did not widen)', () => {
@@ -215,7 +215,7 @@ function C({ placeholder = '' }: { placeholder?: string }) {
 `)
     // `placeholder` has a destructure default → never undef → unconditional, exactly
     // like Hono's placeholder="".
-    expect(template).toContain('placeholder="<: $placeholder :>"')
+    expect(template).toContain('placeholder="<: $bf.attr_value($placeholder) :>"')
     expect(template).not.toContain('defined $placeholder')
   })
 })

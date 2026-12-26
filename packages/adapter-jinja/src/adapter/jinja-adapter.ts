@@ -1170,8 +1170,11 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
         isLoopBound: (n) => this.isLoopBoundName(n),
         boolStr: (expr, attr) => this.shouldBoolStr(expr, attr),
       })
+      // A dynamic value is printed through `bf.attr_value`, which escapes
+      // markup the component received.
+      const attrValue = (printed: string) => `${name}="{{ bf.attr_value(${printed}) }}"`
       const attr = (v: string, boolStr: boolean) =>
-        boolStr ? `${name}="{{ bf.bool_str(${v}) }}"` : `${name}="{{ bf.string(${v}) }}"`
+        boolStr ? `${name}="{{ bf.bool_str(${v}) }}"` : attrValue(`bf.string(${v})`)
       // Each kind is documented on `AttrExpressionPlan`.
       // The nil test is `is defined and is not none`: a var missing from the
       // context reads as Undefined, not `none` (see `providerValueJinja`).
@@ -1195,7 +1198,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
           const m = plan.ternary
           const cond = this.convertConditionToJinja(m.condition, m.testParsed)
           const val = this.convertExpressionToJinja(m.consequent, m.consequentParsed)
-          return `\n{% if ${cond} %}\n${name}="{{ bf.string(${val}) }}"\n{% endif %}\n`
+          return `\n{% if ${cond} %}\n${attrValue(`bf.string(${val})`)}\n{% endif %}\n`
         }
         case 'omit-nil': {
           const v = this.convertExpressionToJinja(value.expr, value.parsed)
@@ -1208,7 +1211,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     },
     emitBooleanAttr: (_value, name) => name,
     emitTemplate: (value, name) =>
-      `${name}="{{ ${this.convertTemplateLiteralPartsToJinja(value.parts)} }}"`,
+      `${name}="{{ bf.attr_value(${this.convertTemplateLiteralPartsToJinja(value.parts)}) }}"`,
     // Spread attributes (`<div {...attrs()} />`) lower through the
     // `bf.spread_attrs` runtime helper, mirroring the Xslate adapter.
     emitSpread: (value) => {

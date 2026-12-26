@@ -775,6 +775,13 @@ sub share_with ($self, $other) {
 my @RESERVED_CALL_KEYS = qw(_bf_slot _bf_own _bf_unit _bf_unsendable);
 my %RENDER_ONLY_KEYS = map { $_ => 1 } (@RESERVED_CALL_KEYS, 'key');
 
+# The engine's markup wrapper (captured JSX, a helper's own markup), which the
+# engine prints without escaping.
+sub _is_markup ($value) {
+    return blessed($value)
+        && ($value->isa('Mojo::ByteStream') || ref($value) eq 'Text::Xslate::Type::Raw');
+}
+
 # The props a call passed a child, as the child's `bf-p` carries them when it
 # is a hydration root (a child a server component renders, or one that renders
 # in another scope unit than its host): the caller's values, without the
@@ -787,8 +794,7 @@ sub _island_props ($props) {
         next if $RENDER_ONLY_KEYS{$key};
         my $value = $props->{$key};
         next if ref($value) eq 'CODE';
-        next if blessed($value)
-            && ($value->isa('Mojo::ByteStream') || ref($value) eq 'Text::Xslate::Type::Raw');
+        next if _is_markup($value);
         $out{$key} = $value;
     }
     return \%out;
@@ -2893,6 +2899,54 @@ sub _html_escape ($value) {
     $s =~ s/"/&#34;/g;
     $s =~ s/'/&#39;/g;
     return $s;
+}
+
+my %VOID_ELEMENTS = map { $_ => 1 }
+    qw(area base br col embed hr img input link meta param source track wbr);
+
+# Rendered markup as the text of an attribute value. `<`, `>`, `"` and `'` are
+# always escaped. `&` is escaped inside a tag and inside an element, so the
+# value reads back as the markup itself; text outside any element is already
+# escaped, so its character references are kept and it is not encoded twice.
+# Shared cases: adapter-tests/vectors/attr-markup.json.
+sub _escape_markup_attr ($html) {
+    my @parts = split /(<[^<>]*>)/, $html, -1;
+    my $depth = 0;
+    my $out = '';
+    for my $i (0 .. $#parts) {
+        my $part = $parts[$i];
+        if ($i % 2) {
+            if (index($part, '</') == 0) {
+                $depth-- if $depth > 0;
+            }
+            elsif ($part =~ m{\A<([A-Za-z][^\s/>]*)} && !$VOID_ELEMENTS{ lc $1 } && $part !~ m{/>\z}) {
+                $depth++;
+            }
+            $out .= _html_escape($part);
+        }
+        elsif ($depth) {
+            $out .= _html_escape($part);
+        }
+        else {
+            my $text = $part;
+            $text =~ s/&(?!(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+);)/&amp;/g;
+            $text =~ s/</&lt;/g;
+            $text =~ s/>/&gt;/g;
+            $text =~ s/"/&#34;/g;
+            $text =~ s/'/&#39;/g;
+            $out .= $text;
+        }
+    }
+    return $out;
+}
+
+# The print of a dynamic attribute value. Markup a component received (JSX
+# children, a JSX-valued prop) would be emitted by the engine as it is inside an
+# attribute too, so it is escaped here. Any other value is returned unchanged
+# for the engine to escape.
+sub attr_value ($self, $value = undef) {
+    return $value unless _is_markup($value);
+    return $self->backend->mark_raw(_escape_markup_attr("$value"));
 }
 
 sub _style_to_css ($value) {

@@ -393,6 +393,76 @@ fn escape_html_chars(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&#34;").replace('\'', "&#39;")
 }
 
+fn is_void_element(name: &str) -> bool {
+    matches!(
+        name.to_ascii_lowercase().as_str(),
+        "area" | "base" | "br" | "col" | "embed" | "hr" | "img" | "input" | "link" | "meta" | "param" | "source" | "track" | "wbr"
+    )
+}
+
+/// Whether the text after a `&` completes a character reference.
+fn completes_character_reference(rest: &str) -> bool {
+    let Some((body, _)) = rest.split_once(';') else { return false };
+    let all = |digits: &str, test: fn(&u8) -> bool| !digits.is_empty() && digits.bytes().all(|b| test(&b));
+    match body.strip_prefix('#') {
+        Some(number) => match number.strip_prefix(['x', 'X']) {
+            Some(hex) => all(hex, u8::is_ascii_hexdigit),
+            None => all(number, u8::is_ascii_digit),
+        },
+        None => body.starts_with(|c: char| c.is_ascii_alphabetic()) && all(body, u8::is_ascii_alphanumeric),
+    }
+}
+
+/// A text run of rendered markup, escaped for an attribute value. Inside an
+/// element every special is escaped; outside any element the text is already
+/// escaped, so its character references are kept.
+fn push_attr_text(out: &mut String, text: &str, inside_element: bool) {
+    if inside_element {
+        out.push_str(&escape_html_chars(text));
+        return;
+    }
+    for (i, c) in text.char_indices() {
+        match c {
+            '&' if completes_character_reference(&text[i + 1..]) => out.push('&'),
+            _ => out.push_str(&escape_html_chars(c.encode_utf8(&mut [0; 4]))),
+        }
+    }
+}
+
+/// Rendered markup as the text of an attribute value. `<`, `>`, `"` and `'`
+/// are always escaped. `&` is escaped inside a tag and inside an element, so
+/// the value reads back as the markup itself; text outside any element is
+/// already escaped, so it is not encoded twice. Shared cases:
+/// `adapter-tests/vectors/attr-markup.json`.
+pub fn escape_markup_attr(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut depth = 0usize;
+    let mut text_start = 0;
+    let mut search = 0;
+    while let Some(open) = html[search..].find('<').map(|i| search + i) {
+        let Some(close) = html[open + 1..].find(['<', '>']).map(|i| open + 1 + i) else { break };
+        if !html[close..].starts_with('>') {
+            search = close;
+            continue;
+        }
+        let tag = &html[open..=close];
+        push_attr_text(&mut out, &html[text_start..open], depth > 0);
+        if tag.starts_with("</") {
+            depth = depth.saturating_sub(1);
+        } else if tag[1..].starts_with(|c: char| c.is_ascii_alphabetic()) {
+            let name = tag[1..].split(|c: char| c.is_whitespace() || c == '/' || c == '>').next().unwrap_or("");
+            if !tag.ends_with("/>") && !is_void_element(name) {
+                depth += 1;
+            }
+        }
+        out.push_str(&escape_html_chars(tag));
+        text_start = close + 1;
+        search = close + 1;
+    }
+    push_attr_text(&mut out, &html[text_start..], depth > 0);
+    out
+}
+
 fn style_to_css(v: &JsValue) -> Option<String> {
     match v {
         JsValue::Undefined | JsValue::Null => None,
@@ -2379,6 +2449,19 @@ impl Object for BfInstance {
             let value = args.first().cloned().unwrap_or_else(|| MjValue::from(()));
             let present = !value.is_undefined() && !value.is_none();
             return Ok(MjValue::from(if present { vec![value] } else { Vec::new() }));
+        }
+
+        // The print of a dynamic attribute value. Markup a component received
+        // (JSX children, a JSX-valued prop) is a safe string, which autoescape
+        // would leave as it is inside an attribute too, so it is escaped here.
+        // Any other value is returned unchanged for autoescape. Dispatched
+        // before the `mj_to_js` conversion, which drops the safe flag.
+        if method == "attr_value" {
+            let value = args.first().cloned().unwrap_or_else(|| MjValue::from(()));
+            return Ok(match value.as_str() {
+                Some(html) if value.is_safe() => safe(escape_markup_attr(html)),
+                _ => value,
+            });
         }
 
         let js_args: Vec<JsValue> = args.iter().map(mj_to_js).collect();

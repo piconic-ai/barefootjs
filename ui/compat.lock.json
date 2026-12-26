@@ -7386,6 +7386,64 @@
           }
         }
       },
+      "children-text-in-attribute": {
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        }
+      },
+      "children-text-in-attribute-template-literal": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "children-text-escaped-twice-in-attribute"
+          ]
+        }
+      },
       "children-text-read-into-state": {
         "go-template": {
           "kind": "refusal",
@@ -27931,49 +27989,15 @@
         }
       },
       "received-markup-in-attribute": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "received-markup-in-attribute"
-          ]
-        },
         "go-template": {
           "kind": "render",
           "limitations": [
             "received-markup-in-attribute"
           ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "received-markup-in-attribute"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "received-markup-in-attribute"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "received-markup-in-attribute"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "received-markup-in-attribute"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "received-markup-in-attribute"
-          ]
-        },
-        "xslate": {
+        }
+      },
+      "received-markup-in-attribute-shapes": {
+        "go-template": {
           "kind": "render",
           "limitations": [
             "received-markup-in-attribute"
@@ -36768,6 +36792,14 @@
         "description": "A same-named signal or memo that transforms dynamic JSX children holds the transformed value",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-read-into-state-shadow-transform.ts"
       },
+      "children-text-in-attribute": {
+        "description": "Text-only JSX children are escaped once in an attribute",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-in-attribute.ts"
+      },
+      "children-text-in-attribute-template-literal": {
+        "description": "Text-only JSX children are escaped once in a template-literal attribute",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-in-attribute-template-literal.ts"
+      },
       "children-text-read-into-state": {
         "description": "Dynamic text children a component prints from state render as the children node",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/children-text-read-into-state.ts"
@@ -37823,6 +37855,10 @@
       "received-markup-in-attribute": {
         "description": "Markup a component receives renders as escaped text in an attribute and as markup in content",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/received-markup-in-attribute.ts"
+      },
+      "received-markup-in-attribute-shapes": {
+        "description": "A JSX-valued prop renders as escaped text in every attribute shape",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/received-markup-in-attribute-shapes.ts"
       },
       "record-const-index-inherited-key": {
         "description": "a const record indexed by a prop of unknown keys reads inherited keys too",
@@ -39707,6 +39743,27 @@
         "blade",
         "erb",
         "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "children-text-escaped-twice-in-attribute": {
+      "title": "Text-only JSX children in an attribute are escaped twice",
+      "kind": "silent",
+      "given": "a component that binds its JSX children into an element attribute (`title={props.children}`, ``title={`[${props.children}]`}``), called with text that holds a character HTML escapes (`<Note>a \"b\" c</Note>`)",
+      "expected": "the text escaped once (`title=\"a &quot;b&quot; c\"`)",
+      "actual": "the text escaped twice, so the attribute value holds the character reference itself (`title=\"a &amp;quot;b&amp;quot; c\"`)",
+      "fixtures": [
+        "children-text-in-attribute",
+        "children-text-in-attribute-template-literal"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
         "jinja",
         "minijinja",
         "mojolicious",
@@ -41786,9 +41843,10 @@
       "kind": "silent",
       "given": "a component that binds markup it receives into an element attribute: its JSX children, read directly or held in state (`title={props.children}`, `const [value] = createSignal(props.children)` with `title={value()}`, in a template literal or a conditional attribute), or a JSX-valued prop (`title={props.header}`), called with an element whose own attributes are quoted (`<i className=\"label\">hello</i>`)",
       "expected": "the attribute holds the markup as escaped text, quotes included (`title=\"&lt;i class=&quot;label&quot;&gt;hello&lt;/i&gt;\"`), and element content renders it as markup",
-      "actual": "renders the markup unescaped inside the attribute, so its quotes end the value (`title=\"<i class=\"label\">hello</i>\"`), or renders its text only or `[object Object]`, or throws; on the client, removes the attribute or writes `undefined` into it once the component initializes, when the markup is JSX children held in state",
+      "actual": "renders the markup's text only (`title=\"hello\"`), or drops it from a concatenation; on the client, removes the attribute or writes `undefined` into it once the component initializes, when the markup is JSX children held in state",
       "fixtures": [
-        "received-markup-in-attribute"
+        "received-markup-in-attribute",
+        "received-markup-in-attribute-shapes"
       ],
       "adapters": [
         "hono",

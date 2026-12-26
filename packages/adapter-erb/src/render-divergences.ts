@@ -40,6 +40,9 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // `module-const-arrow-helper` / `module-function-helper-chain` already do
 // — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // Text-only JSX children bound into an attribute are escaped twice.
+  'children-text-in-attribute': { limitation: 'children-text-escaped-twice-in-attribute' },
+  'children-text-in-attribute-template-literal': { limitation: 'children-text-escaped-twice-in-attribute' },
   // An attribute written without a value prints its name alone.
   'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
