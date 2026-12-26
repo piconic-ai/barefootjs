@@ -1,8 +1,8 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, createEffect, escapeTextOrMarkup, escapeTextOrNode, lazySlots, ownScopeId, bfChildren, childScopesBySlot, escapeText, initChild, qsa, renderChild, textOrNode } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty as __bfMarkupOrEmpty, $, createEffect, escapeTextOrMarkup, escapeTextOrNode, lazySlots, ownScopeId, bfChildren, childScopesBySlot, escapeText, initChild, qsa, renderChild, textOrNode } from '@barefootjs/client/runtime'
 
 function initPill() {}
 
-hydrate('Pill__c7171aa3', { init: initPill, template: (_p) => `<span class="pill">${markupOrEmpty(_p.children)}</span>`, comment: true, fragmentRoot: true, name: 'Pill' })
+hydrate('Pill__c7171aa3', { init: initPill, template: (_p) => `<span class="pill">${__bfMarkupOrEmpty(_p.children)}</span>`, comment: true, fragmentRoot: true, name: 'Pill' })
 export function Pill(_p, __bfKey) { return createComponent('Pill__c7171aa3', _p, __bfKey) }
 export function initPickPill(__scope, _p = {}) {
   if (!__scope) return

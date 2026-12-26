@@ -1,8 +1,8 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, $c, bfChildren, createEffect, escapeRawTextContent, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, renderChild } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty as __bfMarkupOrEmpty, $, $c, bfChildren, createEffect, escapeRawTextContent, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, renderChild } from '@barefootjs/client/runtime'
 
 function initFrame() {}
 
-hydrate('Frame__3701041c', { init: initFrame, template: (_p) => `<svg class="frame">${markupOrEmpty(_p.children)}</svg>`, name: 'Frame' })
+hydrate('Frame__3701041c', { init: initFrame, template: (_p) => `<svg class="frame">${__bfMarkupOrEmpty(_p.children)}</svg>`, name: 'Frame' })
 export function Frame(_p, __bfKey) { return createComponent('Frame__3701041c', _p, __bfKey) }
 export function initRawTextForeignContentReactive(__scope, _p = {}) {
   if (!__scope) return

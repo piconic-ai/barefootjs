@@ -1,4 +1,4 @@
-import { $, __bfSlot, createComponent, createSignal, hydrate, insert, markupOrEmpty } from '@barefootjs/client/runtime'
+import { $, __bfSlot, createComponent, createSignal, hydrate, insert, markupOrEmpty as __bfMarkupOrEmpty } from '@barefootjs/client/runtime'
 
 export function initToggledChildrenPanel(__scope, _p = {}) {
   if (!__scope) return
@@ -21,5 +21,5 @@ export function initToggledChildrenPanel(__scope, _p = {}) {
   if (_s0) _s0.addEventListener('click', () => setOpen(v => !v))
 }
 
-hydrate('ToggledChildrenPanel', { init: initToggledChildrenPanel, template: (_p) => `<div class="panel" bf="s2"><button bf="s0">toggle</button>${(_p.defaultOpen ?? false) ? `<!--bf-cond-start:s1-->${markupOrEmpty(_p.children)}<!--bf-cond-end:s1-->` : `<!--bf-cond-start:s1--><!--bf-cond-end:s1-->`}</div>` })
+hydrate('ToggledChildrenPanel', { init: initToggledChildrenPanel, template: (_p) => `<div class="panel" bf="s2"><button bf="s0">toggle</button>${(_p.defaultOpen ?? false) ? `<!--bf-cond-start:s1-->${__bfMarkupOrEmpty(_p.children)}<!--bf-cond-end:s1-->` : `<!--bf-cond-start:s1--><!--bf-cond-end:s1-->`}</div>` })
 export function ToggledChildrenPanel(_p, __bfKey) { return createComponent('ToggledChildrenPanel', _p, __bfKey) }

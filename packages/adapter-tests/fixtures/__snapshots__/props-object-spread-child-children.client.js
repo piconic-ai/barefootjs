@@ -1,4 +1,4 @@
-import { $, createComponent, createEffect, createSignal, escapeAttr, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, markupOrEmpty, $c, forwardProps, initChild, renderChild, bfChildren, __slot, childScopeBySlot, escapeText, textOrNode } from '@barefootjs/client/runtime'
+import { $, createComponent, createEffect, createSignal, escapeAttr, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, markupOrEmpty as __bfMarkupOrEmpty, $c, forwardProps, initChild, renderChild, bfChildren, __slot, childScopeBySlot, escapeText, textOrNode } from '@barefootjs/client/runtime'
 
 export function initNote(__scope, _p = {}) {
   if (!__scope) return
@@ -53,7 +53,7 @@ export function initFrame(__scope, _p = {}) {
 
 }
 
-hydrate('Frame__f8482c07', { init: initFrame, template: (_p) => `<i ${(_p.tone) != null ? 'data-tone="' + escapeAttr(_p.tone) + '"' : ''} bf="s0">${markupOrEmpty(_p.children)}</i>`, name: 'Frame' })
+hydrate('Frame__f8482c07', { init: initFrame, template: (_p) => `<i ${(_p.tone) != null ? 'data-tone="' + escapeAttr(_p.tone) + '"' : ''} bf="s0">${__bfMarkupOrEmpty(_p.children)}</i>`, name: 'Frame' })
 export function Frame(_p, __bfKey) { return createComponent('Frame__f8482c07', _p, __bfKey) }
 export function initText(__scope, _p = {}) {
   if (!__scope) return
@@ -79,7 +79,7 @@ export function initDynamic(__scope, _p = {}) {
   initChild('Frame__f8482c07', _s0, forwardProps(_p, { get children() { return [_p.children, "!"] } }, []))
 }
 
-hydrate('Dynamic__f8482c07', { init: initDynamic, template: (_p) => `<p class="dynamic">${renderChild('Frame__f8482c07', {..._p, children: bfChildren(`${markupOrEmpty(_p.children)}!`)}, undefined, 's0')}</p>`, name: 'Dynamic' })
+hydrate('Dynamic__f8482c07', { init: initDynamic, template: (_p) => `<p class="dynamic">${renderChild('Frame__f8482c07', {..._p, children: bfChildren(`${__bfMarkupOrEmpty(_p.children)}!`)}, undefined, 's0')}</p>`, name: 'Dynamic' })
 export function Dynamic(_p, __bfKey) { return createComponent('Dynamic__f8482c07', _p, __bfKey) }
 export function initExplicit(__scope, _p = {}) {
   if (!__scope) return

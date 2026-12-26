@@ -68,7 +68,7 @@ describe('.map() array-builder body — JS-runtime verbatim (Stage 3 / D4)', () 
     const cj = r.files.find(f => f.type === 'clientJs')!.content
     // `out` is an array of markup values; the child interpolation renders each
     // item, not `String([])`-comma-collapsing it.
-    expect(cj).toContain('${markupOrEmpty(out)}')
+    expect(cj).toContain('${__bfMarkupOrEmpty(out)}')
   })
 
   test('keyFn is hoisted from the returned root and derived from the raw item', () => {
@@ -121,8 +121,8 @@ export { T }
 `
     const r = compile(src, false)
     const cj = r.files.find(f => f.type === 'clientJs')!.content
-    expect(cj).toContain('${markupOrEmpty(out)}')
-    expect(cj).toContain('${markupOrEmpty(out.length)}')
+    expect(cj).toContain('${__bfMarkupOrEmpty(out)}')
+    expect(cj).toContain('${__bfMarkupOrEmpty(out.length)}')
   })
 })
 

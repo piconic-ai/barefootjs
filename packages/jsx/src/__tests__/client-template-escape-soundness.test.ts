@@ -158,7 +158,7 @@ export function Toggle() {
 export function Box({ children }: { children?: any }) {
   return <div>{children}</div>
 }`,
-    pin: (js) => expect(js).toContain('${markupOrEmpty(_p.children)}'),
+    pin: (js) => expect(js).toContain('${__bfMarkupOrEmpty(_p.children)}'),
   },
   {
     // #2786 — destructured-and-renamed children resolves to `(_p.children)`.
@@ -168,7 +168,7 @@ export function Box(props: { children?: any }) {
   const { children: kids } = props
   return <div>{kids}</div>
 }`,
-    pin: (js) => expect(js).toContain('${markupOrEmpty((_p.children))}'),
+    pin: (js) => expect(js).toContain('${__bfMarkupOrEmpty((_p.children))}'),
   },
   {
     id: 'children-nullish-empty-fallback',
@@ -177,7 +177,7 @@ export function Box(props: { children?: unknown }) {
   const { children: kids } = props
   return <div>{(kids) ?? ''}</div>
 }`,
-    pin: (js) => expect(js).toContain('markupOrEmpty('),
+    pin: (js) => expect(js).toContain('__bfMarkupOrEmpty('),
   },
   {
     // #3554 — present children stay markup; only the fallback is escaped.
@@ -188,7 +188,7 @@ export function Box(props: { children?: unknown }) {
 }`,
     pin: (js) =>
       expect(js).toContain(
-        "${_p.children == null ? escapeText(_p.children ?? '<b>text</b>') : markupOrEmpty(_p.children)}",
+        "${_p.children == null ? escapeText(_p.children ?? '<b>text</b>') : __bfMarkupOrEmpty(_p.children)}",
       ),
   },
   {
@@ -200,7 +200,7 @@ export function Box({ children }: { children?: unknown }) {
 }`,
     pin: (js) =>
       expect(js).toContain(
-        "${_p.children == null ? escapeText((_p.children ?? '<b>text</b>') ?? '') : markupOrEmpty(_p.children)}",
+        "${_p.children == null ? escapeText((_p.children ?? '<b>text</b>') ?? '') : __bfMarkupOrEmpty(_p.children)}",
       ),
   },
   {
@@ -210,7 +210,7 @@ export function Box(props: { children?: unknown }) {
   return <div>{props.children || '<b>text</b>'}</div>
 }`,
     pin: (js) =>
-      expect(js).toContain("${!_p.children ? escapeText(_p.children || '<b>text</b>') : markupOrEmpty(_p.children)}"),
+      expect(js).toContain("${!_p.children ? escapeText(_p.children || '<b>text</b>') : __bfMarkupOrEmpty(_p.children)}"),
   },
   {
     // The author-facing escape hatch, by name.
@@ -263,7 +263,7 @@ export function T({ rows }: { rows: { id: string; cells: string[] }[] }) {
 }`,
     pin: (js) => {
       expect(js).toContain('${escapeText(c)}')
-      expect(js).toContain('${markupOrEmpty(out)}')
+      expect(js).toContain('${__bfMarkupOrEmpty(out)}')
     },
   },
   {
@@ -318,7 +318,7 @@ export function Page({ title }: { title: string }) {
 /** Runtime helpers that escape their own input. Nesting two is a double escape. */
 const ESCAPING_CALLS = new Set(['escapeText', 'escapeTextOrMarkup', '__bfSlot', 'escapeAttr', 'escapeCommentText'])
 /** Runtime helpers whose output is markup by construction (`safe-html.ts`). */
-const TRUSTED_CALLS = new Set(['markupOrEmpty', 'renderChild', 'spreadAttrs'])
+const TRUSTED_CALLS = new Set(['__bfMarkupOrEmpty', 'renderChild', 'spreadAttrs'])
 
 interface Soundness {
   unsoundHoles: string[]
@@ -409,7 +409,7 @@ function classifyHole(expr: ts.Expression, nested: ts.TemplateExpression[]): str
       }
       return 'conditional-markup'
     }
-    // `absent ? escapeText(fallback) : markupOrEmpty(children)` —
+    // `absent ? escapeText(fallback) : __bfMarkupOrEmpty(children)` —
     // childrenMarkupOrEscapedFallback (#3554): each branch is an escaping or
     // trusted call on its own.
     const branchForms = [e.whenTrue, e.whenFalse].map(b => (ts.isCallExpression(strip(b)) ? classifyHole(b, nested) : null))

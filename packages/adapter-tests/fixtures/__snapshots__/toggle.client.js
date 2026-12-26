@@ -1,4 +1,4 @@
-import { $, createComponent, createEffect, createMemo, createSignal, escapeAttr, hydrate, markupOrEmpty } from '@barefootjs/client/runtime'
+import { $, createComponent, createEffect, createMemo, createSignal, escapeAttr, hydrate, markupOrEmpty as __bfMarkupOrEmpty } from '@barefootjs/client/runtime'
 
 
 export function initToggle(__scope, _p = {}) {
@@ -96,7 +96,7 @@ hydrate('Toggle', { init: initToggle, template: (_p) => `${((__bf_const_variantC
     const variant = _p.variant ?? 'default'
     const size = _p.size ?? 'default'
     return `${('inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*="size-"])]:size-4 [&_svg]:shrink-0 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-[invalid]:ring-destructive/20 dark:aria-[invalid]:ring-destructive/40 aria-[invalid]:border-destructive whitespace-nowrap data-[state=on]:bg-accent data-[state=on]:text-accent-foreground hover:bg-muted hover:text-muted-foreground')} ${(__bf_const_variantClasses)[variant]} ${(__bf_const_sizeClasses)[size]} ${_p.className ?? ''}`
-  })())) + '"' : ''} bf="s0">${markupOrEmpty(_p.children)}</button>`)(({
+  })())) + '"' : ''} bf="s0">${__bfMarkupOrEmpty(_p.children)}</button>`)(({
   default: 'bg-transparent',
   outline: 'border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground',
 }), ({

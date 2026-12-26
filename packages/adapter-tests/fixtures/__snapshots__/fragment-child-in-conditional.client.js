@@ -1,8 +1,8 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, $c, bfChildren, initChild, insert, renderChild } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty as __bfMarkupOrEmpty, $, $c, bfChildren, initChild, insert, renderChild } from '@barefootjs/client/runtime'
 
 function initPassthrough() {}
 
-hydrate('Passthrough__9ec964fa', { init: initPassthrough, template: (_p, __bf_key) => `${markupOrEmpty(_p.children)}`, keyRelay: true, transparent: true, name: 'Passthrough' })
+hydrate('Passthrough__9ec964fa', { init: initPassthrough, template: (_p, __bf_key) => `${__bfMarkupOrEmpty(_p.children)}`, keyRelay: true, transparent: true, name: 'Passthrough' })
 export function Passthrough(_p, __bfKey) { return createComponent('Passthrough__9ec964fa', _p, __bfKey) }
 export function initFragmentChildInConditional(__scope, _p = {}) {
   if (!__scope) return

@@ -1385,7 +1385,7 @@ export function StatementExample(_p, __bfKey) { return createComponent('Statemen
 `;
 
 exports[`docs/core/components/component-authoring.md doc-examples L68 — (no label) 1`] = `
-"import { createComponent, hydrate, markupOrEmpty, provideContext } from '@barefootjs/client/runtime'
+"import { createComponent, hydrate, markupOrEmpty as __bfMarkupOrEmpty, provideContext } from '@barefootjs/client/runtime'
 
 
 export function initThemeProvider(__scope, _p = {}) {
@@ -1397,7 +1397,7 @@ export function initThemeProvider(__scope, _p = {}) {
   provideContext(ThemeContext, _p.theme)
 }
 
-hydrate('ThemeProvider', { init: initThemeProvider, template: (_p) => \`<div style="display:contents">\${markupOrEmpty(_p.children)}</div>\` })
+hydrate('ThemeProvider', { init: initThemeProvider, template: (_p) => \`<div style="display:contents">\${__bfMarkupOrEmpty(_p.children)}</div>\` })
 export function ThemeProvider(_p, __bfKey) { return createComponent('ThemeProvider', _p, __bfKey) }"
 `;
 
@@ -1571,7 +1571,7 @@ export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __b
 `;
 
 exports[`docs/core/components/component-authoring.md doc-examples L183 — (no label) 1`] = `
-"import { $, applyRestAttrs, createComponent, createEffect, escapeAttr, hydrate, markupOrEmpty } from '@barefootjs/client/runtime'
+"import { $, applyRestAttrs, createComponent, createEffect, escapeAttr, hydrate, markupOrEmpty as __bfMarkupOrEmpty } from '@barefootjs/client/runtime'
 
 
 export function initButton(__scope, _p = {}) {
@@ -1596,7 +1596,7 @@ export function initButton(__scope, _p = {}) {
 
 }
 
-hydrate('Button__b3c36eee', { init: initButton, template: (_p) => \`<button \${((\`btn btn-\${(_p.variant ?? 'default')} \${_p.className ?? ''}\`)) != null ? 'class="' + escapeAttr((\`btn btn-\${(_p.variant ?? 'default')} \${_p.className ?? ''}\`)) + '"' : ''} bf="s0">\${markupOrEmpty(_p.children)}</button>\`, name: 'Button' })
+hydrate('Button__b3c36eee', { init: initButton, template: (_p) => \`<button \${((\`btn btn-\${(_p.variant ?? 'default')} \${_p.className ?? ''}\`)) != null ? 'class="' + escapeAttr((\`btn btn-\${(_p.variant ?? 'default')} \${_p.className ?? ''}\`)) + '"' : ''} bf="s0">\${__bfMarkupOrEmpty(_p.children)}</button>\`, name: 'Button' })
 export function Button(_p, __bfKey) { return createComponent('Button__b3c36eee', _p, __bfKey) }"
 `;
 
@@ -1869,7 +1869,7 @@ export function Example(_p, __bfKey) { return createComponent('Example', _p, __b
 `;
 
 exports[`docs/core/components/context-api.md doc-examples L30 — (no label) 1`] = `
-"import { createComponent, createContext, createEffect, createSignal, hydrate, markupOrEmpty, provideContext, useContext, $ } from '@barefootjs/client/runtime'
+"import { createComponent, createContext, createEffect, createSignal, hydrate, markupOrEmpty as __bfMarkupOrEmpty, provideContext, useContext, $ } from '@barefootjs/client/runtime'
 
 var AccordionContext = AccordionContext ?? createContext()
 
@@ -1885,7 +1885,7 @@ export function initAccordion(__scope, _p = {}) {
   provideContext(AccordionContext, { activeItem, toggle })
 }
 
-hydrate('Accordion', { init: initAccordion, template: (_p) => \`<div data-slot="accordion">\${markupOrEmpty(_p.children)}</div>\` })
+hydrate('Accordion', { init: initAccordion, template: (_p) => \`<div data-slot="accordion">\${__bfMarkupOrEmpty(_p.children)}</div>\` })
 export function Accordion(_p, __bfKey) { return createComponent('Accordion', _p, __bfKey) }
 var AccordionContext = AccordionContext ?? createContext()
 
@@ -1908,7 +1908,7 @@ export function initAccordionTrigger(__scope, _p = {}) {
   if (_s0) (handleMount)(_s0)
 }
 
-hydrate('AccordionTrigger', { init: initAccordionTrigger, template: (_p) => \`<button aria-expanded="false" bf="s0">\${markupOrEmpty(_p.children)}</button>\` })
+hydrate('AccordionTrigger', { init: initAccordionTrigger, template: (_p) => \`<button aria-expanded="false" bf="s0">\${__bfMarkupOrEmpty(_p.children)}</button>\` })
 export function AccordionTrigger(_p, __bfKey) { return createComponent('AccordionTrigger', _p, __bfKey) }
 var AccordionContext = AccordionContext ?? createContext()
 
@@ -1929,7 +1929,7 @@ export function initAccordionContent(__scope, _p = {}) {
   if (_s0) (handleMount)(_s0)
 }
 
-hydrate('AccordionContent', { init: initAccordionContent, template: (_p) => \`<div bf="s0">\${markupOrEmpty(_p.children)}</div>\` })
+hydrate('AccordionContent', { init: initAccordionContent, template: (_p) => \`<div bf="s0">\${__bfMarkupOrEmpty(_p.children)}</div>\` })
 export function AccordionContent(_p, __bfKey) { return createComponent('AccordionContent', _p, __bfKey) }"
 `;
 
@@ -1961,7 +1961,7 @@ export function Elapsed(_p, __bfKey) { return createComponent('Elapsed', _p, __b
 `;
 
 exports[`docs/core/components/portals.md doc-examples L28 — (no label) 1`] = `
-"import { $, createComponent, createEffect, createPortal, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, isSSRPortal, lazySlots, markupOrEmpty } from '@barefootjs/client/runtime'
+"import { $, createComponent, createEffect, createPortal, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, isSSRPortal, lazySlots, markupOrEmpty as __bfMarkupOrEmpty } from '@barefootjs/client/runtime'
 
 
 export function initTooltip(__scope, _p = {}) {
@@ -1993,7 +1993,7 @@ export function initTooltip(__scope, _p = {}) {
   if (_s2) { (handleMount)(_s2); if (__scopeId) _s2.setAttribute('bf-po', __scopeId) }
 }
 
-hydrate('Tooltip', { init: initTooltip, template: (_p) => \`<div><span bf="s0">\${markupOrEmpty(_p.children)}</span><div class="tooltip" bf="s2"><!--bf:s1-->\${escapeTextOrMarkup(_p.text)}<!--/--></div></div>\` })
+hydrate('Tooltip', { init: initTooltip, template: (_p) => \`<div><span bf="s0">\${__bfMarkupOrEmpty(_p.children)}</span><div class="tooltip" bf="s2"><!--bf:s1-->\${escapeTextOrMarkup(_p.text)}<!--/--></div></div>\` })
 export function Tooltip(_p, __bfKey) { return createComponent('Tooltip', _p, __bfKey) }"
 `;
 
@@ -2070,7 +2070,7 @@ export function Counter(_p, __bfKey) { return createComponent('Counter', _p, __b
 `;
 
 exports[`docs/core/adapters/hono-adapter.md doc-examples L100 — (no label) 1`] = `
-"import { $c, createComponent, hydrate, initChild, markupOrEmpty, renderChild } from '@barefootjs/client/runtime'
+"import { $c, createComponent, hydrate, initChild, markupOrEmpty as __bfMarkupOrEmpty, renderChild } from '@barefootjs/client/runtime'
 import '/* @bf-child:BfScripts */'
 
 
@@ -2085,12 +2085,12 @@ export function initLayout(__scope, _p = {}) {
   initChild('BfScripts', _s0, {})
 }
 
-hydrate('Layout', { init: initLayout, template: (_p) => \`<html><body>\${markupOrEmpty(_p.children)}\${renderChild('BfScripts', {}, undefined, 's0')}</body></html>\` })
+hydrate('Layout', { init: initLayout, template: (_p) => \`<html><body>\${__bfMarkupOrEmpty(_p.children)}\${renderChild('BfScripts', {}, undefined, 's0')}</body></html>\` })
 export function Layout(_p, __bfKey) { return createComponent('Layout', _p, __bfKey) }"
 `;
 
 exports[`docs/core/adapters/hono-adapter.md doc-examples L119 — (no label) 1`] = `
-"import { $c, createComponent, hydrate, initChild, markupOrEmpty, renderChild } from '@barefootjs/client/runtime'
+"import { $c, createComponent, hydrate, initChild, markupOrEmpty as __bfMarkupOrEmpty, renderChild } from '@barefootjs/client/runtime'
 import '/* @bf-child:BfPortals */'
 import '/* @bf-child:BfScripts */'
 
@@ -2107,7 +2107,7 @@ export function initLayout(__scope, _p = {}) {
   initChild('BfScripts', _s1, {})
 }
 
-hydrate('Layout', { init: initLayout, template: (_p) => \`<html><body>\${markupOrEmpty(_p.children)}\${renderChild('BfPortals', {}, undefined, 's0')}\${renderChild('BfScripts', {}, undefined, 's1')}</body></html>\` })
+hydrate('Layout', { init: initLayout, template: (_p) => \`<html><body>\${__bfMarkupOrEmpty(_p.children)}\${renderChild('BfPortals', {}, undefined, 's0')}\${renderChild('BfScripts', {}, undefined, 's1')}</body></html>\` })
 export function Layout(_p, __bfKey) { return createComponent('Layout', _p, __bfKey) }"
 `;
 

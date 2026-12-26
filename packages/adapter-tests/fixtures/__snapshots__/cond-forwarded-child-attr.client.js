@@ -1,8 +1,8 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, $c, bfChildren, createEffect, escapeAttr, initChild, renderChild, createDisposableEffect, insert, qsa } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty as __bfMarkupOrEmpty, $, $c, bfChildren, createEffect, escapeAttr, initChild, renderChild, createDisposableEffect, insert, qsa } from '@barefootjs/client/runtime'
 
 function initWrapper() {}
 
-hydrate('Wrapper__4d0b2e9a', { init: initWrapper, template: (_p) => `<section class="wrapper">${markupOrEmpty(_p.children)}</section>`, name: 'Wrapper' })
+hydrate('Wrapper__4d0b2e9a', { init: initWrapper, template: (_p) => `<section class="wrapper">${__bfMarkupOrEmpty(_p.children)}</section>`, name: 'Wrapper' })
 export function Wrapper(_p, __bfKey) { return createComponent('Wrapper__4d0b2e9a', _p, __bfKey) }
 export function initOther(__scope, _p = {}) {
   if (!__scope) return

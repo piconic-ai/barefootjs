@@ -10,6 +10,15 @@ import { analyzeEmittedReferences, collectValueReferencedNames } from '../value-
 import { identifierCallPattern } from '../identifier-pattern.ts'
 
 // All exports from @barefootjs/client/runtime that may be used in generated code
+/**
+ * The name emitted calls use for the runtime's `markupOrEmpty`. It is always
+ * imported under this alias, so a user binding called `markupOrEmpty` (a
+ * `.map()` local, or one in a sibling module merged into the same file) cannot
+ * capture the compiler's call or clash with the import.
+ */
+export const MARKUP_OR_EMPTY = '__bfMarkupOrEmpty'
+const MARKUP_OR_EMPTY_SPECIFIER = `markupOrEmpty as ${MARKUP_OR_EMPTY}`
+
 export const RUNTIME_IMPORT_CANDIDATES = [
   'createSignal', 'createMemo', 'createEffect', 'onCleanup', 'onMount',
   // Coalesces multiple signal writes into one flush (#2985) — omitted here
@@ -103,8 +112,13 @@ const RUNTIME_IMPORT_NAMES: ReadonlySet<string> = new Set<string>([...RUNTIME_IM
  */
 export function detectUsedImports(code: string): Set<string> {
   const refs = analyzeEmittedReferences(code)
-  if (refs) return new Set([...refs.free].filter(name => RUNTIME_IMPORT_NAMES.has(name)))
+  if (refs) {
+    const names = new Set([...refs.free].filter(name => RUNTIME_IMPORT_NAMES.has(name)))
+    if (refs.free.has(MARKUP_OR_EMPTY)) names.add(MARKUP_OR_EMPTY_SPECIFIER)
+    return names
+  }
   const used = new Set<string>()
+  if (identifierCallPattern(MARKUP_OR_EMPTY).test(code)) used.add(MARKUP_OR_EMPTY_SPECIFIER)
   for (const name of RUNTIME_IMPORT_CANDIDATES) {
     if (identifierCallPattern(name).test(code)) used.add(name)
   }

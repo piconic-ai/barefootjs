@@ -38,6 +38,7 @@ describe('data strings in a preamble-built array are text', () => {
     ['assignment inside a declaration', `let a; const out = (a = <b>x</b>); ${LI}`, '<b>x</b>'],
     ['assignment inside a push', `let a; const out = []; out.push(a = <b>x</b>); ${LI}`, '<b>x</b>'],
     ['assignment inside a nested callback', `const out = [1].map(() => { let c; c = <b>x</b>; return c }); ${LI}`, '<b>x</b>'],
+    ['local named like the runtime helper', `const markupOrEmpty = row.text; const out = [<b>x</b>, markupOrEmpty]; ${LI}`, BOTH],
     ['nested array', `const out = [[<b>x</b>, row.text]]; ${LI}`, BOTH],
     ['boolean entry', `const out = [<b>x</b>, row.id > 0]; ${LI}`, '<b>x</b>'],
     // The reference renders a joined string as text.
