@@ -473,8 +473,11 @@ function foldEvalGo(
   return `bf.FoldEval(${recv}, "${escapeGoString(reducer.json)}", ${JSON.stringify(accName)}, ${JSON.stringify(itemName)}, ${initGo}, "${direction}", ${reducer.env})`
 }
 
-/** A memo reads the signal's constructor value in the form its operand accepts. */
-function signalSeedValueGo(
+/**
+ * A signal's constructor value as an operand: what a memo or a callback
+ * capture reads, in the form that operand accepts.
+ */
+export function signalSeedValueGo(
   ctx: GoEmitContext,
   signal: SeedSignal,
   propsParams: SeedPropParam[],
@@ -488,16 +491,16 @@ function signalSeedValueGo(
     resolving,
     lower: (typedSignal, onDrop) => {
       // Preserve source keys and absent members when a literal enters the evaluator.
-      const parsed = signal.parsed
+      const parsed = typedSignal.parsed
       if (mode === 'string' && parsed?.kind === 'literal' && parsed.literalType === 'string') {
         return typeof parsed.value === 'string' ? `"${escapeGoString(parsed.value)}"` : null
       }
       const literal = mode === 'evaluator' && parsed ? seedLiteralToEvalGo(ctx, parsed) : null
       if (literal !== null) return literal
       const synthType = ctx.state.synthStructTypes.get(signal.getter)
-      if (synthType || isCompositeSeed(signal.parsed)) {
+      if (synthType || isCompositeSeed(parsed)) {
         const bakeType = synthType ?? signalType ?? typedSignal.type
-        return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, false, onDrop)
+        return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, parsed, false, onDrop)
       }
       return getSignalInitialValueAsGo(
         ctx, signal.initialValue, propsParams, propFallbackVars, signalType, parsed, onDrop, mode === 'evaluator',

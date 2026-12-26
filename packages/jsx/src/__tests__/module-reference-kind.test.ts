@@ -217,6 +217,30 @@ const collections = {
   ),
 }
 
+const loop = (setup: string) => example(setup, 'refuse', 'const CFG = { n: 0 };', 'CFG.n')
+
+const loopHeaders = {
+  'for-of var array pattern': loop('for (var [value] of [[1], [2]]) { CFG.n = value }'),
+  'for-of var object pattern': loop('for (var { value } of [{ value: 1 }, { value: 2 }]) { CFG.n = value }'),
+  'for-in var array pattern': loop('for (var [first] in { ab: 1 }) { CFG.n = first === "a" ? 2 : 1 }'),
+  'for-in var object pattern': loop('for (var { length } in { ab: 1 }) { CFG.n = length }'),
+  'for await var pattern': loop('for await (var [value] of [[1], [2]]) { CFG.n = value }'),
+  'for-of var pattern read after the loop': loop('for (var [value] of [[1], [2]]) {}\nCFG.n = value'),
+  'for-of var pattern default writes': loop('for (var [value = CFG.n++] of [[]]) {}'),
+  'catch pattern default writes': loop('try { throw [] } catch ([value = CFG.n++]) {}'),
+  'classic var read after the loop': loop('for (var i = 0; i < 2; i++) { CFG.n = i + 1 }\nCFG.n = i'),
+  'classic var pattern read after the loop': loop('for (var [i] = [0]; i < 2; i++) { CFG.n = i + 1 }\nCFG.n = i'),
+  'classic header write runs once': loop('for (var i = CFG.n++; i < 2; i++) { CFG.n += 10 }'),
+  'classic header with two declarations': loop('for (var i = 0, [v] = [5]; i < 2; i++) { v++; CFG.n = v }\nCFG.n += v'),
+  'for-of var identifier': loop('for (var value of [1, 2]) { CFG.n = value }'),
+  'for-of const pattern': loop('for (const [value] of [[1], [2]]) { CFG.n = value }'),
+}
+
+test('a later for-of reusing a var does not pull in an earlier loop with no write', async () => {
+  const { source } = loop('for (var v of [1]) { document.title = "x" }\nfor (var v of [2]) { CFG.n = v }')
+  expect(await loadAndRenderReference(source)).toBe('2')
+})
+
 for (const setup of [destructuredRows, classEntries]) {
   test(`Hono loads a static component with ${setup}`, async () => {
     expect(await loadAndRenderReference(staticExample(setup).source)).toBe('Hello')
@@ -228,6 +252,7 @@ const oracleCases = {
   ...stores,
   ...captures,
   ...collections,
+  ...loopHeaders,
   // The module escape is under test here, so read the folded member on its own.
   'non-literal initializer escape': example('f(TODAY)', 'fold', `${cfg} const TODAY = new Date();`),
 }

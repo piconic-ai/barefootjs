@@ -52,7 +52,9 @@
  *                   It can instead be an output that differs on purpose
  *                   (`actual`, no `diagnostic`): the CSR adapter has no
  *                   server, so what the contract says about server
- *                   components cannot hold for it. Never graduates.
+ *                   components cannot hold for it; a template engine that
+ *                   escapes a value by context is not made to trust it.
+ *                   Never graduates.
  *
  * Entries are discovered from the directory listing (`limitations/index.ts`
  * is the loader, not a list): adding or deleting a file is the whole change.

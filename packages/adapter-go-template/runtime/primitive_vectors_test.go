@@ -30,6 +30,8 @@ var primitiveBindings = map[string]func(args []any) any{
 	"truthy":    func(a []any) any { return Truthy(a[0]) },
 	"to_number": func(a []any) any { return ToNumber(a[0]) },
 	"to_string": func(a []any) any { return ToString(a[0]) },
+	// ChildText leaves a lone value to html/template, which prints it as String does.
+	"child_text": func(a []any) any { return String(ChildText(a[0])) },
 	"get":       func(a []any) any { return indexValue(a[0], a[1]) },
 	"strict_eq": func(a []any) any { return Eq(a[0], a[1]) },
 	"lt":        func(a []any) any { return Lt(a[0], a[1]) },

@@ -8,7 +8,7 @@
 
 import { classifyDOMProp } from '@barefootjs/shared'
 import { styleToCss } from './style.ts'
-import { escapeAttr } from './component.ts'
+import { escapeAttr } from './markup.ts'
 
 /** An attribute name the HTML parser reads as one name (no space, quote, `<`, `>`, `/` or `=`). */
 const SAFE_ATTR_NAME = /^[^\s"'<>/=]+$/

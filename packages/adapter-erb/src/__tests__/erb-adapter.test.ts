@@ -870,6 +870,43 @@ describe('ErbAdapter - children fallback read diagnostics', () => {
   }
 })
 
+describe('ErbAdapter - children forwarded by a wrapper', () => {
+  // `Forward` hands its children on as an attribute, `Spread` in `{...props}`.
+  const components = {
+    './box.tsx': `
+export function Box(props: { children?: any }) { return <p>{props.children}</p> }
+export function Forward(props: { children?: any }) { return <Box children={props.children} /> }
+export function Spread(props: { children?: any }) { return <Box {...props} /> }
+`,
+  }
+
+  for (const wrapper of ['Forward', 'Spread']) {
+    test(`${wrapper}: a string stays text and JSX children stay markup, through two hops`, async () => {
+      const source = `
+import { Forward, Spread } from './box'
+export function Root({ s }: { s: string }) {
+  return <div><${wrapper} children={s} /><${wrapper}><i>1</i></${wrapper}><Spread><Forward><i>2</i></Forward></Spread></div>
+}
+`
+      let html: string
+      try {
+        html = await renderErbComponent({ source, adapter: new ErbAdapter(), props: { s: '<b>x</b> & y' }, components })
+      } catch (err) {
+        if (err instanceof ErbNotAvailableError) {
+          console.log(`Skipping: ${err.message}`)
+          return
+        }
+        throw err
+      }
+      const bodies = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map(m => m[1])
+      expect(bodies[0]).toBe('&lt;b&gt;x&lt;/b&gt; &amp; y')
+      expect(bodies[1]).toBe('<i>1</i>')
+      expect(html).toContain('<i>2</i>')
+      expect(html).not.toContain('&lt;i&gt;')
+    })
+  }
+})
+
 // =============================================================================
 // Server components stay on the server (#4100)
 // =============================================================================

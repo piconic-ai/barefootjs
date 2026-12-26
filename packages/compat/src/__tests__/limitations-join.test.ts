@@ -12,7 +12,8 @@
 //   (a) every pin / divergence cites an id that exists in the registry
 //       (a typo, or an entry deleted while its pins remain);
 //   (b) a pin cites a `refusal` / `by-design` entry and its code is one the
-//       entry declares; a render divergence cites a `silent` entry
+//       entry declares; a render divergence cites an entry that declares
+//       `actual`: a `silent` defect, or a `by-design` output difference
 //       (the kinds ARE the behaviour, so a mismatch is a misclassification);
 //   (c) the pinned fixture is in the cited entry's `fixtures`
 //       (the entry's repro list is complete);
@@ -113,7 +114,7 @@ describe('limitation registry ↔ adapter declarations', () => {
       }
 
       for (const [fixtureId, divergence] of Object.entries(adapter.renderDivergences)) {
-        test(`[${fixtureId}] render divergence cites a registered silent limitation listing this fixture`, () => {
+        test(`[${fixtureId}] render divergence cites a registered limitation that declares an output difference and lists this fixture`, () => {
           const entry = findLimitation(divergence.limitation)
           if (!entry) {
             throw new Error(
@@ -121,7 +122,9 @@ describe('limitation registry ↔ adapter declarations', () => {
                 `which has no entry under packages/adapter-tests/limitations/`,
             )
           }
-          expect(entry.kind).toBe('silent')
+          // A defect (`silent`) or an accepted permanent difference
+          // (`by-design` with `actual`); never a refusal, which renders nothing.
+          expect(entry.actual).toBeDefined()
           expect(entry.fixtures).toContain(fixtureId)
         })
       }

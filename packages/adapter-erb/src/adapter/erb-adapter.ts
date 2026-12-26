@@ -62,7 +62,6 @@ import {
   type AttrValueEmitter,
   parseExpression,
   planTest,
-  planTextDisplay,
   planTestOfSource,
   stringifyParsedExpr,
   fallbackChainParts,
@@ -683,37 +682,33 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // (`resolveCallbackMethodFunctionReferences`, #2206) isn't lost to a
     // fresh, unresolved re-parse of the raw string.
     // A `children ?? fallback` / `children || fallback` read prints the
-    // children markup or the fallback, each as it prints alone, so the
-    // display plan applies to the fallback only (`childrenFallbackOutput`).
+    // children or the fallback, each as it prints alone, so the display plan
+    // applies to the fallback only (`childrenFallbackOutput`).
     const fallbackRead = rawTextPart ? null : this.childrenFallbackOutput(expr)
     if (fallbackRead) return this.wrapTextSlot(expr, fallbackRead)
-    // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`).
-    const display = expr.parsed ? planTextDisplay(expr.parsed, this.operandTypingAt()) : 'plain'
-    const converted = this.convertExpressionToRuby(expr.expr, expr.parsed)
+    // A boolean text child renders nothing, an array its items one after
+    // another (#3824, `planTextDisplay`).
+    const { display, parsed } = expr.parsed ? this.textChildPlan(expr.parsed) : { display: 'plain', parsed: undefined }
+    const converted = this.convertExpressionToRuby(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `<%= bf.text_start("${expr.slotId}") %><%= bf.text_end %>` : ''
     const rubyExpr = display === 'display' ? `bf.display(${converted})` : converted
-    if (rawTextPart) return rubyExpr
+    if (rawTextPart) return display === 'items' ? `bf.child_text(${converted}, raw: true)` : rubyExpr
 
-    // A read of the `children` prop (`IRExpression.childrenRead`, decided in
-    // Phase 1 from the binding, #3539) is pre-rendered HTML — captured via the
-    // ERB output-buffer slice in `renderComponent` when THIS component was
-    // itself invoked as a child, or materialized by `Context#render_child`
-    // before the registered renderer runs. Mojo / Xslate don't need this
-    // check: their runtimes bless the captured value itself (Mojo::ByteStream
-    // / Kolon's `mark_raw`), so any later `<%= %>`/`<: :>` auto-escape
-    // dispatches on the VALUE and skips already-raw content transparently.
-    // Stdlib ERB's `<%=` has no such wrapper type (see
-    // `BarefootJS::Backend::Erb#mark_raw`'s docstring — "there is nothing to
-    // opt out of"), so the ADAPTER must decide raw-vs-escaped at this call
-    // site instead: every other raw-HTML position (component forwarding,
-    // spread_attrs, hydration markers) already routes around `bf.h`
-    // structurally; a component reading its OWN `children` back as a text
-    // expression was the one position still falling through the generic
-    // escape-everything path. Emitting the same `bf.h(...)` wrap here would
-    // double-encode markup the runtime already rendered. A `?? fallback` /
-    // `|| fallback` read took `childrenFallbackOutput` above.
-    const wrapped = expr.childrenRead === 'bare' || expr.childrenRead === 'nullish-empty' ? rubyExpr : `bf.h(${rubyExpr})`
-    return this.wrapTextSlot(expr, wrapped)
+    const isChildrenRead = expr.childrenRead === 'bare' || expr.childrenRead === 'nullish-empty'
+    const isItems = display === 'items' || isChildrenRead
+    return this.wrapTextSlot(expr, isItems ? this.itemsOutput(converted) : `bf.h(${rubyExpr})`)
+  }
+
+  /**
+   * The Ruby value printed for a text child that is or may be an array, and
+   * for every read of the `children` prop (`IRExpression.childrenRead`). What
+   * the value is decides, not the declared type: JSX children arrive as the
+   * `BarefootJS::SafeString` `renderComponent` captured, which `bf.h` prints
+   * as the markup it is; any other value handed to `children` (a string, a
+   * number, an array) is text.
+   */
+  private itemsOutput(ruby: string): string {
+    return `bf.h(bf.child_text(${ruby}))`
   }
 
   /** `<%= value %>`, between the text slot's markers when the expression has one. */
@@ -726,13 +721,14 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
 
   /**
    * The Ruby value a `children ?? fallback` / `children || fallback` read
-   * prints (`IRExpression.childrenRead`, #3539, #3554): the children markup
-   * as it is when present, else the fallback as it prints alone (escaped
-   * text, or nothing for a boolean). A const holding the read (`const label
-   * = props.children ?? 'x'`) is split through its initializer, the tree
-   * `convertExpressionToRuby` spells for it. `null` for any other
-   * expression, and for a const the inliner leaves as a name (limitation
-   * `children-fallback-const-shadowed-read`), which prints as before.
+   * prints (`IRExpression.childrenRead`, #3539, #3554): the children as a bare
+   * read prints them (`itemsOutput`) when present, else the fallback as it
+   * prints alone (escaped text, or nothing for a boolean). A const holding the
+   * read (`const label = props.children ?? 'x'`) is split through its
+   * initializer, the tree `convertExpressionToRuby` spells for it. `null` for
+   * any other expression, and for a const the inliner leaves as a name
+   * (limitation `children-fallback-const-shadowed-read`), which prints as
+   * before.
    */
   private childrenFallbackOutput(expr: IRExpression): string | null {
     const op = expr.childrenRead === 'nullish-fallback' ? '??' : expr.childrenRead === 'or-fallback' ? '||' : null
@@ -740,18 +736,20 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     const chain = op && read ? fallbackChainParts(read, op) : null
     if (!chain) return null
     const children = this.convertExpressionToRuby(stringifyParsedExpr(chain.head), chain.head)
+    const present = this.itemsOutput(children)
     const fallback = this.fallbackTextOutput(chain.fallback)
-    if (op === '??') return `((${children}).nil? ? ${fallback} : ${children})`
-    return `(${truthyTest(this.testPlan(chain.head), children)} ? ${children} : ${fallback})`
+    if (op === '??') return `((${children}).nil? ? ${fallback} : ${present})`
+    return `(${truthyTest(this.testPlan(chain.head), children)} ? ${present} : ${fallback})`
   }
 
   /** The Ruby value a fallback prints as a text child on its own: escaped text, or nothing for a boolean (`planTextDisplay`). */
   private fallbackTextOutput(fallback: ParsedExpr): string {
     // Spelled before an empty display is elided, so an unsupported fallback
     // is still refused (BF101), as `renderExpression` does.
-    const ruby = this.convertExpressionToRuby(stringifyParsedExpr(fallback), fallback)
-    const display = planTextDisplay(fallback, this.operandTypingAt())
+    const { display, parsed } = this.textChildPlan(fallback)
+    const ruby = this.convertExpressionToRuby(stringifyParsedExpr(parsed), parsed)
     if (display === 'empty') return "''"
+    if (display === 'items') return this.itemsOutput(ruby)
     return `bf.h(${display === 'display' ? `bf.display(${ruby})` : ruby})`
   }
 
@@ -1220,14 +1218,12 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // the mark/slice tags and the children, or it would leak into (or out
     // of) the capture. Each capture is HTML, so it is wrapped in
     // `bf.backend.mark_raw(...)` (`BarefootJS::SafeString`), which
-    // `Context#h` passes through unescaped: a named slot is read through the
-    // generic `bf.h(v[:name])` path, and so are the children once the child
-    // holds them in state (`createSignal(props.children)`, `{value()}`) or
-    // forwards them into a nested component's prop. A direct read of the
-    // children prop takes a structural bypass (`IRExpression.childrenRead`)
-    // and prints them as they are. A named slot's locals are counter-based:
-    // a prop name can contain characters (`data-slot`) that are no valid
-    // Ruby local name.
+    // `Context#h` prints as it is wherever the child reads it: a named slot,
+    // the children themselves, and either one held in state
+    // (`createSignal(props.children)`, `{value()}`) or forwarded into a
+    // nested component's prop. A named slot's locals are counter-based: a
+    // prop name can contain characters (`data-slot`) that are no valid Ruby
+    // local name.
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
     const plan = planComponentProps(comp, {
@@ -1597,7 +1593,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       if (part.type === 'string') {
         parts.push(rubyStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(`bf.string(${this.convertExpressionToRuby(part.expr, part.parsed)})`)
+        parts.push(`bf.string(${this.convertExpressionToRuby(part.expr, this.splitLiteralValue(literalParts, part))})`)
       } else if (part.type === 'ternary') {
         const cond = this.convertExpressionToRuby(part.condition)
         parts.push(`(${this.rubyTest(part.condition, cond)} ? ${rubyStringLiteral(part.whenTrue)} : ${rubyStringLiteral(part.whenFalse)})`)

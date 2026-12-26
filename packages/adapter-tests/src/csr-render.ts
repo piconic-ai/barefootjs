@@ -192,7 +192,12 @@ export async function renderCsrComponent(options: CsrRenderOptions): Promise<str
   }
 }
 
-/** Mount the emitted module with its fixture-local imports and the DOM runtime. */
+/**
+ * Mount the emitted module with its fixture-local imports and the DOM runtime.
+ * A fixture file that declares components is compiled and registered first;
+ * any other file is a plain module the emitted code imports. The root's own
+ * scope id reads as `test`, in the scope ids derived from it too.
+ */
 export async function renderMountedCsrComponent(options: CsrRenderOptions): Promise<string> {
   const { source, props = {}, components, componentName } = options
   const result = compileFixtureJSX(source, 'component.tsx', { adapter: new CSRAdapter() })
@@ -212,17 +217,40 @@ export async function renderMountedCsrComponent(options: CsrRenderOptions): Prom
     for (const [filename, content] of Object.entries(components ?? {})) {
       await Bun.write(resolve(dir, filename), content)
     }
-    const entry = resolve(dir, 'entry.mjs')
-    await Bun.write(entry, clientJs.content)
-    await import(entry)
+    const modules = [clientJs.content]
+    for (const [filename, content] of Object.entries(components ?? {})) {
+      if (listComponentFunctions(content, filename).length === 0) continue
+      const child = compileFixtureJSX(content, filename, { adapter: new CSRAdapter() })
+      throwIfErrors(child, filename)
+      const childJs = child.files.find(file => file.type === 'clientJs')
+      if (childJs) modules.unshift(childJs.content)
+    }
+    for (const [i, code] of modules.entries()) {
+      const entry = resolve(dir, `entry-${i}.mjs`)
+      await Bun.write(entry, stripChildMarkerImports(code))
+      await import(entry)
+    }
     const { __instanceId, ...componentProps } = props
     const root = createComponent(name, componentProps, undefined, undefined, placeholder)
-    if (root.hasAttribute('bf-s')) root.setAttribute('bf-s', typeof __instanceId === 'string' ? __instanceId : 'test')
-    return host.innerHTML
+    const rootScope = root.getAttribute('bf-s')
+    return rootScope ? host.innerHTML.replaceAll(rootScope, typeof __instanceId === 'string' ? __instanceId : 'test') : host.innerHTML
   } finally {
     host.remove()
     if (registerDom) await GlobalRegistrator.unregister()
     await rm(dir, { recursive: true, force: true })
+  }
+}
+
+/** `html` parsed and read back from the DOM `renderMountedCsrComponent` mounts into. */
+export async function serializeAsMounted(html: string): Promise<string> {
+  const registerDom = typeof document === 'undefined'
+  if (registerDom) GlobalRegistrator.register()
+  try {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    return host.innerHTML
+  } finally {
+    if (registerDom) await GlobalRegistrator.unregister()
   }
 }
 
@@ -234,10 +262,23 @@ export async function renderMountedCsrComponent(options: CsrRenderOptions): Prom
  * template literal or comment is content and stays put.
  */
 export function stripTopLevelImports(code: string): string {
+  return stripImports(code, () => true)
+}
+
+/**
+ * Remove the `import '/* @bf-child:Name *\/'` markers a build replaces with
+ * the child component's own client JS (`packages/vite/src/child-marker.ts`).
+ */
+function stripChildMarkerImports(code: string): string {
+  return stripImports(code, specifier => specifier.startsWith('/* @bf-child:'))
+}
+
+function stripImports(code: string, matches: (specifier: string) => boolean): string {
   const statements = ts.createSourceFile('client.js', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS).statements
   let out = code
   for (const statement of [...statements].reverse()) {
-    if (!ts.isImportDeclaration(statement)) continue
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue
+    if (!matches(statement.moduleSpecifier.text)) continue
     out = out.slice(0, statement.getStart()) + out.slice(statement.end)
   }
   return out
@@ -299,8 +340,11 @@ function buildCsrEvalModule(clientJs: string, props: Record<string, unknown>, co
   const { __instanceId: _instanceId, ...componentProps } = props
 
   return `
-// Use the runtime serializer so merged attributes keep the same SVG names.
-import { spreadAttrs } from '@barefootjs/client/runtime'
+// Use the runtime serializer so merged attributes keep the same SVG names,
+// and the runtime's own decision between a markup child and a text child.
+import {
+  spreadAttrs, bfMarkup, bfChildren, escapeTextOrMarkup, escapeTextOrNode, markupOrEmpty,
+} from '@barefootjs/client/runtime'
 
 // --- Mock runtime ---
 const __rootScope = ${JSON.stringify(rootScope)}
@@ -568,44 +612,6 @@ const escapeRawTextContent = (tag, value) => {
 // sequence \`-->\` terminates it early) rather than HTML-escaping, which does
 // nothing there.
 const escapeCommentText = (value) => value == null ? '' : String(value).replace(/-/g, '‐')
-// Mirror @barefootjs/client/runtime bfMarkup/isBfMarkup (#2651): the
-// JSX-element-as-non-children-prop markup brand. The compiler wraps an
-// assembled HTML string in \`bfMarkup(...)\` at the producer (renderChild /
-// initChild props); \`escapeTextOrMarkup\`/\`escapeTextOrNode\` below unwrap
-// it raw instead of escaping it. A plain string key (not a Symbol) — see
-// the production docstring for why.
-const bfMarkup = (html) => ({ __bfMarkup: html })
-const isBfMarkup = (value) => {
-  if (typeof value !== 'object' || value === null) return false
-  // Plain carrier objects only — mirrors production's prototype check so a
-  // host object with a \`__bfMarkup\` expando never false-positives.
-  const proto = Object.getPrototypeOf(value)
-  if (proto !== Object.prototype && proto !== null) return false
-  return typeof value.__bfMarkup === 'string'
-}
-// Mirror @barefootjs/client/runtime escapeTextOrMarkup (#2651): the STATIC/
-// initial-render counterpart of escapeTextOrNode below — a claim-plan
-// 'markup' slot's escape at template-build time. Branded values pass
-// through raw; everything else gets the ordinary escapeText treatment.
-const escapeTextOrMarkup = (value) => isBfMarkup(value) ? value.__bfMarkup : escapeText(value)
-// Mirror @barefootjs/client/runtime escapeTextOrNode: a claimed 'markup'
-// writer's value may be a live Node (spliced by identity), a bfMarkup()-
-// branded value (#2651, unwrapped raw — same reasoning as
-// escapeTextOrMarkup above), or a plain value (escaped like escapeText,
-// above) — generated code calls this wrapper so a string never reaches
-// \`writeMarkup\`'s \`innerHTML =\` unescaped. The harness never constructs a
-// real Node, but must still mirror the branch so a template evaluating
-// this call doesn't throw on a string value.
-const escapeTextOrNode = (value) =>
-  isBfMarkup(value) ? value.__bfMarkup :
-  (typeof Node !== 'undefined' && value instanceof Node) ? value : escapeText(value)
-// Mirror @barefootjs/client/runtime markupOrEmpty (#2775): the bare
-// \`{children}\` passthrough splice's nullish guard. The value is
-// already-stringified markup by the time the template lambda sees it
-// (materializeComponent joins children into an HTML string before the
-// template runs), so this never escapes — only a nullish (no children
-// passed) value becomes \`''\` instead of the literal "undefined"/"null".
-const markupOrEmpty = (value) => value == null ? '' : value
 // Minimal Context model so fixtures with \`createContext\`/\`Provider\`
 // (e.g. \`context-provider\`) can resolve \`useContext(ctx)\` during
 // template eval. Real \`@barefootjs/client/runtime\` walks the DOM scope

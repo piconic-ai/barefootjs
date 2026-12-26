@@ -42,13 +42,13 @@ export const RUNTIME_IMPORT_CANDIDATES = [
   // Whole-item loop conditional's `bf-loop-i:<key>` anchor comment (#1665,
   // #2795 follow-up) — neutralizes `-` so a key can't close the comment early.
   'escapeCommentText',
-  // JSX-element-as-non-children-prop markup brand (#2651) — `bfMarkup` wraps
-  // the compiler-built HTML at the producer (renderChild / initChild props);
-  // `escapeTextOrMarkup` unwraps it at the claim-plan-'markup' template slot.
-  'bfMarkup', 'escapeTextOrMarkup',
-  // Nullish guard for a bare `{children}` passthrough splice (#2775) — the
-  // value is already-stringified markup, never escaped, just nullish-safe.
-  'markupOrEmpty',
+  // The mark on markup the compiler built (#2651): `bfMarkup` wraps the HTML
+  // of a JSX-valued prop or an element child at the producer (renderChild /
+  // initChild props), `bfChildren` a component's JSX children;
+  // `escapeTextOrMarkup` renders it at the claim-plan-'markup' template slot
+  // and `markupOrEmpty` at a bare `{children}` splice (#2775). Both print a
+  // value without the mark as text.
+  'bfMarkup', 'bfChildren', 'escapeTextOrMarkup', 'markupOrEmpty',
   'qsa', 'qsaItem',
   // Loop-row elements a `ref` callback portals out of their row (#3318).
   'adoptRowPortal', 'claimRowPortals', 'relayRowPortalEvents', 'isRowPortalOf', 'qsaChildScope', 'qsaChildScopes', 'childScopesBySlot', 'childScopeBySlot', 'upsertChildItem', '__slot', '__bfSlot', '__bfText',

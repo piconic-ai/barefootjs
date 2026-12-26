@@ -49,8 +49,8 @@ describe('.map() array-builder body — JS-runtime verbatim (Stage 3 / D4)', () 
     const cj = r.files.find(f => f.type === 'clientJs')!.content
     // The raw `out.push(<td>…)` must not survive — raw JSX is invalid plain JS.
     expect(cj).not.toMatch(/out\.push\(</)
-    // …it lowers to a template-literal HTML string instead.
-    expect(cj).toMatch(/out\.push\(`<td>/)
+    // …it lowers to a template-literal HTML string, marked as markup.
+    expect(cj).toMatch(/out\.push\(bfMarkup\(`<td>/)
   })
 
   test('leaf text interpolations escape like the SSR JSX runtime (parity)', () => {
@@ -60,13 +60,13 @@ describe('.map() array-builder body — JS-runtime verbatim (Stage 3 / D4)', () 
     // Byte-level parity is pinned by the map-array-builder-escaping fixture.
     const r = compile(arrayBuilder, false)
     const cj = r.files.find(f => f.type === 'clientJs')!.content
-    expect(cj).toMatch(/out\.push\(`<td>\$\{escapeText\(c\)\}<\/td>`\)/)
+    expect(cj).toMatch(/out\.push\(bfMarkup\(`<td>\$\{escapeText\(c\)\}<\/td>`\)\)/)
   })
 
   test('the element-array child {out} is joined into the row', () => {
     const r = compile(arrayBuilder, false)
     const cj = r.files.find(f => f.type === 'clientJs')!.content
-    // `out` is an array of HTML strings; the child interpolation must join it,
+    // `out` is an array of markup values; the child interpolation must join it,
     // not `String([])`-comma-collapse it.
     expect(cj).toMatch(/Array\.isArray\(out\)\s*\?\s*out\.join\(''\)/)
   })
@@ -101,7 +101,7 @@ export { Table }
     expect(r.errors.filter(e => e.code === 'BF021')).toHaveLength(0)
     const cj = r.files.find(f => f.type === 'clientJs')!.content
     // The browser still runs the verbatim body — the leaf is a lowered string.
-    expect(cj).toMatch(/out\.push\(`<td>/)
+    expect(cj).toMatch(/out\.push\(bfMarkup\(`<td>/)
   })
 })
 

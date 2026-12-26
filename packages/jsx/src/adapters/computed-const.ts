@@ -224,6 +224,15 @@ export function inlineComputedConsts(expr: ParsedExpr, ctx: ComputedConstContext
   return current
 }
 
+/**
+ * {@link inlineComputedConsts} for a JSX child that prints an array's items:
+ * a static array const is inlined too, where another read of one goes through
+ * the adapter's own lookup.
+ */
+export function inlineArrayConsts(expr: ParsedExpr, ctx: ComputedConstContext | null): ParsedExpr {
+  return ctx ? inlineComputedConsts(expr, { ...ctx, inlineLiteralArrays: true }) : expr
+}
+
 function inlineOnce(expr: ParsedExpr, ctx: ComputedConstContext): ParsedExpr {
   const free = freeIdentifiers(expr)
   if (!free) return expr

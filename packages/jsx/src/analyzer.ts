@@ -11,7 +11,7 @@ import { extractEvaluatedFreeIdentifiers, extractFreeIdentifiersFromNode } from 
 import { normalizeRenderReassignments } from './fold-render-reassignments.ts'
 import { CLIENT_DIRECTIVE_INTERIOR_RE, USE_CLIENT_DIRECTIVE, isUseClientDirectiveText, sourceFileHasUseClientDirective } from './directives.ts'
 import { tsxSourceText } from './types.ts'
-import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo } from './types.ts'
+import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo, ObjectAccessor } from './types.ts'
 import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToExpr, tsNodeToParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
 import { collectAssignmentTargets, rewriteBarePropRefs, splitScopedValueRefs } from './prop-rewrite.ts'
@@ -52,6 +52,7 @@ import { isNonReferenceIdentifierPosition } from './value-references.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
+import { disprovesTypeGuess } from './proven-string.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
@@ -3349,8 +3350,10 @@ function collectFunction(
     }
   }
 
-  // Check if function contains JSX
-  const containsJsx = body.includes('<') && (body.includes('/>') || body.includes('</'))
+  // Read from the tree: markup-looking text in a string, template or regex
+  // literal is not JSX, and a function mistaken for a JSX helper is neither
+  // inlined nor refused when a template calls it (#4031).
+  const containsJsx = !!node.body && containsJsxDeep(node.body)
 
   // Store JSX-returning functions for IR-level inlining (#569)
   let isJsxFunction = false
@@ -4567,7 +4570,9 @@ function collectConstant(
   if (node.type) {
     type = typeNodeToTypeInfo(node.type, ctx.sourceFile)
   } else if (value) {
-    type = inferTypeFromValue(value)
+    // The guess alone: a local const typed a string is emitted as a template
+    // variable, which nothing declares for one the adapter cannot lower.
+    type = guessTypeFromText(value)
   }
 
   const freeIdentifiers = initializer
@@ -4671,6 +4676,7 @@ function collectConstant(
     isFunctionValue: isFunctionValue || undefined,
     callsFunctionLiteral: callsFunctionLiteralFlag(initializer),
     systemConstructKind,
+    objectAccessors: objectAccessors(unwrappedInitializer, isModule),
     templateValue,
     origin: {
       phase: isModule ? 'compile' : 'hydrate',
@@ -4694,6 +4700,56 @@ function collectConstant(
 function constantInitializer(node: ts.VariableDeclaration, declarationKind: 'const' | 'let', ctx: AnalyzerContext): ts.Expression | undefined {
   if (!node.initializer || declarationKind !== 'const') return node.initializer
   return repeatableAppliedArrowValue(node.initializer, ctx.sourceFile) ?? node.initializer
+}
+
+/**
+ * `ConstantInfo.objectAccessors`: the methods and getters a read of the
+ * object literal reaches, the last entry of a key winning. A spread or a
+ * computed key can override any earlier entry, so it forgets them all. A
+ * member that can only give nothing (no `return` value, or only `false`,
+ * `null`, `undefined` or `''`) is left out: an empty server render of it is
+ * what JavaScript shows. So is an async or generator method.
+ */
+function objectAccessors(initializer: ts.Expression | undefined, isModule: boolean): ObjectAccessor[] | undefined {
+  if (isModule || !initializer || !ts.isObjectLiteralExpression(initializer)) return undefined
+  const members = new Map<string, ObjectAccessor>()
+  for (const property of initializer.properties) {
+    const key = property.name
+    if (!key || ts.isComputedPropertyName(key)) {
+      members.clear()
+      continue
+    }
+    const name = key.text
+    // A setter beside a getter leaves the getter as what a read runs.
+    if (ts.isSetAccessorDeclaration(property) && members.get(name)?.kind === 'getter') continue
+    members.delete(name)
+    const member = accessorOf(property, name)
+    if (member) members.set(name, member)
+  }
+  return members.size > 0 ? [...members.values()] : undefined
+}
+
+function accessorOf(property: ts.ObjectLiteralElementLike, name: string): ObjectAccessor | null {
+  const isGetter = ts.isGetAccessorDeclaration(property)
+  if (!isGetter && !ts.isMethodDeclaration(property)) return null
+  if (ts.isMethodDeclaration(property) && (property.asteriskToken || property.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))) return null
+  const body = property.body
+  if (!body || !returnsSomething(body)) return null
+  const only = body.statements.length === 1 ? body.statements[0] : undefined
+  const returns = only && ts.isReturnStatement(only) && only.expression ? tsNodeToParsedExpr(only.expression) : undefined
+  return { name, kind: isGetter ? 'getter' : 'method', returns }
+}
+
+/** Whether a `return` of the function body can give something a template would have to show. */
+function returnsSomething(node: ts.Node): boolean {
+  if (ts.isFunctionLike(node)) return false
+  if (ts.isReturnStatement(node)) return node.expression !== undefined && !isNothingLiteral(node.expression)
+  return ts.forEachChild(node, child => returnsSomething(child) || undefined) ?? false
+}
+
+function isNothingLiteral(node: ts.Expression): boolean {
+  return node.kind === ts.SyntaxKind.FalseKeyword || node.kind === ts.SyntaxKind.NullKeyword ||
+    (ts.isIdentifier(node) && node.text === 'undefined') || (ts.isStringLiteral(node) && node.text === '')
 }
 
 /** `ConstantInfo.callsFunctionLiteral` for the recorded initializer (`constantInitializer`). */
@@ -5264,13 +5320,30 @@ function findTypeDeclaration(
 // Helpers
 // =============================================================================
 
+/**
+ * The type of an untyped signal seed or memo body: what
+ * {@link guessTypeFromText} reads off the ends of its text, except where the
+ * parsed tree proves that wrong. `'n=' + tags().length` is guessed a number
+ * and `rows().filter(r => tags().includes(r)).join()` a boolean, from an
+ * inner operand; both are strings (#4159).
+ *
+ * The guess is kept everywhere else, right or not: a type changes how the
+ * template adapters lower the value, so only a proven contradiction overrides
+ * it.
+ */
 function inferTypeFromValue(value: string): TypeInfo {
+  const guess = guessTypeFromText(value)
+  if (guess.primitive !== 'number' && guess.primitive !== 'boolean') return guess
+  return disprovesTypeGuess(value, guess.primitive) ? { kind: 'primitive', raw: 'string', primitive: 'string' } : guess
+}
+
+function guessTypeFromText(value: string): TypeInfo {
   const trimmed = value.trim()
 
   // Handle ?? fallback: infer type from the right-hand side
   const nullishMatch = trimmed.match(/^.+\?\?\s*(.+)$/)
   if (nullishMatch) {
-    return inferTypeFromValue(nullishMatch[1])
+    return guessTypeFromText(nullishMatch[1])
   }
 
   // Trailing method/property accesses that transform the operand type.

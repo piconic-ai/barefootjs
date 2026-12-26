@@ -2,6 +2,10 @@ Revision history for Perl extension BarefootJS-Backend-Xslate
 
 {{$NEXT}}
 
+0.46.0 - 2026-12-25
+    [Patch Changes]
+    - Report BF101 when rendering would lose an assignment that a destructured prop default makes to an earlier binding.
+
 0.45.0 - 2026-12-18
     [Patch Changes]
     - Compute server-rendered signals and memos from visible module literal data and source-earlier memo dependencies.

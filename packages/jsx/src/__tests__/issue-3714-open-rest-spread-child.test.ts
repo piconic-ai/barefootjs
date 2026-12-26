@@ -162,7 +162,7 @@ describe('#3714 — the client reads a rest bag without the destructured keys', 
     expect(kbd('{children}')).toContain(`get children() { return children } }, ["className","children"]))`)
     expect(kbd(`{children ?? 'fallback'}`)).toContain(`get children() { return children ?? 'fallback' } }, ["className","children"]))`)
     expect(kbd('text')).toContain(`get children() { return "text" } }, ["className","children"]))`)
-    expect(kbd('<b>x</b>')).toContain('get children() { return `<b>x</b>` } }, ["className","children"]))')
+    expect(kbd('<b>x</b>')).toContain('get children() { return bfMarkup(`<b>x</b>`) } }, ["className","children"]))')
     // The bag carries the caller's `children`: the call's own still win,
     // as an override `forwardProps` never replaces.
     expect(kbd('own', '{ className, ...rest }')).toContain(`get children() { return "own" } }, ["className"]))`)

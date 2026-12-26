@@ -463,6 +463,7 @@ import { fixture as mapIfChainBody } from './map-if-chain-body'
 import { fixture as mapSwitchFallthroughBody } from './map-switch-fallthrough-body'
 import { fixture as mapPreambleBranchBody } from './map-preamble-branch-body'
 import { fixture as mapArrayBuilderBody } from './map-array-builder-body'
+import { fixture as mapArrayBuilderComponentChildren } from './map-array-builder-component-children'
 import { fixture as mapArrayBuilderBodyClient } from './map-array-builder-body-client'
 import { fixture as mapArrayBuilderEscaping } from './map-array-builder-escaping'
 import { fixture as sortSimple } from './sort-simple'
@@ -673,6 +674,29 @@ import { fixture as elementSpreadPropsLoopRowLive } from './element-spread-props
 import { fixture as openRestSpreadChildChildren } from './open-rest-spread-child-children'
 import { fixture as propsObjectSpreadChildChildren } from './props-object-spread-child-children'
 import { fixture as arrayTextChild } from './array-text-child'
+import { fixture as arrayTextChildShapes } from './array-text-child-shapes'
+import { fixture as arrayTextChildConst } from './array-text-child-const'
+import { fixture as arrayTextChildLoopRow } from './array-text-child-loop-row'
+import { fixture as arrayTextChildState } from './array-text-child-state'
+import { fixture as arrayTextChildComponent } from './array-text-child-component'
+import { fixture as arrayTextChildMarkupItem } from './array-text-child-markup-item'
+import { fixture as arrayTextChildInherited } from './array-text-child-inherited'
+import { fixture as arrayTextChildUnresolvedType } from './array-text-child-unresolved-type'
+import { fixture as arrayTextChildAssertedType } from './array-text-child-asserted-type'
+import { fixture as arrayTextChildChildrenItem } from './array-text-child-children-item'
+import { fixture as stringTypedChildrenProp } from './string-typed-children-prop'
+import { fixture as arrayConstCallbackItem } from './array-const-callback-item'
+import { fixture as arrayConstPropMethodItem } from './array-const-prop-method-item'
+import { fixture as stringLiteralPhpTag } from './string-literal-php-tag'
+import { fixture as arrayTextChildTemplateLiteralItem } from './array-text-child-template-literal-item'
+import { fixture as rawTextArrayMarkupItem } from './raw-text-array-markup-item'
+import { fixture as arrayTextChildMappedElement } from './array-text-child-mapped-element'
+import { fixture as arrayTextChildObjectItem } from './array-text-child-object-item'
+import { fixture as componentConstFilterRead } from './component-const-filter-read'
+import { fixture as componentConstFilterReadClient } from './component-const-filter-read-client'
+import { fixture as arrayTextChildUntyped } from './array-text-child-untyped'
+import { fixture as arrayTypedChildrenProp } from './array-typed-children-prop'
+import { fixture as rawTextArrayChild } from './raw-text-array-child'
 import { fixture as childrenElementReadIntoState } from './children-element-read-into-state'
 import { fixture as childrenAbsentReadIntoState } from './children-absent-read-into-state'
 import { fixture as childrenMarkupNullishSeed } from './children-markup-nullish-seed'
@@ -681,6 +705,7 @@ import { fixture as childrenMarkupNullishSeedBindings } from './children-markup-
 import { fixture as childrenParamDefaultNullishSeed } from './children-param-default-nullish-seed'
 import { fixture as childrenBodyDefaultNullishSeed } from './children-body-default-nullish-seed'
 import { fixture as childrenAbsentForwarded } from './children-absent-forwarded'
+import { fixture as childrenAttributeText } from './children-attribute-text'
 import { fixture as nullishSeedOverUnknownProp } from './nullish-seed-over-unknown-prop'
 import { fixture as childrenDynamicReadIntoState } from './children-dynamic-read-into-state'
 import { fixture as childrenTextReadIntoState } from './children-text-read-into-state'
@@ -932,6 +957,7 @@ import { fixture as svgInnerLoop } from './svg-inner-loop'
 import { fixture as siblingLoopsKeyIsolation } from './sibling-loops-key-isolation'
 import { fixture as conditionalReturnNull } from './conditional-return-null'
 import { fixture as jsxElementProp } from './jsx-element-prop'
+import { fixture as jsxPropSpaceBetweenElements } from './jsx-prop-space-between-elements'
 import { fixture as jsxElementPropTernary } from './jsx-element-prop-ternary'
 import { fixture as jsxElementPropArray } from './jsx-element-prop-array'
 import { fixture as jsxElementPropChildrenEscape } from './jsx-element-prop-children-escape'
@@ -1036,6 +1062,35 @@ import { fixture as atSignBeforeDynamicTextPropsObject } from './at-sign-before-
 import { fixture as atSignBesideBrace } from './at-sign-beside-brace'
 import { fixture as templateDelimiterStaticText } from './template-delimiter-static-text'
 import { fixture as templateDelimiterContextualEscape } from './template-delimiter-contextual-escape'
+import { fixture as templateDelimiterContextualEscapePositions } from './template-delimiter-contextual-escape-positions'
+import { fixture as templateDelimiterContextualEscapeBranch } from './template-delimiter-contextual-escape-branch'
+import { fixture as urlAttrBranchBeforeValue } from './url-attr-branch-before-value'
+import { fixture as urlAttrBranchNumberValue } from './url-attr-branch-number-value'
+import { fixture as urlAttrBranchAbsentValue } from './url-attr-branch-absent-value'
+import { fixture as attrBranchValueText } from './attr-branch-value-text'
+import { fixture as attrBranchRenderedChildren } from './attr-branch-rendered-children'
+import { fixture as handlerLiteralNumberArgument } from './handler-literal-number-argument'
+import { fixture as handlerLiteralNumberInName } from './handler-literal-number-in-name'
+import { fixture as attrOmittedLiteralChoiceOfText } from './attr-omitted-literal-choice-of-text'
+import { fixture as attrOmittedLiteralChoiceOfTextClient } from './attr-omitted-literal-choice-of-text-client'
+import { fixture as urlAttrManyBranchesBeforeValue } from './url-attr-many-branches-before-value'
+import { fixture as urlAttrManyBranchesBeforeValueClient } from './url-attr-many-branches-before-value-client'
+import { fixture as attrTemplateLiteralOmittedByTernary } from './attr-template-literal-omitted-by-ternary'
+import { fixture as rawTextLiteralComment } from './raw-text-literal-comment'
+import { fixture as rawTextLiteralCommentDropped } from './raw-text-literal-comment-dropped'
+import { fixture as bareAttributeValue } from './bare-attribute-value'
+import { fixture as bareScriptType } from './bare-script-type'
+import { fixture as styleUrlBranchBeforeValue } from './style-url-branch-before-value'
+import { fixture as dangerousInnerHtmlLiteralComment } from './dangerous-inner-html-literal-comment'
+import { fixture as attrNestedTernaryOmitted } from './attr-nested-ternary-omitted'
+import { fixture as attrNullFirstTernaryArm } from './attr-null-first-ternary-arm'
+import { fixture as templateDelimiterContextualEscapeUrlStart } from './template-delimiter-contextual-escape-url-start'
+import { fixture as templateDelimiterContextualEscapeHandler } from './template-delimiter-contextual-escape-handler'
+import { fixture as templateDelimiterContextualEscapeUrlNames } from './template-delimiter-contextual-escape-url-names'
+import { fixture as templateDelimiterContextualEscapeStyle } from './template-delimiter-contextual-escape-style'
+import { fixture as templateDelimiterContextualEscapeNested } from './template-delimiter-contextual-escape-nested'
+import { fixture as contextualEscapeDynamicValue } from './contextual-escape-dynamic-value'
+import { fixture as contextualEscapeFilteredValue } from './contextual-escape-filtered-value'
 import { fixture as styleScriptTextDynamic } from './style-script-text-dynamic'
 import { fixture as rawTextHostDynamic } from './raw-text-host-dynamic'
 import { fixture as rawTextHostStyleScript } from './raw-text-host-style-script'
@@ -1090,6 +1145,9 @@ import { fixture as dangerousInnerHtmlDynamic } from './dangerous-inner-html-dyn
 import { fixture as dangerousInnerHtmlRawTextDynamic } from './dangerous-inner-html-raw-text-dynamic'
 import { fixture as dangerousInnerHtmlScriptTypeExpression } from './dangerous-inner-html-script-type-expression'
 import { fixture as rawTextScriptComputedTypeDataBody } from './raw-text-script-computed-type-data-body'
+import { fixture as rawTextScriptRuntimeTypeDataBody } from './raw-text-script-runtime-type-data-body'
+import { fixture as rawTextScriptSpreadTypeDataBody } from './raw-text-script-spread-type-data-body'
+import { fixture as rawTextScriptOverridableTypeDataBody } from './raw-text-script-overridable-type-data-body'
 import { fixture as dangerousInnerHtmlScriptTypeNonAscii } from './dangerous-inner-html-script-type-non-ascii'
 import { fixture as dangerousInnerHtmlScriptTypeNonAsciiClient } from './dangerous-inner-html-script-type-non-ascii-client'
 import { fixture as multilineAttrValue } from './multiline-attr-value'
@@ -1536,6 +1594,7 @@ import { fixture as loopRowChildChildrenHandler } from './loop-row-child-childre
 import { fixture as loopRowChildChildrenRef } from './loop-row-child-children-ref'
 import { fixture as loopRowNestedChildChildrenHandler } from './loop-row-nested-child-children-handler'
 import { fixture as loopElementRowNestedChildrenClick } from './loop-element-row-nested-children-click'
+import { fixture as loopRowAddedChildren } from './loop-row-added-children'
 import { fixture as staticLoopRowChildOwnSlot } from './static-loop-row-child-own-slot'
 import { fixture as loopRowFragmentRootStaticHandler } from './loop-row-fragment-root-static-handler'
 import { fixture as loopRowChildChildrenInnerLoopHandler } from './loop-row-child-children-inner-loop-handler'
@@ -2210,6 +2269,102 @@ import { fixture as callSiteComputedRestClient } from './server-value-extra/serv
 import { fixture as callSiteLoop } from './server-value-extra/server-value-extra-go-rule-call-site-loop'
 import { fixture as callSiteConditional } from './server-value-extra/server-value-extra-go-rule-call-site-conditional'
 import { fixture as callSiteConditionalClient } from './server-value-extra/server-value-extra-go-rule-call-site-conditional-client'
+import { fixture as memoTypeofMethodCallProp } from './memo-typeof-method-call-prop'
+import { fixture as memoMethodCallProp } from './memo-method-call-prop'
+import { fixture as memoLiteralConstMethodLength } from './memo-literal-const-method-length'
+import { fixture as signalSeedStringLiteralIndex } from './signal-seed-string-literal-index'
+import { fixture as signalSeedHelperTofixed } from './signal-seed-helper-tofixed'
+import { fixture as signalSeedDefaultedArrayPropLength } from './signal-seed-defaulted-array-prop-length'
+import { fixture as signalSeedParamDefaultArrayPropLength } from './signal-seed-param-default-array-prop-length'
+import { fixture as signalSeedParamDefaultArrayPropLengthClient } from './signal-seed-param-default-array-prop-length-client'
+import { fixture as signalSeedArrayConstOverPropLength } from './signal-seed-array-const-over-prop-length'
+import { fixture as memoStringConstLength } from './memo-string-const-length'
+import { fixture as memoArrayConstMappedJoinLength } from './memo-array-const-mapped-join-length'
+import { fixture as signalSeedModuleHelperConstMember } from './signal-seed-module-helper-const-member'
+import { fixture as signalSeedModuleConstNamedLikePropNullish } from './signal-seed-module-const-named-like-prop-nullish'
+import { fixture as memoObjectLiteralModuleConstMember } from './memo-object-literal-module-const-member'
+import { fixture as memoObjectLiteralSpreadCall } from './memo-object-literal-spread-call'
+import { fixture as memoTypeofMethodCallPropClient } from './memo-typeof-method-call-prop-client'
+import { fixture as memoMethodCallPropClient } from './memo-method-call-prop-client'
+import { fixture as memoLiteralConstMethodLengthClient } from './memo-literal-const-method-length-client'
+import { fixture as signalSeedArrayConstOverPropLengthClient } from './signal-seed-array-const-over-prop-length-client'
+import { fixture as signalSeedModuleHelperConstMemberClient } from './signal-seed-module-helper-const-member-client'
+import { fixture as signalSeedHelperTofixedClient } from './signal-seed-helper-tofixed-client'
+import { fixture as memoObjectLiteralSpreadUnresolvedCall } from './memo-object-literal-spread-unresolved-call'
+import { fixture as componentConstChildrenFallbackModuleCallServer } from './component-const-children-fallback-module-call-server'
+import { fixture as memoObjectLiteralSpreadUnresolvedCallClient } from './memo-object-literal-spread-unresolved-call-client'
+import { fixture as memoPropsObjectMemberRead } from './memo-props-object-member-read'
+import { fixture as memoPropsObjectMemberReadClient } from './memo-props-object-member-read-client'
+import { fixture as memoPropsObjectChildInputRead } from './memo-props-object-child-input-read'
+import { fixture as memoPropsObjectMixedMemberRead } from './memo-props-object-mixed-member-read'
+import { fixture as childPropLiteralConstMethodCall } from './child-prop-literal-const-method-call'
+import { fixture as childPropLiteralConstMethodCallClient } from './child-prop-literal-const-method-call-client'
+import { fixture as signalSeedLiteralConstLabelBesideMethod } from './signal-seed-literal-const-label-beside-method'
+import { fixture as signalSeedLiteralConstPropLabelBesideMethod } from './signal-seed-literal-const-prop-label-beside-method'
+import { fixture as signalSeedLiteralConstPropLabelBesideMethodClient } from './signal-seed-literal-const-prop-label-beside-method-client'
+import { fixture as signalSeedArrayLiteralLength } from './signal-seed-array-literal-length'
+import { fixture as signalSeedArrayLiteralLengthArithmetic } from './signal-seed-array-literal-length-arithmetic'
+import { fixture as signalSeedArrayLiteralLengthArithmeticClient } from './signal-seed-array-literal-length-arithmetic-client'
+import { fixture as memoArrayLiteralLengthArithmetic } from './memo-array-literal-length-arithmetic'
+import { fixture as literalConstMethodShorthandText } from './literal-const-method-shorthand-text'
+import { fixture as literalConstMethodShorthandChildProp } from './literal-const-method-shorthand-child-prop'
+import { fixture as literalConstGetterText } from './literal-const-getter-text'
+import { fixture as componentConstMappedJoinRead } from './component-const-mapped-join-read'
+import { fixture as memoArrayConstNullishMappedJoinLength } from './memo-array-const-nullish-mapped-join-length'
+import { fixture as memoArrayConstNullishMappedJoinLengthClient } from './memo-array-const-nullish-mapped-join-length-client'
+import { fixture as memoArrayConstOrMappedJoinLength } from './memo-array-const-or-mapped-join-length'
+import { fixture as memoArrayConstOrMappedJoinLengthClient } from './memo-array-const-or-mapped-join-length-client'
+import { fixture as literalConstMethodShorthandChildPropClient } from './literal-const-method-shorthand-child-prop-client'
+import { fixture as memoTypeConcatLength } from './memo-type-concat-length'
+import { fixture as memoTypeFilterIncludesJoin } from './memo-type-filter-includes-join'
+import { fixture as memoTypeFilterSomeJoin } from './memo-type-filter-some-join'
+import { fixture as memoTypeFilterSomeJoinClient } from './memo-type-filter-some-join-client'
+import { fixture as memoTypeConcatIncludes } from './memo-type-concat-includes'
+import { fixture as memoTypeObjectLiteralChain } from './memo-type-object-literal-chain'
+import { fixture as memoTypeTernaryLength } from './memo-type-ternary-length'
+import { fixture as memoTypeComparisonLength } from './memo-type-comparison-length'
+import { fixture as memoTypeFilterRowsInComponents } from './memo-type-filter-rows-in-components'
+import { fixture as memoTypeNullishLengthFallback } from './memo-type-nullish-length-fallback'
+import { fixture as memoTypeMixedChoiceLength } from './memo-type-mixed-choice-length'
+import { fixture as memoTypeNumberOfIncludes } from './memo-type-number-of-includes'
+import { fixture as memoTypeBooleanReadsRenderNothing } from './memo-type-boolean-reads-render-nothing'
+import { fixture as arrayConcatStringArgument } from './array-concat-string-argument'
+import { fixture as memoObjectLiteralLengthMember } from './memo-object-literal-length-member'
+import { fixture as memoFilteredModuleArrayRowFields } from './memo-filtered-module-array-row-fields'
+import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
+import { fixture as memoTypeJoinSeparatorIncludes } from './memo-type-join-separator-includes'
+import { fixture as constTypeFilterJoinRead } from './const-type-filter-join-read'
+import { fixture as componentConstMappedJoinReadClient } from './component-const-mapped-join-read-client'
+import { fixture as constTypeFilterJoinReadClient } from './const-type-filter-join-read-client'
+import { fixture as literalConstMethodShorthandTextClient } from './literal-const-method-shorthand-text-client'
+import { fixture as literalConstGetterTextClient } from './literal-const-getter-text-client'
+import { fixture as componentConstCallbackPositionReads } from './component-const-callback-position-reads'
+import { fixture as componentConstCallbackPositionReadsClient } from './component-const-callback-position-reads-client'
+import { fixture as componentConstCallbackFindRead } from './component-const-callback-find-read'
+import { fixture as componentConstCallbackFindReadClient } from './component-const-callback-find-read-client'
+import { fixture as componentConstCallbackChildProp } from './component-const-callback-child-prop'
+import { fixture as componentConstCallbackChildPropClient } from './component-const-callback-child-prop-client'
+import { fixture as componentConstCallbackProviderValue } from './component-const-callback-provider-value'
+import { fixture as memoTypeFilteredBooleansJoin } from './memo-type-filtered-booleans-join'
+import { fixture as memoTypeStringOfFilterJoin } from './memo-type-string-of-filter-join'
+import { fixture as memoTypeBooleanSpelledThroughMemo } from './memo-type-boolean-spelled-through-memo'
+import { fixture as memoTypeJoinedBooleans } from './memo-type-joined-booleans'
+import { fixture as memoTypeOptionalJoin } from './memo-type-optional-join'
+import { fixture as memoTypeNullishOverElement } from './memo-type-nullish-over-element'
+import { fixture as moduleCallMarkupStringPositions } from './module-call-markup-string-positions'
+import { fixture as moduleCallMarkupStringSeed } from './module-call-markup-string-seed'
+import { fixture as signalSeedFallbackCallReadByMemo } from './signal-seed-fallback-call-read-by-memo'
+import { fixture as signalSeedFallbackCallCapturedByCallback } from './signal-seed-fallback-call-captured-by-callback'
+import { fixture as memoObjectLiteralMemberReadOfSeed } from './memo-object-literal-member-read-of-seed'
+import { fixture as memoTernaryOverArrayLiteralOfSeed } from './memo-ternary-over-array-literal-of-seed'
+import { fixture as styleObjectMarkupSeedValue } from './style-object-markup-seed-value'
+import { fixture as objectPropMemberTextChildShapes } from './object-prop-member-text-child-shapes'
+import { fixture as booleanTextChildUnresolvedType } from './boolean-text-child-unresolved-type'
+import { fixture as memoTypeNullishBooleanFallback } from './memo-type-nullish-boolean-fallback'
+import { fixture as memoTypeNullishBooleanMemberConcat } from './memo-type-nullish-boolean-member-concat'
+import { fixture as memoTypeNullishBooleanMemberTest } from './memo-type-nullish-boolean-member-test'
+import { fixture as memoTypeNullishBooleanMemberLocal } from './memo-type-nullish-boolean-member-local'
+import { fixture as objectPropMemberGetterAliasTextChild } from './object-prop-member-getter-alias-text-child'
 
 export const jsxFixtures: JSXFixture[] = [
   comboboxFormDemo,
@@ -2644,6 +2799,7 @@ export const jsxFixtures: JSXFixture[] = [
   mapSwitchFallthroughBody,
   mapPreambleBranchBody,
   mapArrayBuilderBody,
+  mapArrayBuilderComponentChildren,
   mapArrayBuilderBodyClient,
   mapArrayBuilderEscaping,
   sortSimple,
@@ -2838,6 +2994,29 @@ export const jsxFixtures: JSXFixture[] = [
   openRestSpreadChildChildren,
   propsObjectSpreadChildChildren,
   arrayTextChild,
+  arrayTextChildShapes,
+  arrayTextChildConst,
+  arrayTextChildLoopRow,
+  arrayTextChildState,
+  arrayTextChildComponent,
+  arrayTextChildMarkupItem,
+  arrayTextChildInherited,
+  arrayTextChildUnresolvedType,
+  arrayTextChildAssertedType,
+  arrayTextChildChildrenItem,
+  stringTypedChildrenProp,
+  arrayConstCallbackItem,
+  arrayConstPropMethodItem,
+  stringLiteralPhpTag,
+  arrayTextChildTemplateLiteralItem,
+  rawTextArrayMarkupItem,
+  arrayTextChildMappedElement,
+  arrayTextChildObjectItem,
+  componentConstFilterRead,
+  componentConstFilterReadClient,
+  arrayTextChildUntyped,
+  arrayTypedChildrenProp,
+  rawTextArrayChild,
   childrenElementReadIntoState,
   childrenAbsentReadIntoState,
   childrenMarkupNullishSeed,
@@ -2846,6 +3025,7 @@ export const jsxFixtures: JSXFixture[] = [
   childrenParamDefaultNullishSeed,
   childrenBodyDefaultNullishSeed,
   childrenAbsentForwarded,
+  childrenAttributeText,
   nullishSeedOverUnknownProp,
   childrenDynamicReadIntoState,
   childrenTextReadIntoState,
@@ -3045,6 +3225,7 @@ export const jsxFixtures: JSXFixture[] = [
   siblingLoopsKeyIsolation,
   conditionalReturnNull,
   jsxElementProp,
+  jsxPropSpaceBetweenElements,
   jsxElementPropTernary,
   jsxElementPropArray,
   jsxElementPropChildrenEscape,
@@ -3103,6 +3284,35 @@ export const jsxFixtures: JSXFixture[] = [
   atSignBesideBrace,
   templateDelimiterStaticText,
   templateDelimiterContextualEscape,
+  templateDelimiterContextualEscapePositions,
+  templateDelimiterContextualEscapeBranch,
+  urlAttrBranchBeforeValue,
+  urlAttrBranchNumberValue,
+  urlAttrBranchAbsentValue,
+  attrBranchValueText,
+  attrBranchRenderedChildren,
+  handlerLiteralNumberArgument,
+  handlerLiteralNumberInName,
+  attrOmittedLiteralChoiceOfText,
+  attrOmittedLiteralChoiceOfTextClient,
+  urlAttrManyBranchesBeforeValue,
+  urlAttrManyBranchesBeforeValueClient,
+  attrTemplateLiteralOmittedByTernary,
+  rawTextLiteralComment,
+  rawTextLiteralCommentDropped,
+  bareAttributeValue,
+  bareScriptType,
+  styleUrlBranchBeforeValue,
+  dangerousInnerHtmlLiteralComment,
+  attrNestedTernaryOmitted,
+  attrNullFirstTernaryArm,
+  templateDelimiterContextualEscapeUrlStart,
+  templateDelimiterContextualEscapeHandler,
+  templateDelimiterContextualEscapeUrlNames,
+  templateDelimiterContextualEscapeStyle,
+  templateDelimiterContextualEscapeNested,
+  contextualEscapeDynamicValue,
+  contextualEscapeFilteredValue,
   styleScriptTextDynamic,
   rawTextHostDynamic,
   rawTextHostStyleScript,
@@ -3157,6 +3367,9 @@ export const jsxFixtures: JSXFixture[] = [
   dangerousInnerHtmlRawTextDynamic,
   dangerousInnerHtmlScriptTypeExpression,
   rawTextScriptComputedTypeDataBody,
+  rawTextScriptRuntimeTypeDataBody,
+  rawTextScriptSpreadTypeDataBody,
+  rawTextScriptOverridableTypeDataBody,
   dangerousInnerHtmlScriptTypeNonAscii,
   dangerousInnerHtmlScriptTypeNonAsciiClient,
   multilineAttrValue,
@@ -3414,6 +3627,7 @@ export const jsxFixtures: JSXFixture[] = [
   loopRowChildChildrenRef,
   loopRowNestedChildChildrenHandler,
   loopElementRowNestedChildrenClick,
+  loopRowAddedChildren,
   staticLoopRowChildOwnSlot,
   loopRowFragmentRootStaticHandler,
   loopRowChildChildrenInnerLoopHandler,
@@ -4061,4 +4275,100 @@ export const jsxFixtures: JSXFixture[] = [
   clientParentServerFragmentChild,
   clientParentServerGrandchild,
   clientParentServerFragmentGrandchild,
+  memoTypeofMethodCallProp,
+  memoMethodCallProp,
+  memoLiteralConstMethodLength,
+  signalSeedStringLiteralIndex,
+  signalSeedHelperTofixed,
+  signalSeedDefaultedArrayPropLength,
+  signalSeedParamDefaultArrayPropLength,
+  signalSeedParamDefaultArrayPropLengthClient,
+  signalSeedArrayConstOverPropLength,
+  memoStringConstLength,
+  memoArrayConstMappedJoinLength,
+  signalSeedModuleHelperConstMember,
+  signalSeedModuleConstNamedLikePropNullish,
+  memoObjectLiteralModuleConstMember,
+  memoObjectLiteralSpreadCall,
+  memoTypeofMethodCallPropClient,
+  memoMethodCallPropClient,
+  memoLiteralConstMethodLengthClient,
+  signalSeedArrayConstOverPropLengthClient,
+  signalSeedModuleHelperConstMemberClient,
+  signalSeedHelperTofixedClient,
+  memoObjectLiteralSpreadUnresolvedCall,
+  componentConstChildrenFallbackModuleCallServer,
+  memoObjectLiteralSpreadUnresolvedCallClient,
+  memoPropsObjectMemberRead,
+  memoPropsObjectMemberReadClient,
+  memoPropsObjectChildInputRead,
+  memoPropsObjectMixedMemberRead,
+  childPropLiteralConstMethodCall,
+  childPropLiteralConstMethodCallClient,
+  signalSeedLiteralConstLabelBesideMethod,
+  signalSeedLiteralConstPropLabelBesideMethod,
+  signalSeedLiteralConstPropLabelBesideMethodClient,
+  signalSeedArrayLiteralLength,
+  signalSeedArrayLiteralLengthArithmetic,
+  signalSeedArrayLiteralLengthArithmeticClient,
+  memoArrayLiteralLengthArithmetic,
+  literalConstMethodShorthandText,
+  literalConstMethodShorthandChildProp,
+  literalConstGetterText,
+  componentConstMappedJoinRead,
+  memoArrayConstNullishMappedJoinLength,
+  memoArrayConstNullishMappedJoinLengthClient,
+  memoArrayConstOrMappedJoinLength,
+  memoArrayConstOrMappedJoinLengthClient,
+  literalConstMethodShorthandChildPropClient,
+  memoTypeConcatLength,
+  memoTypeFilterIncludesJoin,
+  memoTypeFilterSomeJoin,
+  memoTypeFilterSomeJoinClient,
+  memoTypeConcatIncludes,
+  memoTypeObjectLiteralChain,
+  memoTypeTernaryLength,
+  memoTypeComparisonLength,
+  memoTypeFilterRowsInComponents,
+  memoTypeNullishLengthFallback,
+  memoTypeMixedChoiceLength,
+  memoTypeNumberOfIncludes,
+  memoTypeBooleanReadsRenderNothing,
+  arrayConcatStringArgument,
+  memoObjectLiteralLengthMember,
+  memoFilteredModuleArrayRowFields,
+  signalSeedStringPropNamedSize,
+  memoTypeJoinSeparatorIncludes,
+  constTypeFilterJoinRead,
+  componentConstMappedJoinReadClient,
+  constTypeFilterJoinReadClient,
+  literalConstMethodShorthandTextClient,
+  literalConstGetterTextClient,
+  componentConstCallbackPositionReads,
+  componentConstCallbackPositionReadsClient,
+  componentConstCallbackFindRead,
+  componentConstCallbackFindReadClient,
+  componentConstCallbackChildProp,
+  componentConstCallbackChildPropClient,
+  componentConstCallbackProviderValue,
+  memoTypeFilteredBooleansJoin,
+  memoTypeStringOfFilterJoin,
+  memoTypeBooleanSpelledThroughMemo,
+  memoTypeJoinedBooleans,
+  memoTypeOptionalJoin,
+  memoTypeNullishOverElement,
+  moduleCallMarkupStringPositions,
+  moduleCallMarkupStringSeed,
+  signalSeedFallbackCallReadByMemo,
+  signalSeedFallbackCallCapturedByCallback,
+  memoObjectLiteralMemberReadOfSeed,
+  memoTernaryOverArrayLiteralOfSeed,
+  styleObjectMarkupSeedValue,
+  objectPropMemberTextChildShapes,
+  booleanTextChildUnresolvedType,
+  memoTypeNullishBooleanFallback,
+  memoTypeNullishBooleanMemberConcat,
+  memoTypeNullishBooleanMemberTest,
+  memoTypeNullishBooleanMemberLocal,
+  objectPropMemberGetterAliasTextChild,
 ]

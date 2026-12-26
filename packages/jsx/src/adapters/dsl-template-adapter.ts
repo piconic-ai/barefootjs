@@ -30,17 +30,22 @@ import type {
   IRIfStatement,
   IRLoop,
   IRMetadata,
+  IRTemplatePart,
   PreambleValueDeclaration,
 } from '../types.ts'
 import { refuseNonPrimitiveStrictEquality, type NonPrimitiveEqualitySink } from './non-primitive-equality.ts'
 import { refuseUnboundModuleReads } from './unbound-module-read.ts'
 import { refuseSettledSeeds } from './refuse-settled-seeds.ts'
+import { refuseUnreadableConstReads } from './unreadable-const-read.ts'
+import { planTextChild, planTextDisplay, type TextChildPlan } from './primitive-plan.ts'
+import { propsObjectSeeds, refuseUnboundPropsObjectReads } from './unbound-props-object.ts'
 import { collectImportedLoopChildComponentErrors } from './component-tree.ts'
 import { computedConstContext, type ComputedConstContext } from './computed-const.ts'
 import { searchParamsLocalNames } from './env-signal.ts'
 import { BaseAdapter, type AdapterGenerateOptions, type AdapterOutput } from './interface.ts'
 import { type LoopPlan, type LoopPlanContext, planLoop } from './loop-plan.ts'
 import { collectBooleanTypedProps, collectNullableOptionalProps } from './prop-classes.ts'
+import { childrenPropNames, splitLiteralValue } from './split-literal-value.ts'
 import { templateNameCollisionErrors } from './template-name-collisions.ts'
 
 type DerivedSeedStep = Extract<SsrSeedStep, { kind: 'derived' }>
@@ -56,10 +61,17 @@ export function emitDerivedSeedAssignments<Lowered extends { text: string }>(
 ): string {
   const plan = ir.metadata.ssrSeedPlan ?? computeSsrSeedPlan(ir.metadata)
   const getterNames = new Set(plan.steps.filter(step => step.kind !== 'env-reader').map(step => step.name))
+  const fromPropsObject = propsObjectSeeds(ir.metadata.propsObjectName, plan.steps).dependents
   const lines: string[] = []
   for (const step of plan.steps) {
     if (step.kind === 'static' && stashAlias) lines.push(stashAlias(step.name))
     if (step.kind !== 'derived') continue
+    // Nothing binds the props object, so its lowering can fail at render
+    // time. A seed the server never reads is not worth that risk.
+    if (!step.serverRead && fromPropsObject.has(step.name)) {
+      if (stashAlias) lines.push(stashAlias(step.name))
+      continue
+    }
 
     const before = errors.length
     const lowered = lower(step, getterNames)
@@ -143,6 +155,11 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    * output only (`TemplateAdapter.serverComponentsStayOnServer`, #4100).
    */
   serverComponentsStayOnServer = false
+  /**
+   * Set by an adapter whose render fails on a read of a name it never bound
+   * ({@link refuseUnreadableConstReads}).
+   */
+  protected unboundReadFails = false
   /** The component being compiled is a server component this adapter renders as server output only (#4100). */
   protected serverOnly = false
   /** Diagnostics collected while rendering, merged into `ir.errors` at the end. */
@@ -162,6 +179,8 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    */
   protected restPropsName: string | null = null
   protected propsParams: { name: string; optional: boolean }[] = []
+  /** Names bound to the component's own `children` (`childrenPropNames`). */
+  private childrenNames: ReadonlySet<string> = new Set()
   /** Props whose declared TS type is boolean (`collectBooleanTypedProps`). */
   protected booleanTypedProps: Set<string> = new Set()
   /** Names (signal getters + props) whose value is a string (`stringValueNamesFor`). */
@@ -287,6 +306,23 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
   /** The component's operand typing at `scope` (the emission site's, by default). */
   protected operandTypingAt(scope: BindingScope = this.scope): ScopedOperandTyping {
     return this.operandTyping.at(scope)
+  }
+
+  /** {@link planTextChild} at the current scope, over the component's constants. */
+  protected textChildPlan(parsed: ParsedExpr): TextChildPlan {
+    return planTextChild(parsed, this.operandTypingAt(), this.computedConsts)
+  }
+
+  /** {@link splitLiteralValue} at the current scope: a value of a template-literal attribute split into `parts`. */
+  protected splitLiteralValue(
+    parts: readonly IRTemplatePart[],
+    value: Extract<IRTemplatePart, { type: 'expression' }>,
+  ): ParsedExpr {
+    return splitLiteralValue(parts, value, {
+      typing: this.operandTypingAt(),
+      computedConsts: this.computedConsts,
+      childrenNames: this.childrenNames,
+    })
   }
 
   /** `render()` under `scope`, the current scope restored afterwards. */
@@ -452,6 +488,11 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
       : ''
     const template = `${scriptReg}${rootEntry}${ctxSeed}${memoSeed}${templateBody}\n`
 
+    // After the template, so it sees what the lowering already refused.
+    refuseUnreadableConstReads(ir, this.errors, this.unboundReadFails
+      ? { omitsText: (expr, scope) => planTextDisplay(expr, this.operandTyping.at(scope)) === 'empty' }
+      : {})
+
     if (this.errors.length > 0) {
       ir.errors.push(...this.errors)
     }
@@ -479,6 +520,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
     // like `id={props.id}` gets the template's presence guard. This mutates
     // the IR: a harness that serialized it before `generate` doesn't see it.
     augmentInheritedPropAccesses(ir)
+    this.childrenNames = childrenPropNames(ir.metadata)
     this.propsParams = ir.metadata.propsParams.map(p => ({ name: p.name, optional: p.optional }))
     this.booleanTypedProps = collectBooleanTypedProps(ir)
     this.localConstants = ir.metadata.localConstants ?? []
@@ -526,6 +568,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
     // `===` / `!==` over an object or array (#3774, #3824 step 8).
     refuseNonPrimitiveStrictEquality(ir, this.operandTyping, this.errorSink())
     refuseSettledSeeds(ir, { ...this.errorSink(), settlements: this.serverValueSettlements })
+    refuseUnboundPropsObjectReads(ir, { ...this.errorSink(), settlements: this.serverValueSettlements })
   }
 }
 

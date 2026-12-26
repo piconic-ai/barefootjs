@@ -203,7 +203,6 @@ import {
   isAriaBooleanAttr,
   isBooleanResultExpr,
   planTest,
-  planTextDisplay,
   planTestOfSource,
   isExplicitStringCall,
   hasClientInteractivity,
@@ -665,11 +664,14 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     // classify, expr.parsed)`) so a resolved bare-identifier
     // `.map`/`.filter`/… callback (`resolveCallbackMethodFunctionReferences`,
     // #2206) isn't lost to a fresh, unresolved re-parse of the raw string.
-    // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`).
-    const display = expr.parsed ? planTextDisplay(expr.parsed, this.operandTypingAt()) : 'plain'
-    const converted = this.convertExpressionToTwig(expr.expr, expr.parsed)
+    // A boolean text child renders nothing, an array its items one after
+    // another (#3824, `planTextDisplay`).
+    const { display, parsed } = expr.parsed ? this.textChildPlan(expr.parsed) : { display: 'plain', parsed: undefined }
+    const converted = this.convertExpressionToTwig(expr.expr, parsed)
     if (display === 'empty') return expr.slotId ? `{{ bf.text_start("${expr.slotId}") | raw }}{{ bf.text_end() | raw }}` : ''
-    const twigExpr = `bf.string(${display === 'display' ? `bf.display(${converted})` : converted})`
+    const twigExpr = display === 'items'
+      ? `bf.child_text(${converted}${rawTextPart ? ', true' : ''})`
+      : `bf.string(${display === 'display' ? `bf.display(${converted})` : converted})`
     if (rawTextPart) return twigExpr
 
     if (expr.slotId) {
@@ -1380,7 +1382,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       if (part.type === 'string') {
         parts.push(twigStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(`bf.string(${this.convertExpressionToTwig(part.expr, part.parsed)})`)
+        parts.push(`bf.string(${this.convertExpressionToTwig(part.expr, this.splitLiteralValue(literalParts, part))})`)
       } else if (part.type === 'ternary') {
         const cond = this.convertConditionToTwig(part.condition)
         // Twig's symbolic ternary (see this file's header, divergence tied

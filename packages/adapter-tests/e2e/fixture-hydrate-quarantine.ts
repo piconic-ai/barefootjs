@@ -44,6 +44,14 @@ export const FIXTURE_HYDRATE_QUARANTINE: Readonly<Record<string, HydrateQuaranti
     reason: 'the children a server component passed are not in the client component\'s payload, so opening `{open() && props.children}` renders nothing',
     limitation: 'server-component-children-toggled-by-client',
   },
+  'jsx-prop-space-between-elements': {
+    reason: 'hydration writes the JSX-valued prop again without the space between its two elements, so the header reads "12"',
+    limitation: 'jsx-prop-space-between-elements',
+  },
+  'loop-row-added-children': {
+    reason: 'a row added on the client appends the children of its component to the row\'s root element, so the `<span>` the component places them in stays empty',
+    limitation: 'loop-row-added-children-placement',
+  },
   // #3107/#3143: `loop-row-child-children-attrs` used to be quarantined
   // here too — the forwarded `<a>`'s href/data-current attributes never
   // patched after the toggle click, because the component-root loop

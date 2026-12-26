@@ -1,4 +1,4 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, childScopesBySlot, createEffect, escapeText, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, mapArray, qsa, renderChild, textOrNode } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty, $, bfChildren, bfMarkup, childScopesBySlot, createEffect, escapeText, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, mapArray, qsa, renderChild, textOrNode } from '@barefootjs/client/runtime'
 
 function initChip() {}
 
@@ -29,13 +29,13 @@ export function initLoopRowChildChildrenHandler(__scope, _p = {}) {
   if (_s2) _s2.addEventListener('click', () => setRows([{ id: 'c', label: 'C' }, ...rows()]))
   mapArray(() => rows(), _s6, (o) => String(o.id), (o, __idx, __existing) => {
     if (__existing) {
-      initChild('Chip__81af11ff', __existing, { get children() { return `<button type="button" class="pick" bf="^s4"><!--bf:^s3-->${escapeText(o().label)}<!--/--></button>` } })
+      initChild('Chip__81af11ff', __existing, { get children() { return bfMarkup(`<button type="button" class="pick" bf="^s4"><!--bf:^s3-->${escapeText(o().label)}<!--/--></button>`) } })
       { const __e = qsa(__existing, '[bf="^s4"]'); if (__e) __e.addEventListener('click', () => setPicked(o().id)) }
       const __bfw_s3 = lazySlots(__existing, [{ id: '^s3', kind: 'text', path: [] }])
       createEffect(() => { __bfw_s3('^s3', textOrNode(o().label)) })
       return __existing
     }
-    const __csrEl = createComponent('Chip__81af11ff', { get children() { return `<button type="button" class="pick" bf="^s4"><!--bf:^s3-->${escapeText(o().label)}<!--/--></button>` } }, o().id)
+    const __csrEl = createComponent('Chip__81af11ff', { get children() { return bfMarkup(`<button type="button" class="pick" bf="^s4"><!--bf:^s3-->${escapeText(o().label)}<!--/--></button>`) } }, o().id)
     { const __e = qsa(__csrEl, '[bf="^s4"]'); if (__e) __e.addEventListener('click', () => setPicked(o().id)) }
     const __bfw_s3 = lazySlots(__csrEl, [{ id: '^s3', kind: 'text', path: [] }])
     createEffect(() => { __bfw_s3('^s3', textOrNode(o().label)) })
@@ -44,13 +44,13 @@ export function initLoopRowChildChildrenHandler(__scope, _p = {}) {
 
   mapArray(() => rows(), _s10, (o, i) => String(o.id), (o, i, __existing) => {
     if (__existing) {
-      initChild('Chip__81af11ff', __existing, { get children() { return `<button type="button" class="pick" bf="^s8"><!--bf:^s7-->${escapeText(o().label)}<!--/--></button>` } })
+      initChild('Chip__81af11ff', __existing, { get children() { return bfMarkup(`<button type="button" class="pick" bf="^s8"><!--bf:^s7-->${escapeText(o().label)}<!--/--></button>`) } })
       { const __e = qsa(__existing, '[bf="^s8"]'); if (__e) __e.addEventListener('click', () => setPicked(`${o().id}@${i()}`)) }
       const __bfw_s7 = lazySlots(__existing, [{ id: '^s7', kind: 'text', path: [] }])
       createEffect(() => { __bfw_s7('^s7', textOrNode(o().label)) })
       return __existing
     }
-    const __csrEl = createComponent('Chip__81af11ff', { get children() { return `<button type="button" class="pick" bf="^s8"><!--bf:^s7-->${escapeText(o().label)}<!--/--></button>` } }, o().id)
+    const __csrEl = createComponent('Chip__81af11ff', { get children() { return bfMarkup(`<button type="button" class="pick" bf="^s8"><!--bf:^s7-->${escapeText(o().label)}<!--/--></button>`) } }, o().id)
     { const __e = qsa(__csrEl, '[bf="^s8"]'); if (__e) __e.addEventListener('click', () => setPicked(`${o().id}@${i()}`)) }
     const __bfw_s7 = lazySlots(__csrEl, [{ id: '^s7', kind: 'text', path: [] }])
     createEffect(() => { __bfw_s7('^s7', textOrNode(o().label)) })
@@ -59,13 +59,13 @@ export function initLoopRowChildChildrenHandler(__scope, _p = {}) {
 
   mapArray(() => rows(), _s14, ({ id, label }, i) => String(id), (__bfItem, i, __existing) => {
     if (__existing) {
-      initChild('Chip__81af11ff', __existing, { get children() { return `<button type="button" class="pick" bf="^s12"><!--bf:^s11-->${escapeText(__bfItem().label)}<!--/--></button>` } })
+      initChild('Chip__81af11ff', __existing, { get children() { return bfMarkup(`<button type="button" class="pick" bf="^s12"><!--bf:^s11-->${escapeText(__bfItem().label)}<!--/--></button>`) } })
       { const __e = qsa(__existing, '[bf="^s12"]'); if (__e) __e.addEventListener('click', () => setPicked(`${__bfItem().id}#${i()}`)) }
       const __bfw_s11 = lazySlots(__existing, [{ id: '^s11', kind: 'text', path: [] }])
       createEffect(() => { __bfw_s11('^s11', textOrNode(__bfItem().label)) })
       return __existing
     }
-    const __csrEl = createComponent('Chip__81af11ff', { get children() { return `<button type="button" class="pick" bf="^s12"><!--bf:^s11-->${escapeText(__bfItem().label)}<!--/--></button>` } }, __bfItem().id)
+    const __csrEl = createComponent('Chip__81af11ff', { get children() { return bfMarkup(`<button type="button" class="pick" bf="^s12"><!--bf:^s11-->${escapeText(__bfItem().label)}<!--/--></button>`) } }, __bfItem().id)
     { const __e = qsa(__csrEl, '[bf="^s12"]'); if (__e) __e.addEventListener('click', () => setPicked(`${__bfItem().id}#${i()}`)) }
     const __bfw_s11 = lazySlots(__csrEl, [{ id: '^s11', kind: 'text', path: [] }])
     createEffect(() => { __bfw_s11('^s11', textOrNode(__bfItem().label)) })
@@ -98,13 +98,13 @@ export function initLoopRowChildChildrenHandler(__scope, _p = {}) {
 hydrate('LoopRowChildChildrenHandler', { init: initLoopRowChildChildrenHandler, template: (_p) => `${((__bf_const_STATIC_ROWS) => `<div><p class="picked" bf="s1"><!--bf:s0-->${escapeTextOrMarkup(('none'))}<!--/--></p><button type="button" class="add" bf="s2">add</button><div class="item" bf="s6"><!--bf-loop:l0-->${([
     { id: 'a', label: 'A' },
     { id: 'b', label: 'B' },
-  ]).map((o) => `${renderChild('Chip__81af11ff', {children: `<button type="button" class="pick" bf="^s4"><!--bf:^s3-->${escapeText(o.label)}<!--/--></button>`}, o.id, 's5', true)}`).join('')}<!--bf-/loop:l0--></div><div class="index" bf="s10"><!--bf-loop:l1-->${([
+  ]).map((o) => `${renderChild('Chip__81af11ff', {children: bfChildren(`<button type="button" class="pick" bf="^s4"><!--bf:^s3-->${escapeText(o.label)}<!--/--></button>`)}, o.id, 's5', true)}`).join('')}<!--bf-/loop:l0--></div><div class="index" bf="s10"><!--bf-loop:l1-->${([
     { id: 'a', label: 'A' },
     { id: 'b', label: 'B' },
-  ]).map((o, i) => `${renderChild('Chip__81af11ff', {children: `<button type="button" class="pick" bf="^s8"><!--bf:^s7-->${escapeText(o.label)}<!--/--></button>`}, o.id, 's9', true)}`).join('')}<!--bf-/loop:l1--></div><div class="destructured" bf="s14"><!--bf-loop:l2-->${([
+  ]).map((o, i) => `${renderChild('Chip__81af11ff', {children: bfChildren(`<button type="button" class="pick" bf="^s8"><!--bf:^s7-->${escapeText(o.label)}<!--/--></button>`)}, o.id, 's9', true)}`).join('')}<!--bf-/loop:l1--></div><div class="destructured" bf="s14"><!--bf-loop:l2-->${([
     { id: 'a', label: 'A' },
     { id: 'b', label: 'B' },
-  ]).map(({ id, label }, i) => `${renderChild('Chip__81af11ff', {children: `<button type="button" class="pick" bf="^s12"><!--bf:^s11-->${escapeText(label)}<!--/--></button>`}, id, 's13', true)}`).join('')}<!--bf-/loop:l2--></div><div class="static" bf="s18"><!--bf-loop:l3-->${(__bf_const_STATIC_ROWS).map((o, i) => `${renderChild('Chip__81af11ff', {children: `<button type="button" class="pick" bf="^s16"><!--bf:^s15-->${escapeText(o.label)}<!--/--></button>`}, o.id, 's17', true)}`).join('')}<!--bf-/loop:l3--></div></div>`)(([
+  ]).map(({ id, label }, i) => `${renderChild('Chip__81af11ff', {children: bfChildren(`<button type="button" class="pick" bf="^s12"><!--bf:^s11-->${escapeText(label)}<!--/--></button>`)}, id, 's13', true)}`).join('')}<!--bf-/loop:l2--></div><div class="static" bf="s18"><!--bf-loop:l3-->${(__bf_const_STATIC_ROWS).map((o, i) => `${renderChild('Chip__81af11ff', {children: bfChildren(`<button type="button" class="pick" bf="^s16"><!--bf:^s15-->${escapeText(o.label)}<!--/--></button>`)}, o.id, 's17', true)}`).join('')}<!--bf-/loop:l3--></div></div>`)(([
   { id: 'a', label: 'A' },
   { id: 'b', label: 'B' },
 ]))}` })

@@ -79,6 +79,9 @@ func FuncMap() template.FuncMap {
 		"bf_to_string": ToString,
 		"bf_plus":      Plus,
 
+		// ToString of one of the values of an event handler (#4008).
+		"bf_handler_value": handlerValue,
+
 		// String
 		"bf_lower":       Lower,
 		"bf_upper":       Upper,
@@ -98,6 +101,7 @@ func FuncMap() template.FuncMap {
 		"bf_string":      String,
 		"bf_text":        Text,
 		"bf_display":     Display,
+		"bf_child_text":  ChildText,
 		"bf_raw_html":    RawHTML,
 		"bf_ternary":     Ternary,
 		"bf_truthy":      Truthy,
@@ -1833,6 +1837,70 @@ func Display(v any) any {
 		return ""
 	}
 	return v
+}
+
+// ChildText is the text of a JSX child whose value is or may be an array:
+// its items one after another, nested arrays flattened, each printed as a
+// child on its own (nothing for null, undefined, a boolean or an object). Any
+// other value goes to the text sink as Text(Display(v)) does, and a nullish
+// one prints nothing. Markup among the items (a captured slot, a
+// template.HTML) stays markup.
+func ChildText(v any) any {
+	v = jsValue(v)
+	if isNullish(v) {
+		return ""
+	}
+	list := reflect.ValueOf(v)
+	if !isChildList(list) {
+		return Text(Display(v))
+	}
+	items := childItems(list, nil)
+	markup := false
+	for _, item := range items {
+		if _, ok := item.(template.HTML); ok {
+			markup = true
+		}
+	}
+	var out strings.Builder
+	for _, item := range items {
+		if html, ok := item.(template.HTML); ok {
+			out.WriteString(string(html))
+		} else if markup {
+			out.WriteString(template.HTMLEscapeString(String(item)))
+		} else {
+			out.WriteString(String(item))
+		}
+	}
+	if markup {
+		return template.HTML(out.String())
+	}
+	return out.String()
+}
+
+func isChildList(v reflect.Value) bool { return v.Kind() == reflect.Slice || v.Kind() == reflect.Array }
+
+// childItems appends the values a JSX array child prints to out, nested
+// arrays flattened. A non-nil pointer reads through to its pointee.
+func childItems(list reflect.Value, out []any) []any {
+	for i := 0; i < list.Len(); i++ {
+		item := jsValue(list.Index(i).Interface())
+		if isNullish(item) {
+			continue
+		}
+		rv := reflect.ValueOf(item)
+		if rv.Kind() == reflect.Ptr {
+			rv = rv.Elem()
+			item = rv.Interface()
+		}
+		switch rv.Kind() {
+		case reflect.Slice, reflect.Array:
+			out = childItems(rv, out)
+		case reflect.Bool, reflect.Map, reflect.Struct:
+		default:
+			out = append(out, item)
+		}
+	}
+	return out
 }
 
 // String returns the string form of v. Mirrors JS `String(v)` for
@@ -5494,6 +5562,46 @@ func Ge(a, b any) bool { c, ok := compareJS(a, b); return ok && c >= 0 }
 func ToNumber(v any) float64 { return evalToNumber(v) }
 func ToString(v any) string  { return evalToString(v) }
 func Plus(a, b any) any      { return evalBinary("+", a, b) }
+
+// jsPrimitiveText is the JS text of a number or a boolean. html/template
+// chooses how it is read at the place it escapes it: as JSON in JavaScript
+// code, where a string is quoted, and as a string anywhere else (inside a
+// JavaScript string, template literal or regular expression). It is escaped in
+// both, unlike template.JS.
+type jsPrimitiveText string
+
+func (t jsPrimitiveText) String() string               { return string(t) }
+func (t jsPrimitiveText) MarshalJSON() ([]byte, error) { return []byte(t), nil }
+
+// handlerValue is ToString for values[index], where values are all the values
+// of an event handler's template literal: the same text, typed for
+// html/template when every one of them can be written in JavaScript code as
+// the number or the boolean it is. One that cannot leaves all of them strings,
+// so that two values of a handler still compare and add up alike.
+func handlerValue(index int, values ...any) any {
+	text := ToString(values[index])
+	for _, v := range values {
+		if !hasJSLiteral(v) {
+			return text
+		}
+	}
+	return jsPrimitiveText(text)
+}
+
+// hasJSLiteral reports whether v is a boolean, or a number whose text is how
+// JavaScript spells it. NaN and the infinities are no JSON, and the digits of
+// an int64 past 2^53 are another number in JavaScript.
+func hasJSLiteral(v any) bool {
+	text := ToString(v)
+	switch kind := reflect.ValueOf(v).Kind(); {
+	case kind == reflect.Bool:
+		return text == "true" || text == "false"
+	case kind >= reflect.Int && kind <= reflect.Float64:
+		n, err := strconv.ParseFloat(text, 64)
+		return err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) && numberString(n) == text
+	}
+	return false
+}
 
 // ToFloat64 is ToInt's float64 counterpart — see ToInt.
 func ToFloat64(v any) float64 { return toFloat64(v) }

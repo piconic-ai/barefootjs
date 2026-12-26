@@ -18,7 +18,7 @@
  *   1. the id names a real fixture (catches orphans — an id that no longer
  *      exists in `jsxFixtures`, e.g. after a fixture rename/removal);
  *   2. that fixture carries `expectedHtml` to compare against;
- *   3. rendering it through the CSR path (`renderCsrComponent`) still
+ *   3. rendering it through the CSR path (`renderCsrFixture`) still
  *      diverges from `expectedHtml` — either by throwing, or by producing
  *      HTML that (after the same cross-adapter normalization
  *      `csr-conformance.test.ts` applies) does NOT match. If it DOES match,
@@ -34,7 +34,7 @@
 import { describe, test, expect } from 'bun:test'
 import { jsxFixtures } from '../../fixtures'
 import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from '../jsx-runner'
-import { renderCsrComponent } from '../csr-render'
+import { renderCsrFixture } from '../csr-fixture'
 import { CSR_SKIP_FIXTURES } from '../csr-skip-set'
 
 describe('CSR skip-ledger rot', () => {
@@ -55,27 +55,19 @@ describe('CSR skip-ledger rot', () => {
       ).toBeTruthy()
       if (!fixture.expectedHtml) return
 
-      let html: string
+      let html = ''
+      let expected = ''
       let threw = false
       try {
-        html = await renderCsrComponent({
-          source: fixture.source,
-          // Same isolation as csr-conformance.test.ts: clone props per
-          // render so a mutating fixture (.reverse()/.sort()) can't poison
-          // the shared fixture.props object.
-          props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
-          components: fixture.components,
-        componentName: fixture.componentName,
-        })
+        ;({ html, expected } = await renderCsrFixture(fixture))
       } catch {
         threw = true
-        html = ''
       }
 
       if (threw) return // still broken (throws) — entry is earning its keep
 
       const normalizedHtml = stripConditionalMarkersForCrossAdapter(normalizeHTML(html))
-      const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(fixture.expectedHtml))
+      const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(expected))
 
       expect(
         normalizedHtml,

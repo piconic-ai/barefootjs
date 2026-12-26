@@ -117,6 +117,23 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // in markup outside a `{{…}}` action, so a `"` no longer closes the
 // surrounding attribute.
 export const renderDivergences: RenderDivergences = {
+  // html/template cannot tell which part of a URL a value in a style's `url(…)` stands in.
+  'style-url-branch-before-value': { limitation: 'style-url-ambiguous-after-branch' },
+  // html/template drops the comments of literal markup in the template.
+  'dangerous-inner-html-literal-comment': { limitation: 'literal-inner-html-retokenized' },
+  // It reads the literal text of a script or style the same way.
+  'raw-text-literal-comment': { limitation: 'literal-raw-text-retokenized' },
+  'raw-text-literal-comment-dropped': { limitation: 'literal-raw-text-retokenized' },
+  // The taken arm of an omitting ternary is itself nullish.
+  'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
+  // The `type` of a script decides how html/template reads its body (`emitBareAttr`).
+  'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
+  // A `null` first arm is lowered to an empty string.
+  'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
+  // html/template writes a number in code with a space on each side.
+  'handler-literal-number-argument': { limitation: 'handler-literal-value-spacing' },
+  // Those spaces would split the name, so the values of that literal stay strings, which html/template quotes.
+  'handler-literal-number-in-name': { limitation: 'handler-literal-value-as-string' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -215,13 +232,21 @@ export const renderDivergences: RenderDivergences = {
   // lone surrogate, so it returns U+FFFD (halves compare equal, and
   // rejoining them renders `��` instead of the emoji).
   'string-at-lone-surrogate': { limitation: 'string-at-lone-surrogate' },
-  // A `{` that would open an action is printed through `{{"{"}}`, which
-  // html/template escapes by context: `%7b` in a template-literal URL
-  // attribute. A literal attribute value goes through `bf_attr` and prints
-  // as written; a template literal keeps the attribute's contextual
-  // escaping for its dynamic part. (The fixture's `<style>` text prints as
-  // written, through a typed `bf_raw_text_literal`.)
-  'template-delimiter-contextual-escape': { limitation: 'brace-delimiter-in-contextual-escape' },
+  // A `{` prints through `{{"{"}}`, which html/template escapes by context,
+  // wherever leaving it as text could change how the next value is escaped:
+  // with no literal text before it in a URL, in a `style`, in a handler, and in a template
+  // literal lowered to one value (`escapeGoUrlText`).
+  'template-delimiter-contextual-escape-url-start': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-handler': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-url-names': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-style': { limitation: 'brace-delimiter-in-contextual-escape' },
+  'template-delimiter-contextual-escape-nested': { limitation: 'brace-delimiter-in-contextual-escape' },
+  // html/template percent-encodes a value in a URL attribute.
+  'contextual-escape-dynamic-value': { limitation: 'dynamic-value-contextual-escape' },
+  // Its filters for a style value and a URL scheme are allow-lists, which
+  // `rgb(…)`, `var(…)`, `1/2` and `tel:` are not on. A `srcset` takes no space
+  // in a URL.
+  'contextual-escape-filtered-value': { limitation: 'harmless-value-replaced-by-context-filter' },
   // A const reading a signal getter (`const b = count()`) read in a loop row
   // that binds the getter's name (`rows.map(count => …{b}…)`): the template
   // reads `b` as a variable that is never set.
@@ -385,12 +410,32 @@ export const renderDivergences: RenderDivergences = {
   // row renders without the keys the caller passed.
   'element-spread-props-in-signal-loop-row': { limitation: 'props-spread-element-in-signal-loop-row' },
   'element-spread-props-loop-row-live': { limitation: 'props-spread-element-in-signal-loop-row' },
-  // An array in child position: the template prints the array stringified
-  // where JSX renders its items one after another.
-  'array-text-child': { limitation: 'array-text-child' },
-  // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
-  // prints the boolean where JSX renders nothing.
-  'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },
+  // An array the compiler cannot tell from its type, in child position: the template prints the
+  // array stringified where JSX renders its items one after another.
+  'array-text-child-untyped': { limitation: 'array-text-child' },
+  'array-text-child-unresolved-type': { limitation: 'array-text-child' },
+  'array-text-child-asserted-type': { limitation: 'array-text-child' },
+  'array-text-child-mapped-element': { limitation: 'array-text-child' },
+  // A boolean the compiler cannot tell from its type (a `Record` value, a
+  // member of an `any`), as a text child: prints where JSX renders nothing.
+  'boolean-text-child-unresolved-type': { limitation: 'boolean-text-child-unresolved-type' },
+  // A member of an object-typed prop read through an alias of the getter that
+  // holds it (`const read = shown`): the alias loses the member's type.
+  'object-prop-member-getter-alias-text-child': { limitation: 'object-prop-member-through-getter-alias' },
+  // A memo typed by its `??` fallback over a member of an object-typed prop: a
+  // string over `false` renders nothing.
+  'memo-type-nullish-boolean-fallback': { limitation: 'memo-nullish-fallback-type' },
+  // The same, a boolean over a string: `false` is held as text, so it is truthy.
+  'memo-type-nullish-boolean-member-test': { limitation: 'memo-nullish-fallback-type' },
+  // The same through a const or behind another `??`: the text `false` prints.
+  'memo-type-nullish-boolean-member-local': { limitation: 'memo-nullish-fallback-type' },
+  // A const array holding the result of a callback array method: no template
+  // binds the const, and the result cannot be read in its place.
+  'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
+  // Children nested in a component whose `children` prop is a `string[]` or a
+  // required `string`: the field cannot hold the rendered markup as markup.
+  'array-typed-children-prop': { limitation: 'array-typed-children-prop' },
+  'string-typed-children-prop': { limitation: 'array-typed-children-prop' },
   // A closed rest declaring `tabIndex` and `tabindex`, then a later
   // `tabindex`: the rest's `tabIndex` still renders, first.
   'spread-closed-rest-both-cases-later-write': { limitation: 'closed-rest-both-cases-later-write' },
@@ -403,6 +448,46 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
+  // A const no template binds, handed to a child or a provider rather than read here.
+  'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
+  // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
+  'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
+  'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
+  // The comparison is typed a number, so it renders as text.
+  'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
+  // `Number()` is typed a boolean, so it renders nothing.
+  'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // The choice is typed a number, so the string prints `NaN`.
+  'memo-type-mixed-choice-length': { limitation: 'type-guessed-from-inner-operand' },
+  // The filtered rows are typed a boolean, so their fields do not compile.
+  'memo-type-filter-rows-in-components': { limitation: 'type-guessed-from-inner-operand' },
+  // The memo is typed by the `??` fallback, so the string prints `NaN`.
+  'memo-type-nullish-length-fallback': { limitation: 'memo-nullish-fallback-type' },
+  // The memo is typed by the `??` fallback, so the string prints `NaN`.
+  'memo-type-nullish-over-element': { limitation: 'memo-nullish-fallback-type' },
+  // The constructor leaves the object memo nil, so the member read is empty.
+  'memo-object-literal-length-member': { limitation: 'object-memo-spread-call-unseeded' },
+  // The filtered array's rows lose their fields in the constructor.
+  'memo-filtered-module-array-row-fields': { limitation: 'filtered-module-array-memo-row-fields' },
+  // `props.size` types the signal a number, so the passed string does not compile.
+  'signal-seed-string-prop-named-size': { limitation: 'size-named-prop-typed-number' },
+  // `.concat()` of a string argument drops the element.
+  'array-concat-string-argument': { limitation: 'array-concat-non-array-argument' },
+  // The concatenation is typed a boolean, so it renders nothing.
+  'memo-type-concat-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // `String()` of the joined rows is typed a boolean, so it renders nothing.
+  'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
+  // A member read off a memo returning an object literal (`m().n`) renders its slot empty.
+  'memo-object-literal-member-read-of-seed': { limitation: 'object-memo-spread-call-unseeded' },
+  // A memo ternary testing an array literal is typed as a slice and renders its slot empty.
+  'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-array-literal-length-arithmetic' },
+  // A style object value holding `&`, `<`, `>` or a balanced quote pair is escaped twice.
+  'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
+  // The join is typed a boolean, so it renders nothing.
+  'memo-type-join-separator-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // A member read of a seed built from the props object is empty, or fails at render.
+  'memo-props-object-member-read': { limitation: 'props-object-seed-member-read' },
+  'memo-props-object-mixed-member-read': { limitation: 'props-object-seed-member-read' },
 }
 
 // #2943 graduated: a BODY-destructured prop's default now reaches
@@ -429,6 +514,16 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'spread-body-rest-repeated-omitted:gen:id:empty': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:markup': { limitation: 'closed-rest-repeated' },
   'spread-body-rest-repeated-omitted:gen:id:multibyte': { limitation: 'closed-rest-repeated' },
+
+  // The value is percent-encoded in the URL.
+  'template-delimiter-contextual-escape:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'template-delimiter-contextual-escape:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
+  'url-attr-branch-before-value:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'url-attr-branch-before-value:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
+  'url-attr-branch-absent-value:gen:d:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'url-attr-branch-absent-value:gen:d:multibyte': { limitation: 'dynamic-value-contextual-escape' },
+  'attr-template-literal-omitted-by-ternary:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'attr-template-literal-omitted-by-ternary:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the destructure default applied to an explicit `null`. It now applies

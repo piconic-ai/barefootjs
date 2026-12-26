@@ -2,6 +2,9 @@ Revision history for Perl extension BarefootJS
 
 {{$NEXT}}
 
+0.46.0 - 2026-12-25
+    - No changes in this dist. Version bumped in lockstep with the other BarefootJS packages.
+
 0.45.0 - 2026-12-18
     - No changes in this dist. Version bumped in lockstep with the other BarefootJS packages.
 

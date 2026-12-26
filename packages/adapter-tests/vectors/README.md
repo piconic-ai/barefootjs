@@ -12,7 +12,7 @@ like the JS reference. Four corpora live here:
   `find`). Normative spec: `spec/compiler.md`, "ParsedExpr Evaluator
   Semantics".
 - **`primitives/<op>.json`** — one file per JS primitive operation
-  (`truthy`, `to_number`, `to_string`, `get`, `strict_eq`, `lt`, `le`,
+  (`truthy`, `to_number`, `to_string`, `child_text`, `get`, `strict_eq`, `lt`, `le`,
   `gt`, `ge`, `plus`, `neg`), the runtime half of the shared
   primitive helpers. Normative spec: `spec/js-primitive-semantics.md`,
   "Conformance". See "Primitive vectors" below.

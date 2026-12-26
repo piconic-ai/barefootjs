@@ -96,6 +96,7 @@ export const conformancePins: ConformancePins = {
   'format-date': [{ code: 'BF056', severity: 'error', limitation: 'authored-format-date-call' }],
   'filter-typeof-predicate': [{ code: 'BF021', severity: 'error', limitation: 'off-subset-callback-body' }],
   'map-array-builder-body': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
+  'map-array-builder-component-children': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   'map-array-builder-escaping': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   // html/template parses `<style>` / `<script>` text as CSS / JS and escapes
   // the value (`ZgotmplZ`, a quoted string); a `template.CSS` / `template.JS`
@@ -111,6 +112,8 @@ export const conformancePins: ConformancePins = {
   'raw-text-foreign-content-reactive': [{ code: 'BF101', severity: 'error', limitation: 'dynamic-text-in-style-script-element', unescapable: true }],
   'raw-text-split-boundary': [{ code: 'BF101', severity: 'error', limitation: 'dynamic-text-in-style-script-element', unescapable: true }],
   'raw-text-split-boundary-reactive': [{ code: 'BF101', severity: 'error', limitation: 'dynamic-text-in-style-script-element', unescapable: true }],
+  'raw-text-array-child': [{ code: 'BF101', severity: 'error', limitation: 'dynamic-text-in-style-script-element', unescapable: true }],
+  'raw-text-array-markup-item': [{ code: 'BF101', severity: 'error', limitation: 'dynamic-text-in-style-script-element', unescapable: true }],
   'raw-text-style-script-escape': [{ code: 'BF101', severity: 'error', limitation: 'dynamic-text-in-style-script-element', unescapable: true }],
   'raw-text-style-escape-reactive': [{ code: 'BF101', severity: 'error', limitation: 'dynamic-text-in-style-script-element', unescapable: true }],
   // html/template trims and lower-cases a `<script type>` with Go's Unicode
@@ -120,6 +123,11 @@ export const conformancePins: ConformancePins = {
   // The same reading for a dynamic `dangerouslySetInnerHTML` value, which
   // prints typed for the body's context (#4008).
   'dangerous-inner-html-script-type-non-ascii': [{ code: 'BF101', severity: 'error', limitation: 'raw-html-in-script-with-non-ascii-type' }],
+  // Inside an omitting ternary the text an interpolation chooses would print as
+  // a value, and html/template escapes what follows by the text before it.
+  'attr-omitted-literal-choice-of-text': [{ code: 'BF101', severity: 'error', limitation: 'omitted-template-literal-choice-of-text' }],
+  // Each value needs a copy of the rest of the URL for every part it may stand in.
+  'url-attr-many-branches-before-value': [{ code: 'BF101', severity: 'error', limitation: 'url-with-many-branches' }],
   // html/template reads `<title>` / `<textarea>` as RCDATA whatever the
   // namespace and escapes every `<` there, so the slot markers of a reactive
   // child (and any element child) in foreign content can't be emitted (#3937).
@@ -632,4 +640,35 @@ export const conformancePins: ConformancePins = {
   // A struct holds only the members the prop's type declares, so an object
   // type with an index signature has no Go value that carries every key.
   'spread-open-object-prop-bag': [{ code: 'BF101', severity: 'error', limitation: 'open-object-prop-bag-spread', unescapable: true }],
+  // #3981 / #4050 / #3985 / #4016 / #4018: refused at the declaration the server render reads.
+  // Two refusals share a code: each pin names its own diagnostic by a message fragment, so the fixture fails if either goes.
+  'memo-typeof-method-call-prop': [
+    { code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', messageIncludes: "Memo 'kind'" },
+    { code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', messageIncludes: "memo 'after'" },
+  ],
+  'memo-method-call-prop': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call' }],
+  'memo-literal-const-method-length': [{ code: 'BF101', severity: 'error', limitation: 'memo-literal-const-method-call' }],
+  'signal-seed-array-const-over-prop-length': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-const-reading-prop' }],
+  'signal-seed-module-helper-const-member': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // #4077: a memo spreading a call the static seed evaluator cannot resolve reads a name no template binds.
+  'memo-object-literal-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // #4007: a number format call through a local helper has no constructor lowering.
+  'signal-seed-helper-tofixed': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-helper-number-format' }],
+  // A server read of a const no template binds.
+  'component-const-mapped-join-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'const-type-filter-join-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'component-const-callback-position-reads': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'literal-const-method-shorthand-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
+  'literal-const-getter-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
+  'component-const-callback-find-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'component-const-filter-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'component-const-callback-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
+  'child-prop-literal-const-method-call': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
+  'signal-seed-literal-const-prop-label-beside-method': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
+  'memo-array-const-nullish-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],
+  'memo-array-const-or-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],
+  'signal-seed-param-default-array-prop-length': [{ code: 'BF101', severity: 'error', limitation: 'prop-member-chain-signal-seed' }],
+  'literal-const-method-shorthand-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
+  'signal-seed-array-literal-length-arithmetic': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-literal-length-arithmetic' }],
+  'memo-type-filter-some-join': [{ code: 'BF101', severity: 'error', limitation: 'nested-callback-in-filter-predicate' }],
 }

@@ -41,6 +41,11 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 // same way `module-const-arrow-helper` / `module-function-helper-chain`
 // already do — see `conformance-pins.ts`.
 export const renderDivergences: RenderDivergences = {
+  // An attribute written without a value prints its name alone.
+  'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
+  'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
+  // The taken arm of an omitting ternary is itself nullish.
+  'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -186,12 +191,26 @@ export const renderDivergences: RenderDivergences = {
   // declare, so the spread leaves out `tone`.
   'open-body-rest-spread-child-omits-keys': { limitation: 'open-body-rest-declared-key' },
   'open-body-rest-spread-element': { limitation: 'open-body-rest-declared-key' },
-  // An array in child position: the template prints the array stringified
-  // where JSX renders its items one after another.
-  'array-text-child': { limitation: 'array-text-child' },
-  // A boolean member of an object-typed prop as a text child (`{props.cfg.on}`)
-  // prints the boolean where JSX renders nothing.
-  'object-prop-member-boolean-text-child': { limitation: 'object-prop-member-boolean-text-child' },
+  // An array the compiler cannot tell from its type, in child position: the template prints the
+  // array stringified where JSX renders its items one after another.
+  'array-text-child-untyped': { limitation: 'array-text-child' },
+  'array-text-child-unresolved-type': { limitation: 'array-text-child' },
+  'array-text-child-asserted-type': { limitation: 'array-text-child' },
+  'array-text-child-mapped-element': { limitation: 'array-text-child' },
+  // A boolean the compiler cannot tell from its type (a `Record` value, a
+  // member of an `any`), as a text child: prints where JSX renders nothing.
+  'boolean-text-child-unresolved-type': { limitation: 'boolean-text-child-unresolved-type' },
+  // A member of an object-typed prop read through an alias of the getter that
+  // holds it (`const read = shown`): the alias loses the member's type.
+  'object-prop-member-getter-alias-text-child': { limitation: 'object-prop-member-through-getter-alias' },
+  // A memo typed by its `??` fallback over a member of an object-typed prop: a
+  // string over `false` renders nothing.
+  'memo-type-nullish-boolean-fallback': { limitation: 'memo-nullish-fallback-type' },
+  // The same, a boolean over a string: a concatenation spells the boolean as the host does.
+  'memo-type-nullish-boolean-member-concat': { limitation: 'memo-nullish-fallback-type' },
+  // A const array holding the result of a callback array method: no template
+  // binds the const, and the result cannot be read in its place.
+  'array-const-callback-item': { limitation: 'component-const-callback-element-read' },
   // A closed rest declaring `tabIndex` and `tabindex`, then a later
   // `tabindex`: the rest's `tabIndex` still renders, first.
   'spread-closed-rest-both-cases-later-write': { limitation: 'closed-rest-both-cases-later-write' },
@@ -205,6 +224,28 @@ export const renderDivergences: RenderDivergences = {
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // A callback parameter default (`(x = 7) => …`) is ignored when the
   // template evaluator runs the callback.
+  // A const no template binds, handed to a child or a provider rather than read here.
+  'component-const-callback-child-prop': { limitation: 'unbound-const-read-handed-on' },
+  'literal-const-method-shorthand-child-prop': { limitation: 'unbound-const-read-handed-on' },
+  'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
+  // A found element read as text renders empty.
+  'component-const-callback-find-read': { limitation: 'component-const-callback-element-read' },
+  'component-const-filter-read': { limitation: 'component-const-callback-element-read' },
+  // The comparison is typed a number, so it renders as text.
+  'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
+  // `Number()` is typed a boolean, so it renders nothing.
+  'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // `.concat()` of a string argument drops the element.
+  'array-concat-string-argument': { limitation: 'array-concat-non-array-argument' },
+  // The concatenation is typed a boolean, so it renders nothing.
+  'memo-type-concat-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // `String()` of the joined rows is typed a boolean, so it renders nothing.
+  'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
+  // The join is typed a boolean, so it renders nothing.
+  'memo-type-join-separator-includes': { limitation: 'type-guessed-from-inner-operand' },
+  // A member read of a seed built from the props object is empty, or fails at render.
+  'memo-props-object-child-input-read': { limitation: 'props-object-seed-member-read' },
+  'memo-props-object-mixed-member-read': { limitation: 'props-object-seed-member-read' },
 }
 
 /**

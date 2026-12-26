@@ -10,6 +10,7 @@ import { describe, test, expect } from 'bun:test'
 import { jsxFixtures } from '../../fixtures'
 import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from '../jsx-runner'
 import { renderCsrComponent, renderMountedCsrComponent } from '../csr-render'
+import { renderCsrFixture } from '../csr-fixture'
 import { CSR_REFERENCE_REFUSALS, CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { findLimitation } from '../../limitations'
 import { limitationDiagnostics } from '../limitations'
@@ -20,6 +21,8 @@ import { fixture as filterCountCapture } from '../../fixtures/server-value-compo
 import { fixture as filterPredicateMemo } from '../../fixtures/server-value-filter-predicate-memo'
 import { fixture as compound } from '../../fixtures/body-statement-reassign-compound'
 import { fixture as seedOrder } from '../../fixtures/body-statement-reassign-seed-order'
+import { fixture as childMethodCall } from '../../fixtures/child-prop-literal-const-method-call'
+import { fixture as callbackChildProp } from '../../fixtures/component-const-callback-child-prop'
 import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
 // CSR renders these escape twins' client-only loops (and client-only
@@ -32,14 +35,6 @@ const clientLoopTwinRows: Record<string, string | undefined> = {
     '<ul bf-s="test" bf="s1"><li data-key="1"><!--bf:s0-->a@example.com<!--/--></li>' +
     '<li data-key="2"><!--bf:s0-->b@example.com<!--/--></li></ul>',
 }
-
-// These fixtures exercise value imports or init-phase DOM writes. The
-// template evaluator stubs both, so use the real module and runtime here.
-const mountFixtures = new Set([
-  'server-value-component-const-dynamic-date-field',
-  'server-value-component-const-imported-helper',
-  'server-value-component-const-imported-helper-fallback',
-])
 
 describe('CSR Conformance Tests', () => {
   test.each([
@@ -134,6 +129,14 @@ describe('CSR Conformance Tests', () => {
     )
   })
 
+  test.each([
+    ['ChildPropLiteralConstMethodCall', childMethodCall],
+    ['ComponentConstCallbackChildProp', callbackChildProp],
+  ])('mounts the child an init-computed const feeds: %s', async (_name, fixture) => {
+    const html = await renderMountedCsrComponent({ source: fixture.source })
+    expect(normalizeHTML(html)).toBe(normalizeHTML(fixture.expectedHtml!))
+  })
+
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`
   // for the full set and per-entry rationale (extracted, #2613, so
   // `escape-coverage.test.ts`'s tier-2 check can read the same set).
@@ -169,17 +172,7 @@ describe('CSR Conformance Tests', () => {
     }
 
     test(`[${fixture.id}] ${fixture.description}`, async () => {
-      const render = mountFixtures.has(fixture.id) ? renderMountedCsrComponent : renderCsrComponent
-      const html = await render({
-        source: fixture.source,
-        // Clone props per render so a mutating method in the fixture
-        // source (`.reverse()`, `.sort()`) doesn't poison the shared
-        // `fixture.props` object across SSR and CSR runs. Mirrors the
-        // same isolation in `jsx-runner.ts` for the SSR side.
-        props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
-        components: fixture.components,
-        componentName: fixture.componentName,
-      })
+      const { html, expected: expectedHtml } = await renderCsrFixture(fixture, clientLoopTwinRows[fixture.id])
 
       expect(html).toBeTruthy()
 
@@ -191,8 +184,7 @@ describe('CSR Conformance Tests', () => {
       // the SSR-side markers; cross-adapter collapsing happens only
       // here at compare time.
       const normalizedHtml = stripConditionalMarkersForCrossAdapter(normalizeHTML(html))
-      const expectedHtml = clientLoopTwinRows[fixture.id] ?? fixture.expectedHtml
-      const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(expectedHtml!))
+      const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(expectedHtml))
       const divergence = CSR_RENDER_DIVERGENCES[fixture.id]
       if (divergence) {
         if (normalizedHtml === normalizedExpected) {

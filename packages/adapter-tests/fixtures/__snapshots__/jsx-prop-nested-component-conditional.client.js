@@ -50,7 +50,7 @@ export function initJsxPropNestedComponentConditional(__scope, _p = {}) {
 
 
   // Initialize child components with props
-  initChild('SlotConditionalCard', __scope, { show: true, get header() { return __slot(() => `<span class="h">head${renderChild('TemplateDelimiterBadge', {}, undefined, 's0')}</span>`) }, get footer() { return __slot(() => `<b class="f">foot${renderChild('TemplateDelimiterBadge', {}, undefined, 's1')}</b>`) } })
+  initChild('SlotConditionalCard', __scope, { show: true, get header() { return __slot(() => bfMarkup(`<span class="h">head${renderChild('TemplateDelimiterBadge', {}, undefined, 's0')}</span>`)) }, get footer() { return __slot(() => bfMarkup(`<b class="f">foot${renderChild('TemplateDelimiterBadge', {}, undefined, 's1')}</b>`)) } })
   initChild('TemplateDelimiterBadge', _s0, {})
   initChild('TemplateDelimiterBadge', _s1, {})
 }

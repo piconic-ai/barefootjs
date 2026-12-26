@@ -97,6 +97,12 @@ export interface TemplatePosition {
   childProp?: true
   /** The JSX call that receives this position, when it is a component input. */
   childCall?: IRComponent
+  /**
+   * A position among the children of a `<style>`, `<script>`, `<textarea>` or
+   * `<title>` (`IRElement.rawTextHost`), where a `/* @client *\/` child is
+   * refused (BF021).
+   */
+  rawTextChild?: true
   /** The row-local binding initialized at a `preamble-init` position. */
   preambleName?: string
   host?: TemplatePositionHost
@@ -209,12 +215,13 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
     walkProviderValue(node, visit)
   }
 
+  const childVisit = childVisitor(node, visit)
   switch (node.type) {
     case 'element':
     case 'component':
     case 'fragment':
     case 'provider':
-      for (const child of node.children) walkNode(child, visit, scope)
+      for (const child of node.children) walkNode(child, childVisit, scope)
       break
     case 'async':
       walkNode(node.fallback, visit, scope)
@@ -233,6 +240,12 @@ function walkNode(node: IRNode, visit: (position: TemplatePosition) => void, sco
       if (node.alternate) walkNode(node.alternate, visit, scope)
       break
   }
+}
+
+/** `visit` for `node`'s children, marking those of a raw-text host (`TemplatePosition.rawTextChild`). */
+function childVisitor(node: IRNode, visit: (position: TemplatePosition) => void): (position: TemplatePosition) => void {
+  if (node.type !== 'element' || !node.rawTextHost) return visit
+  return position => visit({ ...position, rawTextChild: true })
 }
 
 // Visit value props and spreads, and walk SSR JSX props unless nested children override them.

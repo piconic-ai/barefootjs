@@ -24,7 +24,36 @@ do not reintroduce a duplicate `CLAUDE.md` or an import bridge.
   `add-adapter` skills in the same directory.
 
 Use the current session's configured model and available tools. These workflows
-do not authorize delegation, model changes, merging, or unrelated external writes.
+do not authorize delegation, model changes, or unrelated external writes. They
+authorize a merge only where `.agents/skills/implement-issues/SKILL.md` ("Merge")
+says so: the maintainer's standing authorization for the PRs it names. Everything
+else is merged only when the person said so.
+
+## Reporting and asking the maintainer
+
+The maintainer runs several projects in parallel and does not remember the
+conversation. Write every report and question so it can be read cold.
+
+- **Self-contained.** Do not use words that assume the previous message ("earlier",
+  "above", "the previous proposal"). A confirmation or question names its subject
+  (issue or PR number and title, file name) and gives the background in the message
+  itself.
+- **A request for a decision has a fixed order:** the problem (what is happening and
+  why a decision is needed), then the options (the effect of each), then your
+  recommendation with the reason, then the question. Never ask an open question
+  without an opinion, and never list options without the problem. The loop's decision
+  queue uses the same order (`.agents/skills/implement-issues/SKILL.md`, "Decisions
+  that need a person").
+- **Act first, then report, for small reversible changes:** a fix inside a PR, a
+  document cleanup, a merge that does not reach production, a local setting. Share
+  what was done afterwards. **Ask first** only for production or anything public,
+  deleting data, permissions or cost, anything hard to undo, and decisions that are
+  the maintainer's, such as product direction. This rule only decides whether to
+  *report before or after* an action the run is already allowed to take; it grants no
+  authority. Whether a run may merge is settled by
+  `.agents/skills/implement-issues/SKILL.md` ("Merge"): an ordinary run merges a PR
+  that it, or a child it dispatched, opened as that section allows, any other PR only
+  when the person said so, and a PR the maintainer merges stays theirs.
 
 ## Project Setup / Tech Stack
 

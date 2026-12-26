@@ -2,9 +2,8 @@ import { createFixture } from '../src/types'
 
 /**
  * A boolean member of an object-typed prop as a text child renders nothing,
- * read directly, behind `??`, and through a memo over the `??`. The operand
- * typing proves nothing about a member of an object-typed prop, so the
- * template adapters do not route the child through the display helper.
+ * read directly, behind `??`, and through a memo over the `??`.
+ * `object-prop-member-text-child-shapes` covers the other ways to reach one.
  */
 export const fixture = createFixture({
   id: 'object-prop-member-boolean-text-child',

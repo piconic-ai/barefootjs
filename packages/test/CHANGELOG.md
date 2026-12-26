@@ -1,5 +1,42 @@
 # @barefootjs/test
 
+## 0.46.0
+
+### Patch Changes
+
+- Updated dependencies [48c54fc]
+- Updated dependencies [f4a7e72]
+- Updated dependencies [f2bd523]
+- Updated dependencies [2e13291]
+- Updated dependencies [a081a8c]
+- Updated dependencies [5fdc8f1]
+- Updated dependencies [043d04c]
+- Updated dependencies [4ec4f84]
+- Updated dependencies [9be551c]
+- Updated dependencies [6983a44]
+- Updated dependencies [b7c4fdc]
+- Updated dependencies [90d0635]
+- Updated dependencies [98b1146]
+- Updated dependencies [2947b66]
+- Updated dependencies [cff4467]
+- Updated dependencies [1a1c6d5]
+- Updated dependencies [475f84f]
+- Updated dependencies [2726da8]
+- Updated dependencies [15234b8]
+- Updated dependencies [905f2aa]
+- Updated dependencies [31f9d46]
+- Updated dependencies [4067216]
+- Updated dependencies [96c0262]
+- Updated dependencies [648324b]
+- Updated dependencies [490a6dd]
+- Updated dependencies [555cece]
+- Updated dependencies [1b422dd]
+- Updated dependencies [f1c462d]
+- Updated dependencies [e03d3d1]
+- Updated dependencies [74a7380]
+- Updated dependencies [346027f]
+  - @barefootjs/jsx@0.46.0
+
 ## 0.45.0
 
 ### Patch Changes

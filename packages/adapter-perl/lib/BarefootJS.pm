@@ -1,5 +1,5 @@
 package BarefootJS;
-our $VERSION = "0.45.0";
+our $VERSION = "0.46.0";
 use strict;
 use warnings;
 use utf8;
@@ -1364,6 +1364,33 @@ sub boolean ($self, $value) {
 # `boolean` first. Any other value passes through to the text sink.
 sub display ($self, $value) {
     return _is_json_bool($value) ? '' : $value;
+}
+
+# The text of a JSX child whose value is or may be an array: its items one
+# after another, nested arrays flattened, each printed as a child on its own
+# (nothing for `undef`, `UNDEF`, a JSON boolean or an object). Any other value
+# prints as it would without the array: a number and a nil through `string`, a
+# string or the engine's markup as it is. Markup among the items (a captured
+# slot) keeps the result markup; `$raw` escapes nothing, for `raw_text`, which
+# encodes the text of a `<style>` / `<script>` itself.
+sub child_text ($self, $value, $raw = 0) {
+    if (ref($value) ne 'ARRAY') {
+        $value = $self->display($value);
+        return ref($value) && !_nullish($value) ? $value : $self->string($value);
+    }
+    my @items = grep { !_nullish($_) && !_is_json_bool($_) && (!ref($_) || blessed($_)) } _flat_items($value);
+    # A blessed item is an object, unless it is the engine's own markup wrapper.
+    my $raw_class = (grep { ref($_) } @items) ? ref($self->backend->mark_raw('')) : '';
+    my $is_markup = sub ($item) { $raw_class ne '' && ref($item) eq $raw_class };
+    @items = grep { !ref($_) || $is_markup->($_) } @items;
+    return CORE::join('', map { $self->string($_) } @items) if $raw || !grep { ref($_) } @items;
+    return $self->backend->mark_raw(
+        CORE::join('', map { $is_markup->($_) ? "$_" : _html_escape($self->string($_)) } @items));
+}
+
+# The items of an array, nested arrays flattened.
+sub _flat_items ($items) {
+    return map { ref($_) eq 'ARRAY' ? _flat_items($_) : $_ } @$items;
 }
 
 # A decoded JSON boolean (`Mojo::JSON::true` / `false`, a `JSON::PP::Boolean`).
@@ -3060,7 +3087,7 @@ sub spread_attrs ($self, $bag) {
 package BarefootJS::ScopeId;
 
 # A literal, for the same reason as BarefootJS::Date's (see the note there).
-our $VERSION = "0.45.0";
+our $VERSION = "0.46.0";
 
 # Length of the base36 part after `Name_`. Existing selectors expect 6.
 use constant SCOPE_ID_SUFFIX_LENGTH => 6;
@@ -3262,7 +3289,7 @@ package BarefootJS::Date;
 # compartment where `$BarefootJS::VERSION` is not visible and collapses to
 # 0. scripts/sync-perl-versions.ts bumps every `our $VERSION` line in the
 # file, so this stays in lockstep with the package version above.
-our $VERSION = "0.45.0";
+our $VERSION = "0.46.0";
 
 sub new {
     my ($class, $epoch_ms) = @_;

@@ -1,4 +1,4 @@
-import { $, createComponent, createEffect, createSignal, escapeAttr, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, markupOrEmpty, $c, forwardProps, initChild, renderChild, __slot, childScopeBySlot, escapeText, textOrNode } from '@barefootjs/client/runtime'
+import { $, createComponent, createEffect, createSignal, escapeAttr, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, markupOrEmpty, $c, forwardProps, initChild, renderChild, bfChildren, __slot, childScopeBySlot, escapeText, textOrNode } from '@barefootjs/client/runtime'
 
 export function initNote(__scope, _p = {}) {
   if (!__scope) return
@@ -66,7 +66,7 @@ export function initText(__scope, _p = {}) {
   initChild('Note__f8482c07', _s0, forwardProps(_p, { get children() { return "own" } }, []))
 }
 
-hydrate('Text__f8482c07', { init: initText, template: (_p) => `<p class="text">${renderChild('Note__f8482c07', {..._p, children: `own`}, undefined, 's0')}</p>`, name: 'Text' })
+hydrate('Text__f8482c07', { init: initText, template: (_p) => `<p class="text">${renderChild('Note__f8482c07', {..._p, children: "own"}, undefined, 's0')}</p>`, name: 'Text' })
 export function Text(_p, __bfKey) { return createComponent('Text__f8482c07', _p, __bfKey) }
 export function initDynamic(__scope, _p = {}) {
   if (!__scope) return
@@ -79,7 +79,7 @@ export function initDynamic(__scope, _p = {}) {
   initChild('Frame__f8482c07', _s0, forwardProps(_p, { get children() { return [_p.children, "!"] } }, []))
 }
 
-hydrate('Dynamic__f8482c07', { init: initDynamic, template: (_p) => `<p class="dynamic">${renderChild('Frame__f8482c07', {..._p, children: `${markupOrEmpty(_p.children)}!`}, undefined, 's0')}</p>`, name: 'Dynamic' })
+hydrate('Dynamic__f8482c07', { init: initDynamic, template: (_p) => `<p class="dynamic">${renderChild('Frame__f8482c07', {..._p, children: bfChildren(`${markupOrEmpty(_p.children)}!`)}, undefined, 's0')}</p>`, name: 'Dynamic' })
 export function Dynamic(_p, __bfKey) { return createComponent('Dynamic__f8482c07', _p, __bfKey) }
 export function initExplicit(__scope, _p = {}) {
   if (!__scope) return
@@ -92,7 +92,7 @@ export function initExplicit(__scope, _p = {}) {
   initChild('Note__f8482c07', _s0, forwardProps(_p, { tone: "cold", get children() { return "own" } }, ["tone"]))
 }
 
-hydrate('Explicit__f8482c07', { init: initExplicit, template: (_p) => `<p class="explicit">${renderChild('Note__f8482c07', {..._p, tone: "cold", children: `own`}, undefined, 's0')}</p>`, name: 'Explicit' })
+hydrate('Explicit__f8482c07', { init: initExplicit, template: (_p) => `<p class="explicit">${renderChild('Note__f8482c07', {..._p, tone: "cold", children: "own"}, undefined, 's0')}</p>`, name: 'Explicit' })
 export function Explicit(_p, __bfKey) { return createComponent('Explicit__f8482c07', _p, __bfKey) }
 export function initNested(__scope, _p = {}) {
   if (!__scope) return
@@ -106,7 +106,7 @@ export function initNested(__scope, _p = {}) {
   initChild('Note__f8482c07', _s0, forwardProps(_p, { get children() { return "inner" } }, []))
 }
 
-hydrate('Nested__f8482c07', { init: initNested, template: (_p) => `<p class="nested">${renderChild('Frame__f8482c07', {..._p, children: `${renderChild('Note__f8482c07', {..._p, children: `inner`}, undefined, 's0')}`}, undefined, 's1')}</p>`, name: 'Nested' })
+hydrate('Nested__f8482c07', { init: initNested, template: (_p) => `<p class="nested">${renderChild('Frame__f8482c07', {..._p, children: bfChildren(`${renderChild('Note__f8482c07', {..._p, children: "inner"}, undefined, 's0')}`)}, undefined, 's1')}</p>`, name: 'Nested' })
 export function Nested(_p, __bfKey) { return createComponent('Nested__f8482c07', _p, __bfKey) }
 export function initForward(__scope, _p = {}) {
   if (!__scope) return
@@ -132,7 +132,7 @@ export function initRequired(__scope, _p = {}) {
   initChild('Frame__f8482c07', _s0, forwardProps(_p, { get children() { return "own" } }, []))
 }
 
-hydrate('Required__f8482c07', { init: initRequired, template: (_p) => `<p class="required">${renderChild('Frame__f8482c07', {..._p, children: `own`}, undefined, 's0')}</p>`, name: 'Required' })
+hydrate('Required__f8482c07', { init: initRequired, template: (_p) => `<p class="required">${renderChild('Frame__f8482c07', {..._p, children: "own"}, undefined, 's0')}</p>`, name: 'Required' })
 export function Required(_p, __bfKey) { return createComponent('Required__f8482c07', _p, __bfKey) }
 export function initRows(__scope, _p = {}) {
   if (!__scope) return
@@ -164,7 +164,7 @@ export function initRows(__scope, _p = {}) {
 
 }
 
-hydrate('Rows__f8482c07', { init: initRows, template: (_p) => `<ul class="rows" bf="s2"><!--bf-loop:l0-->${['a', 'b'].map((x) => `<li data-key="${escapeAttr(x)}">${renderChild('Frame__f8482c07', {..._p, children: `<!--bf:^s0-->${escapeText(x)}<!--/-->`}, undefined, 's1')}</li>`).join('')}<!--bf-/loop:l0--></ul>`, name: 'Rows' })
+hydrate('Rows__f8482c07', { init: initRows, template: (_p) => `<ul class="rows" bf="s2"><!--bf-loop:l0-->${['a', 'b'].map((x) => `<li data-key="${escapeAttr(x)}">${renderChild('Frame__f8482c07', {..._p, children: bfChildren(`<!--bf:^s0-->${escapeText(x)}<!--/-->`)}, undefined, 's1')}</li>`).join('')}<!--bf-/loop:l0--></ul>`, name: 'Rows' })
 export function Rows(_p, __bfKey) { return createComponent('Rows__f8482c07', _p, __bfKey) }
 export function initPropsObjectSpreadChildChildren(__scope, _p = {}) {
   if (!__scope) return

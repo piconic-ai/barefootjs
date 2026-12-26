@@ -17,7 +17,99 @@ import { capitalize } from "./go-naming.ts"
  * instead of running the action (#3767).
  */
 export function escapeGoStaticText(s: string): string {
-  return escapeBraceDelimiters(s, '{', '{{"{"}}')
+  return escapeBraceDelimiters(s, '{', GO_ACTION_BRACE)
+}
+
+/** A `{` as an output action, which html/template escapes for the context it lands in. */
+export const GO_ACTION_BRACE = '{{"{"}}'
+
+/**
+ * A `{` left as template text, with nothing after it for the Go lexer to read
+ * as `{{`: the comment action prints nothing, and its left trim marker drops
+ * the space before it. html/template prints text as written, where it escapes
+ * `GO_ACTION_BRACE` (`%7b` in a URL, #4008), but it also reads the text to
+ * decide the context of what follows. Only for a place where a `{` cannot
+ * change that (`escapeGoUrlText`).
+ */
+export const GO_TEXT_BRACE = '{ {{- /**/}}'
+
+/**
+ * Whether html/template reads the attribute as a URL (or a `srcset`) by its
+ * name. A brace is left as text only in these: a `style` or an event handler
+ * gives it a meaning, or keeps state that literal text can change, so there
+ * it always prints through an action.
+ */
+export function isGoUrlAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  return lower !== 'style' && GO_NON_PLAIN_ATTR_TYPES.has(lower)
+}
+
+/**
+ * Whether html/template escapes a value in the attribute by its place in the
+ * text (a URL, a `srcset`, a style, an event handler, the `url=` of a
+ * `<meta content>`): every name its `attrType` reads so, by a part of the name
+ * included (`image-url`, `xlink:href`). A `data-…` name of that kind is
+ * written through an action, which html/template does not read
+ * (`goAttrNameToken`).
+ */
+export function isGoContextAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  if (lower.startsWith('data-')) return false
+  const local = goLocalAttrName(lower)
+  return lower.startsWith('xmlns:') || local === 'content' || isGoNonPlainAttrName(local)
+}
+
+/** `isGoContextAttrName` for an event handler alone. */
+export function isGoHandlerAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  return isGoContextAttrName(name) && !lower.startsWith('xmlns:') && goLocalAttrName(lower).startsWith('on')
+}
+
+/** `isGoContextAttrName` for a URL or a `srcset` alone. */
+export function isGoUrlContextAttrName(name: string): boolean {
+  const lower = name.toLowerCase()
+  const local = goLocalAttrName(lower)
+  return isGoContextAttrName(name) && !isGoHandlerAttrName(name)
+    && (lower.startsWith('xmlns:') || (local !== 'content' && local !== 'style'))
+}
+
+/**
+ * Whether html/template escapes a value in the URL attribute `name` by the
+ * part of the URL it stands in. A `srcset` has one escape for every place.
+ */
+export function escapesByUrlPart(name: string): boolean {
+  return goLocalAttrName(name.toLowerCase()) !== 'srcset'
+}
+
+/** The name html/template classifies: what stands after the namespace prefix. */
+function goLocalAttrName(lower: string): string {
+  return lower.slice(lower.indexOf(':') + 1)
+}
+
+/**
+ * The index of the first character of `text` that begins a URL for
+ * html/template, or -1. A `{` before it is not left as text, since
+ * html/template escapes a value at the start of a URL differently. After it a
+ * `{` changes nothing, whatever stands between them: only a `?` or a `#` moves
+ * a URL that has begun to another context. A brace itself does not count,
+ * since it may print through an action.
+ */
+export function urlTextStart(text: string): number {
+  return text.search(/[^\s{]/)
+}
+
+/**
+ * Keep literal text of a URL attribute (already HTML-escaped) from opening a
+ * Go action, as `escapeGoStaticText` does. `begun` says whether every render
+ * prints text before it that begins the URL (`urlTextStart`): the braces after
+ * such text stay text, and the ones before it print through an action.
+ */
+export function escapeGoUrlText(s: string, begun: boolean): string {
+  // The first character of the URL goes with the braces before it, so the last
+  // of them is not taken for the end of the text. 0 when nothing begins it.
+  const split = begun ? 0 : urlTextStart(s) + 1
+  if (!begun && split === 0) return escapeGoStaticText(s)
+  return escapeGoStaticText(s.slice(0, split)) + escapeBraceDelimiters(s.slice(split), '{', GO_TEXT_BRACE)
 }
 
 /**
@@ -386,10 +478,14 @@ const GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME: ReadonlySet<string> = new Set
 export function isGoNonPlainDataAttrName(name: string): boolean {
   const lower = name.toLowerCase()
   if (!lower.startsWith('data-')) return false
-  const rest = lower.slice(5)
-  if (GO_NON_PLAIN_ATTR_TYPES.has(rest)) return true
-  if (GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME.has(rest)) return false
-  return rest.startsWith('on') || rest.includes('src') || rest.includes('uri') || rest.includes('url')
+  return isGoNonPlainAttrName(lower.slice(5))
+}
+
+/** `isGoNonPlainDataAttrName` for the lower-case `name` without its `data-` prefix. */
+function isGoNonPlainAttrName(name: string): boolean {
+  if (GO_NON_PLAIN_ATTR_TYPES.has(name)) return true
+  if (GO_PLAIN_ATTR_TYPES_WITH_URL_HEURISTIC_NAME.has(name)) return false
+  return name.startsWith('on') || name.includes('src') || name.includes('uri') || name.includes('url')
 }
 
 /**

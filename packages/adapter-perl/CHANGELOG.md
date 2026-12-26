@@ -1,5 +1,9 @@
 # @barefootjs/perl
 
+## 0.46.0
+
+No changes in this release.
+
 ## 0.45.0
 
 No changes in this release.

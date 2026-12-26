@@ -53,7 +53,6 @@ import {
   type AttrValueEmitter,
   parseExpression,
   planTest,
-  planTextDisplay,
   planTestOfSource,
   stringifyParsedExpr,
   providerObjectMembers,
@@ -672,11 +671,16 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`);
     // one that may be a boolean is displayed through `$bf.display`, after
     // every boolean its value can be is materialized as a JSON boolean.
-    const parsed = expr.parsed ?? parseExpression(expr.expr.trim())
-    const display = planTextDisplay(parsed, this.operandTypingAt())
-    const converted = this.convertExpressionToKolon(expr.expr, expr.parsed, 'rendered', undefined, display === 'display')
+    // An array renders its items one after another (`$bf.child_text`), its
+    // booleans materialized too. A number `jsStringOutput` does not know of (a
+    // member of an object-typed prop) prints through `$bf.child_text` as well.
+    const { display, mayBeNumber, parsed } = this.textChildPlan(expr.parsed ?? parseExpression(expr.expr.trim()))
+    const materialize = display === 'display' || display === 'items'
+    const converted = this.convertExpressionToKolon(expr.expr, display === 'items' ? parsed : expr.parsed, 'rendered', undefined, materialize)
     if (display === 'empty') return expr.slotId ? `<: $bf.text_start("${expr.slotId}") | mark_raw :><: $bf.text_end() | mark_raw :>` : ''
-    const perlExpr = this.jsStringOutput(parsed, display === 'display' ? `$bf.display(${converted})` : converted)
+    const perlExpr = display === 'items' || (mayBeNumber && !this.printsAsJsString(parsed))
+      ? `$bf.child_text(${converted}${rawTextPart ? ', 1' : ''})`
+      : this.jsStringOutput(parsed, display === 'display' ? `$bf.display(${converted})` : converted)
     if (rawTextPart) return perlExpr
 
     if (expr.slotId) {
@@ -1538,7 +1542,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       if (part.type === 'string') {
         parts.push(kolonStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(this.convertExpressionToKolon(part.expr, part.parsed))
+        parts.push(this.convertExpressionToKolon(part.expr, this.splitLiteralValue(literalParts, part)))
       } else if (part.type === 'ternary') {
         const cond = this.kolonTest(part.condition, this.convertExpressionToKolon(part.condition))
         parts.push(`(${cond} ? ${kolonStringLiteral(part.whenTrue)} : ${kolonStringLiteral(part.whenFalse)})`)
@@ -1710,10 +1714,13 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
    * `0` / `1` (#3783).
    */
   private jsStringOutput(parsed: ParsedExpr | null | undefined, kolon: string): string {
+    return this.printsAsJsString(parsed) ? `$bf.string(${kolon})` : kolon
+  }
+
+  /** Whether {@link jsStringOutput} prints `parsed` with JS `String`. */
+  private printsAsJsString(parsed: ParsedExpr | null | undefined): boolean {
     const isNumber = isNumberValuedExpr(parsed, (n, c, path) => this._isStringValueName(n, c, path), (n, c) => this._isNumberOutputName(n, c))
     return isNumber || mayYieldBooleanCarrier(parsed, (n, c) => this._isBooleanCarrierName(n, c), this.operandTypingAt())
-      ? `$bf.string(${kolon})`
-      : kolon
   }
 
   /** Whether `name` may hold a decoded JSON boolean here

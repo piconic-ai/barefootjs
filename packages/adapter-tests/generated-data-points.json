@@ -144,6 +144,34 @@
       }
     }
   ],
+  "array-const-callback-item": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
+  "array-const-prop-method-item": [
+    {
+      "name": "gen:s:empty",
+      "props": {
+        "s": ""
+      }
+    },
+    {
+      "name": "gen:s:markup",
+      "props": {
+        "s": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:s:multibyte",
+      "props": {
+        "s": "日本語"
+      }
+    }
+  ],
   "array-element-index": [
     {
       "name": "gen:pair:empty",
@@ -658,6 +686,918 @@
       }
     }
   ],
+  "array-text-child-component": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": [],
+        "rows": [
+          {
+            "id": "1",
+            "tags": [
+              "c",
+              "d"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>"
+        ],
+        "rows": []
+      }
+    }
+  ],
+  "array-text-child-const": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": "",
+        "on": true,
+        "ids": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>",
+        "on": true,
+        "ids": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語",
+        "on": true,
+        "ids": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "label": "l",
+        "on": false,
+        "ids": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "gen:ids:empty",
+      "props": {
+        "label": "l",
+        "on": true,
+        "ids": []
+      }
+    },
+    {
+      "name": "gen:own:empty",
+      "props": {
+        "label": "l",
+        "on": true,
+        "ids": [
+          "1",
+          "2"
+        ],
+        "own": []
+      }
+    }
+  ],
+  "array-text-child-inherited": [
+    {
+      "name": "gen:notes:empty",
+      "props": {
+        "tags": [
+          "a",
+          "<b>"
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "array-text-child-loop-row": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": [],
+        "aliased": [
+          {
+            "id": "1",
+            "tags": [
+              "c",
+              "d"
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "1",
+            "tags": [
+              "e",
+              "f"
+            ]
+          }
+        ],
+        "grid": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ]
+        ],
+        "xs": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "name": "gen:grid:empty",
+      "props": {
+        "rows": [
+          {
+            "id": "1",
+            "tags": [
+              "a",
+              "<b>"
+            ],
+            "notes": [
+              "n",
+              "m"
+            ],
+            "more": {
+              "tags": [
+                "r",
+                "s"
+              ]
+            }
+          },
+          {
+            "id": "2",
+            "tags": []
+          }
+        ],
+        "aliased": [
+          {
+            "id": "1",
+            "tags": [
+              "c",
+              "d"
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "1",
+            "tags": [
+              "e",
+              "f"
+            ]
+          }
+        ],
+        "grid": [],
+        "xs": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "rows": [
+          {
+            "id": "1",
+            "tags": [
+              "a",
+              "<b>"
+            ],
+            "notes": [
+              "n",
+              "m"
+            ],
+            "more": {
+              "tags": [
+                "r",
+                "s"
+              ]
+            }
+          },
+          {
+            "id": "2",
+            "tags": []
+          }
+        ],
+        "aliased": [
+          {
+            "id": "1",
+            "tags": [
+              "c",
+              "d"
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "id": "1",
+            "tags": [
+              "e",
+              "f"
+            ]
+          }
+        ],
+        "grid": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ]
+        ],
+        "xs": []
+      }
+    }
+  ],
+  "array-text-child-mapped-element": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": []
+      }
+    }
+  ],
+  "array-text-child-shapes": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": [],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:opt:absent",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:opt:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:absent:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true,
+        "absent": []
+      }
+    },
+    {
+      "name": "gen:nullable:union:1",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": null,
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:mixed:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:nested:empty",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "xs": [
+          "a",
+          "<b>",
+          "c,d"
+        ],
+        "opt": [
+          "o",
+          "p"
+        ],
+        "nullable": [
+          "n",
+          "m"
+        ],
+        "either": [
+          "e",
+          "f"
+        ],
+        "text": "a,b",
+        "pair": [
+          "k",
+          1.5
+        ],
+        "fixed": [
+          "x",
+          "y"
+        ],
+        "tags": [
+          "t",
+          "u"
+        ],
+        "mixed": [
+          "a",
+          1,
+          true,
+          null,
+          false,
+          1e+21,
+          0
+        ],
+        "nested": [
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [
+            "c"
+          ]
+        ],
+        "post": {
+          "base": {
+            "tags": [
+              "g",
+              "h"
+            ]
+          },
+          "next": {
+            "tags": [
+              "q",
+              "r"
+            ]
+          },
+          "rows": [
+            {
+              "tags": [
+                "v",
+                "w"
+              ]
+            }
+          ]
+        },
+        "on": false
+      }
+    }
+  ],
+  "array-text-child-state": [
+    {
+      "name": "gen:initial:empty",
+      "props": {
+        "initial": [],
+        "__instanceId": "ArrayTextChildState_test"
+      }
+    }
+  ],
+  "array-text-child-template-literal-item": [
+    {
+      "name": "gen:xs:absent",
+      "props": {
+        "n": 2
+      }
+    },
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": [],
+        "n": 2
+      }
+    },
+    {
+      "name": "gen:none:empty",
+      "props": {
+        "xs": [
+          "a",
+          "c"
+        ],
+        "n": 2,
+        "none": []
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "xs": [
+          "a",
+          "c"
+        ],
+        "n": 0
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "xs": [
+          "a",
+          "c"
+        ],
+        "n": -7
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "xs": [
+          "a",
+          "c"
+        ],
+        "n": 1234567890
+      }
+    }
+  ],
   "array-toReversed": [
     {
       "name": "gen:items:empty",
@@ -671,6 +1611,14 @@
       "name": "gen:nums:empty",
       "props": {
         "nums": []
+      }
+    }
+  ],
+  "array-typed-children-prop": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
       }
     }
   ],
@@ -892,6 +1840,146 @@
       }
     }
   ],
+  "attr-nested-ternary-omitted": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false,
+        "deep": false
+      }
+    },
+    {
+      "name": "gen:deep:true",
+      "props": {
+        "on": true,
+        "deep": true
+      }
+    }
+  ],
+  "attr-null-first-ternary-arm": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false,
+        "a": "/x"
+      }
+    },
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "on": true,
+        "a": ""
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "on": true,
+        "a": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "on": true,
+        "a": "日本語"
+      }
+    }
+  ],
+  "attr-omitted-literal-choice-of-text": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:more:false",
+      "props": {
+        "a": "x",
+        "on": true,
+        "more": false,
+        "kind": "docs"
+      }
+    }
+  ],
+  "attr-omitted-literal-choice-of-text-client": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "more": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:more:false",
+      "props": {
+        "a": "x",
+        "on": true,
+        "more": false,
+        "kind": "docs"
+      }
+    }
+  ],
   "attr-spread-key-overlap": [
     {
       "name": "gen:label:absent",
@@ -922,6 +2010,56 @@
         "label": "日本語",
         "title": "from-spread",
         "lang": null
+      }
+    }
+  ],
+  "attr-template-literal-omitted-by-ternary": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "n": 2,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "a": "x",
+        "n": 0,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "a": "x",
+        "n": -7,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "a": "x",
+        "n": 1234567890,
+        "on": true
       }
     }
   ],
@@ -2503,6 +3641,26 @@
       }
     }
   ],
+  "children-attribute-text": [
+    {
+      "name": "gen:s:empty",
+      "props": {
+        "s": ""
+      }
+    },
+    {
+      "name": "gen:s:markup",
+      "props": {
+        "s": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:s:multibyte",
+      "props": {
+        "s": "日本語"
+      }
+    }
+  ],
   "children-body-const-fallback-read": [
     {
       "name": "gen:label:empty",
@@ -2797,6 +3955,54 @@
       }
     }
   ],
+  "component-const-callback-find-read": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-callback-find-read-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-callback-position-reads": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-callback-position-reads-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-filter-read": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
+  "component-const-filter-read-client": [
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "xs": []
+      }
+    }
+  ],
   "component-const-iife": [
     {
       "name": "gen:label:empty",
@@ -3022,6 +4228,22 @@
         "label": "hi",
         "n": 1,
         "m": "日本語"
+      }
+    }
+  ],
+  "component-const-mapped-join-read": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "component-const-mapped-join-read-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
       }
     }
   ],
@@ -4594,6 +5816,226 @@
       "name": "gen:x:multibyte",
       "props": {
         "x": "日本語"
+      }
+    }
+  ],
+  "contextual-escape-dynamic-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": ""
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語"
+      }
+    }
+  ],
+  "contextual-escape-filtered-value": [
+    {
+      "name": "gen:color:empty",
+      "props": {
+        "color": "",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:color:markup",
+      "props": {
+        "color": "<b>&\"'</b>",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:color:multibyte",
+      "props": {
+        "color": "日本語",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "<b>&\"'</b>",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:brand:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "日本語",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "<b>&\"'</b>",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:width:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "日本語",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "<b>&\"'</b>",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:ratio:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "日本語",
+        "file": "my photo.png",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:file:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:file:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "<b>&\"'</b>",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:file:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "日本語",
+        "phone": "tel:+15551234"
+      }
+    },
+    {
+      "name": "gen:phone:empty",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": ""
+      }
+    },
+    {
+      "name": "gen:phone:markup",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:phone:multibyte",
+      "props": {
+        "color": "rgb(1, 2, 3)",
+        "brand": "var(--brand)",
+        "width": "calc(100% - 2px)",
+        "ratio": "1/2",
+        "file": "my photo.png",
+        "phone": "日本語"
       }
     }
   ],
@@ -9412,6 +10854,66 @@
       }
     }
   ],
+  "handler-literal-number-argument": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "n": 42,
+        "on": false
+      }
+    }
+  ],
+  "handler-literal-number-in-name": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890,
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "n": 42,
+        "on": false
+      }
+    }
+  ],
   "if-statement": [
     {
       "name": "gen:variant:absent",
@@ -10563,6 +12065,38 @@
         "data-x": "sx",
         "hidden": false,
         "dir": ""
+      }
+    }
+  ],
+  "literal-const-getter-text": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "literal-const-getter-text-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "literal-const-method-shorthand-text": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "literal-const-method-shorthand-text-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
       }
     }
   ],
@@ -12737,6 +14271,94 @@
       }
     }
   ],
+  "memo-array-const-mapped-join-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "memo-array-const-nullish-mapped-join-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "memo-array-const-nullish-mapped-join-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "memo-array-const-or-mapped-join-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
+  "memo-array-const-or-mapped-join-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": ""
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "b": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "b": "日本語"
+      }
+    }
+  ],
   "memo-block-called-function-reads-typeof-const": [
     {
       "name": "gen:x:empty",
@@ -13069,6 +14691,22 @@
       }
     }
   ],
+  "memo-literal-const-method-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "memo-literal-const-method-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "memo-literal-division": [
     {
       "name": "gen:value:zero",
@@ -13163,6 +14801,46 @@
         ],
         "groups": [],
         "none": []
+      }
+    }
+  ],
+  "memo-method-call-prop": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "memo-method-call-prop-client": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
       }
     }
   ],
@@ -13500,6 +15178,26 @@
       }
     }
   ],
+  "memo-object-literal-member-read-of-seed": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
+      }
+    }
+  ],
   "memo-prop-read-beside-signal-nullish-seed": [
     {
       "name": "gen:b:absent",
@@ -13553,6 +15251,78 @@
       "props": {
         "b": "B",
         "n": 1234567890
+      }
+    }
+  ],
+  "memo-props-object-member-read": [
+    {
+      "name": "gen:title:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
+      }
+    }
+  ],
+  "memo-props-object-member-read-client": [
+    {
+      "name": "gen:title:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
+      }
+    }
+  ],
+  "memo-props-object-mixed-member-read": [
+    {
+      "name": "gen:title:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
       }
     }
   ],
@@ -13789,6 +15559,66 @@
       }
     }
   ],
+  "memo-ternary-over-array-literal-of-seed": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
+      }
+    }
+  ],
+  "memo-type-nullish-boolean-fallback": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    },
+    {
+      "name": "gen:cfg:object:+label",
+      "props": {
+        "cfg": {
+          "label": ""
+        }
+      }
+    }
+  ],
+  "memo-type-nullish-boolean-member-concat": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    }
+  ],
+  "memo-type-nullish-boolean-member-local": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    }
+  ],
+  "memo-type-nullish-boolean-member-test": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {}
+      }
+    }
+  ],
   "memo-typeof-block-return": [
     {
       "name": "gen:x:empty",
@@ -13882,6 +15712,46 @@
       "name": "gen:items:empty",
       "props": {
         "items": []
+      }
+    }
+  ],
+  "memo-typeof-method-call-prop": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
+      }
+    }
+  ],
+  "memo-typeof-method-call-prop-client": [
+    {
+      "name": "gen:x:empty",
+      "props": {
+        "x": ""
+      }
+    },
+    {
+      "name": "gen:x:markup",
+      "props": {
+        "x": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:x:multibyte",
+      "props": {
+        "x": "日本語"
       }
     }
   ],
@@ -18119,6 +19989,18 @@
       }
     }
   ],
+  "object-prop-member-getter-alias-text-child": [
+    {
+      "name": "gen:cfg:object:minimal",
+      "props": {
+        "cfg": {
+          "on": false,
+          "off": false,
+          "max": 0
+        }
+      }
+    }
+  ],
   "object-prop-member-non-finite-text": [
     {
       "name": "gen:range:object:minimal",
@@ -20646,6 +22528,14 @@
       }
     }
   ],
+  "raw-text-array-child": [
+    {
+      "name": "gen:rules:empty",
+      "props": {
+        "rules": []
+      }
+    }
+  ],
   "raw-text-backslash-escape": [
     {
       "name": "gen:bs:empty",
@@ -20925,6 +22815,121 @@
       "name": "gen:prefix:multibyte",
       "props": {
         "prefix": "日本語"
+      }
+    }
+  ],
+  "raw-text-script-overridable-type-data-body": [
+    {
+      "name": "gen:json:empty",
+      "props": {
+        "json": "",
+        "id": "spread"
+      }
+    },
+    {
+      "name": "gen:json:markup",
+      "props": {
+        "json": "<b>&\"'</b>",
+        "id": "spread"
+      }
+    },
+    {
+      "name": "gen:json:multibyte",
+      "props": {
+        "json": "日本語",
+        "id": "spread"
+      }
+    }
+  ],
+  "raw-text-script-runtime-type-data-body": [
+    {
+      "name": "gen:maybe:absent",
+      "props": {
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:empty",
+      "props": {
+        "maybe": "",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:markup",
+      "props": {
+        "maybe": "<b>&\"'</b>",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:maybe:multibyte",
+      "props": {
+        "maybe": "日本語",
+        "kind": "text/x-template",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:unset:empty",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": ""
+      }
+    },
+    {
+      "name": "gen:unset:markup",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:unset:multibyte",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": true,
+        "unset": "日本語"
+      }
+    },
+    {
+      "name": "gen:kind:empty",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:kind:markup",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "<b>&\"'</b>",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:kind:multibyte",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "日本語",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "maybe": "text/plain",
+        "kind": "text/x-template",
+        "on": false
       }
     }
   ],
@@ -25319,6 +27324,30 @@
       }
     }
   ],
+  "signal-seed-array-const-over-prop-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "signal-seed-array-const-over-prop-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "signal-seed-defaulted-array-prop-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
   "signal-seed-dependent-default-nullish-literal": [
     {
       "name": "gen:a:empty",
@@ -25428,6 +27457,142 @@
       "name": "gen:c:multibyte",
       "props": {
         "c": "日本語"
+      }
+    }
+  ],
+  "signal-seed-fallback-call-captured-by-callback": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": []
+      }
+    }
+  ],
+  "signal-seed-fallback-call-read-by-memo": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
+      }
+    },
+    {
+      "name": "gen:w:empty",
+      "props": {
+        "w": ""
+      }
+    },
+    {
+      "name": "gen:w:markup",
+      "props": {
+        "w": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:w:multibyte",
+      "props": {
+        "w": "日本語"
+      }
+    },
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7
+      }
+    },
+    {
+      "name": "gen:n:large",
+      "props": {
+        "n": 1234567890
+      }
+    },
+    {
+      "name": "gen:l:empty",
+      "props": {
+        "l": []
+      }
+    },
+    {
+      "name": "gen:u:empty",
+      "props": {
+        "u": ""
+      }
+    },
+    {
+      "name": "gen:u:markup",
+      "props": {
+        "u": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:u:multibyte",
+      "props": {
+        "u": "日本語"
+      }
+    }
+  ],
+  "signal-seed-literal-const-label-beside-method": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "signal-seed-literal-const-prop-label-beside-method": [
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
+      }
+    }
+  ],
+  "signal-seed-literal-const-prop-label-beside-method-client": [
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
       }
     }
   ],
@@ -25550,6 +27715,22 @@
       "name": "gen:b:large",
       "props": {
         "b": 1234567890
+      }
+    }
+  ],
+  "signal-seed-param-default-array-prop-length": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
+      }
+    }
+  ],
+  "signal-seed-param-default-array-prop-length-client": [
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "b": []
       }
     }
   ],
@@ -26129,6 +28310,30 @@
       "name": "gen:items:empty",
       "props": {
         "items": []
+      }
+    }
+  ],
+  "signal-seed-string-prop-named-size": [
+    {
+      "name": "gen:size:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:size:empty",
+      "props": {
+        "size": ""
+      }
+    },
+    {
+      "name": "gen:size:markup",
+      "props": {
+        "size": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:size:multibyte",
+      "props": {
+        "size": "日本語"
       }
     }
   ],
@@ -27665,6 +29870,26 @@
       }
     }
   ],
+  "string-literal-php-tag": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語"
+      }
+    }
+  ],
   "string-padEnd": [
     {
       "name": "gen:value:empty",
@@ -27969,6 +30194,26 @@
       }
     }
   ],
+  "string-typed-children-prop": [
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "label": "日本語"
+      }
+    }
+  ],
   "style-object-dynamic": [
     {
       "name": "gen:color:empty",
@@ -27986,6 +30231,26 @@
       "name": "gen:color:multibyte",
       "props": {
         "color": "日本語"
+      }
+    }
+  ],
+  "style-object-markup-seed-value": [
+    {
+      "name": "gen:v:empty",
+      "props": {
+        "v": ""
+      }
+    },
+    {
+      "name": "gen:v:markup",
+      "props": {
+        "v": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:v:multibyte",
+      "props": {
+        "v": "日本語"
       }
     }
   ],
@@ -28066,6 +30331,36 @@
       }
     }
   ],
+  "style-url-branch-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "z",
+        "on": false
+      }
+    }
+  ],
   "switch": [
     {
       "name": "gen:defaultChecked:true",
@@ -28132,6 +30427,54 @@
       "name": "gen:a:multibyte",
       "props": {
         "a": "日本語"
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-branch": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false,
+        "kind": "open"
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-nested": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-positions": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "items": []
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-style": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "on": false
+      }
+    }
+  ],
+  "template-delimiter-contextual-escape-url-start": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "x",
+        "base": "/b",
+        "on": false
       }
     }
   ],
@@ -29554,6 +31897,141 @@
       "name": "gen:order:large",
       "props": {
         "order": 1234567890
+      }
+    }
+  ],
+  "url-attr-branch-absent-value": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false
+      }
+    },
+    {
+      "name": "gen:d:empty",
+      "props": {
+        "on": true,
+        "d": ""
+      }
+    },
+    {
+      "name": "gen:d:markup",
+      "props": {
+        "on": true,
+        "d": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:d:multibyte",
+      "props": {
+        "on": true,
+        "d": "日本語"
+      }
+    }
+  ],
+  "url-attr-branch-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "a": "z",
+        "on": false,
+        "kind": "docs"
+      }
+    }
+  ],
+  "url-attr-branch-number-value": [
+    {
+      "name": "gen:n:zero",
+      "props": {
+        "n": 0,
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:n:negative",
+      "props": {
+        "n": -7,
+        "on": true,
+        "kind": "docs"
+      }
+    },
+    {
+      "name": "gen:on:false",
+      "props": {
+        "n": 1234567890,
+        "on": false,
+        "kind": "docs"
+      }
+    }
+  ],
+  "url-attr-many-branches-before-value": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "k": "none"
+      }
+    }
+  ],
+  "url-attr-many-branches-before-value-client": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "k": "none"
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "k": "none"
       }
     }
   ]

@@ -73,6 +73,7 @@ export const conformancePins: ConformancePins = {
   // gate, matching the direct-call attribute path exactly.
   'filter-typeof-predicate': [{ code: 'BF021', severity: 'error', limitation: 'off-subset-callback-body' }],
   'map-array-builder-body': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
+  'map-array-builder-component-children': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   'map-array-builder-escaping': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   'fill-unsupported': [{ code: 'BF101', severity: 'error', limitation: 'array-fill' }],
   // `===` / `!==` over an object or array: JS compares by reference, which
@@ -445,4 +446,29 @@ export const conformancePins: ConformancePins = {
   // const the IR passes as the literal) has no spelling as the child's
   // prop value here; the server cannot render the child's rows.
   'module-const-object-array-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'object-array-literal-child-prop', unescapable: true }],
+  // #3981 / #4050 / #3985 / #4016 / #4018: refused at the declaration the server render reads.
+  // Two refusals share a code: each pin names its own diagnostic by a message fragment, so the fixture fails if either goes.
+  'memo-typeof-method-call-prop': [
+    { code: 'BF101', severity: 'error', limitation: 'server-read-unlowered-operator', messageIncludes: "Memo 'kind'" },
+    { code: 'BF101', severity: 'error', limitation: 'unlowered-method-call', messageIncludes: "localeCompare" },
+  ],
+  'memo-method-call-prop': [{ code: 'BF101', severity: 'error', limitation: 'unlowered-method-call' }],
+  'memo-literal-const-method-length': [{ code: 'BF101', severity: 'error', limitation: 'memo-literal-const-method-call' }],
+  'signal-seed-array-const-over-prop-length': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-const-reading-prop' }],
+  'signal-seed-module-helper-const-member': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // #4077: a memo spreading a call the static seed evaluator cannot resolve reads a name no template binds.
+  'memo-object-literal-spread-unresolved-call': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // A member read of a memo holding the props object, which no template binds.
+  'memo-props-object-member-read': [{ code: 'BF101', severity: 'error', limitation: 'unbound-name' }],
+  // A server read of a const no template binds.
+  'component-const-mapped-join-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'const-type-filter-join-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'component-const-callback-position-reads': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
+  'literal-const-method-shorthand-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
+  'literal-const-getter-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
+  'child-prop-literal-const-method-call': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
+  'signal-seed-literal-const-prop-label-beside-method': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],
+  'memo-array-const-nullish-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],
+  'memo-type-filter-some-join': [{ code: 'BF101', severity: 'error', limitation: 'nested-callback-in-filter-predicate' }],
+  'memo-array-const-or-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],
 }

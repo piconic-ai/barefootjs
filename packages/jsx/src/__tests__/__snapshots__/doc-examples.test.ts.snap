@@ -1422,7 +1422,7 @@ export function ThemeLabel(_p, __bfKey) { return createComponent('ThemeLabel', _
 `;
 
 exports[`docs/core/components/component-authoring.md doc-examples L79 — Page.tsx: no directive 1`] = `
-"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, initChild, renderChild } from '@barefootjs/client/runtime'
+"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, bfChildren, initChild, renderChild } from '@barefootjs/client/runtime'
 import '/* @bf-child:ThemeProvider */'
 import '/* @bf-child:ThemeLabel */'
 
@@ -1477,7 +1477,7 @@ export function initExample(__scope, _p = {}) {
   initChild('ThemeLabel', _s0, {})
 }
 
-hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('ThemeProvider', {theme: settings.theme, children: \`\${renderChild('ThemeLabel', {}, undefined, 's0')}\`}, undefined, 's1')}</div>\` })
+hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('ThemeProvider', {theme: settings.theme, children: bfChildren(\`\${renderChild('ThemeLabel', {}, undefined, 's0')}\`)}, undefined, 's1')}</div>\` })
 export function Example(_p, __bfKey) { return createComponent('Example', _p, __bfKey) }"
 `;
 
@@ -1640,7 +1640,7 @@ export function StatementExample(_p, __bfKey) { return createComponent('Statemen
 `;
 
 exports[`docs/core/components/children-slots.md doc-examples L22 — (no label) 1`] = `
-"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, initChild, renderChild } from '@barefootjs/client/runtime'
+"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, bfChildren, initChild, renderChild } from '@barefootjs/client/runtime'
 import '/* @bf-child:Card */'
 
 export function initTodoItem(__scope, _p = {}) {
@@ -1693,12 +1693,12 @@ export function initExample(__scope, _p = {}) {
   initChild('Card', _s0, { title: "Status" })
 }
 
-hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('Card', {title: "Status", children: \`<p>All systems go</p>\`}, undefined, 's0')}</div>\` })
+hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('Card', {title: "Status", children: bfChildren(\`<p>All systems go</p>\`)}, undefined, 's0')}</div>\` })
 export function Example(_p, __bfKey) { return createComponent('Example', _p, __bfKey) }"
 `;
 
 exports[`docs/core/components/children-slots.md doc-examples L36 — Input 1`] = `
-"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, initChild, renderChild } from '@barefootjs/client/runtime'
+"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, bfChildren, initChild, renderChild } from '@barefootjs/client/runtime'
 import '/* @bf-child:Slot */'
 
 export function initTodoItem(__scope, _p = {}) {
@@ -1751,7 +1751,7 @@ export function initExample(__scope, _p = {}) {
   initChild('Slot', _s0, { className: "btn", onClick: handleClick })
 }
 
-hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('Slot', {className: "btn", children: \`<a href="/home">Home</a>\`}, undefined, 's0')}</div>\` })
+hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('Slot', {className: "btn", children: bfChildren(\`<a href="/home">Home</a>\`)}, undefined, 's0')}</div>\` })
 export function Example(_p, __bfKey) { return createComponent('Example', _p, __bfKey) }"
 `;
 
@@ -1811,7 +1811,7 @@ export function Example(_p, __bfKey) { return createComponent('Example', _p, __b
 `;
 
 exports[`docs/core/components/children-slots.md doc-examples L60 — (no label) 1`] = `
-"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, initChild, renderChild } from '@barefootjs/client/runtime'
+"import { createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, bfChildren, initChild, renderChild } from '@barefootjs/client/runtime'
 import '/* @bf-child:Button */'
 
 export function initTodoItem(__scope, _p = {}) {
@@ -1864,7 +1864,7 @@ export function initExample(__scope, _p = {}) {
   initChild('Button', _s0, { asChild: true })
 }
 
-hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('Button', {asChild: true, children: \`<a href="/dashboard">Go to Dashboard</a>\`}, undefined, 's0')}</div>\` })
+hydrate('Example', { init: initExample, template: (_p) => \`<div>\${renderChild('Button', {asChild: true, children: bfChildren(\`<a href="/dashboard">Go to Dashboard</a>\`)}, undefined, 's0')}</div>\` })
 export function Example(_p, __bfKey) { return createComponent('Example', _p, __bfKey) }"
 `;
 

@@ -295,6 +295,8 @@ export interface ScopedOperandTyping {
   name(name: string): OperandFacts
   /** Possible types of a settled data read in JSX text position. */
   settledReadTypes?(expr: ParsedExpr): ReadonlySet<OperandType> | undefined
+  /** The metadata this typing was collected from, for `mayBeChildOf`; absent when it types no component. */
+  readonly metadata?: TypingMetadata
   /** The literal `props.<key>` read. */
   prop(key: string): OperandFacts
   /** The member chain `root.<path…>` (`row.id`); `name(root)` for an empty path. */
@@ -311,10 +313,11 @@ export interface OperandTypingOptions {
   readonly namedFields?: NamedTypeFields
 }
 
-type TypingMetadata = Pick<
+/** The component metadata a typing is collected from. */
+export type TypingMetadata = Pick<
   IRMetadata,
   'signals' | 'memos' | 'propsParams' | 'localConstants' | 'propsObjectName' | 'typeDefinitions' | 'ssrSeedPlan'
->
+> & Partial<Pick<IRMetadata, 'propsType' | 'restPropsName'>>
 
 /** The names and `props.<key>` reads typed so far, which an initializer can read. */
 interface TypedNames {
@@ -533,7 +536,7 @@ export function collectOperandTyping(metadata: TypingMetadata, options: OperandT
     }
   }
   return {
-    at: scope => scopedTyping(scope, names, props, namedFields, settled),
+    at: scope => scopedTyping(scope, names, props, namedFields, settled, metadata),
   }
 }
 
@@ -594,6 +597,7 @@ function scopedTyping(
   props: ReadonlyMap<string, OperandFacts>,
   namedFields: NamedTypeFields,
   settled?: ReadonlyMap<string, unknown>,
+  metadata?: TypingMetadata,
 ): ScopedOperandTyping {
   const typing: ScopedOperandTyping = {
     scope,
@@ -615,7 +619,8 @@ function scopedTyping(
       return hit ? bindingFacts(hit.binding, path, namedFields) : UNKNOWN_FACTS
     },
     settledReadTypes: expr => settled?.size ? settledTextReadTypes(expr, scope, settled) : undefined,
-    enterCallback: params => scopedTyping(scope.enterCallback([...params]), names, props, namedFields, settled),
+    ...(metadata ? { metadata } : {}),
+    enterCallback: params => scopedTyping(scope.enterCallback([...params]), names, props, namedFields, settled, metadata),
   }
   return typing
 }

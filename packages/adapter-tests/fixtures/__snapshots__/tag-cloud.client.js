@@ -1,4 +1,4 @@
-import { $, createComponent, createEffect, createSignal, escapeAttr, escapeText, hydrate, mapArray, patchLeaf } from '@barefootjs/client/runtime'
+import { $, bfMarkup, createComponent, createEffect, createSignal, escapeAttr, escapeText, hydrate, mapArray, patchLeaf } from '@barefootjs/client/runtime'
 
 
 export function initTagCloud(__scope, _p = {}) {
@@ -49,7 +49,7 @@ hydrate('TagCloud', { init: initTagCloud, template: (_p) => `<div class="tag-clo
           if (item.tags.length === 0) return []
           const prefix = item.label + ' — '
           return item.tags.map(tag => (
-            `<li data-key="${escapeAttr(String((`${item.id}:${tag}`)))}" ${(tag) != null ? 'data-tag="' + escapeAttr(tag) + '"' : ''}>${escapeText(prefix)}${escapeText(tag)}</li>`
+            bfMarkup(`<li data-key="${escapeAttr(String((`${item.id}:${tag}`)))}" ${(tag) != null ? 'data-tag="' + escapeAttr(tag) + '"' : ''}>${escapeText(prefix)}${escapeText(tag)}</li>`)
           ))
         }).join('')}<!--bf-/loop:l0--></ul></div>` })
 export function TagCloud(_p, __bfKey) { return createComponent('TagCloud', _p, __bfKey) }

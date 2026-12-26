@@ -38,7 +38,6 @@ import {
   type AttrValueEmitter,
   parseExpression,
   planTest,
-  planTextDisplay,
   planTestOfSource,
   stringifyParsedExpr,
   planStyleObject,
@@ -214,6 +213,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   templatesPerComponent = true
   /** A no-directive component is server output only; its client children are their own roots (#4100). */
   override serverComponentsStayOnServer = true
+  /** Perl's `strict` rejects a template that names an undeclared variable anywhere. */
+  protected override unboundReadFails = true
 
   /**
    * Identifier-path callees the Mojo runtime can render in template
@@ -720,11 +721,16 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // A boolean text child renders nothing (#3824 step 5, `planTextDisplay`);
     // one that may be a boolean is displayed through `bf->display`, after
     // every boolean its value can be is materialized as a JSON boolean.
-    const parsed = expr.parsed ?? parseExpression(expr.expr.trim())
-    const display = planTextDisplay(parsed, this.operandTypingAt())
-    const converted = this.convertExpressionToPerl(expr.expr, expr.parsed, 'rendered', display === 'display')
+    // An array renders its items one after another (`bf->child_text`), its
+    // booleans materialized too. A number `jsStringOutput` does not know of (a
+    // member of an object-typed prop) prints through `bf->child_text` as well.
+    const { display, mayBeNumber, parsed } = this.textChildPlan(expr.parsed ?? parseExpression(expr.expr.trim()))
+    const materialize = display === 'display' || display === 'items'
+    const converted = this.convertExpressionToPerl(expr.expr, display === 'items' ? parsed : expr.parsed, 'rendered', materialize)
     if (display === 'empty') return expr.slotId ? `<%== bf->text_start("${expr.slotId}") %><%== bf->text_end %>` : ''
-    const perlExpr = this.jsStringOutput(parsed, display === 'display' ? `bf->display(${converted})` : converted)
+    const perlExpr = display === 'items' || (mayBeNumber && !this.printsAsJsString(parsed))
+      ? `bf->child_text(${converted}${rawTextPart ? ', 1' : ''})`
+      : this.jsStringOutput(parsed, display === 'display' ? `bf->display(${converted})` : converted)
     if (rawTextPart) return perlExpr
 
     if (expr.slotId) {
@@ -1536,7 +1542,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       if (part.type === 'string') {
         parts.push(perlStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(this.convertExpressionToPerl(part.expr, part.parsed))
+        parts.push(this.convertExpressionToPerl(part.expr, this.splitLiteralValue(literalParts, part)))
       } else if (part.type === 'ternary') {
         const cond = this.perlTest(part.condition, this.convertExpressionToPerl(part.condition))
         parts.push(`(${cond} ? ${perlStringLiteral(part.whenTrue)} : ${perlStringLiteral(part.whenFalse)})`)
@@ -1715,10 +1721,13 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
    * `0` / `1` (#3783).
    */
   private jsStringOutput(parsed: ParsedExpr | null | undefined, perl: string): string {
+    return this.printsAsJsString(parsed) ? `bf->string(${perl})` : perl
+  }
+
+  /** Whether {@link jsStringOutput} prints `parsed` with JS `String`. */
+  private printsAsJsString(parsed: ParsedExpr | null | undefined): boolean {
     const isNumber = isNumberValuedExpr(parsed, (n, c, path) => this._isStringValueName(n, c, path), (n, c) => this._isNumberOutputName(n, c))
     return isNumber || mayYieldBooleanCarrier(parsed, (n, c) => this._isBooleanCarrierName(n, c), this.operandTypingAt())
-      ? `bf->string(${perl})`
-      : perl
   }
 
   /** Whether `name` may hold a decoded JSON boolean here

@@ -16,7 +16,7 @@ import type { LoopChildBindings, LoopChildEvent, LoopChildRef, TopLevelLoop, Nes
 import type { IRLoopChildComponent, IRExpression, IRNode, LoopParamBinding } from '../../types.ts'
 import { preambleAnalysisText } from '../../types.ts'
 import { wrapLoopParamAsAccessor, irChildrenFreeIds, attrValueToString } from '../utils.ts'
-import { irChildrenToJsExpr, jsxChildrenPropGetterExpr } from '../html-template.ts'
+import { irChildrenToJsExpr } from '../html-template.ts'
 import { spliceChildValue } from '../safe-html.ts'
 import { childPropsObjectExpr, type ChildPropValue } from '../child-props-object.ts'
 import { emitListenerBlock } from './stringify/event-listener.ts'
@@ -307,13 +307,7 @@ export function buildComponentPropsExpr(
       case 'boolean-attr':
         return { expr: 'true', getter: true }
       case 'jsx-children':
-        // Brand via the shared door (#2651/#2702) — see
-        // `jsxChildrenPropGetterExpr`'s docstring. This builder is shared
-        // by loop and conditional-branch component reconciliation, so a
-        // named jsx-children prop on a component instantiated in either
-        // context used to reach its getter unbranded (pullfrog review, PR
-        // #2820).
-        return { expr: wrap(jsxChildrenPropGetterExpr(p.value.children, p.name)), getter: true }
+        return { expr: wrap(irChildrenToJsExpr(p.value.children)), getter: true }
       case 'expression':
       case 'template':
       case 'spread':

@@ -50,6 +50,18 @@ module BarefootJS
     end
   end
 
+  # The value of a `children` prop as a template reads it. A host's own
+  # finished markup (a Rails view's `capture { ... }`, which answers
+  # `html_safe?`) becomes the `SafeString` captured JSX children are; any
+  # other value is returned as it is. Internal: applied to the `children`
+  # prop only, where the runtime receives it.
+  def self.children_value(value)
+    return value if value.is_a?(SafeString)
+    return value unless value.is_a?(String) && value.respond_to?(:html_safe?) && value.html_safe?
+
+    SafeString.new(value)
+  end
+
   # One child call in progress (`render_child`, `render_from_server`,
   # `island`): the props a `render_from_server` call passed, until the
   # child's template takes them (`Context#client_root`), and whether a
@@ -394,6 +406,21 @@ module BarefootJS
       value == true || value == false ? '' : value
     end
 
+    # The text of a JSX child whose value is or may be an array: its items one
+    # after another, nested arrays flattened, each printed as a child on its
+    # own (nothing for `nil`, `undefined`, a boolean or an object). Any other
+    # value passes through `display`. A `SafeString` among the items (a
+    # captured slot) keeps the result one, for `h`; `raw` escapes nothing, for
+    # `raw_text`, which encodes the text of a `<style>` / `<script>` itself.
+    def child_text(value, raw: false)
+      return display(value) unless value.is_a?(Array)
+
+      items = value.flatten.grep(->(item) { item.is_a?(String) || item.is_a?(Symbol) || item.is_a?(Numeric) })
+      return items.map { |item| string(item) }.join if raw || items.none?(SafeString)
+
+      SafeString.new(items.map { |item| h(item) }.join)
+    end
+
     def text_start(slot_id)
       "<!--bf:#{slot_id}-->"
     end
@@ -730,7 +757,7 @@ module BarefootJS
       # slice; materialize it through the backend so the child renderer sees
       # `props[:children]` as already-rendered HTML. Guard on `key?` so a
       # childless invocation doesn't gain a spurious `children: nil` key.
-      props[:children] = backend.materialize(props[:children]) if props.key?(:children)
+      props[:children] = BarefootJS.children_value(backend.materialize(props[:children])) if props.key?(:children)
       # Record the keys this call passes for the child's `passed?` while its
       # template renders. The renderer builds the child's own Context, so
       # the record rides on a per-thread stack rather than on that object;
@@ -919,7 +946,8 @@ module BarefootJS
         child_bf._data_key(data_key) unless BarefootJS.nullish?(data_key)
         extra =
           if sig_init
-            sig_init.call(props)
+            init = sig_init.call(props)
+            init.key?(:children) ? init.merge(children: BarefootJS.children_value(init[:children])) : init
           elsif manifest_defaults
             self.class.send(:derive_vars_from_defaults, manifest_defaults, props)
           else
@@ -966,6 +994,7 @@ module BarefootJS
       props = (args.length == 1 && args[0].is_a?(Hash)) ? args[0].dup : Hash[*args]
       props = props.transform_keys(&:to_sym)
       props.each_key { |k| props[k] = backend.materialize(props[k]) }
+      props[:children] = BarefootJS.children_value(props[:children]) if props.key?(:children)
 
       template = name.to_s
       defaults = nil
@@ -1068,7 +1097,7 @@ module BarefootJS
         prop_name = d[:propName]&.to_sym
         extra[name] =
           if !prop_name.nil? && props.key?(prop_name) && !BarefootJS.undefined?(props[prop_name])
-            props[prop_name]
+            prop_name == :children ? BarefootJS.children_value(props[prop_name]) : props[prop_name]
           else
             static_fallback(d)
           end

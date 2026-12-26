@@ -117,6 +117,15 @@ export interface TypeInfo {
   // For arrays
   elementType?: TypeInfo
 
+  /**
+   * The array a `readonly T[]` or a tuple type declares. Such a type keeps
+   * `kind: 'unknown'`, which every consumer that represents a value (a Go
+   * field type) reads; a reader that only asks whether the value is an array
+   * (`mayBeChildOf`) reads this. A tuple's `elementType` is the union of its
+   * members.
+   */
+  arrayForm?: TypeInfo
+
   // For unions
   unionTypes?: TypeInfo[]
 
@@ -469,6 +478,11 @@ export interface IRElement {
    * Decided once in Phase 1 (`raw-text-host.ts`).
    */
   rawTextHost?: true
+  /**
+   * The compiler's own `<div style="display:contents">` around a root that has
+   * no element: the source wrote no JSX element or `{…}` around its child.
+   */
+  scopeWrapper?: true
   /**
    * The complete text of an HTML-namespace `<style>` / `<script>`: its text
    * and expression children in source order, fragments flattened (#3934).
@@ -2771,6 +2785,14 @@ export interface FunctionInfo {
   loc: SourceLocation
 }
 
+/** A method shorthand or getter of an object literal ({@link ConstantInfo.objectAccessors}). */
+export interface ObjectAccessor {
+  name: string
+  kind: 'method' | 'getter'
+  /** The returned expression, when the body is a single `return <expr>`. */
+  returns?: ParsedExpr
+}
+
 export interface ConstantInfo {
   name: string
   value?: JsSourceText
@@ -2799,6 +2821,13 @@ export interface ConstantInfo {
   typeAnnotation?: string
   valueBranches?: string[]
   declarationKind: 'const' | 'let' | 'using' | 'await using'
+  /**
+   * The method shorthands and getters of a component-scope const whose
+   * initializer is an object literal, which {@link ConstantInfo.parsed} does
+   * not carry. A read of one runs a body no template has. Computed from the
+   * AST (`objectAccessors`, `analyzer.ts`); unset when there are none.
+   */
+  objectAccessors?: ObjectAccessor[]
   isExported?: boolean
   /** When true, declared at module level (outside the component function). */
   isModule?: boolean
@@ -3407,6 +3436,14 @@ export interface ConformancePin {
    * author" work list — derived, never tracked elsewhere.
    */
   unescapable?: true
+  /**
+   * A fragment the diagnostic's message must contain. The conformance
+   * runner matches a pin on code and severity alone, so a fixture that
+   * is refused for two reasons with the same code needs this on each pin:
+   * without it one diagnostic satisfies both, and removing either refusal
+   * goes unnoticed.
+   */
+  messageIncludes?: string
 }
 /** Keyed by shared-fixture id (`JSXFixture.id`). */
 export type ConformancePins = Record<string, ReadonlyArray<ConformancePin>>

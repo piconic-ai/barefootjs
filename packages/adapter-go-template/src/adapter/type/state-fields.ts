@@ -746,13 +746,18 @@ function lowerSignalSeed(
     const binding = boxedComputedDefaultBinding(ctx, signal.parsed)
     if (binding !== null) return evaluatedAsGoType(binding, destinationGoType(destination))
   }
-  if (lowering.lower) return lowering.lower(signal, onDrop)
-  const hoisted = seedFallbackVar(ctx, resolveSignalParsedThroughSeedPlan(ctx.state, signal), propFallbackVars)
+  const settled = resolveSignalParsedThroughSeedPlan(ctx.state, signal)
+  const hoisted = seedFallbackVar(ctx, settled, propFallbackVars)
   if (hoisted) return hoisted.varName
+  // The field and every reader of the signal take one seed. A `??` / `||`
+  // seed is read as the plan settled it: written, its fallback can hide
+  // behind a call or a const, leaving the bare prop (#4031).
+  const parsed = settled?.kind === 'logical' && settled.op !== '&&' ? settled : signal.parsed
+  if (lowering.lower) return lowering.lower({ ...signal, parsed }, onDrop)
   const ownNillableField = lowering.nillable === true && (
     isNillableSeedSignal(ctx, signal) || propMemberSeedGoType(ctx, signal) === 'interface{}')
   const bakeType = lowering.bakeType ?? ctx.state.synthStructTypes.get(signal.getter) ?? signal.type
-  return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, signal.parsed, ownNillableField, onDrop)
+  return convertInitialValue(ctx, signal.initialValue, bakeType, propsParams, parsed, ownNillableField, onDrop)
 }
 
 /**
