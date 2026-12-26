@@ -964,7 +964,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     this.state.currentPropsParams = ir.metadata.propsParams ?? []
     this.state.currentPropDefaults = appliedPropDefaults(ir.metadata)
     this.state.rowsFields = allocateRowsFields(
-      findNestedComponents(ir),
+      findNestedComponents(ir.root),
       this.state.currentPropsParams,
       [...(ir.metadata.signals ?? []).map(s => s.getter), ...(ir.metadata.memos ?? []).map(m => m.name)],
     )
@@ -1130,7 +1130,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // length. Built before rendering — `.length` can precede the loop in source.
     this.state.memoBackedLoopSlice = new Map()
     this.state.scalarWrapperRowLoops = new Set()
-    for (const nested of findNestedComponents(ir)) {
+    for (const nested of findNestedComponents(ir.root)) {
       const memoName = this.extractMemoNameFromLoopArray(nested.loopArray)
       if (memoName) this.state.memoBackedLoopSlice.set(memoName, this.nestedRowsField(nested))
       if (nested.loopMarkerId && this.wrapperRowScalarItemGoType(ir, nested)) {
@@ -2067,7 +2067,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     this.prepareStateTypes(ir, lines)
 
-    const nestedComponents = findNestedComponents(ir)
+    const nestedComponents = findNestedComponents(ir.root)
 
     resolveNestedLoopItemTypes(this.typeSynthesisHost, lines, ir, componentName, nestedComponents)
 
@@ -7572,7 +7572,10 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // row's embedded Props bakes none (`emitLoopBodyComponentProps`), so its
     // static children render through the define too.
     if (!wrapperRow && this.hasBakedStaticChildren(effectiveChildren)) return null
-    const name = `${this.state.componentName}__loop_children_${comp.slotId}`
+    let name = `${this.state.componentName}__loop_children_${comp.slotId}`
+    // A loop over a record renders its row twice (`renderLoop`): the map's
+    // rows take their own define, since the rows field's runs on a wrapper.
+    if (!wrapperRow && !this.rangeRowDefineData.has(name) && this.state.pendingChildrenDefines.some(d => d.name === name)) name += '_map'
     if (!this.state.pendingChildrenDefines.some(d => d.name === name)) {
       this.refuseTemplateTimeChildren(comp)
       if (wrapperRow) this.queueWrapperRowChildrenDefine(name, effectiveChildren)

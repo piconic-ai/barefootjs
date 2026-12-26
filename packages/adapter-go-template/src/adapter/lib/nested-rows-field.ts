@@ -5,7 +5,8 @@
  * four can never name it differently.
  */
 
-import type { BindingScope, IRLoop, IRMetadata, ParsedExpr } from '@barefootjs/jsx'
+import type { BindingScope, IRLoop, IRMetadata, ParsedExpr, TypeInfo } from '@barefootjs/jsx'
+import type { CompileState } from './compile-state.ts'
 import { capitalizeFieldName } from './go-naming.ts'
 
 /**
@@ -17,39 +18,51 @@ import { capitalizeFieldName } from './go-naming.ts'
  * per loop site. It ranges over its own array instead, and its row
  * component renders like one nested in an element row, through the
  * once-built slot instance with the row's props and key applied per row.
- *
- * A loop over an object's keys or values (`rangesOverObject`) has no field
- * either, and renders the same way: the constructor can't build its rows,
- * so a field would stay empty, while `{{range}}` walks the map itself.
  */
-export function isRowsFieldLoop(
-  loop: Pick<IRLoop, 'childComponent' | 'objectIteration' | 'arrayParsed'>,
-  enclosing: BindingScope,
-  propsParams: IRMetadata['propsParams'],
-  propsObjectName: string | null | undefined,
-): boolean {
-  return loop.childComponent !== undefined
-    && !enclosing.insideLoopRow()
-    && !rangesOverObject(loop, propsParams, propsObjectName)
+export function isRowsFieldLoop(loop: { readonly childComponent?: unknown }, enclosing: BindingScope): boolean {
+  return loop.childComponent !== undefined && !enclosing.insideLoopRow()
 }
 
 /**
- * `Object.entries/keys/values(x).map(…)`, except `Object.values` of an array
- * prop, an array literal or a local const: the constructor builds those rows
- * from the elements themselves.
+ * Whether a rows-field loop walks the keys or values of a record
+ * (`Object.entries/keys/values(record).map(…)`). The constructor can't build
+ * rows from a map, so the template ranges over the map itself unless the
+ * caller filled the rows field. Only a source whose declared type is a
+ * `Record` counts: an array or an untyped source keeps the rows field alone.
  */
-function rangesOverObject(
-  loop: Pick<IRLoop, 'objectIteration' | 'arrayParsed'>,
-  propsParams: IRMetadata['propsParams'],
-  propsObjectName: string | null | undefined,
+export function rangesOverRecord(
+  loop: Pick<IRLoop, 'childComponent' | 'objectIteration' | 'arrayParsed' | 'clientOnly'>,
+  state: CompileState,
 ): boolean {
-  if (!loop.objectIteration) return false
-  if (loop.objectIteration !== 'values') return true
-  const source = loop.arrayParsed
-  if (!source || source.kind === 'array-literal') return false
-  const prop = loopDrivingProp(source, propsParams, propsObjectName)
-  if (prop) return prop.type.kind !== 'array'
-  return source.kind !== 'identifier'
+  if (!loop.childComponent || !loop.objectIteration || loop.clientOnly) return false
+  const type = loop.arrayParsed && sourceType(loop.arrayParsed, state)
+  return !!type && isRecordType(type, state.currentTypeDefinitions, new Set())
+}
+
+/** The declared type of a prop read, or of a signal or memo getter call. */
+function sourceType(source: ParsedExpr, state: CompileState): TypeInfo | undefined {
+  if (source.kind === 'call') {
+    if (source.callee.kind !== 'identifier' || source.args.length > 0) return undefined
+    const name = source.callee.name
+    return state.currentSignals.find(s => s.getter === name)?.type
+      ?? state.currentMemos.find(m => m.name === name)?.type
+  }
+  const prop = loopDrivingProp(source, state.currentPropsParams, state.propsObjectName)
+  return prop?.declaredType ?? prop?.type
+}
+
+/** `Record<K, V>`, directly, as the one non-nullish union arm, or through a type alias. */
+function isRecordType(type: TypeInfo, definitions: IRMetadata['typeDefinitions'], seen: Set<string>): boolean {
+  if (type.kind === 'union') {
+    const arms = (type.unionTypes ?? []).filter(t => t.primitive !== 'null' && t.primitive !== 'undefined')
+    return arms.length === 1 && isRecordType(arms[0], definitions, seen)
+  }
+  if (type.kind !== 'interface') return false
+  const [name] = type.raw.split('<', 1)
+  if (name === 'Record') return true
+  const alias = definitions.find(d => d.name === name)?.aliasType
+  if (!alias || seen.has(name)) return false
+  return isRecordType(alias, definitions, seen.add(name))
 }
 
 interface PropsParamLike {

@@ -123,9 +123,9 @@ function collectChildComponentNames(node: IRNode, names: Set<string>): void {
  * info that includes whether the component comes from a dynamic (signal) array
  * loop vs a static one.
  */
-export function findNestedComponents({ root, metadata }: Pick<ComponentIR, 'root' | 'metadata'>): NestedComponentInfo[] {
+export function findNestedComponents(node: IRNode): NestedComponentInfo[] {
   const result: NestedComponentInfo[] = []
-  collectNestedComponents(root, result, BindingScope.EMPTY, metadata)
+  collectNestedComponents(node, result, BindingScope.EMPTY)
   return result
 }
 
@@ -161,45 +161,40 @@ function nestedComponentSite(
  * threaded as a parameter so each loop's row scope is exactly the loops above
  * it plus itself.
  */
-function collectNestedComponents(
-  node: IRNode,
-  result: NestedComponentInfo[],
-  scope: BindingScope,
-  metadata: ComponentIR['metadata'],
-): void {
+function collectNestedComponents(node: IRNode, result: NestedComponentInfo[], scope: BindingScope): void {
   if (node.type === 'loop') {
     const loop = node as IRLoop
     const rowScope = scope.enterLoopRow(loop)
     // One entry per loop SITE, not per component: two loops over the same
     // row component range over different data and forward different
     // children, so each gets its own rows field (`allocateRowsFields`, #3599).
-    if (loop.childComponent && isRowsFieldLoop(loop, scope, metadata.propsParams, metadata.propsObjectName)) {
+    if (loop.childComponent && isRowsFieldLoop(loop, scope)) {
       result.push(nestedComponentSite(loop, loop.childComponent, rowScope))
     }
     for (const child of loop.children) {
-      collectNestedComponents(child, result, rowScope, metadata)
+      collectNestedComponents(child, result, rowScope)
     }
   } else if (node.type === 'element') {
     const element = node as IRElement
     for (const child of element.children) {
-      collectNestedComponents(child, result, scope, metadata)
+      collectNestedComponents(child, result, scope)
     }
   } else if (node.type === 'fragment') {
     const fragment = node as IRFragment
     for (const child of fragment.children) {
-      collectNestedComponents(child, result, scope, metadata)
+      collectNestedComponents(child, result, scope)
     }
   } else if (node.type === 'conditional') {
     const cond = node as IRConditional
-    collectNestedComponents(cond.whenTrue, result, scope, metadata)
+    collectNestedComponents(cond.whenTrue, result, scope)
     if (cond.whenFalse) {
-      collectNestedComponents(cond.whenFalse, result, scope, metadata)
+      collectNestedComponents(cond.whenFalse, result, scope)
     }
   } else if (node.type === 'if-statement') {
     const stmt = node as IRIfStatement
-    collectNestedComponents(stmt.consequent, result, scope, metadata)
+    collectNestedComponents(stmt.consequent, result, scope)
     if (stmt.alternate) {
-      collectNestedComponents(stmt.alternate, result, scope, metadata)
+      collectNestedComponents(stmt.alternate, result, scope)
     }
   } else if (node.type === 'component') {
     // JSX children passed to an imported component render via a companion
@@ -207,7 +202,7 @@ function collectNestedComponents(
     // its `<Name>s` slice on THIS component's props like any other nested loop.
     const comp = node as IRComponent
     for (const child of comp.children) {
-      collectNestedComponents(child, result, scope, metadata)
+      collectNestedComponents(child, result, scope)
     }
   }
 }

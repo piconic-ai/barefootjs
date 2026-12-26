@@ -45,7 +45,7 @@ import { SCALAR_ROW_ITEM_FIELD } from '../lib/constants.ts'
 import { emitBfSort, emitSortEval, renderGoGet, wrapIfMultiToken } from '../lib/go-emit.ts'
 import { capitalizeFieldName, goFieldNameForKey } from '../lib/go-naming.ts'
 import { isFieldlessRowType } from '../lib/loop-row-path.ts'
-import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
+import { isRowsFieldLoop, rangesOverRecord, type RowsFieldSite } from '../lib/nested-rows-field.ts'
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
@@ -195,14 +195,40 @@ function readsJsValuedProp(host: LoopRenderHost, array: ParsedExpr | undefined):
   return name !== null && state.nillablePropNames.has(name)
 }
 
-/** `isRowsFieldLoop` for a loop at the current tree position. */
-function isRowsField(host: LoopRenderHost, loop: Pick<IRLoop, 'childComponent' | 'objectIteration' | 'arrayParsed'>): boolean {
-  const { state } = host.ctx
-  return isRowsFieldLoop(loop, host.scope(), state.currentPropsParams, state.propsObjectName)
+/**
+ * Render a `.map()` loop (the adapter's `renderLoop`). A component loop over a
+ * record renders both ways: the rows field when the caller filled it, else
+ * the map itself, each row through the component's slot instance.
+ */
+export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
+  const rowsField = isRowsFieldLoop(loop, host.scope())
+  const child = loop.childComponent
+  if (!rowsField || !child || !rangesOverRecord(loop, host.ctx.state)) return renderLoopRange(host, loop, rowsField)
+  const field = host.nestedRowsField({ name: child.name, loopMarkerId: loop.markerId })
+  const filled = renderLoopRange(host, loop, true)
+  const walked = renderMapRows(host, loop)
+  return walked === null ? filled : `{{if .${field}}}${filled}{{else}}${walked}{{end}}`
 }
 
-/** Render a `.map()` loop as a Go-template `{{range}}` (the adapter's `renderLoop`). */
-export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
+/**
+ * The rows rendered off the map itself, or null when a row can't be rebuilt
+ * there: the loop then renders the rows field alone, as for any other source,
+ * rather than refusing code whose caller fills it.
+ */
+function renderMapRows(host: LoopRenderHost, loop: IRLoop): string | null {
+  const { errors, scalarWrapperRowLoops } = host.ctx.state
+  const reported = errors.length
+  // A scalar wrapper row is a shape of the rows field's structs, not of the map's values.
+  const scalarRows = scalarWrapperRowLoops.delete(loop.markerId)
+  const walked = renderLoopRange(host, loop, false)
+  if (scalarRows) scalarWrapperRowLoops.add(loop.markerId)
+  // A repeat of what the rows-field pass already said is no new refusal.
+  const said = new Set(errors.slice(0, reported).map(e => e.message))
+  return errors.splice(reported).every(e => said.has(e.message)) ? walked : null
+}
+
+/** One `{{range}}` of a loop, over its rows field (`rowsField`) or its own array. */
+function renderLoopRange(host: LoopRenderHost, loop: IRLoop, rowsField: boolean): string {
   // clientOnly loops: emit SSR markers so the client can insert DOM nodes. The
   // marker id disambiguates sibling `.map()` calls under the same parent.
   if (loop.clientOnly) {
@@ -243,7 +269,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // The loop's rows field, when it has one (`isRowsFieldLoop`). A
   // child-component loop inside another loop's row has none: it ranges over
   // its own array like an element-row loop.
-  const rowsChild = isRowsField(host, loop) ? loop.childComponent : undefined
+  const rowsChild = rowsField ? loop.childComponent : undefined
   const bakedChildLoop = rowsChild
     ? host.getBakedStaticChildLoop(loop.markerId, rowsChild, loop.arrayParsed, loop.param, loop.key ?? undefined)
     : null
@@ -332,7 +358,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     goArray = `(bf_iter ${goArray})`
   }
 
-  const { rowType, pairDecl, preambleAssignments, children, itemMarker, rowPath } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue, pair)
+  const { rowType, pairDecl, preambleAssignments, children, itemMarker, rowPath } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue, pair, rowsField)
   // A row component the body renders per row names its row by the keys of the
   // loops around it: this loop then declares its row's path, from its key (else
   // its index, which a loop that does not read it leaves out of the range).
@@ -357,7 +383,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
 
   // filter().map(): gate the body on an `{{if}}` condition.
   if (loop.filterPredicate) {
-    return placed.counterDecl + renderFilteredLoop(host, loop, loop.filterPredicate, { goArray, rangeIndex, rangeValue, rowValueDecl, rowType, preambleAssignments: placed.rowDecl + rowPathDecl + preambleAssignments, itemMarker, children })
+    return placed.counterDecl + renderFilteredLoop(host, loop, loop.filterPredicate, { goArray, rangeIndex, rangeValue, rowValueDecl, rowType, preambleAssignments: placed.rowDecl + rowPathDecl + preambleAssignments, itemMarker, children }, rowsField)
   }
 
   return `{{bfComment "loop:${loop.markerId}"}}{{range $${rangeIndex}, $${rangeValue} := ${goArray}}}${rowValueDecl}${rowPathDecl}${preambleAssignments}${itemMarker}${children}{{end}}{{bfComment "/loop:${loop.markerId}"}}`
@@ -449,6 +475,7 @@ function renderLoopRow(
   rangeIndex: string,
   rangeValue: string,
   pair: boolean,
+  rowsLoop: boolean,
 ): LoopRowRender {
   // Save/restore rather than plain assign: this loop's own body may contain
   // a NESTED loop that also flips `inLoop` true→false around itself. Without
@@ -480,7 +507,6 @@ function renderLoopRow(
   // An `Object.keys()` param is the range's key too, a string where the
   // array's is a number: it binds like the key of an `entries()` row.
   const prevScope = host.scope()
-  const rowsLoop = isRowsField(host, loop)
   const objectKey = !rowsLoop && bindsObjectKey(loop)
   const scopeLoop: LoopBindingSource = pair
     ? { param, index: loop.index, paramBindings: [{ name: param, segments: [] }], preamble: loop.preamble }
@@ -678,10 +704,11 @@ function renderFilteredLoop(
   loop: IRLoop,
   filterPredicate: NonNullable<IRLoop['filterPredicate']>,
   { goArray, rangeIndex, rangeValue, rowValueDecl, rowType, preambleAssignments, itemMarker, children }: FilteredLoopParts,
+  rowsField: boolean,
 ): string {
   const captureAliases = new Map<string, string>()
 
-  const filterCond = filterCondition(host, loop, filterPredicate, rangeValue, rangeIndex, rowType, captureAliases)
+  const filterCond = filterCondition(host, loop, filterPredicate, rangeValue, rangeIndex, rowType, captureAliases, rowsField)
   const captureDecls = [...captureAliases].map(([name, alias]) => `{{$${alias} := ${host.rowVarRef(name)}}}`).join('')
 
   // The preamble assignments sit INSIDE the `{{if}}`, matching JS
@@ -702,6 +729,7 @@ function filterCondition(
   rangeIndex: string,
   rowType: TypeInfo | null,
   captureAliases: Map<string, string>,
+  rowsField: boolean,
 ): string {
   let filterCond: string
   if (filterPredicate.predicate) {
@@ -713,7 +741,7 @@ function filterCondition(
     // has. `wrapperDatumField` returns `null` for a plain-element-body
     // loop, where `.` already IS the datum — `renderPredicateCondition`
     // then keeps emitting the bare `.`/`.Field` form unchanged.
-    const datumField = wrapperDatumField(host, loop)
+    const datumField = rowsField ? wrapperDatumField(host, loop) : null
     // The predicate runs inside this loop's own `{{range}}`, whose
     // `$item`/`$index` would shadow an enclosing `$name` the predicate
     // captures (`.filter(t => t === name).map(name => …)`). Keep each such
@@ -946,10 +974,8 @@ function wrapperDatumField(host: LoopRenderHost, loop: {
   childComponent?: IRLoopChildComponent
   param: string
   markerId: string
-  objectIteration?: IRLoop['objectIteration']
-  arrayParsed?: ParsedExpr
 }): string | null {
-  if (!loop.childComponent || !isRowsField(host, loop)) return null
+  if (!loop.childComponent) return null
   // A scalar wrapper row carries the bare value itself (`scalarWrapperRowLoops`).
   if (host.ctx.state.scalarWrapperRowLoops.has(loop.markerId)) return SCALAR_ROW_ITEM_FIELD
   for (const prop of loop.childComponent.props) {

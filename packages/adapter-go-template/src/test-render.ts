@@ -841,6 +841,14 @@ function goOuterSignalExprForLoopProp(parsed: ParsedExpr, signalGetters: Readonl
 }
 
 /**
+ * Whether the template ranges over a rows field the harness has to fill. Over
+ * a record it walks the map itself when the field is empty.
+ */
+function readsSeededRows(template: string, field: string): boolean {
+  return template.includes(`:= .${field}}}`) && !template.includes(`{{if .${field}}}`)
+}
+
+/**
  * (#2209 part 2, extended by #2630 and #3044) Play the ROUTE HANDLER's part
  * of the child-component-loop contract in the generated `main.go` — and
  * only that part. What a caller supplies differs by loop shape, and so does
@@ -928,7 +936,7 @@ function buildDynamicChildLoopSeeding(
   const propsParams = ir.metadata.propsParams
   const inputLines: string[] = []
   const propsLines: string[] = []
-  const nestedSites = findNestedComponents(ir) as NestedComponentInfo[]
+  const nestedSites = findNestedComponents(ir.root) as NestedComponentInfo[]
   const rowsFields = allocateRowsFields(
     nestedSites,
     propsParams,
@@ -939,7 +947,7 @@ function buildDynamicChildLoopSeeding(
     if (!nested.loopParam) continue
     const row: LoopRowBinding = { param: nested.loopParam, paramBindings: nested.loopParamBindings }
     const rowsField = rowsFields.get(rowsFieldSiteKey(nested))!.field
-    if (!template.includes(`:= .${rowsField}}}`)) continue
+    if (!readsSeededRows(template, rowsField)) continue
 
     if (nested.isPropDerived) {
       // The constructor builds these rows from the array prop itself

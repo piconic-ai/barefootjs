@@ -21,7 +21,6 @@ import {
   type IRFragment,
   type IRIfStatement,
   type IRLoop,
-  type IRMetadata,
   type IRNode,
   type IRProvider,
 } from '@barefootjs/jsx'
@@ -29,7 +28,7 @@ import { resolveJsxChildrenProp } from '@barefootjs/shared'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { slotIdToFieldSuffix } from '../lib/go-naming.ts'
-import { isRowsFieldLoop } from '../lib/nested-rows-field.ts'
+import { isRowsFieldLoop, rangesOverRecord } from '../lib/nested-rows-field.ts'
 import type { StaticChildInstance } from '../lib/types.ts'
 
 /**
@@ -50,7 +49,7 @@ export interface StaticChildrenHost {
   extendProviderContext(
     current: ReadonlyMap<string, string>,
     p: IRProvider,
-    propsParams: IRMetadata['propsParams'],
+    propsParams: ReadonlyArray<{ name: string }>,
   ): ReadonlyMap<string, string>
 }
 
@@ -62,7 +61,7 @@ export interface StaticChildrenHost {
 export function collectStaticChildInstances(
   host: StaticChildrenHost,
   node: IRNode,
-  propsParams: IRMetadata['propsParams'] = [],
+  propsParams: ReadonlyArray<{ name: string }> = [],
 ): Array<StaticChildInstance> {
   const result: StaticChildInstance[] = []
   collectStaticChildInstancesRecursive(host, node, result, false, new Map(), propsParams)
@@ -78,7 +77,7 @@ export function collectStaticChildInstances(
 export function collectBodyChildInstances(
   host: StaticChildrenHost,
   bodyChildren: IRNode[],
-  propsParams: IRMetadata['propsParams'] = [],
+  propsParams: ReadonlyArray<{ name: string }> = [],
   rowScope: BindingScope = BindingScope.EMPTY,
 ): StaticChildInstance[] {
   const result: StaticChildInstance[] = []
@@ -94,7 +93,7 @@ function collectStaticChildInstancesRecursive(
   result: StaticChildInstance[],
   inLoop: boolean,
   providerCtx: ReadonlyMap<string, string>,
-  propsParams: IRMetadata['propsParams'] = [],
+  propsParams: ReadonlyArray<{ name: string }> = [],
   scope: BindingScope = BindingScope.EMPTY,
 ): void {
   if (node.type === 'component') {
@@ -140,7 +139,7 @@ function collectComponentInstances(
   result: StaticChildInstance[],
   inLoop: boolean,
   providerCtx: ReadonlyMap<string, string>,
-  propsParams: IRMetadata['propsParams'],
+  propsParams: ReadonlyArray<{ name: string }>,
   scope: BindingScope,
 ): void {
   // Dynamic-tag locals (`const Tag = children.tag`) have no registrable
@@ -212,7 +211,7 @@ function collectLoopInstances(
   result: StaticChildInstance[],
   inLoop: boolean,
   providerCtx: ReadonlyMap<string, string>,
-  propsParams: IRMetadata['propsParams'],
+  propsParams: ReadonlyArray<{ name: string }>,
   scope: BindingScope,
 ): void {
   // A loop whose body IS a single component is the nestedComponents /
@@ -226,7 +225,7 @@ function collectLoopInstances(
   // the row component of a child-component loop inside another loop's row,
   // which has no rows field (`isRowsFieldLoop`), unless that loop is
   // client-only: it renders no row on the server.
-  const rowComponentOnly = loop.childComponent !== undefined && (loop.clientOnly === true || isRowsFieldLoop(loop, scope, propsParams, host.ctx.state.propsObjectName))
+  const rowComponentOnly = loop.childComponent !== undefined && (loop.clientOnly === true || (isRowsFieldLoop(loop, scope) && !rangesOverRecord(loop, host.ctx.state)))
   const rowScope = scope.enterLoopRow(loop)
   for (const child of loop.children) {
     collectStaticChildInstancesRecursive(
@@ -247,7 +246,7 @@ function collectProviderInstances(
   result: StaticChildInstance[],
   inLoop: boolean,
   providerCtx: ReadonlyMap<string, string>,
-  propsParams: IRMetadata['propsParams'],
+  propsParams: ReadonlyArray<{ name: string }>,
   scope: BindingScope,
 ): void {
   // SSR context propagation: record the provider's value against its context
@@ -267,7 +266,7 @@ function collectAsyncInstances(
   result: StaticChildInstance[],
   inLoop: boolean,
   providerCtx: ReadonlyMap<string, string>,
-  propsParams: IRMetadata['propsParams'],
+  propsParams: ReadonlyArray<{ name: string }>,
   scope: BindingScope,
 ): void {
   // Async fallback + children render server-side via the OOS
