@@ -1,8 +1,8 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, bfChildren, childScopesBySlot, createEffect, escapeText, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, renderChild, textOrNode } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty as __bfMarkupOrEmpty, $, bfChildren, childScopesBySlot, createEffect, escapeText, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, renderChild, textOrNode } from '@barefootjs/client/runtime'
 
 function initTag() {}
 
-hydrate('Tag__a3cb3a83', { init: initTag, template: (_p) => `<span class="tag">${markupOrEmpty(_p.children)}</span>`, comment: true, fragmentRoot: true, name: 'Tag' })
+hydrate('Tag__a3cb3a83', { init: initTag, template: (_p) => `<span class="tag">${__bfMarkupOrEmpty(_p.children)}</span>`, comment: true, fragmentRoot: true, name: 'Tag' })
 export function Tag(_p, __bfKey) { return createComponent('Tag__a3cb3a83', _p, __bfKey) }
 export function initLoopRowFragmentRootChild(__scope, _p = {}) {
   if (!__scope) return

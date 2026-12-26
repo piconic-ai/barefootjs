@@ -1,8 +1,8 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, bfChildren, bfMarkup, childScopesBySlot, createEffect, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, mapArray, mountRowRoot, qsa, renderChild, textOrNode, upsertChild } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty as __bfMarkupOrEmpty, $, bfChildren, bfMarkup, childScopesBySlot, createEffect, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, mapArray, mountRowRoot, qsa, renderChild, textOrNode, upsertChild } from '@barefootjs/client/runtime'
 
 function initChip() {}
 
-hydrate('Chip__8c71a327', { init: initChip, template: (_p) => `<span class="chip">${markupOrEmpty(_p.children)}</span>`, name: 'Chip' })
+hydrate('Chip__8c71a327', { init: initChip, template: (_p) => `<span class="chip">${__bfMarkupOrEmpty(_p.children)}</span>`, name: 'Chip' })
 export function Chip(_p, __bfKey) { return createComponent('Chip__8c71a327', _p, __bfKey) }
 export function initLoopRowNestedChildChildrenHandler(__scope, _p = {}) {
   if (!__scope) return

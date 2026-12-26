@@ -130,7 +130,7 @@ export function Page() { return <Box><Leaf /></Box> }`,
     // Repeated transforms cover the production compile cache as well.
     for (let pass = 0; pass < 2; pass++) {
       const box = plugin.transform(sources.Box, join(componentDir, 'Box.tsx'))
-      expect(box.code).toContain('markupOrEmpty(')
+      expect(box.code).toContain('__bfMarkupOrEmpty(')
       expect(plugin.transform(sources.Page, join(componentDir, 'Page.tsx')).code).toContain('renderChild(')
     }
   })

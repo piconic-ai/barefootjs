@@ -13,7 +13,7 @@ import type { ClientJsContext } from './types.ts'
 import { PROPS_PARAM, isCommentScopedRoot, initFunctionName } from './utils.ts'
 import { buildReferencesGraph, graphUsedIdentifiers } from './build-references.ts'
 import { computePropUsage } from './compute-prop-usage.ts'
-import { IMPORT_PLACEHOLDER, MODULE_CONSTANTS_PLACEHOLDER, runtimeNameCollisions, settleHelperAliases } from './imports.ts'
+import { IMPORT_PLACEHOLDER, MODULE_CONSTANTS_PLACEHOLDER, runtimeNameCollisions } from './imports.ts'
 import { signalSecondBinding } from '../signal-initializer.ts'
 import { emitRegistrationAndHydration, csrInlinableConstantsFromCtx } from './emit-registration.ts'
 import { computeDeferredChildSlots } from './html-template.ts'
@@ -136,9 +136,9 @@ export function generateInitFunction(
   // Replacer-function form: a plain replacement string would let literal
   // `$&`/`$1`/`$$` sequences in user helper bodies or import paths be
   // reinterpreted by `String.replace`'s special-pattern handling.
-  const codeWithModuleConstants = settleHelperAliases(pruneUnusedPropExtractions(
+  const codeWithModuleConstants = pruneUnusedPropExtractions(
     generatedCode.replace(MODULE_CONSTANTS_PLACEHOLDER, () => moduleConstantsCode),
-  ), ir.metadata.imports)
+  )
   ctx.warnings.push(
     ...runtimeNameCollisions(
       [

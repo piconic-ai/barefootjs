@@ -1,4 +1,4 @@
-import { $c, __slot, bfChildren, bfMarkup, createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, initChild, lazySlots, markupOrEmpty, ownScopeId, renderChild } from '@barefootjs/client/runtime'
+import { $c, __slot, bfChildren, bfMarkup, createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, initChild, lazySlots, markupOrEmpty as __bfMarkupOrEmpty, ownScopeId, renderChild } from '@barefootjs/client/runtime'
 
 export function initTemplateDelimiterCard(__scope, _p = {}) {
   if (!__scope) return
@@ -12,7 +12,7 @@ export function initTemplateDelimiterCard(__scope, _p = {}) {
 
 }
 
-hydrate('TemplateDelimiterCard', { init: initTemplateDelimiterCard, template: (_p) => `<section><header bf="s1"><!--bf:s0-->${escapeTextOrMarkup(_p.header)}<!--/--></header><div>${markupOrEmpty(_p.children)}</div></section>` })
+hydrate('TemplateDelimiterCard', { init: initTemplateDelimiterCard, template: (_p) => `<section><header bf="s1"><!--bf:s0-->${escapeTextOrMarkup(_p.header)}<!--/--></header><div>${__bfMarkupOrEmpty(_p.children)}</div></section>` })
 export function TemplateDelimiterCard(_p, __bfKey) { return createComponent('TemplateDelimiterCard', _p, __bfKey) }
 function initTemplateDelimiterBadge() {}
 

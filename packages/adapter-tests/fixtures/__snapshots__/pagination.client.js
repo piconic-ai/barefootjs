@@ -1,4 +1,4 @@
-import { $, $c, applyRestAttrs, bfChildren, createComponent, createEffect, createMemo, createSignal, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, forwardProps, hydrate, initChild, lazySlots, markupOrEmpty, ownScopeId, renderChild, spreadAttrs } from '@barefootjs/client/runtime'
+import { $, $c, applyRestAttrs, bfChildren, createComponent, createEffect, createMemo, createSignal, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, forwardProps, hydrate, initChild, lazySlots, markupOrEmpty as __bfMarkupOrEmpty, ownScopeId, renderChild, spreadAttrs } from '@barefootjs/client/runtime'
 
 export function initCheckIcon(__scope, _p = {}) {
   if (!__scope) return
@@ -2484,7 +2484,7 @@ export function initPagination(__scope, _p = {}) {
 
 }
 
-hydrate('Pagination', { init: initPagination, template: (_p) => `<nav role="navigation" aria-label="pagination" data-slot="pagination" ${(`mx-auto flex w-full justify-center ${(_p.className === undefined ? '' : _p.className)}`) != null ? 'class="' + escapeAttr(`mx-auto flex w-full justify-center ${(_p.className === undefined ? '' : _p.className)}`) + '"' : ''} bf="s0">${markupOrEmpty(_p.children)}</nav>` })
+hydrate('Pagination', { init: initPagination, template: (_p) => `<nav role="navigation" aria-label="pagination" data-slot="pagination" ${(`mx-auto flex w-full justify-center ${(_p.className === undefined ? '' : _p.className)}`) != null ? 'class="' + escapeAttr(`mx-auto flex w-full justify-center ${(_p.className === undefined ? '' : _p.className)}`) + '"' : ''} bf="s0">${__bfMarkupOrEmpty(_p.children)}</nav>` })
 export function Pagination(_p, __bfKey) { return createComponent('Pagination', _p, __bfKey) }
 export function initPaginationContent(__scope, _p = {}) {
   if (!__scope) return
@@ -2507,7 +2507,7 @@ export function initPaginationContent(__scope, _p = {}) {
 
 }
 
-hydrate('PaginationContent', { init: initPaginationContent, template: (_p) => `<ul data-slot="pagination-content" ${(`flex flex-row items-center gap-1 ${(_p.className === undefined ? '' : _p.className)}`) != null ? 'class="' + escapeAttr(`flex flex-row items-center gap-1 ${(_p.className === undefined ? '' : _p.className)}`) + '"' : ''} bf="s0">${markupOrEmpty(_p.children)}</ul>` })
+hydrate('PaginationContent', { init: initPaginationContent, template: (_p) => `<ul data-slot="pagination-content" ${(`flex flex-row items-center gap-1 ${(_p.className === undefined ? '' : _p.className)}`) != null ? 'class="' + escapeAttr(`flex flex-row items-center gap-1 ${(_p.className === undefined ? '' : _p.className)}`) + '"' : ''} bf="s0">${__bfMarkupOrEmpty(_p.children)}</ul>` })
 export function PaginationContent(_p, __bfKey) { return createComponent('PaginationContent', _p, __bfKey) }
 export function initPaginationItem(__scope, _p = {}) {
   if (!__scope) return
@@ -2530,7 +2530,7 @@ export function initPaginationItem(__scope, _p = {}) {
 
 }
 
-hydrate('PaginationItem', { init: initPaginationItem, template: (_p) => `<li data-slot="pagination-item" ${((_p.className === undefined ? '' : _p.className)) != null ? 'class="' + escapeAttr((_p.className === undefined ? '' : _p.className)) + '"' : ''} bf="s0">${markupOrEmpty(_p.children)}</li>` })
+hydrate('PaginationItem', { init: initPaginationItem, template: (_p) => `<li data-slot="pagination-item" ${((_p.className === undefined ? '' : _p.className)) != null ? 'class="' + escapeAttr((_p.className === undefined ? '' : _p.className)) + '"' : ''} bf="s0">${__bfMarkupOrEmpty(_p.children)}</li>` })
 export function PaginationItem(_p, __bfKey) { return createComponent('PaginationItem', _p, __bfKey) }
 export function initPaginationLink(__scope, _p = {}) {
   if (!__scope) return
@@ -2578,7 +2578,7 @@ export function initPaginationLink(__scope, _p = {}) {
   if (_s0) _s0.addEventListener('click', _p.onClick)
 }
 
-hydrate('PaginationLink', { init: initPaginationLink, template: (_p) => `${((__bf_const_variantClasses) => `<a ${(_p.isActive ? 'page' : undefined) != null ? 'aria-current="' + escapeAttr(_p.isActive ? 'page' : undefined) + '"' : ''} data-slot="pagination-link" ${(_p.isActive) != null ? 'data-active="' + escapeAttr(_p.isActive) + '"' : ''} ${(_p.id) != null ? 'id="' + escapeAttr(_p.id) + '"' : ''} ${(`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*="size-"])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${_p.isActive ? (__bf_const_variantClasses).outline : (__bf_const_variantClasses).ghost} ${({"default": "h-9 px-4 py-2 has-[>svg]:px-3", "icon": "size-9"})[(_p.size ?? 'icon')]} ${_p.className ?? ''}`) != null ? 'class="' + escapeAttr(`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*="size-"])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${_p.isActive ? (__bf_const_variantClasses).outline : (__bf_const_variantClasses).ghost} ${({"default": "h-9 px-4 py-2 has-[>svg]:px-3", "icon": "size-9"})[(_p.size ?? 'icon')]} ${_p.className ?? ''}`) + '"' : ''} ${(_p.href) != null ? 'href="' + escapeAttr(_p.href) + '"' : ''} bf="s0">${markupOrEmpty(_p.children)}</a>`)(({
+hydrate('PaginationLink', { init: initPaginationLink, template: (_p) => `${((__bf_const_variantClasses) => `<a ${(_p.isActive ? 'page' : undefined) != null ? 'aria-current="' + escapeAttr(_p.isActive ? 'page' : undefined) + '"' : ''} data-slot="pagination-link" ${(_p.isActive) != null ? 'data-active="' + escapeAttr(_p.isActive) + '"' : ''} ${(_p.id) != null ? 'id="' + escapeAttr(_p.id) + '"' : ''} ${(`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*="size-"])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${_p.isActive ? (__bf_const_variantClasses).outline : (__bf_const_variantClasses).ghost} ${({"default": "h-9 px-4 py-2 has-[>svg]:px-3", "icon": "size-9"})[(_p.size ?? 'icon')]} ${_p.className ?? ''}`) != null ? 'class="' + escapeAttr(`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*="size-"])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${_p.isActive ? (__bf_const_variantClasses).outline : (__bf_const_variantClasses).ghost} ${({"default": "h-9 px-4 py-2 has-[>svg]:px-3", "icon": "size-9"})[(_p.size ?? 'icon')]} ${_p.className ?? ''}`) + '"' : ''} ${(_p.href) != null ? 'href="' + escapeAttr(_p.href) + '"' : ''} bf="s0">${__bfMarkupOrEmpty(_p.children)}</a>`)(({
   outline: 'border border-input bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/50',
   ghost: 'text-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
 }))}` })

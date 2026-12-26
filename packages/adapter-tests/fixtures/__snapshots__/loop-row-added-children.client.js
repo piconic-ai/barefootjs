@@ -1,12 +1,12 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, escapeText, $, initChild, mapArray, renderChild } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty as __bfMarkupOrEmpty, escapeText, $, initChild, mapArray, renderChild } from '@barefootjs/client/runtime'
 
 function initNested() {}
 
-hydrate('Nested__ac02e83d', { init: initNested, template: (_p) => `<li><span class="target">${markupOrEmpty(_p.children)}</span></li>`, name: 'Nested' })
+hydrate('Nested__ac02e83d', { init: initNested, template: (_p) => `<li><span class="target">${__bfMarkupOrEmpty(_p.children)}</span></li>`, name: 'Nested' })
 export function Nested(_p, __bfKey) { return createComponent('Nested__ac02e83d', _p, __bfKey) }
 function initFallback() {}
 
-hydrate('Fallback__ac02e83d', { init: initFallback, template: (_p) => `<li>${!_p.children ? escapeText(_p.children || 'empty') : markupOrEmpty(_p.children)}</li>`, name: 'Fallback' })
+hydrate('Fallback__ac02e83d', { init: initFallback, template: (_p) => `<li>${!_p.children ? escapeText(_p.children || 'empty') : __bfMarkupOrEmpty(_p.children)}</li>`, name: 'Fallback' })
 export function Fallback(_p, __bfKey) { return createComponent('Fallback__ac02e83d', _p, __bfKey) }
 export function initLoopRowAddedChildren(__scope, _p = {}) {
   if (!__scope) return

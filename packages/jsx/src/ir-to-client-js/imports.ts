@@ -11,42 +11,13 @@ import { identifierCallPattern } from '../identifier-pattern.ts'
 
 // All exports from @barefootjs/client/runtime that may be used in generated code
 /**
- * The name the splice doors emit for the runtime's `markupOrEmpty`.
- * {@link settleHelperAliases} turns it back into the plain name, unless the
- * module binds `markupOrEmpty` itself (a `.map()` local, say), which would
- * capture the compiler's call; then the helper is imported under this alias.
+ * The name emitted calls use for the runtime's `markupOrEmpty`. It is always
+ * imported under this alias, so a user binding called `markupOrEmpty` (a
+ * `.map()` local, or one in a sibling module merged into the same file) cannot
+ * capture the compiler's call or clash with the import.
  */
 export const MARKUP_OR_EMPTY = '__bfMarkupOrEmpty'
 const MARKUP_OR_EMPTY_SPECIFIER = `markupOrEmpty as ${MARKUP_OR_EMPTY}`
-
-/** Whether `code` declares a binding called `name`, at any depth. */
-function declaresName(code: string, name: string): boolean {
-  if (!code.includes(name)) return false
-  const sourceFile = ts.createSourceFile('emitted.js', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
-  const visit = (node: ts.Node): boolean => {
-    const declares =
-      (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) ||
-        ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isClassDeclaration(node) ||
-        ts.isImportClause(node) || ts.isImportSpecifier(node)) &&
-      !!node.name && ts.isIdentifier(node.name) && node.name.text === name
-    return declares || (ts.forEachChild(node, visit) ?? false)
-  }
-  return visit(sourceFile)
-}
-
-/**
- * Settle the helper aliases of one finished module. Runs before the runtime
- * import is resolved, so `userImports` (the user's own imports, which are not
- * in `code` yet) are passed alongside.
- */
-export function settleHelperAliases(code: string, userImports: readonly ImportInfo[]): string {
-  if (!code.includes(MARKUP_OR_EMPTY)) return code
-  const imported = userImports.some(imp =>
-    imp.source !== RUNTIME_MODULE && imp.source !== '@barefootjs/client' &&
-    imp.specifiers.some(spec => (spec.alias ?? spec.name) === 'markupOrEmpty'))
-  if (imported || declaresName(code, 'markupOrEmpty')) return code
-  return code.replaceAll(MARKUP_OR_EMPTY, 'markupOrEmpty')
-}
 
 export const RUNTIME_IMPORT_CANDIDATES = [
   'createSignal', 'createMemo', 'createEffect', 'onCleanup', 'onMount',

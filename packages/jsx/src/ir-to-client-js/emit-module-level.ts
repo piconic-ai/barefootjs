@@ -160,6 +160,13 @@ export function resolveFinalImports(
   localImportPrefixes: string[] | undefined,
 ): string {
   const usedImports = detectUsedImports(generatedCode)
+  // The user's own import of this name is not in `generatedCode` yet, so a
+  // read of it looks free here. It is theirs, not the runtime's.
+  if (ir.metadata.imports.some(imp =>
+    imp.source !== RUNTIME_MODULE && imp.source !== '@barefootjs/client' &&
+    imp.specifiers.some(spec => (spec.alias ?? spec.name) === 'markupOrEmpty'))) {
+    usedImports.delete('markupOrEmpty')
+  }
   for (const userImport of collectUserDomImports(ir)) {
     usedImports.add(userImport)
   }

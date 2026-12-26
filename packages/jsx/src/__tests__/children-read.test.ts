@@ -100,7 +100,7 @@ export function Box({ children: kids }: { children?: unknown }) {
     const js = clientJs(source)
     expect(js).not.toContain('createEffect')
     expect(js).not.toContain('escapeTextOrMarkup(_p.children')
-    expect(js).toContain('markupOrEmpty(_p.children)')
+    expect(js).toContain('__bfMarkupOrEmpty(_p.children)')
   })
 
   test('compiles to the same client JS as the unrenamed binding', () => {
@@ -240,7 +240,7 @@ export function Box(props: { children?: unknown }) {
 }
 `)
     expect(js).not.toContain('createEffect')
-    expect(js).toContain('markupOrEmpty((_p).children)')
+    expect(js).toContain('__bfMarkupOrEmpty((_p).children)')
   })
 
   test('a fragment root reading only the renamed binding is transparent', () => {

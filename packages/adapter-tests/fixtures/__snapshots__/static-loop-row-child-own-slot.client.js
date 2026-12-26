@@ -1,4 +1,4 @@
-import { $, createComponent, createEffect, createSignal, escapeAttr, hydrate, $c, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, renderChild, markupOrEmpty, bfChildren, childScopesBySlot } from '@barefootjs/client/runtime'
+import { $, createComponent, createEffect, createSignal, escapeAttr, hydrate, $c, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, renderChild, markupOrEmpty as __bfMarkupOrEmpty, bfChildren, childScopesBySlot } from '@barefootjs/client/runtime'
 
 export function initDot(__scope, _p = {}) {
   if (!__scope) return
@@ -92,7 +92,7 @@ export function initGroup(__scope, _p = {}) {
 
 }
 
-hydrate('Group__73d3b413', { init: initGroup, template: (_p) => `<section class="group" ${(_p.name) != null ? 'data-name="' + escapeAttr(_p.name) + '"' : ''} bf="s0">${markupOrEmpty(_p.children)}</section>`, name: 'Group' })
+hydrate('Group__73d3b413', { init: initGroup, template: (_p) => `<section class="group" ${(_p.name) != null ? 'data-name="' + escapeAttr(_p.name) + '"' : ''} bf="s0">${__bfMarkupOrEmpty(_p.children)}</section>`, name: 'Group' })
 export function Group(_p, __bfKey) { return createComponent('Group__73d3b413', _p, __bfKey) }
 export function initStaticLoopRowChildOwnSlot(__scope, _p = {}) {
   if (!__scope) return
