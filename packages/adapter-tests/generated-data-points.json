@@ -19997,6 +19997,18 @@
       }
     }
   ],
+  "object-entries-hole": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": []
+      }
+    }
+  ],
   "object-prop-member-boolean-text-child": [
     {
       "name": "gen:cfg:object:minimal",

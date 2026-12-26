@@ -6107,23 +6107,34 @@ export interface LoopRowParams {
 
 /**
  * `.entries()` synthesises `[index, value]` — when the callback destructures
- * exactly two array elements, the names go straight into `index` and
- * `param` so the loop renders with proper bindings and the BF104
+ * at most two slots, each a plain name or left empty, the names go straight into
+ * `index` and `param` so the loop renders with proper bindings and the BF104
  * destructure-param refusal doesn't fire. `Object.entries(x)` synthesises
  * the SAME `[key, value]` 2-tuple shape (`index` just holds a string key
  * instead of a numeric position), so it reuses this exact extraction.
+ * The slots are read by POSITION: a hole (`[, v]`) or a missing trailing slot
+ * (`[k]`) takes a name nothing reads, never the other slot's.
  * Returns `null` for any other pattern, which falls through to the standard
  * destructure handling (and BF104 on template adapters).
  */
 function entriesTupleBindings(
   pattern: ts.ArrayBindingPattern,
-): { index: string; param: string; itemTypeNode: ts.Node } | null {
-  const elements = pattern.elements.filter(el => !ts.isOmittedExpression(el))
-  if (elements.length !== 2) return null
-  const [first, second] = elements
-  if (!ts.isBindingElement(first) || !ts.isIdentifier(first.name)) return null
-  if (!ts.isBindingElement(second) || !ts.isIdentifier(second.name)) return null
-  return { index: first.name.text, param: second.name.text, itemTypeNode: second.name }
+): { index: string; param: string; itemTypeNode: ts.Node | undefined } | null {
+  if (pattern.elements.length > 2) return null
+  const [first, second] = [0, 1].map(position => {
+    const element = pattern.elements[position]
+    return element && !ts.isOmittedExpression(element) ? element : undefined
+  })
+  if (first && !ts.isIdentifier(first.name)) return null
+  if (second && !ts.isIdentifier(second.name)) return null
+  // A rest slot holds an array, so it can't stand in for the other slot's name.
+  if (first?.dotDotDotToken || (second?.dotDotDotToken && !first)) return null
+  // A default beside an omitted slot stays in the authored pattern, which the
+  // two names cannot carry.
+  if ((!first || !second) && (first?.initializer || second?.initializer)) return null
+  const key = first?.name as ts.Identifier | undefined
+  const value = second?.name as ts.Identifier | undefined
+  return { index: key?.text ?? '__bf_k', param: value?.text ?? '__bf_v', itemTypeNode: value }
 }
 
 /**
@@ -6189,6 +6200,8 @@ export function resolveLoopRowParams(
       row.index = tuple.index
       row.param = tuple.param
       row.itemTypeNode = tuple.itemTypeNode
+      // The annotation types the whole pair, not the value name.
+      row.paramType = undefined
     } else {
       row.paramBindings = loopParamBindingsOrRefuse(firstParam, ctx)
     }
