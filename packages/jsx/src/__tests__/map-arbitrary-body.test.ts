@@ -63,12 +63,12 @@ describe('.map() array-builder body — JS-runtime verbatim (Stage 3 / D4)', () 
     expect(cj).toMatch(/out\.push\(bfMarkup\(`<td>\$\{escapeText\(c\)\}<\/td>`\)\)/)
   })
 
-  test('the element-array child {out} is joined into the row', () => {
+  test('the element-array child {out} is rendered item by item', () => {
     const r = compile(arrayBuilder, false)
     const cj = r.files.find(f => f.type === 'clientJs')!.content
-    // `out` is an array of markup values; the child interpolation must join it,
-    // not `String([])`-comma-collapse it.
-    expect(cj).toMatch(/Array\.isArray\(out\)\s*\?\s*out\.join\(''\)/)
+    // `out` is an array of markup values; the child interpolation renders each
+    // item, not `String([])`-comma-collapsing it.
+    expect(cj).toContain('${markupOrEmpty(out)}')
   })
 
   test('keyFn is hoisted from the returned root and derived from the raw item', () => {
@@ -105,11 +105,10 @@ export { Table }
   })
 })
 
-describe('.map() array-builder — {out} join is scoped to the bare identifier', () => {
-  test('only the bare {out} child joins; a property access on it does not', () => {
-    // `{out}` is the element-array child and must join; `{out.length}` is a
-    // number and must NOT get the array-join coercion (which would also
-    // double-read the expression).
+describe('.map() array-builder — children that read the built array', () => {
+  test('a property access on it is evaluated once', () => {
+    // `{out}` is the element-array child; `{out.length}` reads it too and goes
+    // through the same helper, which renders a number as its text.
     const src = `
 function T({ rows }: { rows: { id: string; cells: string[] }[] }) {
   return <table><tbody>{rows.map((r) => {
@@ -122,8 +121,8 @@ export { T }
 `
     const r = compile(src, false)
     const cj = r.files.find(f => f.type === 'clientJs')!.content
-    expect(cj).toMatch(/Array\.isArray\(out\)\s*\?\s*out\.join\(''\)/)
-    expect(cj).not.toMatch(/Array\.isArray\(out\.length\)/)
+    expect(cj).toContain('${markupOrEmpty(out)}')
+    expect(cj).toContain('${markupOrEmpty(out.length)}')
   })
 })
 

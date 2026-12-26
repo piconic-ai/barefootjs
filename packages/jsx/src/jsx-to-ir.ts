@@ -7464,34 +7464,27 @@ function preambleFragmentNeedsWiring(ir: IRNode): boolean {
 
 /**
  * Stage 3 / D4 — walk loop-body children and flag each `IRExpression` child
- * whose free identifiers intersect the preamble-declared names (e.g. `{out}`).
- * Phase-2 string emission then joins the array instead of `String([])`-collapsing
- * it. JSX SSR adapters ignore the flag (their JSX runtime renders arrays).
+ * that reads a builder name (e.g. `{out}`, `{[...out, row.text]}`). Phase-2
+ * string emission then renders the value item by item: compiled leaves as
+ * markup, everything else as text. JSX SSR adapters ignore the flag (their JSX
+ * runtime does the same).
  */
-function flagArrayChildExpressions(nodes: IRNode[], declared: ReadonlySet<string>): void {
+function flagArrayChildExpressions(nodes: IRNode[], builders: ReadonlySet<string>): void {
   for (const node of nodes) {
     switch (node.type) {
       case 'expression': {
-        // Only the bare `{out}` shape — the whole expression is a single
-        // identifier that is itself a preamble-declared array. A broader
-        // expression (`{out.length}`, `{f(out)}`) must NOT get the array-join
-        // coercion: it would change the value, and the join ternary reads the
-        // expression twice, so a call could double-fire its side effects.
-        const name = node.expr.trim()
         const refs = extractFreeIdentifiersFromText(node.expr)
-        if (refs.size === 1 && refs.has(name) && declared.has(name)) {
-          node.joinArrayChild = true
-        }
+        if ([...refs].some((r) => builders.has(r))) node.joinArrayChild = true
         break
       }
       case 'element':
       case 'fragment':
-        flagArrayChildExpressions(node.children, declared)
+        flagArrayChildExpressions(node.children, builders)
         break
       case 'conditional':
         flagArrayChildExpressions(
           [node.whenTrue, ...(node.whenFalse ? [node.whenFalse] : [])],
-          declared,
+          builders,
         )
         break
     }
@@ -7502,8 +7495,8 @@ function flagArrayChildExpressions(nodes: IRNode[], declared: ReadonlySet<string
  * #2389 patch-on-update — walk loop-body children and classify each
  * `IRExpression` whose free identifiers intersect `declared` (the enclosing
  * `.map()` preamble's `declaredNames`) as a preamble-patched region. Unlike
- * {@link flagArrayChildExpressions} (which only recognizes the exact bare
- * `{out}` shape for the array-join coercion), this is deliberately broader —
+ * {@link flagArrayChildExpressions} (which only marks reads of a builder
+ * name, for markup-or-text rendering), this is deliberately broader —
  * ANY expression reading a preamble local needs the region-patch effect,
  * whether it's a builder array (`{cells}`, `joinArrayChild` already set by
  * `flagArrayChildExpressions`, called earlier for the same `children`) or a
@@ -7914,6 +7907,54 @@ function trimPreambleSegments(segments: PreambleSegment[]): PreambleSegment[] {
   return segments
 }
 
+/** The names a node fills, and the expressions it fills them from. */
+function bindingFill(node: ts.Node): { names: ts.BindingName[]; from: ts.Expression[] } | undefined {
+  if (ts.isVariableDeclaration(node)) {
+    return node.initializer && { names: [node.name], from: [node.initializer] }
+  }
+  if (ts.isForOfStatement(node) && ts.isVariableDeclarationList(node.initializer)) {
+    return { names: node.initializer.declarations.map((d) => d.name), from: [node.expression] }
+  }
+  if (ts.isBinaryExpression(node) && ts.isIdentifier(node.left)) {
+    const op = node.operatorToken.kind
+    const assigns = op === ts.SyntaxKind.EqualsToken || op === ts.SyntaxKind.PlusEqualsToken
+    return assigns ? { names: [node.left], from: [node.right] } : undefined
+  }
+  if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return undefined
+  const { expression: receiver, name } = node.expression
+  if (!ts.isIdentifier(receiver) || (name.text !== 'push' && name.text !== 'unshift')) return undefined
+  return { names: [receiver], from: node.arguments.map((a) => (ts.isSpreadElement(a) ? a.expression : a)) }
+}
+
+/**
+ * A local filled from a builder holds built elements too (`const all =
+ * [...out, row.text]`, `copy.push(...out)`, `all = out.concat(t)`), so it is a
+ * builder for child rendering. Statements are read in source order.
+ */
+function addDerivedBuilderNames(
+  statements: ts.NodeArray<ts.Statement>,
+  returnStmt: ts.Statement | undefined,
+  ctx: TransformContext,
+  builders: Set<string>,
+): void {
+  if (builders.size === 0) return
+  // A JSX-bearing source is already recorded by its leaf (`recordBuilderTarget`).
+  const readsBuilder = (node: ts.Node): boolean =>
+    !containsJsxInExpression(node) &&
+    [...extractFreeIdentifiersFromText(ctx.getJS(node))].some((r) => builders.has(r))
+  const visit = (node: ts.Node): void => {
+    const fill = bindingFill(node)
+    if (fill?.from.some(readsBuilder)) {
+      for (const name of fill.names) collectBindingNames(name, builders)
+    }
+    node.forEachChild(visit)
+  }
+  for (const stmt of statements) {
+    if (stmt === returnStmt) break
+    visit(stmt)
+  }
+}
+
 /**
  * Collect an arbitrary `.map()` callback's pre-return statements as structured
  * segments: JS text between JSX leaves becomes `js` segments (types stripped via
@@ -8011,6 +8052,8 @@ function buildPreambleSegments(
     const sep = raw0.endsWith(';') ? ' ' : '; '
     segments.push({ kind: 'js', text: sep })
   }
+
+  addDerivedBuilderNames(statements, returnStmt, ctx, builders)
 
   return {
     preamble: {

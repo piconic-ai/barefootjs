@@ -69,14 +69,14 @@ describe('preamble-region-patch (#2389)', () => {
     // Row template (the `__tpl.innerHTML = ...` string literal inside
     // renderItem): the region renders as a paired comment marker around the
     // array-joined value, exactly like a reactive text slot.
-    expect(clientJs).toMatch(/<!--bf:s\d+-->\$\{Array\.isArray\(cells\) \? cells\.join\(''\) : \(cells \?\? ''\)\}<!--\/-->/)
+    expect(clientJs).toMatch(/<!--bf:s\d+-->\$\{markupOrEmpty\(cells\)\}<!--\/-->/)
 
     const hono = compileWith(new HonoAdapter())
     expect(hono.clientJs).toContain("kind: 'markup'")
     expect(hono.clientJs).toContain('lazySlots(__el')
     // Hono SSR renders the SAME slotId through `renderExpression`'s generic
     // `{bfText("id")}...{bfTextEnd()}` door — no bespoke region handling.
-    const slotMatch = /<!--bf:(s\d+)-->\$\{Array\.isArray\(cells\)/.exec(hono.clientJs)
+    const slotMatch = /<!--bf:(s\d+)-->\$\{markupOrEmpty\(cells\)/.exec(hono.clientJs)
     expect(slotMatch).not.toBeNull()
     const slotId = slotMatch![1]
     expect(hono.marked).toContain(`{bfText("${slotId}")}`)
@@ -95,7 +95,7 @@ describe('preamble-region-patch (#2389)', () => {
     // unchanged string, on every write including the first) now lives
     // inside `writeMarkup` itself (`claim-slots.ts`), not a per-region
     // `__last` local next to the write call.
-    expect(clientJs).toMatch(/__bfw_\w+\('s\d+', Array\.isArray\(cells\)/)
+    expect(clientJs).toMatch(/__bfw_\w+\('s\d+', markupOrEmpty\(cells\)/)
   })
 
   test('(c) a loop without a preamble gets no region', () => {
