@@ -431,8 +431,8 @@ and the contract, a merge approval for a PR "Merge" lists, or a refused merge.
 **Check before asking**, in the queue, a message or a chat alike. All four hold,
 or do not send:
 
-1. **It is theirs.** You can name the rule, in this skill or in `AGENTS.md` "Ask
-   first", that leaves it to them. If you cannot, do it and report afterwards.
+1. **It is theirs.** You can name the rule, in this skill or in `AGENTS.md`, that
+   leaves it to them. If you cannot, do it and report afterwards.
 2. **It is settled.** For a merge approval, polish-pr's final gate holds on the
    current head. For any other question, including what keeps a gate from
    holding, the facts the options rest on are established.
@@ -455,7 +455,7 @@ arrives, record the time answered. Never delete an unanswered entry or a "no".
 the task prompt names (an email, for example): the four parts, a link to the
 queue, and where to answer. One message per decision, never a status report: write
 `contacted: <UTC time>` on the entry when the send succeeds, and never send for an
-entry that has it, unless check 4 finds it changed. A failed send is reported and
+entry that has it, unless check 4 allows it again. A failed send is reported and
 retried by the next tick. Without a channel in the prompt, say so in the report.
 The address stays in the task prompt, not in this repository.
 
