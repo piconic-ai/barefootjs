@@ -1,25 +1,17 @@
 /**
- * `bfMarkup()` branding for JSX-element-as-non-children-component-prop
- * values (#2651), sound-or-loud at the client-JS emit layer.
+ * The mark on markup the compiler builds (`bfMarkup()`, `bfChildren()`), at
+ * the client-JS emit layer (#2651): the value of a JSX-valued component prop
+ * (`header={<strong>Title</strong>}`) and a component's JSX children, both in
+ * the template's `renderChild(...)` props and in the getters `initChild` /
+ * `createComponent` receive.
  *
- * Before the fix, a JSX element passed at a non-`children` component prop
- * position (`header={<strong>Title</strong>}`) reached the CSR template as
- * a bare HTML string; the receiving component's own `{props.header}`
- * interpolation is a claim-plan `kind: 'markup'` slot (its value may be a
- * live `Node`), but the STATIC template builder always called `escapeText`
- * regardless of that classification — so the compiler-built markup came
- * out HTML-escaped (`&lt;strong&gt;`) instead of raw, and the sentinel
- * scope-placeholder embedded inside it (`bf-s="__BF_PARENT_SCOPE__"`) came
- * out mangled (`&quot;`) and never got substituted (fixture
- * `jsx-element-prop`, `packages/adapter-tests/fixtures/jsx-element-prop.ts`).
- *
- * The fix carries the compiler-built HTML as a `bfMarkup()`-branded value
- * from every producer door to the two consumers (`escapeTextOrMarkup` for
- * the static template, `escapeTextOrNode` for the reactive write) instead
- * of a bare string — see `packages/client/__tests__/runtime/markup-brand.test.ts`
- * for the runtime-helper contract itself. This file pins the COMPILER side:
- * which producer emissions get branded, which stay untouched, and that the
- * markup-classified slot's template evaluation switches escape functions.
+ * A receiving slot cannot tell compiler-built HTML from a string the caller
+ * passed, so the producer says which it is and the runtime renders every
+ * value without the mark as text (`childMarkup`; its contract is pinned in
+ * `packages/client/__tests__/runtime/markup-brand.test.ts` and
+ * `children-attribute-text.test.ts`). This file pins the COMPILER side: which
+ * producer emissions carry the mark, which stay plain values, and that the
+ * markup-classified slot's template evaluation uses `escapeTextOrMarkup`.
  */
 import { describe, test, expect } from 'bun:test'
 import { compileJSX } from '../compiler'
@@ -98,7 +90,7 @@ describe('markup-prop brand (#2651)', () => {
     expect(clientJs).toContain('escapeTextOrMarkup(_p.header)')
   })
 
-  test('(e) an explicit `children={<jsx/>}` prop is excluded from branding (out of scope, byte-invariant)', () => {
+  test('(e) an explicit `children={<jsx/>}` prop is marked as markup too', () => {
     const source = `
       function Box({ children }: { children: any }) { return <div>{children}</div> }
       export function ChildrenJsxExpression() {
@@ -106,12 +98,11 @@ describe('markup-prop brand (#2651)', () => {
       }
     `
     const clientJs = clientJsFor(source)
-    expect(clientJs).not.toContain('bfMarkup(')
-    expect(clientJs).toContain('children: `<span bf-s="__BF_PARENT_SCOPE__">x</span>`')
-    expect(clientJs).toContain('get children() { return `<span>x</span>` }')
+    expect(clientJs).toContain('children: bfChildren(`<span bf-s="__BF_PARENT_SCOPE__">x</span>`)')
+    expect(clientJs).toContain('get children() { return bfMarkup(`<span>x</span>`) }')
   })
 
-  test('(f) between-tag JSX children stay byte-invariant (out of scope, unbranded)', () => {
+  test('(f) between-tag JSX children are marked as markup', () => {
     const source = `
       export function Card(props: { header?: any; children?: any }) {
         return (
@@ -130,10 +121,7 @@ describe('markup-prop brand (#2651)', () => {
       }
     `
     const clientJs = clientJsFor(source)
-    // The between-tag `<p>body text</p>` children entry is a plain
-    // backtick string, never wrapped — only the non-`children` `header`
-    // prop next to it is branded.
-    expect(clientJs).toContain('children: `<p>body text</p>`')
+    expect(clientJs).toContain('children: bfChildren(`<p>body text</p>`)')
   })
 
   test('(g) a JSX element nested inside another component prop value (door via createComponent getters) is also branded', () => {
@@ -160,7 +148,7 @@ describe('markup-prop brand (#2651)', () => {
   })
 
   // #2702: a conditional-in-fragment jsx-children prop now brands EACH
-  // element branch with `bfMarkup()` (`jsxChildrenPropGetterExpr`,
+  // element branch with `bfMarkup()` (`irChildrenToJsExpr`,
   // `ir-to-client-js/html-template.ts`) — the shape `isSingleElementJsx
   // Children`'s narrower single-element gate (#2651) left unbranded,
   // which corrupted the DOM the moment the child's own `escapeTextOrNode`
@@ -241,10 +229,9 @@ describe('markup-prop brand (#2651)', () => {
     )
   })
 
-  // A multi-child fragment (more than one flattened part) has no `bfMarkup`/
-  // `escapeTextOrNode` array contract — stays unbranded, unchanged from
-  // before #2702 (a separate, pre-existing gap, not this fix's scope).
-  test('(k) a multi-child fragment jsx-children prop stays unbranded', () => {
+  // Only the element is marked; the text beside it is a string the runtime
+  // renders as text (`childMarkup`).
+  test('(k) a multi-child fragment jsx-children prop marks its element and not its text', () => {
     const source = `
       'use client'
       export function Card(props: { header?: any }) {
@@ -255,19 +242,15 @@ describe('markup-prop brand (#2651)', () => {
       }
     `
     const clientJs = clientJsFor(source)
-    expect(clientJs).toMatch(/get header\(\)\s*\{\s*return \["text", `<strong>x<\/strong>`\]\s*\}/)
+    expect(clientJs).toMatch(/get header\(\)\s*\{\s*return \["text", bfMarkup\(`<strong>x<\/strong>`\)\]\s*\}/)
   })
 
-  // An explicit `children={<jsx/>}` prop stays unbranded regardless of
-  // shape — its consumer is a bare `{children}` passthrough with no
-  // unwrap call (test (b)'s comment above explains the same exclusion).
-  // pullfrog review, PR #2820: `jsxChildrenPropGetterExpr` (the shared
-  // brand-decision door test (h)-(k) pin) wasn't wired into EVERY builder
+  // pullfrog review, PR #2820: the shared door test (h)-(k) pin wasn't wired into EVERY builder
   // that constructs the identical `get <propName>() { return <expr> }`
   // getter — `buildComponentPropsExpr` (`control-flow/shared.ts`, shared by
   // loop AND conditional-branch component reconciliation) and
   // `buildStaticPropsExpr` (`build-static-array-child-init.ts`) both still
-  // called the plain, unbranded `irChildrenToJsExpr` directly. The same
+  // built an unmarked value. The same
   // conditional-in-fragment shape test (h) pins for a top-level component
   // corrupted the DOM at hydrate time when the component was instead
   // instantiated inside a `.map()` loop.
@@ -331,7 +314,7 @@ describe('markup-prop brand (#2651)', () => {
     )
   })
 
-  test('(l) an explicit children prop with a conditional stays unbranded', () => {
+  test('(l) an explicit children prop with a conditional marks each element branch', () => {
     const source = `
       'use client'
       import { createSignal } from '@barefootjs/client'
@@ -344,6 +327,37 @@ describe('markup-prop brand (#2651)', () => {
       }
     `
     const clientJs = clientJsFor(source)
-    expect(clientJs).toMatch(/get children\(\)\s*\{\s*return cond\(\)\s*\?\s*`<a>x<\/a>`\s*:\s*`<b>y<\/b>`\s*\}/)
+    expect(clientJs).toMatch(/get children\(\)\s*\{\s*return cond\(\)\s*\?\s*bfMarkup\(`<a>x<\/a>`\)\s*:\s*bfMarkup\(`<b>y<\/b>`\)\s*\}/)
+  })
+
+  test('(o) a string passed as the children attribute, and text children, stay plain values', () => {
+    const clientJs = clientJsFor(`
+      function Box(props: { children?: any }) { return <div>{props.children}</div> }
+      export function Host(props: { s: string }) {
+        return <section><Box children={props.s} /><Box>a &lt; b</Box></section>
+      }
+    `)
+    expect(clientJs).not.toContain('bfMarkup(')
+    expect(clientJs).not.toContain('bfChildren(')
+    expect(clientJs).toContain('{children: _p.s}')
+    expect(clientJs).toContain('{children: "a \\u003c b"}')
+  })
+
+  test('(p) an element a .map() preamble builds is marked, so a component it is passed to renders it as markup', () => {
+    const clientJs = clientJsFor(`
+      'use client'
+      import { createSignal } from '@barefootjs/client'
+      function Box(props: { children?: any }) { return <div>{props.children}</div> }
+      export function Host() {
+        const [rows] = createSignal(['a'])
+        return <ul>{rows().map(row => {
+          const cells = []
+          cells.push(<i>x</i>)
+          return <li key={row}><Box>{cells}</Box></li>
+        })}</ul>
+      }
+    `)
+    expect(clientJs).toContain('cells.push(bfMarkup(`<i>x</i>`))')
+    expect(clientJs).not.toContain('cells.push(`')
   })
 })

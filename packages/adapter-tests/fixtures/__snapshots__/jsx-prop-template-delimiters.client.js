@@ -1,4 +1,4 @@
-import { $c, __slot, bfMarkup, createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, initChild, lazySlots, markupOrEmpty, ownScopeId, renderChild } from '@barefootjs/client/runtime'
+import { $c, __slot, bfChildren, bfMarkup, createComponent, createEffect, escapeTextOrMarkup, escapeTextOrNode, hydrate, initChild, lazySlots, markupOrEmpty, ownScopeId, renderChild } from '@barefootjs/client/runtime'
 
 export function initTemplateDelimiterCard(__scope, _p = {}) {
   if (!__scope) return
@@ -26,9 +26,9 @@ export function initJsxPropTemplateDelimiters(__scope, _p = {}) {
 
 
   // Initialize child components with props
-  initChild('TemplateDelimiterCard', __scope, { get header() { return __slot(() => `<span title="\` \\ \${notCode}">\` \\ \${notCode}${renderChild('TemplateDelimiterBadge', {label: "` \\ ${notCode}"}, "` \\ ${notCode}", 's0')}</span>`) } })
+  initChild('TemplateDelimiterCard', __scope, { get header() { return __slot(() => bfMarkup(`<span title="\` \\ \${notCode}">\` \\ \${notCode}${renderChild('TemplateDelimiterBadge', {label: "` \\ ${notCode}"}, "` \\ ${notCode}", 's0')}</span>`)) } })
   initChild('TemplateDelimiterBadge', _s0, { key: "` \\ ${notCode}", label: "` \\ ${notCode}" })
 }
 
-hydrate('JsxPropTemplateDelimiters', { init: initJsxPropTemplateDelimiters, template: (_p, __bf_key) => `${renderChild('TemplateDelimiterCard', {header: bfMarkup(`<span title="\` \\ \${notCode}" bf-s="__BF_PARENT_SCOPE__">\` \\ \${notCode}${renderChild('TemplateDelimiterBadge', {label: "` \\ ${notCode}"}, "` \\ ${notCode}", 's0')}</span>`), children: `<p title="\` \\ \${notCode}">\` \\ \${notCode}</p>`}, undefined, 's1')}`, comment: true, keyRelay: true })
+hydrate('JsxPropTemplateDelimiters', { init: initJsxPropTemplateDelimiters, template: (_p, __bf_key) => `${renderChild('TemplateDelimiterCard', {header: bfMarkup(`<span title="\` \\ \${notCode}" bf-s="__BF_PARENT_SCOPE__">\` \\ \${notCode}${renderChild('TemplateDelimiterBadge', {label: "` \\ ${notCode}"}, "` \\ ${notCode}", 's0')}</span>`), children: bfChildren(`<p title="\` \\ \${notCode}">\` \\ \${notCode}</p>`)}, undefined, 's1')}`, comment: true, keyRelay: true })
 export function JsxPropTemplateDelimiters(_p, __bfKey) { return createComponent('JsxPropTemplateDelimiters', _p, __bfKey) }

@@ -7,7 +7,7 @@ import type { ClientJsContext, ConditionalBranchChildComponent, ConditionalBranc
 import { attrValueToString, freeIdsFromRefs, PROPS_PARAM, toHtmlAttrName, rowBoundNames, withRowAccessor, type LoopParamSpec } from './utils.ts'
 import { classifyReactivity, needsEffectWrapper, decideWrapForAttr, decideWrapForChildProp, decideWrapFromAstFlags, collectEventHandlersFromIR, collectConditionalBranchEvents, collectConditionalBranchRefs, collectConditionalBranchChildComponents, collectConditionalBranchComponentNodes, collectLoopChildEventsWithNesting, collectLoopChildReactiveAttrs, collectLoopChildReactiveTexts, collectLoopChildRefs, emptyLoopChildBindings, buildLoopRowScope, anyNameIn } from './reactivity.ts'
 import { collectRawTextHost } from './raw-text-host.ts'
-import { irToHtmlTemplate, irToPlaceholderTemplate, irChildrenToJsExpr, jsxChildrenPropGetterExpr, buildLoopSkeletonTemplate, computeSkeletonSlotPaths, renderFlatMapClientBody, renderFlatMapProjectionClientBody, flatMapCallbackHasKeyedLeaf, type SkeletonSlotPaths } from './html-template.ts'
+import { irToHtmlTemplate, irToPlaceholderTemplate, irChildrenToJsExpr, buildLoopSkeletonTemplate, computeSkeletonSlotPaths, renderFlatMapClientBody, renderFlatMapProjectionClientBody, flatMapCallbackHasKeyedLeaf, type SkeletonSlotPaths } from './html-template.ts'
 import { detectRootNamespaceWrapTag } from './control-flow/stringify/template-parse.ts'
 import { branchNeedsLiveRow, branchReadsPreambleLocal, reachesReactiveThroughLocalHelper, readsBeyondLoopScope } from './loop-scope-reads.ts'
 import { expandDynamicPropValue, expandConstantForReactivity, resolveRestSpreadOrigin, resolveRestSpreadNames } from './prop-handling.ts'
@@ -553,9 +553,7 @@ function componentInitPropValue(prop: Pick<IRProp, 'name' | 'value'>, ctx: Clien
       if (jsxChildrenContainComponent(prop.value.children)) {
         return { expr: `__slot(() => ${irChildrenToJsExpr(prop.value.children)})`, getter: true }
       }
-      // Brand via the shared door (#2651/#2702) — see
-      // `jsxChildrenPropGetterExpr`'s docstring.
-      return { expr: jsxChildrenPropGetterExpr(prop.value.children, prop.name), getter: true }
+      return { expr: irChildrenToJsExpr(prop.value.children), getter: true }
     case 'expression':
     case 'template':
     case 'spread':

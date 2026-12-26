@@ -11,7 +11,8 @@
  * that full set (delegating to `escapeAttr`).
  */
 import { describe, test, expect } from 'bun:test'
-import { escapeText, escapeAttr } from '../../src/runtime/component'
+import { escapeText } from '../../src/runtime/component'
+import { escapeAttr } from '../../src/runtime/markup'
 
 describe('escapeText', () => {
   test('escapes the five HTML metacharacters (matches Hono text escaping)', () => {

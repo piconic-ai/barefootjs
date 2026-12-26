@@ -1,19 +1,19 @@
 /**
- * `bfMarkup()` brand + its two consumers, `escapeTextOrMarkup` (static/
- * initial-render) and `escapeTextOrNode` (reactive-write) — #2651.
+ * The mark on compiler-built markup (`bfMarkup()`), and the functions that
+ * read it: `escapeTextOrMarkup` / `markupOrEmpty` (initial render) and
+ * `escapeTextOrNode` (reactive write), #2651, #2775.
  *
- * A JSX element passed at a non-`children` component prop position
- * (`header={<strong>Title</strong>}`) is compiler-built HTML that must
- * reach the receiving template raw, not re-escaped as if it were plain
- * text. `bfMarkup()` brands that string; the two functions below are the
- * only legal places the brand is unwrapped. Both are compiler-emitted-code
- * only (exported from `@barefootjs/client/runtime`, not the public
- * `@barefootjs/client` entry) — see `bfMarkup`'s docstring for why calling
- * it directly from userland is unsafe.
+ * A JSX-valued prop (`header={<strong>Title</strong>}`) and a component's
+ * JSX children are compiler-built HTML that must reach the receiving
+ * template as they are. Any value without the mark is text. The mark is
+ * compiler-emitted code only (exported from `@barefootjs/client/runtime`,
+ * not the public `@barefootjs/client` entry): see `bfMarkup`'s docstring for
+ * why calling it from userland is unsafe.
  */
 import { describe, test, expect, beforeAll } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
-import { bfMarkup, isBfMarkup, escapeText, escapeTextOrMarkup, escapeTextOrNode } from '../../src/runtime/component'
+import { escapeText, escapeTextOrMarkup, escapeTextOrNode, markupOrEmpty } from '../../src/runtime/component'
+import { bfChildren, bfMarkup, isBfMarkup, joinChildren } from '../../src/runtime/markup'
 
 beforeAll(() => {
   if (typeof window === 'undefined') {
@@ -22,10 +22,10 @@ beforeAll(() => {
 })
 
 describe('bfMarkup / isBfMarkup', () => {
-  test('wraps a string under the brand key', () => {
+  test('marks a string, which still reads as its HTML', () => {
     const m = bfMarkup('<strong>Title</strong>')
     expect(isBfMarkup(m)).toBe(true)
-    expect((m as unknown as Record<string, string>).__bfMarkup).toBe('<strong>Title</strong>')
+    expect(String(m)).toBe('<strong>Title</strong>')
   })
 
   test('rejects plain strings, nullish, and shapeless objects', () => {
@@ -33,7 +33,14 @@ describe('bfMarkup / isBfMarkup', () => {
     expect(isBfMarkup(null)).toBe(false)
     expect(isBfMarkup(undefined)).toBe(false)
     expect(isBfMarkup({})).toBe(false)
-    expect(isBfMarkup({ __bfMarkup: 123 })).toBe(false)
+  })
+
+  test('rejects data, whatever its keys', () => {
+    expect(isBfMarkup({ __bfMarkup: '<b>x</b>' })).toBe(false)
+    expect(isBfMarkup({ 'barefootjs.markup': '<b>x</b>' })).toBe(false)
+    expect(isBfMarkup(JSON.parse(JSON.stringify(bfMarkup('<b>x</b>'))))).toBe(false)
+    expect(isBfMarkup(structuredClone(bfMarkup('<b>x</b>')))).toBe(false)
+    expect(isBfMarkup(document.createElement('div'))).toBe(false)
   })
 })
 
@@ -44,8 +51,8 @@ describe('escapeTextOrMarkup (static/initial-render escape)', () => {
     expect(escapeTextOrMarkup(s)).toBe(escapeText(s))
   })
 
-  // Quadrant 2: bfMarkup-branded → raw, unescaped.
-  test('unwraps a bfMarkup-branded value raw, without escaping', () => {
+  // Quadrant 2: marked → raw, unescaped.
+  test('unwraps a marked value raw, without escaping', () => {
     const html = '<strong bf-s="__BF_PARENT_SCOPE__">Title</strong>'
     expect(escapeTextOrMarkup(bfMarkup(html))).toBe(html)
   })
@@ -71,9 +78,9 @@ describe('escapeTextOrNode (reactive-write escape)', () => {
     expect(escapeTextOrNode('Tom & Jerry')).toBe('Tom &amp; Jerry')
   })
 
-  // Quadrant 2: bfMarkup-branded → raw string, not re-escaped, not
+  // Quadrant 2: marked → raw string, not re-escaped, not
   // stringified to "[object Object]".
-  test('unwraps a bfMarkup-branded value raw', () => {
+  test('unwraps a marked value raw', () => {
     const html = '<em>reactive header</em>'
     expect(escapeTextOrNode(bfMarkup(html))).toBe(html)
   })
@@ -92,25 +99,33 @@ describe('escapeTextOrNode (reactive-write escape)', () => {
   })
 })
 
-// Copilot review on the #2651 PR: the brand must be a PLAIN carrier object.
-// A DOM Node (or any non-plain host object) carrying a string `__bfMarkup`
-// expando must NOT be unwrapped as raw HTML — Node identity wins.
-describe('isBfMarkup plain-object guard', () => {
-  test('a Node with a __bfMarkup expando is not treated as branded', () => {
-    const el = document.createElement('div')
-    ;(el as unknown as Record<string, unknown>).__bfMarkup = '<b>forged</b>'
-    expect(isBfMarkup(el)).toBe(false)
-    expect(escapeTextOrNode(el)).toBe(el)
+describe('an array child', () => {
+  const items = ['a < b', bfMarkup('<i>i</i>'), 1, null, false, ['<b>']]
+
+  test('renders its items one after another, markup as markup and strings as text', () => {
+    const html = 'a &lt; b<i>i</i>1&lt;b&gt;'
+    expect(escapeTextOrMarkup(items)).toBe(html)
+    expect(escapeTextOrNode(items)).toBe(html)
+    expect(markupOrEmpty(items)).toBe(html)
   })
-  test('a class instance with __bfMarkup is not treated as branded', () => {
-    class Carrier { __bfMarkup = '<b>x</b>' }
-    const v = new Carrier()
-    expect(isBfMarkup(v)).toBe(false)
-    expect(escapeTextOrMarkup(v)).not.toBe('<b>x</b>')
+
+  test('joins to markup only when it holds some', () => {
+    expect(isBfMarkup(joinChildren(items))).toBe(true)
+    expect(joinChildren(['<b>', 1, null])).toBe('<b>1')
   })
-  test('a null-prototype object with __bfMarkup IS accepted', () => {
-    const v = Object.assign(Object.create(null), { __bfMarkup: '<b>ok</b>' })
-    expect(isBfMarkup(v)).toBe(true)
-    expect(escapeTextOrMarkup(v)).toBe('<b>ok</b>')
+})
+
+describe('children', () => {
+  test('a string is text, marked markup is markup, absent children are empty', () => {
+    expect(markupOrEmpty('<b>x</b>')).toBe('&lt;b&gt;x&lt;/b&gt;')
+    expect(markupOrEmpty(bfChildren('<b>x</b>'))).toBe('<b>x</b>')
+    expect(markupOrEmpty(undefined)).toBe('')
+  })
+
+  test('children that hold only text stay a string, and empty children stay falsy', () => {
+    expect(bfChildren('')).toBe('')
+    expect(bfChildren('Save')).toBe('Save')
+    expect(isBfMarkup(bfChildren('a &lt; b'))).toBe(true)
+    expect(markupOrEmpty(bfChildren('a &lt; b'))).toBe('a &lt; b')
   })
 })

@@ -38,6 +38,14 @@ const clientLoopTwinRows: Record<string, string | undefined> = {
 // These fixtures exercise value imports or init-phase DOM writes. The
 // template evaluator stubs both, so use the real module and runtime here.
 const mountFixtures = new Set([
+  // JSX children held in state, or beside a reactive fallback: the template
+  // renders them, and `init` then writes the slot.
+  'children-element-read-into-state',
+  'children-markup-nullish-seed',
+  'children-markup-nullish-memo',
+  'children-markup-nullish-seed-bindings',
+  'children-param-default-nullish-seed',
+  'children-fallback-reactive-read',
   'server-value-component-const-dynamic-date-field',
   'server-value-component-const-imported-helper',
   'server-value-component-const-imported-helper-fallback',
@@ -153,14 +161,12 @@ describe('CSR Conformance Tests', () => {
     )
   })
 
-  // The mount harness stamps `test` on the root only, so a child keeps a
-  // generated scope id prefix: compare with that prefix rewritten.
   test.each([
     ['ChildPropLiteralConstMethodCall', childMethodCall],
     ['ComponentConstCallbackChildProp', callbackChildProp],
-  ])('mounts the child an init-computed const feeds: %s', async (name, fixture) => {
+  ])('mounts the child an init-computed const feeds: %s', async (_name, fixture) => {
     const html = await renderMountedCsrComponent({ source: fixture.source })
-    expect(normalizeHTML(html).replaceAll(`bf-s="${name}_*_`, 'bf-s="test_')).toBe(normalizeHTML(fixture.expectedHtml!))
+    expect(normalizeHTML(html)).toBe(normalizeHTML(fixture.expectedHtml!))
   })
 
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`

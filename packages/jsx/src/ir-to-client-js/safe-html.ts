@@ -127,15 +127,15 @@ export function branchSlotValue(expr: string, slotsVar: string): SafeHtml {
 
 // ---------------------------------------------------------------------------
 // Producers — already-HTML forms. The value is markup the compiler or
-// runtime built (and escaped piecewise) BEFORE it reaches the hole.
+// runtime built (and escaped piecewise) BEFORE it reaches the hole, or
+// (children) a value whose runtime helper escapes it when it is not.
 // ---------------------------------------------------------------------------
 
 /**
- * `markupOrEmpty(expr)` — a bare `{children}` passthrough (#2775). The value
- * is the HTML string `materializeComponent` joined from the caller's
- * children, or `undefined` when none were passed; the helper's entire job is
- * the nullish case. Never escaped: escaping would render real child markup
- * as visible `&lt;span&gt;` text.
+ * `markupOrEmpty(expr)` — a bare `{children}` passthrough (#2775). The
+ * caller's JSX children arrive marked as markup (`bfChildren(...)`) and are
+ * spliced as they are; a string or number passed as the `children` attribute
+ * carries no mark, so the helper escapes it; absent children are `''`.
  */
 export function childrenMarkup(expr: string): SafeHtml {
   return safeHtml(`markupOrEmpty(${expr})`)
@@ -150,8 +150,8 @@ export function childrenMarkup(expr: string): SafeHtml {
  * own `children` prop (`IRExpression.childrenRead`), so the head is read where
  * every client template finds that prop, `_p.children` (the same place the
  * Phase 1 `templateExpr` rewrite and the alias inlining resolve a destructured
- * or aliased `children` to). Present children are the HTML string
- * `materializeComponent` joined, spliced as `childrenMarkup` does; otherwise
+ * or aliased `children` to). Present children are spliced as
+ * `childrenMarkup` does, markup or text by their own mark; otherwise
  * `expr` (the whole lowered chain) evaluates to its fallback, which is text
  * and escaped. `expr` is not split: when the head is absent,
  * `(c ?? x) ?? y` and `c ?? (x ?? y)` both evaluate to `x ?? y`.
@@ -164,7 +164,7 @@ export function childrenMarkupOrEscapedFallback(expr: string, absentWhen: 'nulli
 
 /**
  * Stage 3 / D4 — an element-array child (`{out}`) built by an arbitrary
- * `.map()` preamble is an array of compiled-leaf HTML strings; join it
+ * `.map()` preamble is an array of compiled-leaf markup values; join it
  * rather than let `${[...]}` `String`-comma-collapse it. Each leaf's own
  * holes already went through `interp`, so the concatenation is exactly as
  * safe as any other compiler-emitted fragment. Also used by

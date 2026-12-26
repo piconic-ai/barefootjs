@@ -1,4 +1,4 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, childScopesBySlot, createEffect, escapeAttr, escapeText, initChild, lazySlots, qsa, renderChild, textOrNode } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty, $, bfChildren, childScopesBySlot, createEffect, escapeAttr, escapeText, initChild, lazySlots, qsa, renderChild, textOrNode } from '@barefootjs/client/runtime'
 
 function initChip() {}
 
@@ -54,5 +54,5 @@ export function initLoopRowChildChildrenAttrs(__scope, _p = {}) {
 
 }
 
-hydrate('LoopRowChildChildrenAttrs', { init: initLoopRowChildChildrenAttrs, template: (_p) => `${((__bf_const_opts) => `<div bf="s4"><!--bf-loop:l0-->${(__bf_const_opts).map((opt) => `${renderChild('Chip__4491e96d', {children: `<a ${(('a') === opt ? '/current' : `/other/${opt}`) != null ? 'href="' + escapeAttr(('a') === opt ? '/current' : `/other/${opt}`) + '"' : ''} ${(`${('a') === opt ? 'true' : 'false'}`) != null ? 'data-current="' + escapeAttr(`${('a') === opt ? 'true' : 'false'}`) + '"' : ''} bf="^s1"><!--bf:^s0-->${escapeText(opt)}<!--/--></a>`}, opt, 's2', true)}`).join('')}<!--bf-/loop:l0--><button type="button" class="toggle" bf="s3">toggle</button></div>`)((['a', 'b']))}` })
+hydrate('LoopRowChildChildrenAttrs', { init: initLoopRowChildChildrenAttrs, template: (_p) => `${((__bf_const_opts) => `<div bf="s4"><!--bf-loop:l0-->${(__bf_const_opts).map((opt) => `${renderChild('Chip__4491e96d', {children: bfChildren(`<a ${(('a') === opt ? '/current' : `/other/${opt}`) != null ? 'href="' + escapeAttr(('a') === opt ? '/current' : `/other/${opt}`) + '"' : ''} ${(`${('a') === opt ? 'true' : 'false'}`) != null ? 'data-current="' + escapeAttr(`${('a') === opt ? 'true' : 'false'}`) + '"' : ''} bf="^s1"><!--bf:^s0-->${escapeText(opt)}<!--/--></a>`)}, opt, 's2', true)}`).join('')}<!--bf-/loop:l0--><button type="button" class="toggle" bf="s3">toggle</button></div>`)((['a', 'b']))}` })
 export function LoopRowChildChildrenAttrs(_p, __bfKey) { return createComponent('LoopRowChildChildrenAttrs', _p, __bfKey) }

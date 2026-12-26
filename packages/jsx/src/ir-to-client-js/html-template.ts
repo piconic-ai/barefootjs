@@ -263,7 +263,34 @@ function childrenPropEntry(
   recurse: (n: IRNode) => string,
 ): string | null {
   if (children.length === 0) return null
-  return `children: \`${children.map(recurse).join('')}\``
+  return `children: ${jsxPropTemplateExpr(children, 'children', recurse)}`
+}
+
+/** The text of children that are only static text, or null. */
+function staticTextOf(children: readonly IRNode[]): string | null {
+  let text = ''
+  for (const child of children) {
+    if (child.type !== 'text') return null
+    text += child.value
+  }
+  return text
+}
+
+/**
+ * The value of a JSX-valued prop (`header={<b/>}`) or of a component's JSX
+ * children in a `renderChild(...)` props object: the HTML `recurse` builds,
+ * marked as markup (#2651). Every text segment inside it was escaped node by
+ * node, and the mark is what tells the receiving template that this value is
+ * markup and not a string the caller passed.
+ *
+ * Children that are only text stay a plain string, as the JSX call passes
+ * them, so the component can compare it (`props.children === 'own'`).
+ */
+function jsxPropTemplateExpr(children: IRNode[], propName: string, recurse: (n: IRNode) => string): string {
+  if (propName !== 'children') return `bfMarkup(\`${children.map(recurse).join('')}\`)`
+  const text = staticTextOf(children)
+  if (text !== null) return codeSafeStringLiteral(text)
+  return `bfChildren(\`${children.map(recurse).join('')}\`)`
 }
 
 // #1320 / #1335: emit a `bf-s` placeholder on the top-level hoisted
@@ -699,7 +726,9 @@ function itemAnchorTemplate(keyExpr: string): string {
  * root cure, spec/callback-fidelity.md). `js` segments contribute their JS
  * text (template variant when requested, then the caller's context transform —
  * e.g. the loop-param accessor wrap); `jsx` segments render their compiled IR
- * as a template-literal HTML string. There is no sentinel substitution because
+ * as a template-literal HTML string marked as markup (`bfMarkup`), so an
+ * element the preamble builds stays markup when the row passes it on as a
+ * component's children. There is no sentinel substitution because
  * there is no sentinel: mixed content stays structured until this function.
  * Emitters that cannot host a string-templated preamble must not call this —
  * they refuse at plan dispatch instead of splicing.
@@ -716,7 +745,7 @@ export function renderPreamble(
     /**
      * When true, `renderLeaf` output is spliced verbatim — the renderer
      * supplies its own delimiters (e.g. the flatMap descriptor form
-     * `({ k, h })`). Default wraps each leaf in a template literal.
+     * `({ k, h })`). Default wraps each leaf in ``bfMarkup(`…`)``.
      */
     rawLeaf?: boolean
   },
@@ -729,7 +758,7 @@ export function renderPreamble(
     } else if (opts.rawLeaf) {
       out += opts.renderLeaf(seg.ir)
     } else {
-      out += '`' + opts.renderLeaf(seg.ir) + '`'
+      out += 'bfMarkup(`' + opts.renderLeaf(seg.ir) + '`)'
     }
   }
   return out
@@ -1014,21 +1043,7 @@ export function irToHtmlTemplate(node: IRNode, restSpreadNames?: ReadonlySet<str
           switch (p.value.kind) {
             case 'jsx-children': {
               const hoistedRecurse = (n: IRNode): string => irToHtmlTemplate(n, restSpreadNames, loopDepth, loopParams, branchSlotsVar, true)
-              const childHtml = p.value.children.map(c => hoistedRecurse(c)).join('')
-              // Brand the assembled HTML (#2651) — every text segment inside
-              // `childHtml` was already escaped node-by-node during
-              // `hoistedRecurse`'s own build, so the concatenated result is
-              // safe to splice raw; the child's own template evaluates this
-              // prop through `escapeTextOrMarkup`/`escapeTextOrNode`, which
-              // trust the brand and skip re-escaping it. EXCEPT an explicit
-              // `children={<jsx/>}` prop (out of scope, unchanged): the
-              // child's `{children}` interpolation is the bare-passthrough
-              // arm of `spliceChildValue`'s door (`safe-html.ts`), never
-              // routed through an escape/unwrap call, so a branded object here
-              // would stringify to `[object Object]` instead of unwrapping.
-              return p.name === 'children'
-                ? `${quotePropName(p.name)}: \`${childHtml}\``
-                : `${quotePropName(p.name)}: bfMarkup(\`${childHtml}\`)`
+              return `${quotePropName(p.name)}: ${jsxPropTemplateExpr(p.value.children, p.name, hoistedRecurse)}`
             }
             case 'literal':
               return `${quotePropName(p.name)}: ${codeSafeStringLiteral(p.value.value)}`
@@ -1633,63 +1648,31 @@ export function irToPlaceholderTemplate(node: IRNode, restSpreadNames?: Readonly
 }
 
 /**
- * Convert IR children into a JavaScript expression string for createComponent.
- * Produces expressions suitable for use in `get children() { return <expr> }`.
+ * Convert IR children into the JavaScript expression a JSX-valued prop or a
+ * component's JSX children is read as, for `get children() { return <expr> }`
+ * and `get header() { return <expr> }`.
  *
  * - IRComponent → createComponent('Name', { get prop() {...}, get children() {...} })
  * - IRExpression → the expression directly
  * - IRText → JSON string literal
- * - IRElement → template literal via irToHtmlTemplate()
+ * - IRElement → bfMarkup(`…`), a template literal via irToHtmlTemplate()
  * - IRFragment → recurse into children
  * - IRConditional → ternary expression
  * - Single child → single expression; multiple → array literal
+ *
+ * Only an element's own HTML is marked as markup (#2651, #2702), so a branch
+ * or sibling that is text or an arbitrary expression (`cond ? <a/> :
+ * label()`) stays a value the runtime renders as text (`childMarkup`).
  */
-export function irChildrenToJsExpr(children: IRNode[], brandMarkup = false): string {
+export function irChildrenToJsExpr(children: readonly IRNode[]): string {
   // Flatten fragments and filter empty text nodes
-  const exprs = children.flatMap(c => irNodeToJsExprs(c, brandMarkup)).filter(Boolean)
+  const exprs = children.flatMap(irNodeToJsExprs).filter(Boolean)
   if (exprs.length === 0) return "''"
   if (exprs.length === 1) return exprs[0]
   return `[${exprs.join(', ')}]`
 }
 
-/**
- * Build the getter-body expression for a `jsx-children` prop value —
- * `collect-elements.ts`'s `buildComponentPropsExpr` and this file's
- * `irNodeToJsExprs` 'component' case both hand a child component this exact
- * value through `get <propName>() { return <expr> }`. The ONE place that
- * decides whether (and how) to brand it with `bfMarkup()` (#2651, #2702).
- *
- * `children` itself is never branded — its consumer is a bare
- * `{children}` passthrough interpolation with no unwrap call, so a branded
- * object there would stringify to `[object Object]`.
- *
- * Otherwise, brand every `'element'` LEAF (`irNodeToJsExprs(..., true)`),
- * not the whole assembled value: `escapeTextOrNode`/`escapeTextOrMarkup`
- * (`@barefootjs/client/runtime`) unwrap a `bfMarkup()`-branded STRING, so a
- * lone element (`header={<strong/>}`), a fragment wrapping one (`header={<>
- * <strong/></>}`), and a conditional/nested-conditional between elements
- * (`header={<>{cond ? <a/> : <b/>}</>}`, #2702) all reduce, after flattening,
- * to exactly ONE branded expression — brand-at-the-leaf makes this sound
- * even when a branch is plain text or an arbitrary expression
- * (`cond ? <a/> : label()`): `irNodeToJsExprs`'s 'text'/'expression' cases
- * never brand, so `label()` still reaches `escapeTextOrNode` unescaped-HTML-free
- * and gets escaped normally, while the `<a/>` branch is trusted.
- *
- * A multi-child fragment (`header={<>text<strong/></>}`) flattens to MORE
- * than one expression — an array, per `irChildrenToJsExpr`'s own contract —
- * and neither runtime unwrapper has an array contract, so that shape stays
- * exactly as it rendered before this function existed: unbranded, via the
- * plain (unbranded) `irChildrenToJsExpr` call below. This is a pre-existing,
- * separate gap (tracked apart from #2702), not something this function
- * silently "fixes" by guessing at a new consumer contract.
- */
-export function jsxChildrenPropGetterExpr(children: IRNode[], propName: string): string {
-  if (propName === 'children') return irChildrenToJsExpr(children)
-  const brandedExprs = children.flatMap(c => irNodeToJsExprs(c, true)).filter(Boolean)
-  return brandedExprs.length === 1 ? brandedExprs[0] : irChildrenToJsExpr(children)
-}
-
-function irNodeToJsExprs(node: IRNode, brandMarkup = false): string[] {
+function irNodeToJsExprs(node: IRNode): string[] {
   switch (node.type) {
     case 'component': {
       const propsEntries: string[] = node.props
@@ -1700,10 +1683,7 @@ function irNodeToJsExprs(node: IRNode, brandMarkup = false): string[] {
           }
           switch (p.value.kind) {
             case 'jsx-children': {
-              // Brand (#2651/#2702) via the shared door — see
-              // `jsxChildrenPropGetterExpr`'s docstring.
-              const jsxExpr = jsxChildrenPropGetterExpr(p.value.children, p.name)
-              return `get ${quotePropName(p.name)}() { return ${jsxExpr} }`
+              return `get ${quotePropName(p.name)}() { return ${irChildrenToJsExpr(p.value.children)} }`
             }
             case 'literal':
               return `get ${quotePropName(p.name)}() { return ${codeSafeStringLiteral(p.value.value)} }`
@@ -1743,15 +1723,14 @@ function irNodeToJsExprs(node: IRNode, brandMarkup = false): string[] {
       return [codeSafeStringLiteral(node.value)]
 
     case 'element': {
-      const html = `\`${irToHtmlTemplate(node)}\``
-      return [brandMarkup ? `bfMarkup(${html})` : html]
+      return [`bfMarkup(\`${irToHtmlTemplate(node)}\`)`]
     }
 
     case 'fragment':
-      return node.children.flatMap(c => irNodeToJsExprs(c, brandMarkup))
+      return node.children.flatMap(irNodeToJsExprs)
 
     case 'conditional':
-      return [`${node.condition} ? ${irChildrenToJsExpr([node.whenTrue], brandMarkup)} : ${irChildrenToJsExpr([node.whenFalse], brandMarkup)}`]
+      return [`${node.condition} ? ${irChildrenToJsExpr([node.whenTrue])} : ${irChildrenToJsExpr([node.whenFalse])}`]
 
     // The kinds below previously fell through to `default: return []` and so
     // were silently dropped when used as a component child. The explicit
@@ -2294,13 +2273,7 @@ function irToComponentTemplateWithOpts(node: IRNode, opts: TemplateOptions): str
           switch (p.value.kind) {
             case 'jsx-children': {
               const hoistedRecurse = (n: IRNode): string => irToComponentTemplateWithOpts(n, { ...opts, inHoistedChildren: true })
-              const childHtml = p.value.children.map(c => hoistedRecurse(c)).join('')
-              // Brand the assembled HTML (#2651), except an explicit
-              // `children={<jsx/>}` prop — see the identical
-              // `irToHtmlTemplate` case above for both arguments.
-              return p.name === 'children'
-                ? `${quotePropName(p.name)}: \`${childHtml}\``
-                : `${quotePropName(p.name)}: bfMarkup(\`${childHtml}\`)`
+              return `${quotePropName(p.name)}: ${jsxPropTemplateExpr(p.value.children, p.name, hoistedRecurse)}`
             }
             case 'literal':
               return `${quotePropName(p.name)}: ${codeSafeStringLiteral(p.value.value)}`
@@ -3021,14 +2994,7 @@ function generateCsrTemplateWithOpts(node: IRNode, opts: TemplateOptions): strin
           switch (p.value.kind) {
             case 'jsx-children': {
               const hoistedRecurse = (n: IRNode): string => generateCsrTemplateWithOpts(n, { ...opts, inHoistedChildren: true })
-              const childHtml = p.value.children.map(c => hoistedRecurse(c)).join('')
-              // Brand the assembled HTML (#2651), except an explicit
-              // `children={<jsx/>}` prop — see the identical
-              // `irToHtmlTemplate` case (top of this file) for both
-              // arguments.
-              return p.name === 'children'
-                ? `${quotePropName(p.name)}: \`${childHtml}\``
-                : `${quotePropName(p.name)}: bfMarkup(\`${childHtml}\`)`
+              return `${quotePropName(p.name)}: ${jsxPropTemplateExpr(p.value.children, p.name, hoistedRecurse)}`
             }
             case 'literal':
               return `${quotePropName(p.name)}: ${codeSafeStringLiteral(p.value.value)}`

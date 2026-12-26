@@ -19,9 +19,11 @@ beforeAll(() => {
 const { __slot, isSlotMarker } = await import('../../src/slot.ts')
 const { escapeTextOrMarkup, escapeTextOrNode } = await import('../../src/runtime/component.ts')
 const { claimSlots, textOrNode } = await import('../../src/runtime/claim-slots.ts')
+const { bfMarkup } = await import('../../src/runtime/markup.ts')
 const { __bfSlot } = await import('../../src/runtime/branch-slot.ts')
 
 const html = '<span>head<em bf-s="P_s0">badge</em></span>'
+const headerMarker = () => __slot(() => bfMarkup(html))
 
 function mount(markup: string): HTMLElement {
   const host = document.createElement('div')
@@ -77,11 +79,15 @@ describe('reactive wrappers pass the marker through', () => {
 
 describe('template splices take the marker markup raw', () => {
   test('escapeTextOrMarkup', () => {
-    expect(escapeTextOrMarkup(__slot(() => html))).toBe(html)
+    expect(escapeTextOrMarkup(headerMarker())).toBe(html)
   })
 
   test('__bfSlot', () => {
-    expect(__bfSlot(__slot(() => html), [])).toBe(html)
+    expect(__bfSlot(headerMarker(), [])).toBe(html)
+  })
+
+  test('a string beside the markup is text, and the items join with no separator', () => {
+    expect(escapeTextOrMarkup(__slot(() => ['a < b ', bfMarkup('<b>x</b>'), 1]))).toBe('a &lt; b <b>x</b>1')
   })
 
   test('__bfSlot still escapes a plain string', () => {

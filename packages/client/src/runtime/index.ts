@@ -120,21 +120,19 @@ export {
   renderChild,
   withParentScope,
   parseHTML,
-  escapeAttr,
   escapeText,
   escapeRawTextContent,
   escapeCommentText,
   escapeTextOrNode,
-  // JSX-element-as-prop markup brand (#2651) — compiler-emitted code only.
-  // NOT re-exported from the public `@barefootjs/client` top-level entry;
-  // see `bfMarkup`'s docstring in `component.ts` for why calling it
-  // directly from userland is unsafe.
-  bfMarkup,
-  isBfMarkup,
   escapeTextOrMarkup,
   markupOrEmpty,
-  type BfMarkup,
 } from './component.ts'
+
+// The mark on compiler-built markup (#2651) — compiler-emitted code only.
+// NOT re-exported from the public `@barefootjs/client` top-level entry; see
+// `bfMarkup`'s docstring in `markup.ts` for why calling it directly from
+// userland is unsafe.
+export { bfMarkup, bfChildren, isBfMarkup, escapeAttr, type BfMarkup } from './markup.ts'
 
 // Spread props helpers
 export { applyRestAttrs } from './apply-rest-attrs.ts'

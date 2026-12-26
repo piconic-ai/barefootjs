@@ -1,4 +1,4 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, childScopesBySlot, createEffect, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, mapArray, qsa, renderChild, textOrNode } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty, $, bfChildren, bfMarkup, childScopesBySlot, createEffect, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, initChild, lazySlots, mapArray, qsa, renderChild, textOrNode } from '@barefootjs/client/runtime'
 
 function initChip() {}
 
@@ -29,7 +29,7 @@ export function initLoopRowChildChildrenInnerLoopHandler(__scope, _p = {}) {
   if (_s2) _s2.addEventListener('click', () => setRows([{ id: 'c', tags: ['p', 'q'] }, ...rows()]))
   mapArray(() => rows(), _s12, (o, i) => String(o.id), (o, i, __existing) => {
     if (__existing) {
-      initChild('Chip__0da3ade1', __existing, { get children() { return `<ul bf="^s10"><!--bf-loop:l2-->${o().tags.map((tag, j) => `<li data-key-1="${escapeAttr(tag)}"><button type="button" class="pick" bf="^s9"><!--bf:^s8-->${escapeText(tag)}<!--/--></button></li>`).join('')}<!--bf-/loop:l2--></ul>` } })
+      initChild('Chip__0da3ade1', __existing, { get children() { return bfMarkup(`<ul bf="^s10"><!--bf-loop:l2-->${o().tags.map((tag, j) => `<li data-key-1="${escapeAttr(tag)}"><button type="button" class="pick" bf="^s9"><!--bf:^s8-->${escapeText(tag)}<!--/--></button></li>`).join('')}<!--bf-/loop:l2--></ul>`) } })
       // Reactive inner loop: o.tags
       { const __ic1_0 = qsa(__existing, '[bf="^s10"]')
       if (__ic1_0) mapArray(() => o().tags || [], __ic1_0, (tag, j) => String(tag), (tag, __innerIdx1_0, __existing) => {
@@ -43,7 +43,7 @@ export function initLoopRowChildChildrenInnerLoopHandler(__scope, _p = {}) {
       }, 'l2', undefined, "data-key-1") }
       return __existing
     }
-    const __csrEl = createComponent('Chip__0da3ade1', { get children() { return `<ul bf="^s10"><!--bf-loop:l2-->${o().tags.map((tag, j) => `<li data-key-1="${escapeAttr(tag)}"><button type="button" class="pick" bf="^s9"><!--bf:^s8-->${escapeText(tag)}<!--/--></button></li>`).join('')}<!--bf-/loop:l2--></ul>` } }, o().id)
+    const __csrEl = createComponent('Chip__0da3ade1', { get children() { return bfMarkup(`<ul bf="^s10"><!--bf-loop:l2-->${o().tags.map((tag, j) => `<li data-key-1="${escapeAttr(tag)}"><button type="button" class="pick" bf="^s9"><!--bf:^s8-->${escapeText(tag)}<!--/--></button></li>`).join('')}<!--bf-/loop:l2--></ul>`) } }, o().id)
     // Reactive inner loop: o.tags
     { const __ic1_0 = qsa(__csrEl, '[bf="^s10"]')
     if (__ic1_0) mapArray(() => o().tags || [], __ic1_0, (tag, j) => String(tag), (tag, __innerIdx1_0, __existing) => {
@@ -79,10 +79,10 @@ export function initLoopRowChildChildrenInnerLoopHandler(__scope, _p = {}) {
 
 }
 
-hydrate('LoopRowChildChildrenInnerLoopHandler', { init: initLoopRowChildChildrenInnerLoopHandler, template: (_p) => `${((__bf_const_ROWS) => `<div><p class="picked" bf="s1"><!--bf:s0-->${escapeTextOrMarkup(('none'))}<!--/--></p><button type="button" class="add" bf="s2">add</button><div class="rows" bf="s7"><!--bf-loop:l1-->${(__bf_const_ROWS).map((o) => `${renderChild('Chip__0da3ade1', {children: `<ul bf="^s5"><!--bf-loop:l0-->${o.tags.map((tag) => `<li data-key-1="${escapeAttr(tag)}"><button type="button" class="pick" bf="^s4"><!--bf:^s3-->${escapeText(tag)}<!--/--></button></li>`).join('')}<!--bf-/loop:l0--></ul>`}, o.id, 's6', true)}`).join('')}<!--bf-/loop:l1--></div><div class="live" bf="s12"><!--bf-loop:l3-->${([
+hydrate('LoopRowChildChildrenInnerLoopHandler', { init: initLoopRowChildChildrenInnerLoopHandler, template: (_p) => `${((__bf_const_ROWS) => `<div><p class="picked" bf="s1"><!--bf:s0-->${escapeTextOrMarkup(('none'))}<!--/--></p><button type="button" class="add" bf="s2">add</button><div class="rows" bf="s7"><!--bf-loop:l1-->${(__bf_const_ROWS).map((o) => `${renderChild('Chip__0da3ade1', {children: bfChildren(`<ul bf="^s5"><!--bf-loop:l0-->${o.tags.map((tag) => `<li data-key-1="${escapeAttr(tag)}"><button type="button" class="pick" bf="^s4"><!--bf:^s3-->${escapeText(tag)}<!--/--></button></li>`).join('')}<!--bf-/loop:l0--></ul>`)}, o.id, 's6', true)}`).join('')}<!--bf-/loop:l1--></div><div class="live" bf="s12"><!--bf-loop:l3-->${([
     { id: 'a', tags: ['x', 'y'] },
     { id: 'b', tags: ['z'] },
-  ]).map((o, i) => `${renderChild('Chip__0da3ade1', {children: `<ul bf="^s10"><!--bf-loop:l2-->${o.tags.map((tag, j) => `<li data-key-1="${escapeAttr(tag)}"><button type="button" class="pick" bf="^s9"><!--bf:^s8-->${escapeText(tag)}<!--/--></button></li>`).join('')}<!--bf-/loop:l2--></ul>`}, o.id, 's11', true)}`).join('')}<!--bf-/loop:l3--></div></div>`)(([
+  ]).map((o, i) => `${renderChild('Chip__0da3ade1', {children: bfChildren(`<ul bf="^s10"><!--bf-loop:l2-->${o.tags.map((tag, j) => `<li data-key-1="${escapeAttr(tag)}"><button type="button" class="pick" bf="^s9"><!--bf:^s8-->${escapeText(tag)}<!--/--></button></li>`).join('')}<!--bf-/loop:l2--></ul>`)}, o.id, 's11', true)}`).join('')}<!--bf-/loop:l3--></div></div>`)(([
   { id: 'a', tags: ['x', 'y'] },
   { id: 'b', tags: ['z'] },
 ]))}` })
