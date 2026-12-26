@@ -857,6 +857,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       callbackLowering: CALLBACK_LOWERING,
       spellStatic: staticValueToPebble,
     })
+    loop = loopPlan.loop
     this.recordLoopPlanRefusals(loop, loopPlan, LOOP_REFUSALS)
 
     // A `.map()` loop whose array is a bare identifier bound to a local
@@ -994,7 +995,8 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
     // refuses a filter without a predicate (#3534).
     const rowPath = this.rowPathLines(loop, row, loopPlan.indexLocal, rowIndex.expr)
     const advance = rowIndex.advance(rowIndexLines.length > 0 || rowPath.usesIndex)
-    const rowLines = [...advance, ...rowIndexLines, ...preambleLines, rowPath.push, bodyChildren, rowPath.pop]
+    const pairLine = loopPlan.pairKey ? [`{% set ${pebbleIdent(param)} = [${loopPlan.pairKey}, ${pebbleIdent(param)}] %}`] : []
+    const rowLines = [...advance, ...rowIndexLines, ...pairLine, ...preambleLines, rowPath.push, bodyChildren, rowPath.pop]
     lines.push(...spellFilteredRow(loopPlan.filter, rowLines.filter((l) => l !== ''), {
       // See the file header, divergence 1: the loop-hoist filter test is a
       // condition position too.

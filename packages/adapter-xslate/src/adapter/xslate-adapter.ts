@@ -807,6 +807,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       callbackLowering: CALLBACK_LOWERING,
       spellStatic: staticValueToKolon,
     })
+    loop = loopPlan.loop
     this.recordLoopPlanRefusals(loop, loopPlan, LOOP_REFUSALS)
 
     // A `.map()` loop whose array is a bare identifier bound to a local
@@ -862,8 +863,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // instead of from the source position the for loop reads. The row key of
     // the components in the row counts the same way when it has no index to
     // read (`rowPathLines`).
-    const indexFromCount = loopPlan.filter !== null && !!loopPlan.indexLocal && !loop.objectIteration && !loop.iterationShape
-    const { loopVar, rowNames, locals: indexLocalLines } = this.kolonRowBindings(loop, loopPlan, indexFromCount)
+    const indexFromCount = loopPlan.filter !== null && !!loopPlan.indexLocal && !loop.objectIteration && (!loop.iterationShape || loopPlan.pairKey !== null)
+    const { loopVar, valueVar, rowNames, locals: indexLocalLines } = this.kolonRowBindings(loop, loopPlan, indexFromCount)
     const my = (name: string) => rowNames.get(name) ?? name
 
     // The row window (#3473): the row's scope around everything that
@@ -903,6 +904,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // predicate renders as written.
     const rowLines = [
       ...(indexFromCount ? [`: my $${my(loopPlan.indexLocal!)} = $bf.row_next('${countId}');`] : []),
+      ...(valueVar ? [`: my $${my(param)} = [$${my(loopPlan.pairKey!)}, $${valueVar}];`] : []),
       ...preambleLines,
       rowPath.push,
       bodyChildren,
@@ -914,7 +916,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
       condition: (filter) =>
         truthyTest(
           this.testPlan(filter.predicate, this.scope.enterCallback([filter.param])),
-          this.renderKolonFilterExpr(filter.predicate, filter.param, new Map(), rowNames.get(param) ?? param),
+          this.renderKolonFilterExpr(filter.predicate, filter.param, new Map(), valueVar ?? rowNames.get(param) ?? param),
         ),
       refuse: (message, suggestion) => this._recordExprBF101(message, suggestion),
       refused: '1',
@@ -984,17 +986,20 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     loop: IRLoop,
     loopPlan: LoopPlan<unknown>,
     indexFromCount = false,
-  ): { loopVar: string; rowNames: Map<string, string>; locals: string[] } {
+  ): { loopVar: string; valueVar: string | null; rowNames: Map<string, string>; locals: string[] } {
     // An array iteration's for-target is `loopPlan.itemVar`: a throwaway item
     // var when the param is not the item (a `.keys()` param is the index, a
     // lowered destructure's bindings read off the item). An entries iteration
     // walks `.kv()` pairs; `.keys()` / `.values()` yield the param directly.
     const param = loop.param
+    // Kolon refuses assignment, so a whole `entries()` row reads its value
+    // under a synthetic name and declares the param as the pair from it.
+    const valueVar = loopPlan.pairKey ? `__bf_val_${loop.markerId.replace(/\W/g, '_')}` : null
     let loopVar = loop.objectIteration === 'entries'
       ? '__bf_pair'
       : loop.objectIteration
         ? param
-        : loopPlan.itemVar
+        : valueVar ?? loopPlan.itemVar
 
     // The row's `: my` locals: an entries iteration's key and value off the
     // pair, the index local (a `.keys()` param or an explicit index param)
@@ -1008,6 +1013,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     const myBoundNames = [
       ...(loop.objectIteration === 'entries' ? [loop.index ?? param, param] : []),
       ...(loopPlan.indexLocal ? [loopPlan.indexLocal] : []),
+      ...(valueVar && !loop.objectIteration ? [param] : []),
       ...loopPlan.destructureLocals.map(local => local.name),
       ...(loop.preamble?.declarations ?? []).map(d => d.name),
     ]
@@ -1025,14 +1031,14 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     const indexLocalLines: string[] = []
     if (loop.objectIteration === 'entries') {
       indexLocalLines.push(`: my $${my(loop.index ?? param)} = $${loopVar}.key;`)
-      indexLocalLines.push(`: my $${my(param)} = $${loopVar}.value;`)
+      indexLocalLines.push(`: my $${valueVar ?? my(param)} = $${loopVar}.value;`)
     }
     // Under `indexFromCount` the row binds it inside the filter's guard.
     if (loopPlan.indexLocal && !indexFromCount) indexLocalLines.push(`: my $${my(loopPlan.indexLocal)} = $~${loopVar}.index;`)
     for (const { name, value } of spellDestructureLocals(loopPlan, `$${loopVar}`, DESTRUCTURE_SPELLING)) {
       indexLocalLines.push(`: my $${my(name)} = ${value};`)
     }
-    return { loopVar, rowNames, locals: indexLocalLines }
+    return { loopVar, valueVar, rowNames, locals: indexLocalLines }
   }
 
   /** The `: for … -> $loopVar {` header that iterates `array` for `loop`. */

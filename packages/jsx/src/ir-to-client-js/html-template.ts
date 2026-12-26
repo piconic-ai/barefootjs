@@ -207,10 +207,10 @@ function applyIterationShape(
   arrayExpr: string,
   indexParam: string,
 ): { array: string; callbackParam: string } {
-  if (node.iterationShape === 'entries' && node.index) {
+  if (node.iterationShape === 'entries') {
     return {
       array: `[...${arrayExpr}.entries()]`,
-      callbackParam: `([${node.index}, ${node.param}])`,
+      callbackParam: node.index ? `([${node.index}, ${node.param}])` : `(${node.param})`,
     }
   }
   if (node.iterationShape === 'keys') {

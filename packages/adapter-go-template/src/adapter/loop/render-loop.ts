@@ -14,10 +14,8 @@
  */
 
 import {
-  freeIdentifiers,
   isLowerableLoopDestructure,
   missingFilterPredicateRefusal,
-  parseExpression,
   planLoop,
   sortComparatorFromArrow,
   spellDestructureLocals,
@@ -198,48 +196,6 @@ function readsJsValuedProp(host: LoopRenderHost, array: ParsedExpr | undefined):
 }
 
 /** Render a `.map()` loop as a Go-template `{{range}}` (the adapter's `renderLoop`). */
-/**
- * Refuse an `entries()` row bound to one name that the row reads
- * (`pair => pair[0]`): `{{range}}` binds the key and the value apart, so the
- * name would read the value. The same refusal as `DslTemplateAdapter`'s.
- */
-function checkEntriesPairRead(host: LoopRenderHost, loop: IRLoop): void {
-  const isEntries = loop.objectIteration === 'entries' || loop.iterationShape === 'entries'
-  if (!isEntries || loop.index || loop.paramBindings || !readsName(loop, loop.param)) return
-  host.ctx.state.errors.push({
-    code: 'BF104',
-    severity: 'error',
-    message: `Loop callback reads an \`entries()\` pair as one value (\`${loop.param}\`), which the template loop does not bind.`,
-    loc: host.makeLoc(),
-    suggestion: {
-      message: 'Destructure the key and the value: `Object.entries(o).map(([k, v]) => <li key={k}>{v}</li>)`.',
-      escape: [{ kind: 'rewrite' }],
-    },
-  })
-}
-
-/**
- * Whether an expression of the loop's row (its key, children or preamble) reads
- * `name`. String literals and a binding that shadows the name are not reads; an
- * expression that cannot be analyzed counts as one when it spells the name.
- */
-function readsName(loop: IRLoop, name: string): boolean {
-  const spelled = new RegExp(`(?<![\\w$])${name.replaceAll('$', '\\$')}(?![\\w$])`)
-  const reads = (text: string): boolean => {
-    if (!spelled.test(text)) return false
-    return freeIdentifiers(parseExpression(text))?.has(name) ?? true
-  }
-  const visit = (value: unknown, field: string): boolean => {
-    if (typeof value === 'string') return /^(expr|condition|key|raw|array)$/.test(field) && reads(value)
-    if (!value || typeof value !== 'object' || field === 'loc') return false
-    const inner = value as { type?: string; param?: string; array?: string }
-    // A nested loop that binds the name again reads it only in its source.
-    if (inner.type === 'loop' && inner.param === name) return reads(inner.array ?? '')
-    return Object.entries(value).some(([k, v]) => visit(v, Array.isArray(value) ? field : k))
-  }
-  return visit(loop.key, 'key') || visit(loop.children, 'children') || visit(loop.preamble, 'preamble')
-}
-
 export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // clientOnly loops: emit SSR markers so the client can insert DOM nodes. The
   // marker id disambiguates sibling `.map()` calls under the same parent.
@@ -247,8 +203,9 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     return `{{bfComment "loop:${loop.markerId}"}}{{bfComment "/loop:${loop.markerId}"}}`
   }
 
-  const supportableDestructure = checkLoopDestructure(host, loop)
-  checkEntriesPairRead(host, loop)
+  const pair = bindsEntriesPair(loop)
+  if (pair) loop = { ...loop, index: '__bf_k' }
+  const supportableDestructure = pair || checkLoopDestructure(host, loop)
 
   // A loop array that's a bare reference to a local const (module- or
   // function-scope, #2946) with a computed initializer (`const entries =
@@ -369,7 +326,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     goArray = `(bf_iter ${goArray})`
   }
 
-  const { rowType, preambleAssignments, children, itemMarker, rowPath } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue)
+  const { rowType, pairDecl, preambleAssignments, children, itemMarker, rowPath } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue, pair)
   // A row component the body renders per row names its row by the keys of the
   // loops around it: this loop then declares its row's path, from its key (else
   // its index, which a loop that does not read it leaves out of the range).
@@ -389,19 +346,45 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     goArray = sortedLoopArray(host, loop.sortComparator, goArray)
   }
 
-  const rowValueDecl = scalarWrapperRowValueDecl(host, loop, rangeValue)
+  const placed = placePairDecl(loop, pairDecl, rangeIndex)
+  const rowValueDecl = scalarWrapperRowValueDecl(host, loop, rangeValue) + placed.rangeDecl
 
   // filter().map(): gate the body on an `{{if}}` condition.
   if (loop.filterPredicate) {
-    return renderFilteredLoop(host, loop, loop.filterPredicate, { goArray, rangeIndex, rangeValue, rowValueDecl, rowType, preambleAssignments: rowPathDecl + preambleAssignments, itemMarker, children })
+    return placed.counterDecl + renderFilteredLoop(host, loop, loop.filterPredicate, { goArray, rangeIndex, rangeValue, rowValueDecl, rowType, preambleAssignments: placed.rowDecl + rowPathDecl + preambleAssignments, itemMarker, children })
   }
 
   return `{{bfComment "loop:${loop.markerId}"}}{{range $${rangeIndex}, $${rangeValue} := ${goArray}}}${rowValueDecl}${rowPathDecl}${preambleAssignments}${itemMarker}${children}{{end}}{{bfComment "/loop:${loop.markerId}"}}`
 }
 
+/**
+ * An `entries()` row bound to one name (`pair => pair[0]`): `{{range}}` binds
+ * the key and the value apart, so the name resolves to a `[key, value]`
+ * variable the row declares, the way a destructure binding resolves.
+ */
+function bindsEntriesPair(loop: IRLoop): boolean {
+  const entries = loop.objectIteration === 'entries' || loop.iterationShape === 'entries'
+  return entries && !loop.index && !loop.paramBindings?.length
+}
+
+/**
+ * Where a row's pair declaration goes. A filtered row builds it inside the
+ * filter's `{{if}}`: the index of `items.filter(p).entries()` counts the kept
+ * rows, not the range's.
+ */
+function placePairDecl(loop: IRLoop, pairDecl: string, rangeIndex: string): { counterDecl: string; rangeDecl: string; rowDecl: string } {
+  if (!loop.filterPredicate) return { counterDecl: '', rangeDecl: pairDecl, rowDecl: '' }
+  if (!pairDecl || loop.iterationShape !== 'entries') return { counterDecl: '', rangeDecl: '', rowDecl: pairDecl }
+  const counter = `$__bf_n_${loop.markerId}`
+  const counted = pairDecl.replace(`bf_arr $${rangeIndex} `, `bf_arr ${counter} `)
+  return { counterDecl: `{{${counter} := 0}}`, rangeDecl: '', rowDecl: `${counted}{{${counter} = bf_add ${counter} 1}}` }
+}
+
 /** What {@link renderLoopRow} rendered inside a loop's row scope. */
 interface LoopRowRender {
   rowType: TypeInfo | null
+  /** Declares the `[key, value]` variable of a whole `entries()` row, else ''. */
+  pairDecl: string
   preambleAssignments: string
   children: string
   itemMarker: string
@@ -446,6 +429,7 @@ function renderLoopRow(
   param: string,
   rangeIndex: string,
   rangeValue: string,
+  pair: boolean,
 ): LoopRowRender {
   // Save/restore rather than plain assign: this loop's own body may contain
   // a NESTED loop that also flips `inLoop` true→false around itself. Without
@@ -472,11 +456,15 @@ function renderLoopRow(
   // the nearest binding for a shadowed outer name (#3392), never the dot.
   // `rowType` types the row bindings (`renderLoopRowType`).
   const rowType = renderLoopRowType(host, loop)
-  const scopeLoop: LoopBindingSource =
-    loop.iterationShape === 'keys' ? { ...loop, param: '', index: loop.param } : { ...loop, rowType }
+  // A whole `entries()` row binds like a destructure binding, never the dot:
+  // the dot stays the value, which the pair is not.
+  const scopeLoop: LoopBindingSource = pair
+    ? { param, index: loop.index, paramBindings: [{ name: param, segments: [] }], preamble: loop.preamble }
+    : loop.iterationShape === 'keys' ? { ...loop, param: '', index: loop.param } : { ...loop, rowType }
+  const pairVar = `$__bf_pair${host.loopBindingStack().length}`
   const prevScope = host.scope()
   const rowsLoop = isRowsFieldLoop(loop, prevScope)
-  const seedRow = rowsLoop ? undefined : loopSourceRowShape(host, loop.arrayParsed, rowType)
+  const seedRow = rowsLoop || pair ? undefined : loopSourceRowShape(host, loop.arrayParsed, rowType)
   host.setScope(prevScope.enterLoopRow(scopeLoop))
   if (seedRow) registerSeedRow(host, loop, seedRow)
   // Track Go template loop variables. The range *index* variable needs
@@ -498,7 +486,7 @@ function renderLoopRow(
   }
   const outerDestructureRangeVar = host.innermostDestructureRangeVar()
   host.setInnermostDestructureRangeVar(supportableDestructure ? rangeValue : null)
-  const pushedBindingMap = bindLoopRowVars(host, loop, supportableDestructure, param, rangeIndex, rangeValue, addedLoopVars, seedRow)
+  const pushedBindingMap = bindLoopRowVars(host, loop, supportableDestructure, param, rangeIndex, rangeValue, addedLoopVars, seedRow, pair ? { scopeLoop, pairVar } : undefined)
   // Tell the loop-body component renderer whether this is a scalar-item loop,
   // so its `bf_tmpl` companion is fed `.BfLoopItem` instead of `.`. Pushed
   // around the body render only; mirrors the wrapper/constructor
@@ -556,7 +544,8 @@ function renderLoopRow(
     host.loopRestExcludeStack().pop()
   }
   host.setInLoop(wasInLoopOuter)
-  return { rowType, preambleAssignments, children, itemMarker, rowPath }
+  const pairDecl = pair ? `{{${pairVar} := bf_arr $${rangeIndex} $${rangeValue}}}` : ''
+  return { rowType, pairDecl, preambleAssignments, children, itemMarker, rowPath }
 }
 
 function loopSourceRowShape(host: LoopRenderHost, array: ParsedExpr | undefined, rowType: TypeInfo | null): SeedShape | undefined {
@@ -597,19 +586,21 @@ function bindLoopRowVars(
   rangeValue: string,
   addedLoopVars: string[],
   seedRow: SeedShape | undefined,
+  wholePair: { scopeLoop: LoopBindingSource; pairVar: string } | undefined,
 ): boolean {
   if (supportableDestructure) {
     // Bindings resolve against the synthetic `$__bf_item` range var.
-    const built = buildDestructureBindingMap(host, loop, rangeValue, seedRow)
+    const built = wholePair
+      ? { bindings: new Map([[param, wholePair.pairVar]]), restExcludes: new Map<string, { parent: string; excludeKeys: string[] }>() }
+      : buildDestructureBindingMap(host, loop, rangeValue, seedRow)
     // A binding to a `bf.Opt[T]` row field reads its JS value (`bf_js`).
     for (const b of loop.paramBindings ?? []) {
       const accessor = built.bindings.get(b.name)
       if (!b.rest && accessor !== undefined) built.bindings.set(b.name, host.optBindingRead(b.name, accessor))
     }
     host.loopBindingStack().push(built.bindings)
-    const rowFrame = (loop.paramBindings ?? []).length > 0
-      ? host.scope().lookup(loop.paramBindings![0].name)?.frame
-      : undefined
+    const firstBinding = (wholePair?.scopeLoop ?? loop).paramBindings?.[0]
+    const rowFrame = firstBinding ? host.scope().lookup(firstBinding.name)?.frame : undefined
     if (rowFrame) host.destructureAccessors().set(rowFrame, built.bindings)
     host.loopRestExcludeStack().push(built.restExcludes)
     if (rangeIndex !== '_') {
@@ -651,7 +642,7 @@ function sortedLoopArray(host: LoopRenderHost, sortComparator: NonNullable<IRLoo
 }
 
 /** The pieces of a `{{range}}` loop {@link renderFilteredLoop} assembles. */
-interface FilteredLoopParts extends LoopRowRender {
+interface FilteredLoopParts extends Omit<LoopRowRender, 'pairDecl'> {
   goArray: string
   rangeIndex: string
   rangeValue: string

@@ -8,7 +8,7 @@
 import { augmentInheritedPropAccesses, collectModuleStringConsts } from '../augment-inherited-props.ts'
 import { buildImportAliasMap } from '../ir-to-client-js/component-scope.ts'
 import { prepareLoweringMatchers, type LoweringMatcher } from '../lowering-registry.ts'
-import { freeIdentifiers, parseExpression, type ParsedExpr } from '../expression-parser.ts'
+import type { ParsedExpr } from '../expression-parser.ts'
 import {
   arithmeticOperandCoercion,
   collectNullableSignalGetters,
@@ -141,28 +141,6 @@ export interface LoopRefusalSpelling {
    * recording of it.
    */
   unresolvableConst: string | ((constant: ConstantInfo) => void)
-}
-
-/**
- * Whether an expression of the loop's row (its key, children or preamble) reads
- * `name`. String literals and a binding that shadows the name are not reads; an
- * expression that cannot be analyzed counts as one when it spells the name.
- */
-function readsName(loop: IRLoop, name: string): boolean {
-  const spelled = new RegExp(`(?<![\\w$])${name.replaceAll('$', '\\$')}(?![\\w$])`)
-  const reads = (text: string): boolean => {
-    if (!spelled.test(text)) return false
-    return freeIdentifiers(parseExpression(text))?.has(name) ?? true
-  }
-  const visit = (value: unknown, field: string): boolean => {
-    if (typeof value === 'string') return /^(expr|condition|key|raw|array)$/.test(field) && reads(value)
-    if (!value || typeof value !== 'object' || field === 'loc') return false
-    const inner = value as { type?: string; param?: string; array?: string }
-    // A nested loop that binds the name again reads it only in its source.
-    if (inner.type === 'loop' && inner.param === name) return reads(inner.array ?? '')
-    return Object.entries(value).some(([k, v]) => visit(v, Array.isArray(value) ? field : k))
-  }
-  return visit(loop.key, 'key') || visit(loop.children, 'children') || visit(loop.preamble, 'preamble')
 }
 
 export abstract class DslTemplateAdapter extends BaseAdapter {
@@ -413,22 +391,6 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
             loop.objectIteration === 'entries'
               ? 'Bind the key and the value, and read the value\'s fields in the body: `Object.entries(o).map(([k, v]) => <li key={k}>{v.name}</li>)`.'
               : 'Name the row and read its fields in the body: `Object.values(o).map(v => <li>{v.name}</li>)`.',
-          escape: [{ kind: 'rewrite' }],
-        },
-      })
-    }
-    // An `entries()` row bound to one name: the template loop binds the key and
-    // the value apart and no backend builds the pair, so the name would read
-    // the value.
-    const isEntries = loop.objectIteration === 'entries' || loop.iterationShape === 'entries'
-    if (isEntries && !loop.index && plan.destructure === 'none' && readsName(loop, loop.param)) {
-      this.errors.push({
-        code: 'BF104',
-        severity: 'error',
-        message: `Loop callback reads an \`entries()\` pair as one value (\`${loop.param}\`), which the template loop does not bind.`,
-        loc,
-        suggestion: {
-          message: 'Destructure the key and the value: `Object.entries(o).map(([k, v]) => <li key={k}>{v}</li>)`.',
           escape: [{ kind: 'rewrite' }],
         },
       })

@@ -1,6 +1,15 @@
 ---
 "@barefootjs/jsx": patch
+"@barefootjs/hono": patch
 "@barefootjs/go-template": patch
+"@barefootjs/jinja": patch
+"@barefootjs/twig": patch
+"@barefootjs/blade": patch
+"@barefootjs/erb": patch
+"@barefootjs/mojolicious": patch
+"@barefootjs/xslate": patch
+"@barefootjs/pebble": patch
+"@barefootjs/rust": patch
 ---
 
-Template adapters now report BF104 for an `entries()` row bound to one name and read in the body (`pair => pair[0]`), which rendered the wrong value. Destructure it instead: `([key, value]) => ...`.
+An `entries()` row bound to one name (`pair => pair[0]`) now renders the `[key, value]` pair. Template adapters rendered only the value under that name, and `items.entries().map(pair => …)` dropped `.entries()` in the Hono and client output.

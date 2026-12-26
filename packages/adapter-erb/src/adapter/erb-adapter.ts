@@ -892,6 +892,8 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     // check now also does deliberately, up front, for both shapes.
     // Canonical, position-accurate predicate (#2482 Stage 2) — the
     // enclosing loop scope's own membership.
+    loop = loopPlan.loop
+
     const staticArray = loopPlan.staticSource
 
     const rawArray = staticArray ?? this.convertExpressionToRuby(loop.array)
@@ -974,7 +976,8 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
     const rebindIndex = postFilterIndex
       ? [`<%- ${postFilterIndex.counter} += 1 -%>`, `<%- ${postFilterIndex.index} = ${postFilterIndex.counter} -%>`]
       : []
-    lines.push(...spellFilteredRow(loopPlan.filter, [...rebindIndex, ...preambleLines, children], {
+    const pairLine = loopPlan.pairKey ? [`<%- ${rubyLocal(param)} = [${loopPlan.pairKey}, ${rubyLocal(param)}] -%>`] : []
+    lines.push(...spellFilteredRow(loopPlan.filter, [...rebindIndex, ...pairLine, ...preambleLines, children], {
       condition: (filter) => {
         // The filter predicate's identifiers were parsed against the
         // FILTER callback's own param (`filter.param`), which can differ

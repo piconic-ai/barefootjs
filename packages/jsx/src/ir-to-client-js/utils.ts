@@ -383,8 +383,9 @@ export function exhaustiveAttrValue(value: never): never {
  * client runs real JS, so it just re-wraps the plain object `x` (the
  * loop's `array`) to get back the actual iterable `mapArray` needs.
  *
- * Deliberately does NOT also handle the array-only `iterationShape`
- * (`arr.entries()`/`.keys()`) — that shape's `mapArray` callback already
+ * The array-only `iterationShape` is wrapped only for an `entries()` row
+ * bound to one name (no `index`), whose item is the `[index, value]` pair.
+ * Otherwise (`arr.entries()`/`.keys()`) that shape's `mapArray` callback already
  * gets what it needs from `mapArray`'s own native `(value, index)`
  * signature (the compiler synthesizes `param`/`index` to match those two
  * positions directly), so wrapping the array there would double up. See
@@ -399,9 +400,10 @@ export function exhaustiveAttrValue(value: never): never {
  * (`control-flow/shared.ts`), driven entirely by `param`/`paramBindings`.
  */
 export function applyObjectIterationWrap(
-  node: { objectIteration?: 'entries' | 'keys' | 'values' },
+  node: { objectIteration?: 'entries' | 'keys' | 'values'; iterationShape?: 'entries' | 'keys'; index?: string | null },
   arrayExpr: string,
 ): string {
+  if (node.iterationShape === 'entries' && !node.index) return `[...${arrayExpr}.entries()]`
   if (node.objectIteration === 'entries') return `Object.entries(${arrayExpr})`
   if (node.objectIteration === 'keys') return `Object.keys(${arrayExpr})`
   if (node.objectIteration === 'values') return `Object.values(${arrayExpr})`

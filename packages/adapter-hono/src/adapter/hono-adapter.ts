@@ -1369,9 +1369,13 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
     // param/index, so we reconstruct proper JS: `[...arr.entries()]`
     // (spread into an array so `.map()` works).
     let callbackParam: string
-    if (loop.iterationShape === 'entries' && loop.index) {
+    if (loop.iterationShape === 'entries') {
+      // Without `index` the row is bound whole (`pair => …`): the param is
+      // the `[index, value]` pair itself.
       chainedArray = `[...${chainedArray}.entries()]`
-      callbackParam = `([${loop.index}${indexAnnotation}, ${loop.param}${paramAnnotation}])`
+      callbackParam = loop.index
+        ? `([${loop.index}${indexAnnotation}, ${loop.param}${paramAnnotation}])`
+        : `(${loop.param}${paramAnnotation})`
     } else if (loop.iterationShape === 'keys') {
       chainedArray = `[...${chainedArray}.keys()]`
       callbackParam = `(${loop.param}${paramAnnotation}${syntheticParam})`
