@@ -28441,6 +28441,12 @@
             {
               "fixture": "handler-literal-number-argument",
               "limitations": [
+                "handler-literal-value-spacing"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-in-name",
+              "limitations": [
                 "handler-literal-value-as-string"
               ]
             },
@@ -33987,6 +33993,12 @@
             },
             {
               "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-spacing"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-in-name",
               "limitations": [
                 "handler-literal-value-as-string"
               ]
@@ -82366,6 +82378,12 @@
             },
             {
               "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-spacing"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-in-name",
               "limitations": [
                 "handler-literal-value-as-string"
               ]
