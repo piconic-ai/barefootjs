@@ -35,6 +35,9 @@ describe('data strings in a preamble-built array are text', () => {
     ['concat in the child', `const out = [<b>x</b>]; return <li key={row.id}>{out.concat(row.text)}</li>`, BOTH],
     ['array assigned after declaration', `let out = []; out = [<b>x</b>, row.text]; ${LI}`, BOTH],
     ['assigned copy of a built array', `const a = [<b>x</b>]; let out = []; out = [...a, <em>z</em>, row.text]; ${LI}`, '<b>x</b><em>z</em>&lt;i&gt;q&lt;/i&gt;'],
+    ['assignment inside a declaration', `let a; const out = (a = <b>x</b>); ${LI}`, '<b>x</b>'],
+    ['assignment inside a push', `let a; const out = []; out.push(a = <b>x</b>); ${LI}`, '<b>x</b>'],
+    ['assignment inside a nested callback', `const out = [1].map(() => { let c; c = <b>x</b>; return c }); ${LI}`, '<b>x</b>'],
     ['nested array', `const out = [[<b>x</b>, row.text]]; ${LI}`, BOTH],
     ['boolean entry', `const out = [<b>x</b>, row.id > 0]; ${LI}`, '<b>x</b>'],
     // The reference renders a joined string as text.

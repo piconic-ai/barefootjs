@@ -7996,10 +7996,10 @@ function buildPreambleSegments(
         builders.add(n.name.text)
         return
       }
-      // `out = [<b/>, t]` after `let out`.
+      // `out = [<b/>, t]` after `let out`. No `return`: an enclosing
+      // declaration or `push` holds the elements too.
       if (ts.isBinaryExpression(n) && ts.isIdentifier(n.left) && bindingFill(n)) {
         builders.add(n.left.text)
-        return
       }
     }
   }
