@@ -27,6 +27,7 @@ import {
 } from '@barefootjs/shared'
 import type { ComponentDef } from './types.ts'
 import { childText } from './child-text.ts'
+import { childMarkup, escapeAttr, isBfMarkup, joinChildren, markupHtml } from './markup.ts'
 import { mintBrowserScopeId } from './browser-scope-id.ts'
 import { escapeRawText, type RawTextTag } from '@barefootjs/shared'
 
@@ -353,12 +354,9 @@ function materializeComponent(
         result[k] = props[k]
       }
     }
-    // Template functions expect children as an HTML string, not an array.
+    // A template reads children as one value, not an array.
     if (Array.isArray(result.children) && !hasDomElements(result.children)) {
-      result.children = (result.children as unknown[])
-        .flat()
-        .map(c => c == null ? '' : String(c))
-        .join('')
+      result.children = joinChildren(result.children)
     }
     return result
   })
@@ -1000,13 +998,9 @@ function unwrapPropsForTemplate(props: Record<string, unknown>): Record<string, 
     }
   }
 
-  // Template functions expect children as an HTML string, not an array.
-  // Join non-DOM array children to avoid Array.toString() inserting commas.
+  // A template reads children as one value, not an array.
   if (Array.isArray(result.children) && !hasDomElements(result.children)) {
-    result.children = (result.children as unknown[])
-      .flat()
-      .map(c => c == null ? '' : String(c))
-      .join('')
+    result.children = joinChildren(result.children)
   }
 
   return result
@@ -1026,24 +1020,6 @@ function unwrapPropsForTemplate(props: Record<string, unknown>): Record<string, 
  */
 export function escapeAttrGt(html: string): string {
   return html.replace(/"[^"]*"/g, match => match.replace(/>/g, '&gt;'))
-}
-
-/**
- * HTML-escape a single attribute *value* before it is concatenated into a
- * client-rendered template string. Matches the SSR adapters' attribute
- * escaping (Hono's `escapeToBuffer`: `& " ' < >`) so client-rendered DOM
- * is byte-identical to the server-rendered form and metacharacter-bearing
- * values (UnoCSS `[class*="size-"]`, `has-[>svg]`, …) don't corrupt
- * attribute parsing when the template is inserted via `innerHTML`. `&` is
- * replaced first so the emitted entities aren't themselves re-escaped.
- */
-export function escapeAttr(value: unknown): string {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
 }
 
 /**
@@ -1122,147 +1098,46 @@ export function escapeCommentText(value: unknown): string {
 }
 
 /**
- * Brand carried by `bfMarkup()` — see that function's docstring. A string
- * key (not a `Symbol`) because the brand must survive `structuredClone`
- * (props cloned across an SSR seed / island-serialization boundary): a
- * symbol-keyed property is silently dropped by the structured-clone
- * algorithm, which would un-brand the value in transit.
- */
-const BF_MARKUP_BRAND = '__bfMarkup'
-
-/**
- * Shape produced by `bfMarkup()` (#2651). Compiler-emitted code only —
- * never construct one by hand from userland; doing so is exactly as unsafe
- * as writing raw `innerHTML` yourself, since `escapeTextOrMarkup` /
- * `escapeTextOrNode` (below) trust `__bfMarkup`'s contents to already be
- * safe-to-splice HTML and skip escaping it.
- */
-export interface BfMarkup {
-  readonly [BF_MARKUP_BRAND]: string
-}
-
-/**
- * Brand a compiler-built HTML string as pre-escaped markup safe to splice
- * raw into a template (#2651). The compiler emits this ONLY around HTML it
- * itself assembled from a JSX element passed at a non-`children` component
- * prop position (`header={<strong>Title</strong>}`) — every text segment
- * inside that assembly was already escaped node-by-node during the
- * assembly (the same `escapeHtml` calls / `spliceChildValue` door
- * `html-template.ts` uses for ordinary element children), so the
- * concatenated result is exactly as safe as any other compiler-emitted
- * template fragment.
- *
- * Not exported from the public `@barefootjs/client` surface: this is
- * compiler-emitted-code only, exported solely from
- * `@barefootjs/client/runtime`. Calling it directly from userland to wrap
- * an arbitrary string is exactly as unsafe as assigning that string to
- * `innerHTML` yourself — the value is trusted verbatim by every consumer
- * below.
- */
-export function bfMarkup(html: string): BfMarkup {
-  return { [BF_MARKUP_BRAND]: html }
-}
-
-/** Type guard for the `bfMarkup()` brand (#2651). Compiler-emitted code only — see `bfMarkup`'s docstring. */
-export function isBfMarkup(value: unknown): value is BfMarkup {
-  if (typeof value !== 'object' || value === null) return false
-  // Plain carrier objects only (Copilot review on #2651's PR): without the
-  // prototype check, a DOM Node (or any host object) carrying a string
-  // `__bfMarkup` expando would satisfy the shape test and be unwrapped as
-  // raw HTML — the brand must stay mutually exclusive with the Node branch
-  // of `escapeTextOrNode` by construction, not by property-name luck.
-  const proto = Object.getPrototypeOf(value)
-  if (proto !== Object.prototype && proto !== null) return false
-  return typeof (value as Record<string, unknown>)[BF_MARKUP_BRAND] === 'string'
-}
-
-/**
- * `escapeText`'s counterpart for a claim-plan slot the compiler has
- * classified `kind: 'markup'` at STATIC/initial-render time
- * (`html-template.ts`'s `spliceChildValue` door, `safe-html.ts`, gated on
- * the same `ctx.dynamicElements` membership `emit-reactive.ts` reads to pick the
- * writer kind for the REACTIVE side, below) — #2651. A `bfMarkup()`-branded
- * value is compiler-built HTML the compiler already escaped piecewise
- * while assembling it, and must reach the template raw, unescaped a second
- * time; anything else (plain string, number, nullish) gets the ordinary
- * `escapeText` treatment — this function is a strict superset of
- * `escapeText`'s behaviour for every non-branded value, so switching a
- * call site from one to the other never changes output unless the value
- * is actually branded.
+ * `escapeText`'s counterpart for a template slot that may hold markup: a
+ * claim-plan slot of `kind: 'markup'` (`html-template.ts`'s
+ * `spliceChildValue` door, `safe-html.ts`), #2651. Marked markup is spliced
+ * as it is; any other value renders as `escapeText` renders it.
  */
 export function escapeTextOrMarkup(value: unknown): string {
-  if (isBfMarkup(value)) return value[BF_MARKUP_BRAND]
-  // A `__slot()` marker's thunk builds the same compiler-assembled markup a
-  // `bfMarkup()` value carries (`initChild`'s getter for a JSX prop holding
-  // a component), so it is spliced raw too.
-  if (isSlotMarker(value)) return String(value)
-  return escapeText(value)
+  return childMarkup(value)
 }
 
 /**
- * Nullish guard for a bare `${children}` passthrough splice
- * (`ir-to-client-js/safe-html.ts`'s `spliceChildValue` door, no-`slotId`
- * `'expression'` branches) — #2775. The value here is ALREADY-STRINGIFIED MARKUP, not an
- * arbitrary prop: `materializeComponent` (this file, "Template functions
- * expect children as an HTML string, not an array") joins a component's
- * `children` into an HTML string before the template lambda ever runs, so by
- * the time this function sees the value it is either that HTML string or,
- * when the caller passed none, simply `undefined` (the key is absent from
- * the props object entirely). This function's ENTIRE job is that one
- * nullish case: turn the absent/`null` value into `''`, same as SSR's
- * `{props.children}` and the DSL adapters' `bf.string(children)` render it.
- *
- * Deliberately NOT `escapeTextOrMarkup`: that function falls back to
- * `escapeText` for anything not `bfMarkup()`-branded, and a `children`
- * string is never branded (it is a plain string built by
- * `materializeComponent`, not compiler-escaped piece-by-piece the way a
- * `bfMarkup()` value is) — routing `children` through it would HTML-escape
- * real markup into visible `&lt;span&gt;`-style text on every call that
- * actually has children, trading the no-children bug for a strictly worse
- * with-children one. So: nullish becomes `''`; every other value is
- * returned completely unescaped, exactly as it arrived.
+ * The bare `{children}` splice (`safe-html.ts`'s `spliceChildValue` door,
+ * #2775): the caller's JSX children render as markup, a string or number
+ * passed as the `children` attribute renders as text, and absent children
+ * render nothing.
  */
 export function markupOrEmpty(value: unknown): string {
-  return value == null ? '' : (value as string)
+  return childMarkup(value)
 }
 
 /**
- * `escapeText`'s counterpart for a claimed 'markup' slot's REACTIVE write
- * (slot unification A3 follow-up), where the value is a plain-JS expression
- * that may resolve to either a string or a live `Node` (e.g. `{cond &&
- * logo(id)}`, a hoisted `renderNode` callback, #1213). `writeMarkup`
- * (`claim-slots.ts`) inserts a string via `<template>.innerHTML =`, which —
- * unlike the old `__bfText`'s plain `Text.nodeValue =` assignment — DOES
- * interpret HTML, so a raw un-escaped string is an injection/corruption
- * risk exactly where the initial SSR/CSR TEMPLATE already calls
- * `escapeText` on the same expression (`html-template.ts`'s
- * `spliceChildValue` door, `safe-html.ts`). A live `Node`, by contrast, must pass through
- * untouched — `escapeText(node)` would stringify it to garbage, and
- * `writeMarkup`'s own `instanceof Node` check needs the real object to
- * splice in by identity. This is the single call every "dynamic JSX/text
- * slot, value may be a Node" emission site (`emit-reactive.ts`,
- * `stringify/loop-child-arm.ts`, `stringify/insert.ts`) wraps the value in
- * before handing it to a 'markup' writer — NOT the preamble-region case
- * (`stringify/loop.ts`), whose value is already-built HTML from a nested
- * compiled render and must stay unescaped.
+ * `escapeTextOrMarkup`'s counterpart for a claimed 'markup' slot's REACTIVE
+ * write (slot unification A3 follow-up), where the value may also be a live
+ * `Node` (e.g. `{cond && logo(id)}`, a hoisted `renderNode` callback,
+ * #1213). `writeMarkup` (`claim-slots.ts`) inserts a string via
+ * `<template>.innerHTML =`, so a string must arrive as HTML. A live `Node`
+ * passes through untouched: `writeMarkup` splices it in by identity. This is
+ * the single call every "dynamic JSX/text slot, value may be a Node"
+ * emission site (`emit-reactive.ts`, `stringify/loop-child-arm.ts`,
+ * `stringify/insert.ts`) wraps the value in before handing it to a 'markup'
+ * writer, NOT the preamble-region case (`stringify/loop.ts`), whose value is
+ * already-built HTML from a nested compiled render.
  *
- * A `bfMarkup()`-branded value (#2651) — a component prop re-read on every
- * reactive re-run, e.g. `initChild`'s `get header() { return bfMarkup(...) }`
- * getter — is unwrapped to its raw string for the same reason a `Node` is
- * passed through untouched: the compiler already escaped its contents once
- * during assembly, so re-escaping it (or, worse, `String()`-stringifying
- * the wrapper object into `"[object Object]"`) would corrupt it. Checked
- * before the `Node` branch since the two shapes are mutually exclusive.
+ * A `__slot()` marker (a JSX prop holding a component, e.g. `initChild`'s
+ * `get header() { return __slot(...) }`) passes through untouched too, so
+ * the writer sees it and keeps the server-rendered DOM.
  */
 export function escapeTextOrNode(value: unknown): string | Node | SlotMarker {
-  if (isBfMarkup(value)) return value[BF_MARKUP_BRAND]
-  // A `__slot()` marker (a JSX prop holding a component, e.g. `initChild`'s
-  // `get header() { return __slot(...) }`) passes through untouched so the
-  // 'markup' writer sees it and keeps the server-rendered DOM, instead of
-  // stringifying it into escaped markup text.
   if (isSlotMarker(value)) return value
   if (typeof Node !== 'undefined' && value instanceof Node) return value
-  return escapeText(value)
+  return childMarkup(value)
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -1371,11 +1246,9 @@ function hasDomElements(value: unknown): boolean {
 
 
 /**
- * Insert getter children into an element.
- * Unlike insertDomChildren, strings are parsed as HTML (not text nodes) because
- * getter children may return HTML strings from compiler-generated template literals
- * (e.g. `<span class="...">Required</span>`).
- * Arrays may contain a mix of DOM elements and HTML strings.
+ * Insert getter children into an element: a live node by identity, markup
+ * (`isBfMarkup`) parsed, a string or number as text, an array item by item.
+ * Any other value renders nothing.
  */
 function insertGetterChildren(element: HTMLElement, children: unknown): void {
   // A `Node`, not only an `Element`: a fragment-root child built by a bare
@@ -1388,18 +1261,10 @@ function insertGetterChildren(element: HTMLElement, children: unknown): void {
   if (children instanceof Node) {
     element.appendChild(children)
   } else if (Array.isArray(children)) {
-    for (const child of (children as unknown[]).flat()) {
-      if (child instanceof Node) {
-        element.appendChild(child)
-      } else if (typeof child === 'string' && child.length > 0) {
-        element.appendChild(parseHTML(child.trim()))
-      } else if (typeof child === 'number') {
-        element.appendChild(document.createTextNode(String(child)))
-      }
-    }
-  } else if (typeof children === 'string' && (children as string).length > 0) {
-    element.appendChild(parseHTML((children as string).trim()))
-  } else if (typeof children === 'number') {
+    for (const child of children) insertGetterChildren(element, child)
+  } else if (isBfMarkup(children)) {
+    element.appendChild(parseHTML(markupHtml(children)))
+  } else if ((typeof children === 'string' && children !== '') || typeof children === 'number') {
     element.appendChild(document.createTextNode(String(children)))
   }
 }

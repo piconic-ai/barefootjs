@@ -7,6 +7,8 @@
  * the server-rendered DOM for hydration.
  */
 
+import { childMarkup } from './runtime/markup.ts'
+
 /**
  * Marker object `__slot` wraps component-valued props in.
  *
@@ -19,6 +21,9 @@ export interface SlotMarker {
 }
 
 /**
+ * `toString()` is the HTML of the value `thunk` builds: the JSX the caller
+ * wrote is markup, a string beside it is text (`childMarkup`).
+ *
  * @since 0.1.0
  * @internal
  */
@@ -26,8 +31,7 @@ export function __slot(thunk: () => unknown): SlotMarker {
   return {
     __isSlot: true,
     toString() {
-      const result = thunk()
-      return result == null ? '' : String(result)
+      return childMarkup(thunk())
     },
   }
 }

@@ -1,4 +1,4 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, $c, createEffect, escapeAttr, initChild, renderChild, createDisposableEffect, insert, qsa } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty, $, $c, bfChildren, createEffect, escapeAttr, initChild, renderChild, createDisposableEffect, insert, qsa } from '@barefootjs/client/runtime'
 
 function initWrapper() {}
 
@@ -51,7 +51,7 @@ export function initOther(__scope, _p = {}) {
   initChild('Wrapper__4d0b2e9a', _s3, {})
 }
 
-hydrate('Other__4d0b2e9a', { init: initOther, template: (_p) => `<article><i ${(('other')) != null ? 'data-a="' + escapeAttr(('other')) + '"' : ''} bf="s0"></i><b ${(('other')) != null ? 'data-b="' + escapeAttr(('other')) + '"' : ''} bf="s1"></b>${renderChild('Wrapper__4d0b2e9a', {children: `<em class="other" ${(('other')) != null ? 'data-label="' + escapeAttr(('other')) + '"' : ''} bf="^s2">other</em>`}, undefined, 's3')}</article>`, name: 'Other' })
+hydrate('Other__4d0b2e9a', { init: initOther, template: (_p) => `<article><i ${(('other')) != null ? 'data-a="' + escapeAttr(('other')) + '"' : ''} bf="s0"></i><b ${(('other')) != null ? 'data-b="' + escapeAttr(('other')) + '"' : ''} bf="s1"></b>${renderChild('Wrapper__4d0b2e9a', {children: bfChildren(`<em class="other" ${(('other')) != null ? 'data-label="' + escapeAttr(('other')) + '"' : ''} bf="^s2">other</em>`)}, undefined, 's3')}</article>`, name: 'Other' })
 export function Other(_p, __bfKey) { return createComponent('Other__4d0b2e9a', _p, __bfKey) }
 export function initCondForwardedChildAttr(__scope, _p = {}) {
   if (!__scope) return
@@ -63,7 +63,7 @@ export function initCondForwardedChildAttr(__scope, _p = {}) {
   const [_s4, _s5, _s0] = $(__scope, 's4', 's5', 's0')
 
   insert(__scope, 's0', () => show(), {
-    template: () => { const __slots = []; return { html: `<!--bf-cond-start:s0-->${renderChild('Other__4d0b2e9a', {}, undefined, 's1')}${renderChild('Wrapper__4d0b2e9a', {children: `<strong class="forwarded" ${(label()) != null ? 'data-label="' + escapeAttr(label()) + '"' : ''} bf="^s2">value</strong>`}, undefined, 's3')}<!--bf-cond-end:s0-->`, slots: __slots } },
+    template: () => { const __slots = []; return { html: `<!--bf-cond-start:s0-->${renderChild('Other__4d0b2e9a', {}, undefined, 's1')}${renderChild('Wrapper__4d0b2e9a', {children: bfChildren(`<strong class="forwarded" ${(label()) != null ? 'data-label="' + escapeAttr(label()) + '"' : ''} bf="^s2">value</strong>`)}, undefined, 's3')}<!--bf-cond-end:s0-->`, slots: __slots } },
     bindEvents: (__branchScope, { isFirstRun: __bfFirstRun = false } = {}) => {
       const [__c0] = $c(__branchScope, 's1')
       if (__c0) initChild('Other__4d0b2e9a', __c0, {})
@@ -93,5 +93,5 @@ export function initCondForwardedChildAttr(__scope, _p = {}) {
   if (_s5) _s5.addEventListener('click', () => setShow(!show()))
 }
 
-hydrate('CondForwardedChildAttr', { init: initCondForwardedChildAttr, template: (_p) => `<div bf="s6">${(true) ? `<!--bf-cond-start:s0-->${renderChild('Other__4d0b2e9a', {}, undefined, 's1')}${renderChild('Wrapper__4d0b2e9a', {children: `<strong class="forwarded" ${(('alpha')) != null ? 'data-label="' + escapeAttr(('alpha')) + '"' : ''} bf="^s2">value</strong>`}, undefined, 's3')}<!--bf-cond-end:s0-->` : `<!--bf-cond-start:s0--><!--bf-cond-end:s0-->`}<button class="update" bf="s4">update</button><button class="toggle" bf="s5">toggle</button></div>` })
+hydrate('CondForwardedChildAttr', { init: initCondForwardedChildAttr, template: (_p) => `<div bf="s6">${(true) ? `<!--bf-cond-start:s0-->${renderChild('Other__4d0b2e9a', {}, undefined, 's1')}${renderChild('Wrapper__4d0b2e9a', {children: bfChildren(`<strong class="forwarded" ${(('alpha')) != null ? 'data-label="' + escapeAttr(('alpha')) + '"' : ''} bf="^s2">value</strong>`)}, undefined, 's3')}<!--bf-cond-end:s0-->` : `<!--bf-cond-start:s0--><!--bf-cond-end:s0-->`}<button class="update" bf="s4">update</button><button class="toggle" bf="s5">toggle</button></div>` })
 export function CondForwardedChildAttr(_p, __bfKey) { return createComponent('CondForwardedChildAttr', _p, __bfKey) }

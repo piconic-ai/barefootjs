@@ -28345,6 +28345,12 @@
             {
               "fixture": "handler-literal-number-argument",
               "limitations": [
+                "handler-literal-value-spacing"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-in-name",
+              "limitations": [
                 "handler-literal-value-as-string"
               ]
             },
@@ -30370,6 +30376,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -32074,6 +32086,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -33880,6 +33898,12 @@
             {
               "fixture": "handler-literal-number-argument",
               "limitations": [
+                "handler-literal-value-spacing"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-in-name",
+              "limitations": [
                 "handler-literal-value-as-string"
               ]
             },
@@ -34047,6 +34071,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -36259,6 +36289,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -38010,6 +38046,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -39720,6 +39762,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -41470,6 +41518,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -43180,6 +43234,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -44907,6 +44967,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -63526,6 +63592,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -64834,6 +64906,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -66339,6 +66417,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -68005,6 +68089,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -69360,6 +69450,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -70668,6 +70764,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -72028,6 +72130,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -73365,6 +73473,12 @@
               ]
             },
             {
+              "fixture": "map-array-builder-component-children",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
               "fixture": "map-array-builder-escaping",
               "limitations": [
                 "statement-body-callback"
@@ -74691,6 +74805,12 @@
             },
             {
               "fixture": "map-array-builder-body",
+              "limitations": [
+                "statement-body-callback"
+              ]
+            },
+            {
+              "fixture": "map-array-builder-component-children",
               "limitations": [
                 "statement-body-callback"
               ]
@@ -82186,6 +82306,12 @@
             },
             {
               "fixture": "handler-literal-number-argument",
+              "limitations": [
+                "handler-literal-value-spacing"
+              ]
+            },
+            {
+              "fixture": "handler-literal-number-in-name",
               "limitations": [
                 "handler-literal-value-as-string"
               ]

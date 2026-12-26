@@ -79,6 +79,9 @@ func FuncMap() template.FuncMap {
 		"bf_to_string": ToString,
 		"bf_plus":      Plus,
 
+		// ToString of one of the values of an event handler (#4008).
+		"bf_handler_value": handlerValue,
+
 		// String
 		"bf_lower":       Lower,
 		"bf_upper":       Upper,
@@ -5559,6 +5562,46 @@ func Ge(a, b any) bool { c, ok := compareJS(a, b); return ok && c >= 0 }
 func ToNumber(v any) float64 { return evalToNumber(v) }
 func ToString(v any) string  { return evalToString(v) }
 func Plus(a, b any) any      { return evalBinary("+", a, b) }
+
+// jsPrimitiveText is the JS text of a number or a boolean. html/template
+// chooses how it is read at the place it escapes it: as JSON in JavaScript
+// code, where a string is quoted, and as a string anywhere else (inside a
+// JavaScript string, template literal or regular expression). It is escaped in
+// both, unlike template.JS.
+type jsPrimitiveText string
+
+func (t jsPrimitiveText) String() string               { return string(t) }
+func (t jsPrimitiveText) MarshalJSON() ([]byte, error) { return []byte(t), nil }
+
+// handlerValue is ToString for values[index], where values are all the values
+// of an event handler's template literal: the same text, typed for
+// html/template when every one of them can be written in JavaScript code as
+// the number or the boolean it is. One that cannot leaves all of them strings,
+// so that two values of a handler still compare and add up alike.
+func handlerValue(index int, values ...any) any {
+	text := ToString(values[index])
+	for _, v := range values {
+		if !hasJSLiteral(v) {
+			return text
+		}
+	}
+	return jsPrimitiveText(text)
+}
+
+// hasJSLiteral reports whether v is a boolean, or a number whose text is how
+// JavaScript spells it. NaN and the infinities are no JSON, and the digits of
+// an int64 past 2^53 are another number in JavaScript.
+func hasJSLiteral(v any) bool {
+	text := ToString(v)
+	switch kind := reflect.ValueOf(v).Kind(); {
+	case kind == reflect.Bool:
+		return text == "true" || text == "false"
+	case kind >= reflect.Int && kind <= reflect.Float64:
+		n, err := strconv.ParseFloat(text, 64)
+		return err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) && numberString(n) == text
+	}
+	return false
+}
 
 // ToFloat64 is ToInt's float64 counterpart — see ToInt.
 func ToFloat64(v any) float64 { return toFloat64(v) }

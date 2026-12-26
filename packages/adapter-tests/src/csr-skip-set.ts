@@ -391,6 +391,18 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'loop-row-child-children-nested-client-prop',
   'loop-row-child-children-nested-client-row-prop',
   'loop-element-row-child-client-row-prop',
+  // Text children that read the caller's data, held in state and printed:
+  // `init` writes nothing, or the fallback, over them, as for
+  // `children-element-read-into-state` (mounted, `CSR_MOUNT_FIXTURES`). The
+  // fixture belongs to `template-time-children-read-into-state`, which the
+  // go-template refusal cites, so it cannot also cite that entry.
+  'children-text-read-into-state',
+  // An element a `.map()` preamble builds, passed as a component's children:
+  // the template of a first row prints it as text, its tags spelled out. A
+  // row added later renders it. The template adapters refuse the preamble
+  // (BF021, `statement-body-callback`), so the fixture cannot cite a silent
+  // entry as well.
+  'map-array-builder-component-children',
   // Markup, or a memo it reads, calling a local function or an object
   // const's method that reads a component local (a memo, a literal const):
   // the `template` lambda this harness evaluates is module scope, so it
@@ -402,16 +414,44 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   'module-const-inherited-key-function-nested',
   'module-const-inherited-key-object-method',
   'module-const-inherited-key-memo-method',
-  // Text children that read the caller's data, held in state and printed:
-  // the CSR template prints the children's markup (the caller's text slot
-  // markers) as escaped text, the CSR side of
-  // `children-element-read-into-state`. The fixture belongs to
-  // `template-time-children-read-into-state`, which the go-template refusal
-  // cites, so it cannot also be a render divergence citing the other entry.
+])
+
+/**
+ * Fixtures the CSR checks mount with the real module and runtime
+ * (`csr-fixture.ts`). They exercise value imports or init-phase DOM writes,
+ * and the template evaluator stubs both, so it cannot see their divergence.
+ */
+export const CSR_MOUNT_FIXTURES: ReadonlySet<string> = new Set([
+  // JSX children held in state, or beside a reactive fallback: the template
+  // renders them, and `init` then writes the slot.
+  'children-element-read-into-state',
+  'children-markup-nullish-seed',
+  'children-markup-nullish-memo',
+  'children-markup-nullish-seed-bindings',
+  'children-param-default-nullish-seed',
+  'children-fallback-reactive-read',
   'children-text-read-into-state',
-  // Every component in the fixture is a server component, which ships no
-  // client JS (#4100): the server render is its contract.
-  'children-attribute-text',
+  'received-markup-in-attribute',
+  'server-value-component-const-dynamic-date-field',
+  'server-value-component-const-imported-helper',
+  'server-value-component-const-imported-helper-fallback',
+  // A value the component's init computes (a module call, a const read through a
+  // prop, a literal const's method): the template-only evaluator omits init.
+  'component-const-children-fallback-module-call-server',
+  'array-const-callback-item',
+  'array-const-prop-method-item',
+  'memo-array-const-mapped-join-length',
+  'memo-literal-const-method-length',
+  'component-const-mapped-join-read',
+  'component-const-callback-position-reads',
+  'component-const-callback-find-read',
+  'component-const-filter-read',
+  'const-type-filter-join-read',
+  'memo-array-const-nullish-mapped-join-length',
+  'memo-array-const-or-mapped-join-length',
+  'signal-seed-literal-const-label-beside-method',
+  'signal-seed-literal-const-prop-label-beside-method',
+  'signal-seed-fallback-call-read-by-memo',
 ])
 
 /**
@@ -424,8 +464,7 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
  * and that the entry lists the fixture.
  */
 export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: string }>> = {
-  // The client prints markup inside an array child as text.
-  'array-text-child-markup-item': { limitation: 'markup-item-in-client-array-child' },
+  // The client prints the children inside an array child as text.
   'array-text-child-children-item': { limitation: 'markup-item-in-client-array-child' },
   // The client prints a plain object item as `[object Object]`.
   'array-text-child-object-item': { limitation: 'object-item-in-client-array-child' },
@@ -480,8 +519,8 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   'destructure-default-param-inlined-const-scope': { limitation: 'param-default-shadowed-by-body-binding' },
   'destructure-default-param-inlined-const-scope-late': { limitation: 'param-default-shadowed-by-body-binding' },
   // A JSX prop holding a nested component, read in a conditional arm or
-  // forwarded to a grandchild: the CSR template stringifies the branded prop
-  // in the arm (`[object Object]`) and resolves the forwarded element's scope
+  // forwarded to a grandchild: the CSR template prints the prop's markup
+  // as text in the arm and resolves the forwarded element's scope
   // to the receiving component.
   'jsx-prop-nested-component-conditional': { limitation: 'nested-component-in-jsx-prop-conditional-arm' },
   'jsx-prop-nested-component-forwarded': { limitation: 'nested-component-in-jsx-prop-forwarded' },
@@ -492,21 +531,24 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   // beside a body const of the same name: the CSR template inlines the body
   // const into the default.
   'destructure-default-param-body-const-same-name': { limitation: 'client-binding-named-like-module-binding' },
-  // An element child a component reads into a signal: the CSR template
-  // prints the signal's initial value as escaped text.
+  // An element child a component reads into a signal or memo: `init` reads the
+  // call's props, which leave JSX children out, so the text slot is written
+  // empty or with the fallback. Measured on the mounted DOM
+  // (`CSR_MOUNT_FIXTURES`); the template alone matches.
   'children-element-read-into-state': { limitation: 'children-element-read-into-state' },
   'children-markup-nullish-seed': { limitation: 'children-element-read-into-state' },
   'children-markup-nullish-memo': { limitation: 'children-element-read-into-state' },
   'children-markup-nullish-seed-bindings': { limitation: 'children-element-read-into-state' },
   'children-param-default-nullish-seed': { limitation: 'children-element-read-into-state' },
-  // A children fallback read with a reactive fallback: its text slot
-  // escapes present children markup.
+  // A children fallback read with a reactive fallback: `init` writes the
+  // fallback over present JSX children, for the same reason. Mounted too.
   'children-fallback-reactive-read': { limitation: 'children-fallback-reactive-slot' },
+  // Markup held in state and bound into an attribute: `init` removes the
+  // attribute, for the same reason. Mounted too.
+  'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
   // An attribute written without a value: the CSR template prints its name alone.
   'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
-  // A JSX-valued prop bound into an attribute renders `[object Object]`.
-  'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
 }
 /** CSR-only diagnostic pins for cases the reference renderer can execute. */
 export const CSR_REFERENCE_REFUSALS: Readonly<Record<string, string>> = {

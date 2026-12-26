@@ -10,7 +10,7 @@
  * `& " ' < >`). This pins that entity set and ordering.
  */
 import { describe, test, expect } from 'bun:test'
-import { escapeAttr } from '../../src/runtime/component'
+import { escapeAttr } from '../../src/runtime/markup'
 
 describe('escapeAttr', () => {
   test('escapes the five HTML attribute metacharacters', () => {

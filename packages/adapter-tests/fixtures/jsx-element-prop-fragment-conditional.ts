@@ -24,7 +24,7 @@ import { createFixture } from '../src/types'
  * against a real DOM, so the byte-level pin lived in
  * `packages/jsx/src/__tests__/markup-prop-brand.test.ts` — that pin now
  * asserts each element branch of the conditional is wrapped in
- * `bfMarkup(...)` (`jsxChildrenPropGetterExpr`, which brands every
+ * `bfMarkup(...)` (`irChildrenToJsExpr`, which brands every
  * `'element'` LEAF after flattening fragments/conditionals, replacing the
  * single-element-only gate). This fixture's role is to register the
  * shape in the shared corpus and confirm every OTHER layer (SSR, CSR

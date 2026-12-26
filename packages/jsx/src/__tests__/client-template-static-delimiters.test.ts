@@ -41,6 +41,7 @@ test('nested JSX prop keys and props remain literal data in init and CSR', () =>
       return '<em>badge</em>'
     },
     bfMarkup(value: string) { return value },
+    bfChildren(value: string) { return value },
   }
   for (const file of result.files.filter(file => file.type === 'clientJs')) {
     const output = ts.transpileModule(file.content, {

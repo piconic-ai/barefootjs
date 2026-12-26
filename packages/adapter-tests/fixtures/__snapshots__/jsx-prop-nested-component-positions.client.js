@@ -1,4 +1,4 @@
-import { $, $c, __slot, bfMarkup, createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, initChild, lazySlots, markupOrEmpty, ownScopeId, renderChild } from '@barefootjs/client/runtime'
+import { $, $c, __slot, bfChildren, bfMarkup, createComponent, createEffect, createSignal, escapeTextOrMarkup, escapeTextOrNode, hydrate, initChild, lazySlots, markupOrEmpty, ownScopeId, renderChild } from '@barefootjs/client/runtime'
 
 export function initSlotPositionsCard(__scope, _p = {}) {
   if (!__scope) return
@@ -36,9 +36,9 @@ export function initJsxPropNestedComponentPositions(__scope, _p = {}) {
   if (_s2) _s2.addEventListener('click', () => setCount(n => n + 1))
 
   // Initialize child components with props
-  initChild('SlotPositionsCard', __scope, { get header() { return __slot(() => `<span class="h">head${renderChild('TemplateDelimiterBadge', {}, undefined, 's0')}</span>`) } })
+  initChild('SlotPositionsCard', __scope, { get header() { return __slot(() => bfMarkup(`<span class="h">head${renderChild('TemplateDelimiterBadge', {}, undefined, 's0')}</span>`)) } })
   initChild('TemplateDelimiterBadge', _s0, {})
 }
 
-hydrate('JsxPropNestedComponentPositions', { init: initJsxPropNestedComponentPositions, template: (_p, __bf_key) => `${renderChild('SlotPositionsCard', {header: bfMarkup(`<span class="h" bf-s="__BF_PARENT_SCOPE__">head${renderChild('TemplateDelimiterBadge', {}, undefined, 's0')}</span>`), children: `<button bf="^s2"><!--bf:^s1-->${escapeTextOrMarkup((0))}<!--/--></button>`}, undefined, 's3')}`, comment: true, keyRelay: true })
+hydrate('JsxPropNestedComponentPositions', { init: initJsxPropNestedComponentPositions, template: (_p, __bf_key) => `${renderChild('SlotPositionsCard', {header: bfMarkup(`<span class="h" bf-s="__BF_PARENT_SCOPE__">head${renderChild('TemplateDelimiterBadge', {}, undefined, 's0')}</span>`), children: bfChildren(`<button bf="^s2"><!--bf:^s1-->${escapeTextOrMarkup((0))}<!--/--></button>`)}, undefined, 's3')}`, comment: true, keyRelay: true })
 export function JsxPropNestedComponentPositions(_p, __bfKey) { return createComponent('JsxPropNestedComponentPositions', _p, __bfKey) }

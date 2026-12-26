@@ -130,8 +130,10 @@ export const renderDivergences: RenderDivergences = {
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
   // A `null` first arm is lowered to an empty string.
   'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
-  // Each value of the literal is converted to a string first, which html/template quotes.
-  'handler-literal-number-argument': { limitation: 'handler-literal-value-as-string' },
+  // html/template writes a number in code with a space on each side.
+  'handler-literal-number-argument': { limitation: 'handler-literal-value-spacing' },
+  // Those spaces would split the name, so the values of that literal stay strings, which html/template quotes.
+  'handler-literal-number-in-name': { limitation: 'handler-literal-value-as-string' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },

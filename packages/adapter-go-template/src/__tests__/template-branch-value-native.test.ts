@@ -103,7 +103,7 @@ describe('GoTemplateAdapter - a value beside a branch in a template-literal attr
   })
 
   // html/template writes a Go value as the JavaScript value of its type, and
-  // a converted one as a quoted string (`handler-literal-value-as-string`).
+  // a converted one as a quoted string.
   test('a handler keeps the JavaScript type of a value beside a branch', async () => {
     expect(await render('onclick', `<p onclick={\`\${on ? 'f' : 'g'}(\${int}, \${flag})\`} />`))
       .toEqual(['f( 1234567890 ,  true )'])
