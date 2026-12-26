@@ -263,7 +263,7 @@ export function T({ rows }: { rows: { id: string; cells: string[] }[] }) {
 }`,
     pin: (js) => {
       expect(js).toContain('${escapeText(c)}')
-      expect(js).toContain('${Array.isArray(out) ? out.join')
+      expect(js).toContain('${markupOrEmpty(out)}')
     },
   },
   {
@@ -401,8 +401,6 @@ function classifyHole(expr: ts.Expression, nested: ts.TemplateExpression[]): str
   }
   if (ts.isConditionalExpression(e)) {
     const cond = strip(e.condition)
-    // `Array.isArray(out) ? out.join('') : (out ?? '')` — joinedMarkup.
-    if (ts.isCallExpression(cond) && ts.isPropertyAccessExpression(cond.expression) && cond.expression.name.text === 'isArray') return 'join-array'
     // `cond ? \`...\` : \`...\`` — conditionalMarkup (branches checked in turn).
     if (isTemplateLike(e.whenTrue) && isTemplateLike(e.whenFalse)) {
       for (const b of [e.whenTrue, e.whenFalse]) {

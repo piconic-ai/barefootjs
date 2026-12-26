@@ -45,6 +45,9 @@ export const renderDivergences: RenderDivergences = {
   'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
   // `length` destructured off a character of a string row.
   'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
+  // Text-only JSX children bound into an attribute are escaped twice.
+  'children-text-in-attribute': { limitation: 'children-text-escaped-twice-in-attribute' },
+  'children-text-in-attribute-template-literal': { limitation: 'children-text-escaped-twice-in-attribute' },
   // An attribute written without a value prints its name alone.
   'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },

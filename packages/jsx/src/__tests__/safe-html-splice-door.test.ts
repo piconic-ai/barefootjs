@@ -28,7 +28,7 @@ describe('spliceChildValue arm order', () => {
       'out',
       { branchSlotsVar: 'slots' },
     )
-    expect(result).toBe(`Array.isArray(out) ? out.join('') : (out ?? '')`)
+    expect(result).toBe('markupOrEmpty(out)')
     expect(result).not.toContain('__bfSlot')
   })
 

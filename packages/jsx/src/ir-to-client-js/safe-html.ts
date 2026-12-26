@@ -163,16 +163,15 @@ export function childrenMarkupOrEscapedFallback(expr: string, absentWhen: 'nulli
 }
 
 /**
- * Stage 3 / D4 — an element-array child (`{out}`) built by an arbitrary
- * `.map()` preamble is an array of compiled-leaf markup values; join it
- * rather than let `${[...]}` `String`-comma-collapse it. Each leaf's own
- * holes already went through `interp`, so the concatenation is exactly as
- * safe as any other compiler-emitted fragment. Also used by
- * `buildPreambleRegionPlans` for the region-patch effect's value so the
- * re-render matches the row template byte-for-byte.
+ * Stage 3 / D4 — a child that reads an array a `.map()` preamble built
+ * (`{out}`, `{[...out, row.text]}`). `markupOrEmpty` renders it item by item:
+ * each compiled leaf is marked markup and stays markup, and every other item is
+ * escaped as text, so data beside the leaves is never read as HTML. Also used
+ * by `buildPreambleRegionPlans` (through `spliceChildValue`) for the
+ * region-patch effect's value, so the re-render matches the row template.
  */
 export function joinedMarkup(expr: string): SafeHtml {
-  return safeHtml(`Array.isArray(${expr}) ? ${expr}.join('') : (${expr} ?? '')`)
+  return safeHtml(`markupOrEmpty(${expr})`)
 }
 
 /**
@@ -270,7 +269,8 @@ export interface ChildSpliceContext {
  * Arms, first match wins:
  *   0. `rawText`                → throws: a `<style>` / `<script>` text part is
  *      spliced only with the whole element text (`rawTextContent`, #3934)
- *   1. `joinArrayChild`         → `joinedMarkup`      (array of compiled leaves)
+ *   1. `joinArrayChild`         → `joinedMarkup`      (preamble-built array: leaves
+ *      as markup, data items as text)
  *   2. `branchSlotsVar`         → `branchSlotValue`   (runtime coercion, may be a Node)
  *   3. `slotId` ∈ markupSlotIds,→ `escapedTextOrMarkup`
  *      or a loop-row prop read

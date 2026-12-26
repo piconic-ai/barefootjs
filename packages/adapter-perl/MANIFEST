@@ -11,6 +11,7 @@ SECURITY.md
 MANIFEST
 Makefile.PL
 README.md
+t/attr_markup.t
 t/bf_get.t
 t/controller_cycle.t
 t/dev_reload.t

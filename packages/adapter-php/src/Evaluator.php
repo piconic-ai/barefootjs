@@ -580,6 +580,11 @@ final class Evaluator
         if (is_string($v)) {
             return $v;
         }
+        // The engine's markup wrapper (captured JSX) reads as its HTML, as a
+        // JSX element does in the reference.
+        if ($v instanceof \Stringable) {
+            return (string) $v;
+        }
         // Array.prototype.toString is join(","): a nil element (`null` or
         // `undefined`) prints as "", and a nested array flattens through its
         // own join. A plain object (an associative array or a decoded

@@ -1338,8 +1338,11 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
         isLoopBound: (n) => this.isLoopBoundName(n),
         boolStr: (expr, attr) => this.shouldBoolStr(expr, attr),
       })
+      // A dynamic value is printed through `$bf->attr_value`, which escapes
+      // markup the component received.
+      const attrValue = (printed: string) => `${name}="{!! e($bf->attr_value(${printed})) !!}"`
       const attr = (v: string, boolStr: boolean) =>
-        boolStr ? `${name}="{!! e($bf->bool_str(${v})) !!}"` : `${name}="{!! e($bf->string(${v})) !!}"`
+        boolStr ? `${name}="{!! e($bf->bool_str(${v})) !!}"` : attrValue(`$bf->string(${v})`)
       // Each kind is documented on `AttrExpressionPlan`.
       switch (plan.kind) {
         case 'omit-nullable': {
@@ -1365,7 +1368,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
           const m = plan.ternary
           const cond = this.convertConditionToBlade('', m.testParsed)
           const val = this.convertExpressionToBlade('', m.consequentParsed)
-          return `\n@if(${cond})\n${name}="{!! e($bf->string(${val})) !!}"\n@endif\n`
+          return `\n@if(${cond})\n${attrValue(`$bf->string(${val})`)}\n@endif\n`
         }
         case 'omit-nil': {
           const v = this.convertExpressionToBlade(value.expr, value.parsed)
@@ -1378,7 +1381,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     },
     emitBooleanAttr: (_value, name) => name,
     emitTemplate: (value, name) =>
-      `${name}="{!! e(${this.convertTemplateLiteralPartsToBlade(value.parts)}) !!}"`,
+      `${name}="{!! e($bf->attr_value(${this.convertTemplateLiteralPartsToBlade(value.parts)})) !!}"`,
     // Spread attributes (`<div {...attrs()} />`) lower through the
     // `$bf->spread_attrs` runtime helper, mirroring the Jinja/Twig adapters.
     emitSpread: (value) => {

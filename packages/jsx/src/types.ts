@@ -616,9 +616,9 @@ export interface IRExpression {
    * Stage 3 / D4 (spec/callback-fidelity.md) — this expression child references
    * an array built by an arbitrary `.map()` preamble (`return <tr>{out}</tr>`
    * where `out` is `push`-populated with element strings). Phase-2 string-
-   * template emission must join it (`Array.isArray(out) ? out.join('') : …`)
-   * rather than `String([])`-comma-collapse it. JSX SSR adapters ignore the
-   * flag (their JSX runtime renders an array child natively).
+   * template emission must render it item by item (`markupOrEmpty`): built
+   * elements as markup, data items as text. JSX SSR adapters ignore the flag
+   * (their JSX runtime renders an array child natively).
    */
   joinArrayChild?: boolean
   /**

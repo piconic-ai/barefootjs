@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import dev.barefootjs.pebble.JsNumber;
 import dev.barefootjs.pebble.JsValue;
 import dev.barefootjs.pebble.Undefined;
+import io.pebbletemplates.pebble.extension.escaper.SafeString;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -192,6 +193,11 @@ public final class Evaluator {
     if (v instanceof String) {
       return (String) v;
     }
+    // The engine's markup wrapper (captured JSX) reads as its HTML, as a JSX
+    // element does in the reference.
+    if (v instanceof SafeString) {
+      return v.toString();
+    }
     if (v instanceof Number) {
       return JsNumber.numberToString(((Number) v).doubleValue());
     }
@@ -230,7 +236,7 @@ public final class Evaluator {
 
   /** An array or object: ToPrimitive gives its ToString, so `+` over it concatenates. */
   private static boolean concatenates(Object v) {
-    return v instanceof String || v instanceof List || v instanceof Map;
+    return v instanceof String || v instanceof SafeString || v instanceof List || v instanceof Map;
   }
 
   // ---------------------------------------------------------------------
