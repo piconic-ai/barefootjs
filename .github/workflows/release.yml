@@ -296,7 +296,7 @@ jobs:
       - name: Install Perl build tools
         # Workflow tooling only; each dist's prereqs come from its cpanfile
         # via `cpanm --installdeps` below.
-        run: cpanm --notest Module::CPANfile CPAN::Uploader
+        run: cpanm --notest Module::CPANfile
 
       # Build, attest, then upload: every dist is built and tested before
       # anything reaches CPAN, and each one is attested before cpan-upload
