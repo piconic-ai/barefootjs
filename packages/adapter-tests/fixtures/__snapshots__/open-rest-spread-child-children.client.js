@@ -1,4 +1,4 @@
-import { $, createComponent, createEffect, createSignal, escapeAttr, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, escapeText, forwardProps, initChild, markupOrEmpty, renderChild } from '@barefootjs/client/runtime'
+import { $, createComponent, createEffect, createSignal, escapeAttr, escapeTextOrMarkup, escapeTextOrNode, hydrate, lazySlots, $c, bfChildren, escapeText, forwardProps, initChild, markupOrEmpty, renderChild } from '@barefootjs/client/runtime'
 
 export function initNote(__scope, _p = {}) {
   if (!__scope) return
@@ -50,7 +50,7 @@ export function initTaken(__scope, _p = {}) {
   initChild('Note__8173d5d1', _s3, forwardProps(_p, { get children() { return [children, "!"] } }, ["children"]))
 }
 
-hydrate('Taken__8173d5d1', { init: initTaken, template: (_p) => `<section><p class="fallback">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["children"]), children: `${_p.children == null ? escapeText(_p.children ?? 'fallback') : markupOrEmpty(_p.children)}`}, undefined, 's0')}</p><p class="bare">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["children"]), children: `${markupOrEmpty(_p.children)}`}, undefined, 's1')}</p><p class="text">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["children"]), children: `text`}, undefined, 's2')}</p><p class="list">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["children"]), children: `${markupOrEmpty(_p.children)}!`}, undefined, 's3')}</p></section>`, name: 'Taken' })
+hydrate('Taken__8173d5d1', { init: initTaken, template: (_p) => `<section><p class="fallback">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["children"]), children: bfChildren(`${_p.children == null ? escapeText(_p.children ?? 'fallback') : markupOrEmpty(_p.children)}`)}, undefined, 's0')}</p><p class="bare">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["children"]), children: bfChildren(`${markupOrEmpty(_p.children)}`)}, undefined, 's1')}</p><p class="text">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["children"]), children: "text"}, undefined, 's2')}</p><p class="list">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["children"]), children: bfChildren(`${markupOrEmpty(_p.children)}!`)}, undefined, 's3')}</p></section>`, name: 'Taken' })
 export function Taken(_p, __bfKey) { return createComponent('Taken__8173d5d1', _p, __bfKey) }
 export function initCarried(__scope, _p = {}) {
   if (!__scope) return
@@ -75,7 +75,7 @@ export function initCarried(__scope, _p = {}) {
   initChild('Note__8173d5d1', _s0, forwardProps(_p, { get children() { return "own" } }, ["tone"]))
 }
 
-hydrate('Carried__8173d5d1', { init: initCarried, template: (_p) => `<p class="carried" ${(_p.tone) != null ? 'data-tone="' + escapeAttr(_p.tone) + '"' : ''} bf="s1">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["tone"]), children: `own`}, undefined, 's0')}</p>`, name: 'Carried' })
+hydrate('Carried__8173d5d1', { init: initCarried, template: (_p) => `<p class="carried" ${(_p.tone) != null ? 'data-tone="' + escapeAttr(_p.tone) + '"' : ''} bf="s1">${renderChild('Note__8173d5d1', {...forwardProps(_p, {}, ["tone"]), children: "own"}, undefined, 's0')}</p>`, name: 'Carried' })
 export function Carried(_p, __bfKey) { return createComponent('Carried__8173d5d1', _p, __bfKey) }
 export function initOpenRestSpreadChildChildren(__scope, _p = {}) {
   if (!__scope) return

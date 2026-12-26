@@ -10847,12 +10847,11 @@ function processComponentProps(
       // SOURCE TEXT — literal JSX syntax spliced into the emitted client
       // JS (invalid at runtime; the #2651 door inventory's discovery).
       // Refuse loudly instead of guessing a lowering. The fragment-wrap
-      // escape IS safe for the ternary shape (#2702: `jsxChildrenPropGetterExpr`,
-      // `ir-to-client-js/html-template.ts`, brands each JSX branch after the
-      // fragment hoists the conditional) — `reportNakedJsxWrapperProp`
-      // offers it for that case. It stays unsafe for the array-literal
-      // shape (a multi-part jsx-children value has no branding contract),
-      // so only the children-passthrough escape is offered there.
+      // escape IS safe for the ternary shape (#2702: `irChildrenToJsExpr`,
+      // `ir-to-client-js/html-template.ts`, marks each JSX branch as markup
+      // after the fragment hoists the conditional) — `reportNakedJsxWrapperProp`
+      // offers it for that case. The array-literal shape is offered only
+      // the children-passthrough escape.
       if (
         (ts.isConditionalExpression(jsxExpr) || ts.isArrayLiteralExpression(jsxExpr)) &&
         expressionWrapsJsx(jsxExpr)

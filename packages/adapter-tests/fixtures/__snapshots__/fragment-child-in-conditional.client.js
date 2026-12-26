@@ -1,4 +1,4 @@
-import { createComponent, createSignal, hydrate, markupOrEmpty, $, $c, initChild, insert, renderChild } from '@barefootjs/client/runtime'
+import { createComponent, createSignal, hydrate, markupOrEmpty, $, $c, bfChildren, initChild, insert, renderChild } from '@barefootjs/client/runtime'
 
 function initPassthrough() {}
 
@@ -13,7 +13,7 @@ export function initFragmentChildInConditional(__scope, _p = {}) {
   const [_s2, _s0] = $(__scope, 's2', 's0')
 
   insert(__scope, 's0', () => show(), {
-    template: () => { const __slots = []; return { html: `<!--bf-cond-start:s0-->${renderChild('Passthrough__9ec964fa', {children: `<mark class="m">value</mark>`}, undefined, 's1')}<!--bf-cond-end:s0-->`, slots: __slots } },
+    template: () => { const __slots = []; return { html: `<!--bf-cond-start:s0-->${renderChild('Passthrough__9ec964fa', {children: bfChildren(`<mark class="m">value</mark>`)}, undefined, 's1')}<!--bf-cond-end:s0-->`, slots: __slots } },
     bindEvents: (__branchScope, { isFirstRun: __bfFirstRun = false } = {}) => {
       const [__c0] = $c(__branchScope, 's1')
       if (__c0) initChild('Passthrough__9ec964fa', __c0, {})
@@ -27,5 +27,5 @@ export function initFragmentChildInConditional(__scope, _p = {}) {
   if (_s2) _s2.addEventListener('click', () => setShow(!show()))
 }
 
-hydrate('FragmentChildInConditional', { init: initFragmentChildInConditional, template: (_p) => `<div bf="s3">${(true) ? `<!--bf-cond-start:s0-->${renderChild('Passthrough__9ec964fa', {children: `<mark class="m">value</mark>`}, undefined, 's1')}<!--bf-cond-end:s0-->` : `<!--bf-cond-start:s0--><!--bf-cond-end:s0-->`}<button class="toggle" bf="s2">toggle</button></div>` })
+hydrate('FragmentChildInConditional', { init: initFragmentChildInConditional, template: (_p) => `<div bf="s3">${(true) ? `<!--bf-cond-start:s0-->${renderChild('Passthrough__9ec964fa', {children: bfChildren(`<mark class="m">value</mark>`)}, undefined, 's1')}<!--bf-cond-end:s0-->` : `<!--bf-cond-start:s0--><!--bf-cond-end:s0-->`}<button class="toggle" bf="s2">toggle</button></div>` })
 export function FragmentChildInConditional(_p, __bfKey) { return createComponent('FragmentChildInConditional', _p, __bfKey) }

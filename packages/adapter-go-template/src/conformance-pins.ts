@@ -96,6 +96,7 @@ export const conformancePins: ConformancePins = {
   'format-date': [{ code: 'BF056', severity: 'error', limitation: 'authored-format-date-call' }],
   'filter-typeof-predicate': [{ code: 'BF021', severity: 'error', limitation: 'off-subset-callback-body' }],
   'map-array-builder-body': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
+  'map-array-builder-component-children': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   'map-array-builder-escaping': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   // html/template parses `<style>` / `<script>` text as CSS / JS and escapes
   // the value (`ZgotmplZ`, a quoted string); a `template.CSS` / `template.JS`

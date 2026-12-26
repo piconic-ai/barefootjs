@@ -49,7 +49,7 @@ export const ORACLE_QUARANTINE: Readonly<Record<string, QuarantineEntry>> = {
   },
   'jsx-prop-nested-component-conditional': {
     oracles: ['snap', 'three-point'],
-    reason: 'a conditional arm re-renders the JSX prop on the client: the nested component takes the receiving component scope, and a client-mounted && arm renders [object Object]',
+    reason: 'a conditional arm re-renders the JSX prop on the client: the nested component takes the receiving component scope, and a client-mounted && arm renders the element as text',
     limitation: 'nested-component-in-jsx-prop-conditional-arm',
   },
   'jsx-prop-nested-component-forwarded': {

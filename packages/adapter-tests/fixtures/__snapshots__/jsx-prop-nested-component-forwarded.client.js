@@ -52,7 +52,7 @@ export function initJsxPropNestedComponentForwarded(__scope, _p = {}) {
 
 
   // Initialize child components with props
-  initChild('SlotForwardCard', __scope, { get header() { return __slot(() => `<span class="h">head${renderChild('TemplateDelimiterBadge', {}, undefined, 's0')}</span>`) } })
+  initChild('SlotForwardCard', __scope, { get header() { return __slot(() => bfMarkup(`<span class="h">head${renderChild('TemplateDelimiterBadge', {}, undefined, 's0')}</span>`)) } })
   initChild('TemplateDelimiterBadge', _s0, {})
 }
 

@@ -14615,6 +14615,125 @@
           }
         }
       },
+      "map-array-builder-component-children": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        }
+      },
       "map-array-builder-escaping": {
         "blade": {
           "kind": "refusal",
@@ -37061,6 +37180,10 @@
         "description": "imperative array-builder .map() body — JS-runtime verbatim, DSL refuses (BF021)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/map-array-builder-body.ts"
       },
+      "map-array-builder-component-children": {
+        "description": "Elements built in a .map() preamble render as markup when the row passes them as component children",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/map-array-builder-component-children.ts"
+      },
       "map-array-builder-escaping": {
         "description": "special characters in array-builder leaf text escape identically at SSR and CSR",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/map-array-builder-escaping.ts"
@@ -39487,7 +39610,7 @@
       "kind": "silent",
       "given": "a component that reads `props.children` (or a destructured `children` binding) into a signal, bare or with a `??` fallback, or into a `??` memo, and renders it (`const [value] = createSignal(props.children)`, `createSignal(props.children ?? 'missing')` or `createMemo(() => props.children ?? 'missing')`, `{value()}`), called with an element as its JSX children (`<Note><i>a</i></Note>`) or with text children that read the caller's data (`<Note>{props.label}</Note>`)",
       "expected": "the children render inside the component (`<b><i>a</i></b>`, and the text with the caller's text slot markers for text children)",
-      "actual": "renders the children's markup as escaped text (`&lt;i&gt;a&lt;/i&gt;`)",
+      "actual": "renders the children's markup as escaped text on a template adapter (`&lt;i&gt;a&lt;/i&gt;`); on the client, renders nothing or the fallback in their place once the component initializes, because the props its init reads leave JSX children out",
       "fixtures": [
         "children-element-read-into-state",
         "children-markup-nullish-memo",
@@ -39554,7 +39677,7 @@
       "kind": "silent",
       "given": "a client component that renders a `??` / `||` read of `props.children` whose fallback reads another prop or a signal (`{props.children ?? props.alt}`, `{props.children || text()}`), directly or through a body const (`const label = props.children ?? props.alt`), called with an element as its JSX children (`<Alt><i>a</i></Alt>`)",
       "expected": "the element renders inside the read's text slot (`<!--bf:s0--><i>a</i><!--/-->`); absent children render the fallback as escaped text",
-      "actual": "renders the element's markup as escaped text (`&lt;i&gt;a&lt;/i&gt;`)",
+      "actual": "renders the fallback in place of the element on the client once the component initializes, because the props its init reads leave JSX children out",
       "fixtures": [
         "children-fallback-reactive-read"
       ],
@@ -40620,6 +40743,28 @@
         "xslate"
       ]
     },
+    "jsx-prop-space-between-elements": {
+      "title": "A space between two elements of a JSX-valued prop",
+      "kind": "silent",
+      "given": "a JSX-valued prop whose fragment holds two elements with only a space between them (`header={<><i>1</i> <i>2</i></>}`)",
+      "expected": "the space renders between the elements (`<i>1</i> <i>2</i>`)",
+      "actual": "drops the space on the client once the component initializes (`<i>1</i><i>2</i>`)",
+      "fixtures": [
+        "jsx-prop-space-between-elements"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "jsx-wrapped-in-non-children-prop": {
       "title": "JSX wrapped in a ternary or array at a non-children prop",
       "kind": "by-design",
@@ -40697,6 +40842,28 @@
       ],
       "adapters": [
         "go-template"
+      ]
+    },
+    "loop-row-added-children-placement": {
+      "title": "The children of a loop-row component, in a row added on the client",
+      "kind": "silent",
+      "given": "a component that is itself the loop row, receives children (`rows().map(row => <Box key={row} children={row} />)`, or as JSX children), and places them below its root element (`<li><span>{props.children}</span></li>`), reads them with a fallback (`{props.children || 'empty'}`) or holds them in state, in a row added after the first render",
+      "expected": "the children render once, where the component places them, as in a row present at the first render",
+      "actual": "renders the children at the end of the row's root element, so the place the component gives them is empty, or shows the fallback or a second copy",
+      "fixtures": [
+        "loop-row-added-children"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "loop-row-array-literal-child-prop": {
@@ -40818,14 +40985,13 @@
       ]
     },
     "markup-item-in-client-array-child": {
-      "title": "Markup inside an array child, rendered by the client",
+      "title": "The children inside an array child, rendered by the client",
       "kind": "silent",
-      "given": "an array literal in child position that holds a JSX-valued prop (`<p>{[title, 1]}</p>` with `title={<b>x</b>}`) or the children (`<p>{[props.children, 1]}</p>`)",
+      "given": "an array literal in child position that holds the component's JSX children (`<p>{[props.children, 1]}</p>`)",
       "expected": "the item renders as markup beside the other items (`<b>x</b>1`)",
-      "actual": "renders the item as text on the client: a JSX-valued prop as `[object Object]`, the children with their tags spelled out",
+      "actual": "renders the children as text on the client, with their tags spelled out",
       "fixtures": [
-        "array-text-child-children-item",
-        "array-text-child-markup-item"
+        "array-text-child-children-item"
       ],
       "adapters": [
         "hono",
@@ -41050,7 +41216,7 @@
       "kind": "silent",
       "given": "a named JSX prop whose element contains a nested component, read by the receiving component inside a && or ternary arm",
       "expected": "the arm renders the element with the nested component, which keeps the scope of the component that wrote the JSX",
-      "actual": "renders [object Object] in place of the element in a client-mounted arm, or renders the nested component under the receiving component scope when the client renders the arm",
+      "actual": "renders the element as text, its tags spelled out, in a client-mounted arm, or renders the nested component under the receiving component scope when the client renders the arm",
       "fixtures": [
         "jsx-prop-nested-component-conditional"
       ],
@@ -41620,7 +41786,7 @@
       "kind": "silent",
       "given": "a component that binds markup it receives into an element attribute: its JSX children, read directly or held in state (`title={props.children}`, `const [value] = createSignal(props.children)` with `title={value()}`, in a template literal or a conditional attribute), or a JSX-valued prop (`title={props.header}`), called with an element whose own attributes are quoted (`<i className=\"label\">hello</i>`)",
       "expected": "the attribute holds the markup as escaped text, quotes included (`title=\"&lt;i class=&quot;label&quot;&gt;hello&lt;/i&gt;\"`), and element content renders it as markup",
-      "actual": "renders the markup unescaped inside the attribute, so its quotes end the value (`title=\"<i class=\"label\">hello</i>\"`), or renders its text only or `[object Object]`, or throws",
+      "actual": "renders the markup unescaped inside the attribute, so its quotes end the value (`title=\"<i class=\"label\">hello</i>\"`), or renders its text only or `[object Object]`, or throws; on the client, removes the attribute or writes `undefined` into it once the component initializes, when the markup is JSX children held in state",
       "fixtures": [
         "received-markup-in-attribute"
       ],
@@ -41993,6 +42159,7 @@
       "actual": "the compiler refuses with BF021",
       "fixtures": [
         "map-array-builder-body",
+        "map-array-builder-component-children",
         "map-array-builder-escaping",
         "preamble-cells",
         "tag-cloud"
