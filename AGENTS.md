@@ -41,9 +41,9 @@ conversation. Write every report and question so it can be read cold.
 - **A request for a decision has a fixed order:** the problem (what is happening and
   why a decision is needed), then the options (the effect of each), then your
   recommendation with the reason, then the question. Never ask an open question
-  without an opinion, and never list options without the problem. The loop's decision
-  queue uses the same order (`.agents/skills/implement-issues/SKILL.md`, "Decisions
-  that need a person").
+  without an opinion, and never list options without the problem. Before asking, run
+  the four checks in `.agents/skills/implement-issues/SKILL.md` ("Decisions that need
+  a person"); they apply to every session, not only the loop.
 - **Act first, then report, for small reversible changes:** a fix inside a PR, a
   document cleanup, a merge that does not reach production, a local setting. Share
   what was done afterwards. **Ask first** only for production or anything public,
