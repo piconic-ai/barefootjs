@@ -51,7 +51,7 @@ jobs:
         # Pullfrog's own template floats this at `@v0`. Pinned here instead, which means
         # the action no longer rolls forward on its own — bump this SHA when Pullfrog
         # ships a fix or its server expects a newer client.
-        uses: pullfrog/pullfrog@889cd8eaf1884765d4401a95466e75efd3643d13 # v0.1.180
+        uses: pullfrog/pullfrog@4aeccc0c8870c753276f7abe6a646b3cec818780 # v0.1.193
         with:
           prompt: ${{ inputs.prompt }}
           model: openai/gpt-astra
