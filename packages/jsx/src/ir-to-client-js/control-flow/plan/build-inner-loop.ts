@@ -41,7 +41,6 @@ import {
   unionNames,
   type ShadowableWrap,
   attrValueToString,
-  wrapLoopSource,
 } from '../../utils.ts'
 import { buildChildRefBindings } from '../shared.ts'
 import { buildLoopChainExpr } from '../../../loop-chain.ts'
@@ -158,12 +157,12 @@ export function buildInnerLoopsPlan(args: BuildInnerLoopsArgs): InnerLoopsPlan {
 
     // The inner `.filter()` / `.toSorted()` chain (#3694), so the rows
     // reconciled are the rows the template rendered.
-    const arrayExpr = wrapOuter(wrapLoopSource(inner, buildLoopChainExpr({
+    const arrayExpr = wrapOuter(buildLoopChainExpr({
       base: inner.array,
       filterPredicate: inner.filterPredicate,
       sortComparator: inner.sortComparator,
       chainOrder: inner.chainOrder,
-    })))
+    }))
 
     const childLevelsPlan = childLevels.length > 0
       ? buildInnerLoopsPlan({

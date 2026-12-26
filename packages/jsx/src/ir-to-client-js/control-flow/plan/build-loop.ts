@@ -25,7 +25,6 @@ import type {
 } from '../../types.ts'
 import {
   buildChainedArrayExpr,
-  wrapLoopSource,
   buildLoopChildIndexExpr,
   setIntersects,
   varSlotId,
@@ -248,7 +247,7 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
     kind: 'static',
     rowConstruction: 'string-template',
     containerVar: `_${varSlotId(elem.slotId)}`,
-    arrayExpr: wrapLoopSource(elem, elem.array),
+    arrayExpr: elem.array,
     param: elem.param,
     indexParam,
     childIndexExpr,

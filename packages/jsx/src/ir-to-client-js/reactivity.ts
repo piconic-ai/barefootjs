@@ -646,8 +646,6 @@ export function collectLoopChildEventsWithNesting(
             kind: 'nested',
             depth: scope.nestingStack.length + 1,
             array: l.array,
-            iterationShape: l.iterationShape,
-            objectIteration: l.objectIteration,
             param: l.param,
             // Event-delegation metadata only (see the field comment on
             // `NestedLoop.index`) — threaded for type-completeness (#2218)
