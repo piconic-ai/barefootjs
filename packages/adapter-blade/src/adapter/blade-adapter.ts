@@ -1512,7 +1512,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
       if (part.type === 'string') {
         parts.push(bladeStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(`$bf->string(${this.convertExpressionToBlade(part.expr, part.parsed)})`)
+        parts.push(`$bf->string(${this.convertExpressionToBlade(part.expr, this.splitLiteralValue(literalParts, part))})`)
       } else if (part.type === 'ternary') {
         const cond = this.convertConditionToBlade(part.condition)
         // Symbolic PHP ternary (same syntax as Twig's own — see this file's

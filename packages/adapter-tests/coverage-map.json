@@ -1298,6 +1298,40 @@
         "text"
       ]
     },
+    "attr-branch-rendered-children": {
+      "kinds": [
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:boolean"
+      ],
+      "contexts": [
+        "attribute",
+        "condition"
+      ]
+    },
+    "attr-branch-value-text": {
+      "kinds": [
+        "array-literal",
+        "conditional",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "template-literal"
+      ],
+      "axes": [
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
     "attr-nested-ternary-omitted": {
       "kinds": [
         "conditional",

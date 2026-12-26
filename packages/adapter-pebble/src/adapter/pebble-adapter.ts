@@ -1502,7 +1502,7 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
       if (part.type === 'string') {
         parts.push(pebbleStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(`bf.string(${this.convertExpressionToPebble(part.expr, part.parsed)})`)
+        parts.push(`bf.string(${this.convertExpressionToPebble(part.expr, this.splitLiteralValue(literalParts, part))})`)
       } else if (part.type === 'ternary') {
         const cond = this.convertConditionToPebble(part.condition)
         // Pebble's symbolic ternary (see the file header syntax table) —

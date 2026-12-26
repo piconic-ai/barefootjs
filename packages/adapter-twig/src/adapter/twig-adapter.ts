@@ -1382,7 +1382,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
       if (part.type === 'string') {
         parts.push(twigStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(`bf.string(${this.convertExpressionToTwig(part.expr, part.parsed)})`)
+        parts.push(`bf.string(${this.convertExpressionToTwig(part.expr, this.splitLiteralValue(literalParts, part))})`)
       } else if (part.type === 'ternary') {
         const cond = this.convertConditionToTwig(part.condition)
         // Twig's symbolic ternary (see this file's header, divergence tied

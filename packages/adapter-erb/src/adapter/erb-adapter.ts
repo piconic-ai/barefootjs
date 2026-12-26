@@ -1593,7 +1593,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       if (part.type === 'string') {
         parts.push(rubyStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(`bf.string(${this.convertExpressionToRuby(part.expr, part.parsed)})`)
+        parts.push(`bf.string(${this.convertExpressionToRuby(part.expr, this.splitLiteralValue(literalParts, part))})`)
       } else if (part.type === 'ternary') {
         const cond = this.convertExpressionToRuby(part.condition)
         parts.push(`(${this.rubyTest(part.condition, cond)} ? ${rubyStringLiteral(part.whenTrue)} : ${rubyStringLiteral(part.whenFalse)})`)

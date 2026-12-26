@@ -1440,7 +1440,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
       if (part.type === 'string') {
         parts.push(`'${escapeMinijinjaSingleQuoted(part.value)}'`)
       } else if (part.type === 'expression') {
-        parts.push(`bf.string(${this.convertExpressionToJinja(part.expr, part.parsed)})`)
+        parts.push(`bf.string(${this.convertExpressionToJinja(part.expr, this.splitLiteralValue(literalParts, part))})`)
       } else if (part.type === 'ternary') {
         const cond = this.convertConditionToJinja(part.condition)
         parts.push(

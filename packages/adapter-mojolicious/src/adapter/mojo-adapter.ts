@@ -1542,7 +1542,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       if (part.type === 'string') {
         parts.push(perlStringLiteral(part.value))
       } else if (part.type === 'expression') {
-        parts.push(this.convertExpressionToPerl(part.expr, part.parsed))
+        parts.push(this.convertExpressionToPerl(part.expr, this.splitLiteralValue(literalParts, part)))
       } else if (part.type === 'ternary') {
         const cond = this.perlTest(part.condition, this.convertExpressionToPerl(part.condition))
         parts.push(`(${cond} ? ${perlStringLiteral(part.whenTrue)} : ${perlStringLiteral(part.whenFalse)})`)
