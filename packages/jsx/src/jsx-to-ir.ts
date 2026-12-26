@@ -6200,6 +6200,8 @@ export function resolveLoopRowParams(
       row.index = tuple.index
       row.param = tuple.param
       row.itemTypeNode = tuple.itemTypeNode
+      // The annotation types the whole pair, not the value name.
+      row.paramType = undefined
     } else {
       row.paramBindings = loopParamBindingsOrRefuse(firstParam, ctx)
     }
