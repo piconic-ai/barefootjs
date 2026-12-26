@@ -14,10 +14,15 @@ export function bucket(check: { status: string; conclusion: string | null }): st
   return 'fail'
 }
 
+/** Drop HTML comments (noise in a terminal, not a sanitizer). */
+function stripComments(text: string): string {
+  const [first, ...rest] = text.split('<!--')
+  return first + rest.map((part) => (part.includes('-->') ? part.slice(part.indexOf('-->') + 3) : '')).join('')
+}
+
 /** The lines of a review body that carry its verdict or findings. */
 export function findingLines(body: string): string[] {
-  const lines = body
-    .replace(/<!--[\s\S]*?-->/g, '')
+  const lines = stripComments(body)
     .replace(/<picture>[\s\S]*?<\/picture>/g, '')
     .replace(/<sup>[\s\S]*/, '')
     .split('\n')
