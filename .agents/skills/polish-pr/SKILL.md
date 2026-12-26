@@ -88,6 +88,8 @@ For each actionable CI/review finding:
 
 1. Re-diff against the current head and verify the finding is still applicable.
    Inspect failed job logs, not only the summary or an older run's failure.
+   `bun scripts/agent/pr-status.ts <PR>` gives the current head, checks and findings;
+   `bun scripts/agent/ci-failures.ts <PR>` gives only the failing lines of the logs.
    Confirm a review finding the way implement-issues' "Confirm findings before
    changing code" does:
    - A claimed output defect needs an executable repro. When it does not
