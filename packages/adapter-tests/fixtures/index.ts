@@ -930,6 +930,8 @@ import { fixture as loopItemTernaryBareBranch } from './loop-item-ternary-bare-b
 import { fixture as elseIfChain } from './else-if-chain'
 import { fixture as inlineArrayMap } from './inline-array-map'
 import { fixture as objectEntriesMap } from './object-entries-map'
+import { fixture as objectEntriesPair } from './object-entries-pair'
+import { fixture as arrayEntriesPair } from './array-entries-pair'
 import { fixture as mapKeyIndex } from './map-key-index'
 import { fixture as mapIndexHandler } from './map-index-handler'
 import { fixture as nestedMapIndexKey } from './nested-map-index-key'
@@ -3211,6 +3213,8 @@ export const jsxFixtures: JSXFixture[] = [
   elseIfChain,
   inlineArrayMap,
   objectEntriesMap,
+  objectEntriesPair,
+  arrayEntriesPair,
   mapKeyIndex,
   mapIndexHandler,
   nestedMapIndexKey,

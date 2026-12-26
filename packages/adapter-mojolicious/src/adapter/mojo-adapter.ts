@@ -852,6 +852,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       callbackLowering: CALLBACK_LOWERING,
       spellStatic: staticValueToPerl,
     })
+    loop = loopPlan.loop
     this.recordLoopPlanRefusals(loop, loopPlan, LOOP_REFUSALS)
 
     // A `.map()` loop whose array is a bare identifier bound to a local
@@ -955,7 +956,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // bound per kept row from the runtime's count (`indexFromCount`). The row
     // key of the components in the row counts the same way when it has no
     // index to read (`rowPathLines`).
-    const indexFromCount = filtered && !!loop.index && !loop.objectIteration && !loop.iterationShape
+    const indexFromCount = filtered && !!loop.index && !loop.objectIteration && (!loop.iterationShape || loopPlan.pairKey !== null)
     const rowPath = this.rowPathLines(loop, row, filtered, indexFromCount)
     if (indexFromCount || rowPath.counted) lines.push(`% bf->row_count_reset('${loop.markerId}');`)
     lines.push(...this.perlLoopOpening(loop, loopPlan, array, indexFromCount))
@@ -967,6 +968,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // (`row`), as it always has.
     const rowLines = [
       ...(indexFromCount ? [`% my $${loop.index} = bf->row_next('${loop.markerId}');`] : []),
+      ...(loopPlan.pairKey ? [`% $${param} = [$${loopPlan.pairKey}, $${param}];`] : []),
       ...preambleLines,
       rowPath.push,
       children,

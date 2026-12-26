@@ -42,6 +42,18 @@ export interface LoopPlanContext<Spelled> {
 
 export interface LoopPlan<Spelled> {
   /**
+   * The loop the adapter renders: the planned one, except that an `entries()`
+   * row bound to one name gets a synthetic key binding as its index.
+   */
+  loop: IRLoop
+  /**
+   * That key binding, when the row is an `entries()` pair bound to one name
+   * (`pair => pair[0]`), else `null`. The header binds the name to the value;
+   * the adapter rebinds it to `[key, value]` where the row starts, inside the
+   * filter guard (the predicate of `items.filter(p).entries()` reads the value).
+   */
+  pairKey: string | null
+  /**
    * The loop param's destructure pattern: none, one the adapter lowers to
    * per-binding accessors, or one no template binds (BF104).
    */
@@ -295,7 +307,9 @@ function filterPlan(
 }
 
 /** Plan a loop against the scope outside it. */
-export function planLoop<Spelled>(loop: IRLoop, ctx: LoopPlanContext<Spelled>): LoopPlan<Spelled> {
+export function planLoop<Spelled>(source: IRLoop, ctx: LoopPlanContext<Spelled>): LoopPlan<Spelled> {
+  const pairKey = bindsEntriesPair(source) ? '__bf_k' : null
+  const loop = pairKey ? { ...source, index: pairKey } : source
   const staticItems = resolveStaticLoopSource(loop.arrayParsed, ctx.localConstants, {
     isNameShadowed: ctx.scope.asShadowPredicate(),
   })
@@ -303,6 +317,8 @@ export function planLoop<Spelled>(loop: IRLoop, ctx: LoopPlanContext<Spelled>): 
   const destructure = destructureKind(loop)
   const captureAliases = filterCaptureCollisions(loop).map((name) => ({ name, alias: `__bf_cap_${loop.markerId}_${name}` }))
   return {
+    loop,
+    pairKey,
     destructure,
     staticSource,
     unresolvableConst: staticSource === null ? unresolvableConst(loop, ctx) : null,
@@ -313,6 +329,11 @@ export function planLoop<Spelled>(loop: IRLoop, ctx: LoopPlanContext<Spelled>): 
     indexLocal: indexLocal(loop),
     destructureLocals: destructure === 'lowerable' ? destructureLocals(loop) : [],
   }
+}
+
+function bindsEntriesPair(loop: IRLoop): boolean {
+  const entries = loop.objectIteration === 'entries' || loop.iterationShape === 'entries'
+  return entries && !loop.index && !loop.paramBindings?.length
 }
 
 function indexLocal(loop: IRLoop): string | null {

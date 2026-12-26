@@ -326,6 +326,24 @@
         "text"
       ]
     },
+    "array-entries-pair": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:!==",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "array-every": {
       "kinds": [
         "arrow",
@@ -21886,6 +21904,20 @@
         "identifier"
       ],
       "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "object-entries-pair": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [
+        "member:computed"
+      ],
       "contexts": [
         "attribute",
         "loop",

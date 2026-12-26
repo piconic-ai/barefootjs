@@ -208,6 +208,14 @@
       }
     }
   ],
+  "array-entries-pair": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
   "array-every": [
     {
       "name": "gen:items:empty",

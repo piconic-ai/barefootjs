@@ -884,6 +884,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
       callbackLowering: CALLBACK_LOWERING,
       spellStatic: staticValueToBlade,
     })
+    loop = loopPlan.loop
     this.recordLoopPlanRefusals(loop, loopPlan, LOOP_REFUSALS)
 
     // A `.map()` loop whose array is a bare identifier bound to a local
@@ -1024,7 +1025,8 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     // refuses a filter without a predicate (#3534).
     const rowPath = this.rowPathLines(loop, row, loopPlan.indexLocal, rowIndex.expr)
     const advance = rowIndex.advance(rowIndexLines.length > 0 || rowPath.usesIndex)
-    const rowLines = [...advance, ...rowIndexLines, ...preambleLines, rowPath.push, bodyChildren, rowPath.pop]
+    const pairLine = loopPlan.pairKey ? [`@php(${bladeVar(param)} = [$${loopPlan.pairKey}, ${bladeVar(param)}])`] : []
+    const rowLines = [...advance, ...rowIndexLines, ...pairLine, ...preambleLines, rowPath.push, bodyChildren, rowPath.pop]
     lines.push(...spellFilteredRow(loopPlan.filter, rowLines.filter((l) => l !== ''), {
       // See the file header, divergence tied to `expr/emitters.ts`'s
       // divergence 4: the loop-hoist filter test is a condition position too.

@@ -804,6 +804,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
       callbackLowering: CALLBACK_LOWERING,
       spellStatic: staticValueToMinijinja,
     })
+    loop = loopPlan.loop
     this.recordLoopPlanRefusals(loop, loopPlan, LOOP_REFUSALS)
 
     // A `.map()` loop whose array is a bare identifier bound to a local
@@ -928,7 +929,8 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
     // The counter advances once the row has read its index (the local and the
     // row key), inside the guard, so only kept rows count.
     const advance = rowIndex.advance(rowIndexLines.length > 0 || rowPath.usesIndex)
-    const rowLines = [...rowIndexLines, ...preambleLines, rowPath.push, ...advance, bodyChildren, rowPath.pop]
+    const pairLine = loopPlan.pairKey ? [`{% set ${minijinjaIdent(param)} = [${loopPlan.pairKey}, ${minijinjaIdent(param)}] %}`] : []
+    const rowLines = [...rowIndexLines, ...pairLine, ...preambleLines, rowPath.push, ...advance, bodyChildren, rowPath.pop]
     lines.push(...spellFilteredRow(loopPlan.filter, rowLines.filter((l) => l !== ''), {
       // See the file header, divergence 1: the loop-hoist filter test is a
       // condition position too.

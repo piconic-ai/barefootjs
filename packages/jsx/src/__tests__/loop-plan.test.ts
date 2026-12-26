@@ -41,6 +41,8 @@ function plan(source: string, overrides: Partial<LoopPlanContext<unknown[]>> = {
 describe('planLoop', () => {
   test('a plain loop: no destructure, no static source, no sort, no captures', () => {
     expect(plan(`export function Test(props: { items: string[] }) { return <ul>{props.items.map(x => <li key={x}>{x}</li>)}</ul> }`)).toEqual({
+      loop: expect.objectContaining({ param: 'x', index: null }),
+      pairKey: null,
       destructure: 'none',
       staticSource: null,
       unresolvableConst: null,
