@@ -14,8 +14,10 @@
  */
 
 import {
+  freeIdentifiers,
   isLowerableLoopDestructure,
   missingFilterPredicateRefusal,
+  parseExpression,
   planLoop,
   sortComparatorFromArrow,
   spellDestructureLocals,
@@ -216,12 +218,23 @@ function checkEntriesPairRead(host: LoopRenderHost, loop: IRLoop): void {
   })
 }
 
-/** Whether an expression of the loop's row (its key, children or preamble) reads `name`. */
+/**
+ * Whether an expression of the loop's row (its key, children or preamble) reads
+ * `name`. String literals and a binding that shadows the name are not reads; an
+ * expression that cannot be analyzed counts as one when it spells the name.
+ */
 function readsName(loop: IRLoop, name: string): boolean {
-  const read = new RegExp(`(?<![.\\w$])${name.replaceAll('$', '\\$')}(?![\\w$])`)
+  const spelled = new RegExp(`(?<![\\w$])${name.replaceAll('$', '\\$')}(?![\\w$])`)
+  const reads = (text: string): boolean => {
+    if (!spelled.test(text)) return false
+    return freeIdentifiers(parseExpression(text))?.has(name) ?? true
+  }
   const visit = (value: unknown, field: string): boolean => {
-    if (typeof value === 'string') return /^(expr|condition|key|raw|array)$/.test(field) && read.test(value)
+    if (typeof value === 'string') return /^(expr|condition|key|raw|array)$/.test(field) && reads(value)
     if (!value || typeof value !== 'object' || field === 'loc') return false
+    const inner = value as { type?: string; param?: string; array?: string }
+    // A nested loop that binds the name again reads it only in its source.
+    if (inner.type === 'loop' && inner.param === name) return reads(inner.array ?? '')
     return Object.entries(value).some(([k, v]) => visit(v, Array.isArray(value) ? field : k))
   }
   return visit(loop.key, 'key') || visit(loop.children, 'children') || visit(loop.preamble, 'preamble')
