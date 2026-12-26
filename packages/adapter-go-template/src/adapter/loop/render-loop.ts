@@ -302,7 +302,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // nesting-depth suffix keeps an inner destructure loop from shadowing an
   // outer one's range var.
   let rangeValue = supportableDestructure ? `__bf_item${host.loopBindingStack().length}` : param
-  if (loop.iterationShape === 'keys') {
+  if (bindsRangeKey(loop, rowsChild !== undefined)) {
     rangeIndex = param
     rangeValue = '_'
   }
@@ -355,6 +355,19 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   }
 
   return `{{bfComment "loop:${loop.markerId}"}}{{range $${rangeIndex}, $${rangeValue} := ${goArray}}}${rowValueDecl}${rowPathDecl}${preambleAssignments}${itemMarker}${children}{{end}}{{bfComment "/loop:${loop.markerId}"}}`
+}
+
+/**
+ * An `Object.keys(o).map(k => …)` row: `k` is the map key `{{range}}` binds
+ * first, never the value. A second callback param (a position) is not covered.
+ */
+function bindsObjectKey(loop: IRLoop): boolean {
+  return loop.objectIteration === 'keys' && !loop.index && !loop.paramBindings?.length
+}
+
+/** Whether the callback param is the first `{{range}}` variable: an index, or a map key. */
+function bindsRangeKey(loop: IRLoop, rowsField: boolean): boolean {
+  return loop.iterationShape === 'keys' || (!rowsField && bindsObjectKey(loop))
 }
 
 /**
@@ -458,13 +471,17 @@ function renderLoopRow(
   const rowType = renderLoopRowType(host, loop)
   // A whole `entries()` row binds like a destructure binding, never the dot:
   // the dot stays the value, which the pair is not.
-  const scopeLoop: LoopBindingSource = pair
-    ? { param, index: loop.index, paramBindings: [{ name: param, segments: [] }], preamble: loop.preamble }
-    : loop.iterationShape === 'keys' ? { ...loop, param: '', index: loop.param } : { ...loop, rowType }
-  const pairVar = `$__bf_pair${host.loopBindingStack().length}`
+  // An `Object.keys()` param is the range's key too, a string where the
+  // array's is a number: it binds like the key of an `entries()` row.
   const prevScope = host.scope()
   const rowsLoop = isRowsFieldLoop(loop, prevScope)
-  const seedRow = rowsLoop || pair ? undefined : loopSourceRowShape(host, loop.arrayParsed, rowType)
+  const objectKey = !rowsLoop && bindsObjectKey(loop)
+  const scopeLoop: LoopBindingSource = pair
+    ? { param, index: loop.index, paramBindings: [{ name: param, segments: [] }], preamble: loop.preamble }
+    : objectKey ? { ...loop, param: '', index: loop.param, objectIteration: 'entries' }
+    : loop.iterationShape === 'keys' ? { ...loop, param: '', index: loop.param } : { ...loop, rowType }
+  const pairVar = `$__bf_pair${host.loopBindingStack().length}`
+  const seedRow = rowsLoop || pair || objectKey ? undefined : loopSourceRowShape(host, loop.arrayParsed, rowType)
   host.setScope(prevScope.enterLoopRow(scopeLoop))
   if (seedRow) registerSeedRow(host, loop, seedRow)
   // Track Go template loop variables. The range *index* variable needs

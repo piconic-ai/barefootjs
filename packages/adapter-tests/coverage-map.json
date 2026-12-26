@@ -21951,6 +21951,25 @@
         "text"
       ]
     },
+    "object-keys-string-type": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "binary:+",
+        "binary:===",
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "condition",
+        "loop",
+        "text"
+      ]
+    },
     "object-length-property-filter": {
       "kinds": [
         "array-literal",

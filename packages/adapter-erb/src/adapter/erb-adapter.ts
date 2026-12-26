@@ -1069,7 +1069,11 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       // The row path of an unkeyed `keys()` / `values()` loop is the row index,
       // which the iteration does not bind: `with_index` does.
       const indexed = this.objectRowIndexNeeded(loop) ? '.with_index' : ''
-      return [`<%- ${array}.${method}${indexed} do ${blockHeader} -%>`]
+      const opening = `<%- ${array}.${method}${indexed} do ${blockHeader} -%>`
+      if (loop.objectIteration === 'values') return [opening]
+      // An object key is a string in JS; a Ruby Hash may use Symbol keys.
+      const key = rubyLocal(loop.objectIteration === 'entries' ? loop.index ?? loop.param : loop.param)
+      return [opening, `<%- ${key} = ${key}.to_s -%>`]
     }
     if (loop.iterationShape === 'keys') {
       // `.keys().map(k => ...)` — the callback param IS the index; no
