@@ -417,7 +417,7 @@ an edit, like every tracker comment here).
 
 | Child session | Action |
 | --- | --- |
-| The maintainer declined the merge approval that names this claim's branch, or said to drop the work (an older "no" on the same tracker does not count) | Stop the child if it is still working (`interrupt_session`), close its PR if there is one, and post `loop-claim-released reason=declined`. Do not enroll it or dispatch it again |
+| The maintainer said to drop the work (a "no" older than the claim does not count) | Stop the child if it is still working (`interrupt_session`), close its PR if there is one, and post `loop-claim-released reason=declined`. Do not enroll it or dispatch it again |
 | A PR exists on the claim's branch (any state, whatever the child is doing) | Hand off **once**: if the claim says `enroll=yes` and the PR is open, add the `loop` label if the child did not, and treat it as an open loop PR from here; if it says `enroll=no`, leave the label alone (a person owns it). Then post `loop-claim-released reason=handed-off pr=<n>`, so the claim is never revisited and a maintainer who later removes the label stays removed. A merged or closed PR is released the same way, without enrolling. Do not open a second PR |
 | Still working or blocked | Nothing; the claim stands, and this tick must not dispatch the tracker again |
 | Finished or failed, no PR on the branch | Post `loop-claim-released` with the reason. The first time, dispatch again once on the next numbered branch (a failed turn is often transient); on the second release for the same tracker, queue a decision instead |
@@ -431,15 +431,15 @@ and the contract, a merge approval for a PR "Merge" lists, or a refused merge.
 **Check before asking**, in the queue, a message or a chat alike. All four hold,
 or do not send:
 
-1. **It is theirs.** You can name the case above, in "Merge" or in `AGENTS.md`
-   "Ask first" that applies. If you cannot, do it and report afterwards.
-2. **It is settled.** For a PR, polish-pr's final gate holds on the current head;
-   otherwise the facts the options rest on are reproduced. A later push that
-   would change the question means you asked too early.
+1. **It is theirs.** You can name the rule, in this skill or in `AGENTS.md` "Ask
+   first", that leaves it to them. If you cannot, do it and report afterwards.
+2. **It is settled.** For a merge approval, polish-pr's final gate holds on the
+   current head. For any other question, including what keeps a gate from
+   holding, the facts the options rest on are established.
 3. **It reads cold.** The four parts below and where to answer, one decision per
    message. A list of PR numbers is not a question.
-4. **It is new.** Not sent yet, or one of the four parts has changed since. Never
-   repeat it in a closing or "no change" message.
+4. **It is new.** Not sent yet, one of the four parts has changed since, or their
+   answer fits two options. Never repeat it in a closing or "no change" message.
 
 Each entry has the same four parts, so it can be answered in one line:
 
