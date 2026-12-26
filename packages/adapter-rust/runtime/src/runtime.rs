@@ -402,7 +402,13 @@ fn is_void_element(name: &str) -> bool {
 
 /// Whether the text after a `&` completes a character reference.
 fn completes_character_reference(rest: &str) -> bool {
-    let Some((body, _)) = rest.split_once(';') else { return false };
+    // Stop at the first byte no reference can hold, so a run of bare `&` is
+    // not rescanned to the end of the text each time.
+    let Some(end) = rest.bytes().position(|b| !(b.is_ascii_alphanumeric() || b == b'#')) else { return false };
+    if rest.as_bytes()[end] != b';' {
+        return false;
+    }
+    let body = &rest[..end];
     let all = |digits: &str, test: fn(&u8) -> bool| !digits.is_empty() && digits.bytes().all(|b| test(&b));
     match body.strip_prefix('#') {
         Some(number) => match number.strip_prefix(['x', 'X']) {

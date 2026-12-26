@@ -2919,7 +2919,7 @@ sub _escape_markup_attr ($html) {
             if (index($part, '</') == 0) {
                 $depth-- if $depth > 0;
             }
-            elsif ($part =~ m{\A<([A-Za-z][^\s/>]*)} && !$VOID_ELEMENTS{ lc $1 } && $part !~ m{/>\z}) {
+            elsif ($part =~ m{\A<([A-Za-z][^\s/>]*)} && !$VOID_ELEMENTS{ CORE::lc($1) } && $part !~ m{/>\z}) {
                 $depth++;
             }
             $out .= _html_escape($part);
