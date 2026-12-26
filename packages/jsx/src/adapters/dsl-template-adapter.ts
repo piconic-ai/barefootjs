@@ -385,7 +385,12 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
         message: `Loop callback destructures the row of an object or \`keys()\` iteration (\`${loop.param}\`), whose template loop binds a single name.`,
         loc,
         suggestion: {
-          message: 'Name the row and read its fields in the body: `Object.values(o).map(v => <li>{v.name}</li>)`.',
+          // An entries row is a `[key, value]` pair the template loop binds as
+          // two names, so naming the whole pair would read the wrong one.
+          message:
+            loop.objectIteration === 'entries'
+              ? 'Bind the key and the value, and read the value\'s fields in the body: `Object.entries(o).map(([k, v]) => <li key={k}>{v.name}</li>)`.'
+              : 'Name the row and read its fields in the body: `Object.values(o).map(v => <li>{v.name}</li>)`.',
           escape: [{ kind: 'rewrite' }],
         },
       })
