@@ -26,7 +26,7 @@ import { buildInlinableConstants, buildTemplateDefPart, csrInlinableConstantsFro
 import { buildEnvFromCtx } from './compute-inlinability.ts'
 import { nameForRegistryRef, buildImportAliasMap, setActiveImportAliases } from './component-scope.ts'
 import { resolveRestSpreadNames } from './prop-handling.ts'
-import { IMPORT_PLACEHOLDER, runtimeNameCollisions } from './imports.ts'
+import { IMPORT_PLACEHOLDER, runtimeNameCollisions, settleHelperAliases } from './imports.ts'
 import { isInlinableInTemplate } from '../relocate.ts'
 import { moduleScopeView } from '../module-scope.ts'
 import { emitModuleLevelDeclarations, emitModuleScopeReplica, resolveFinalImports } from './emit-module-level.ts'
@@ -491,7 +491,7 @@ function generateTemplateOnlyMount(ir: ComponentIR, ctx: ClientJsContext, localI
   // can still be referenced as values (e.g. `<Parent slot={Comp}>`).
   lines.push(`export function ${name}(${PROPS_PARAM}, __bfKey) { return createComponent('${registryKey}', ${PROPS_PARAM}, __bfKey) }`)
 
-  const generatedCode = lines.join('\n')
+  const generatedCode = settleHelperAliases(lines.join('\n'), ir.metadata.imports)
   ctx.warnings.push(
     ...runtimeNameCollisions([...moduleLevelConstants, ...moduleLevelFunctions], ir.metadata.imports, generatedCode),
   )

@@ -39,6 +39,7 @@
 import { escapeRawText, type RawTextTag } from '@barefootjs/shared'
 import type { IRExpression } from '../types.ts'
 import { PROPS_PARAM } from './utils.ts'
+import { MARKUP_OR_EMPTY } from './imports.ts'
 
 /**
  * A JS expression string that evaluates, in the client template, to HTML
@@ -138,7 +139,7 @@ export function branchSlotValue(expr: string, slotsVar: string): SafeHtml {
  * carries no mark, so the helper escapes it; absent children are `''`.
  */
 export function childrenMarkup(expr: string): SafeHtml {
-  return safeHtml(`markupOrEmpty(${expr})`)
+  return safeHtml(`${MARKUP_OR_EMPTY}(${expr})`)
 }
 
 /**
@@ -159,7 +160,7 @@ export function childrenMarkup(expr: string): SafeHtml {
 export function childrenMarkupOrEscapedFallback(expr: string, absentWhen: 'nullish' | 'falsy'): SafeHtml {
   const children = `${PROPS_PARAM}.children`
   const absent = absentWhen === 'nullish' ? `${children} == null` : `!${children}`
-  return safeHtml(`${absent} ? escapeText(${expr}) : markupOrEmpty(${children})`)
+  return safeHtml(`${absent} ? escapeText(${expr}) : ${MARKUP_OR_EMPTY}(${children})`)
 }
 
 /**
@@ -171,7 +172,7 @@ export function childrenMarkupOrEscapedFallback(expr: string, absentWhen: 'nulli
  * region-patch effect's value, so the re-render matches the row template.
  */
 export function joinedMarkup(expr: string): SafeHtml {
-  return safeHtml(`markupOrEmpty(${expr})`)
+  return safeHtml(`${MARKUP_OR_EMPTY}(${expr})`)
 }
 
 /**
