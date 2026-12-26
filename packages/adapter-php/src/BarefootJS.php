@@ -124,6 +124,11 @@ final class BarefootJS
      */
     private const RESERVED_CALL_KEYS = ['_bf_slot', '_bf_own', '_bf_unit', '_bf_unsendable'];
 
+    private const VOID_ELEMENTS = [
+        'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+        'link', 'meta', 'param', 'source', 'track', 'wbr',
+    ];
+
     /** @var \ArrayObject<string, true>|null The `Name_suffix` bases this render
      * has minted (spec/scope-ids.md "Occurrence number"): one set per render of
      * one response, shared by reference with every child and island of it. */
@@ -3292,7 +3297,9 @@ final class BarefootJS
      * default escaper. */
     private function htmlEscape($value): string
     {
-        $s = $this->string($value);
+        // `string` passes engine markup through as its object; here it is
+        // read as its HTML and escaped like any other string.
+        $s = (string) $this->string($value);
         $s = str_replace('&', '&amp;', $s);
         $s = str_replace('<', '&lt;', $s);
         $s = str_replace('>', '&gt;', $s);
@@ -3308,7 +3315,7 @@ final class BarefootJS
         }
         if (!($value instanceof \stdClass || is_array($value))) {
             // Non-object values pass through stringified.
-            $s = $this->string($value);
+            $s = (string) $this->string($value);
             return $s !== '' ? $s : null;
         }
         $assoc = self::toAssoc($value);
@@ -3322,6 +3329,63 @@ final class BarefootJS
             $parts[] = $prop . ':' . $this->string($v);
         }
         return $parts ? implode(';', $parts) : null;
+    }
+
+    /**
+     * The print of a dynamic attribute value. Markup a component received
+     * (JSX children, a JSX-valued prop) is the engine's markup wrapper, which
+     * autoescape would leave as it is inside an attribute too, so it is
+     * escaped here. Any other value is returned unchanged for autoescape.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public function attr_value($value)
+    {
+        $raw = $this->backend->mark_raw('');
+        // Blade's `e()` trusts any `Htmlable`, not only its own wrapper.
+        if ($value instanceof \Illuminate\Contracts\Support\Htmlable) {
+            $html = (string) $value->toHtml();
+        } elseif (is_object($raw) && $value instanceof $raw) {
+            $html = (string) $value;
+        } else {
+            return $value;
+        }
+        return $this->backend->mark_raw($this->escapeMarkupAttr($html));
+    }
+
+    /**
+     * Rendered markup as the text of an attribute value. `<`, `>`, `"` and
+     * `'` are always escaped. `&` is escaped inside a tag and inside an
+     * element, so the value reads back as the markup itself; text outside any
+     * element is already escaped, so its character references are kept and it
+     * is not encoded twice. Shared cases:
+     * `adapter-tests/vectors/attr-markup.json`.
+     */
+    private function escapeMarkupAttr(string $html): string
+    {
+        $out = '';
+        $depth = 0;
+        foreach (preg_split('/(<[^<>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE) as $index => $part) {
+            if ($index % 2 === 1) {
+                if (str_starts_with($part, '</')) {
+                    $depth = max($depth - 1, 0);
+                } elseif (
+                    preg_match('~\A<([A-Za-z][^\s/>]*)~', $part, $start) === 1
+                    && !str_ends_with($part, '/>')
+                    && !in_array(strtolower($start[1]), self::VOID_ELEMENTS, true)
+                ) {
+                    $depth++;
+                }
+                $out .= $this->htmlEscape($part);
+            } elseif ($depth > 0) {
+                $out .= $this->htmlEscape($part);
+            } else {
+                $text = preg_replace('/&(?!(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+);)/', '&amp;', $part);
+                $out .= str_replace(['<', '>', '"', "'"], ['&lt;', '&gt;', '&#34;', '&#39;'], $text);
+            }
+        }
+        return $out;
     }
 
     /** Structural scan for characters that could break a value out of a CSS
@@ -3390,8 +3454,8 @@ final class BarefootJS
     {
         $parts = [];
         for ($i = 0; $i + 1 < count($pairs); $i += 2) {
-            $key = $this->string($pairs[$i]);
-            $value = $this->string($pairs[$i + 1]);
+            $key = (string) $this->string($pairs[$i]);
+            $value = (string) $this->string($pairs[$i + 1]);
             if ($this->hasUnsafeStyleValue($value)) {
                 continue;
             }

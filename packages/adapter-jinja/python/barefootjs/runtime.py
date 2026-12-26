@@ -552,12 +552,52 @@ def _html_escape(value: Any) -> str:
     byte-for-byte, using `&#34;` / `&#39;` for quotes rather than the named
     entities, so SSR output stays identical across adapters)."""
     s = js_string(value)
+    if isinstance(s, Markup):
+        # A plain copy: `Markup.replace` escapes its replacement text, which
+        # would encode each entity written below a second time.
+        s = str.__str__(s)
     s = s.replace("&", "&amp;")
     s = s.replace("<", "&lt;")
     s = s.replace(">", "&gt;")
     s = s.replace('"', "&#34;")
     s = s.replace("'", "&#39;")
     return s
+
+
+# Markup bound into an attribute (`attr_value`).
+_MARKUP_TAG_RE = re.compile(r"(<[^<>]*>)")
+_MARKUP_START_TAG_RE = re.compile(r"<([A-Za-z][^\s/>]*)")
+_AMP_NOT_REFERENCE_RE = re.compile(r"&(?!(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+);)")
+_VOID_ELEMENTS = frozenset(
+    ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")
+)
+
+
+def _escape_markup_attr(html: str) -> str:
+    """Rendered markup as the text of an attribute value. `<`, `>`, `"` and
+    `'` are always escaped. `&` is escaped inside a tag and inside an element,
+    so the value reads back as the markup itself; text outside any element is
+    already escaped, so its character references are kept and it is not
+    encoded twice. Shared cases: `adapter-tests/vectors/attr-markup.json`."""
+    out: list[str] = []
+    depth = 0
+    for index, part in enumerate(_MARKUP_TAG_RE.split(html)):
+        if index % 2:
+            if part.startswith("</"):
+                depth = max(depth - 1, 0)
+            else:
+                start = _MARKUP_START_TAG_RE.match(part)
+                if start and not part.endswith("/>") and start.group(1).lower() not in _VOID_ELEMENTS:
+                    depth += 1
+            out.append(_html_escape(part))
+        elif depth:
+            out.append(_html_escape(part))
+        else:
+            text = _AMP_NOT_REFERENCE_RE.sub("&amp;", part)
+            out.append(
+                text.replace("<", "&lt;").replace(">", "&gt;").replace('"', "&#34;").replace("'", "&#39;")
+            )
+    return "".join(out)
 
 
 def _has_unsafe_style_value(value: str) -> bool:
@@ -1666,6 +1706,16 @@ class BarefootJS:
 
     def string(self, value: Any) -> str:
         return js_string(value)
+
+    def attr_value(self, value: Any) -> Any:
+        """The print of a dynamic attribute value. Markup a component
+        received (JSX children, a JSX-valued prop) is marked safe for element
+        content, which autoescape would leave as it is inside an attribute
+        too, so it is escaped here. Any other value is returned unchanged for
+        autoescape."""
+        if self.is_undefined(value) or not hasattr(value, "__html__"):
+            return value
+        return self.backend.mark_raw(_escape_markup_attr(str.__str__(value.__html__())))
 
     def raw_text(self, tag: str, parts: Any) -> str:
         """The text of a `<style>` / `<script>` element (`tag`).

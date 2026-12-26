@@ -1350,9 +1350,12 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
         isLoopBound: (n) => this.isLoopBoundName(n),
         boolStr: (expr, attr) => isBooleanResultExpr(expr) || isAriaBooleanAttr(attr) || isBooleanTypedPropRef(expr, { propsObjectName: this.propsObjectName, booleanTypedProps: this.booleanTypedProps, isBound: (n) => this.scope.isBound(n) }),
       })
+      // A dynamic value is printed through `$bf.attr_value`, which escapes
+      // markup the component received.
+      const attrValue = (printed: string) => `${name}="<: $bf.attr_value(${printed}) :>"`
       // `parsed` is the value `v` holds, printed as JS stringifies it (#3783).
       const attr = (v: string, boolStr: boolean, parsed?: ParsedExpr | null) =>
-        boolStr ? `${name}="<: $bf.bool_str(${v}) :>"` : `${name}="<: ${this.jsStringOutput(parsed, v)} :>"`
+        boolStr ? `${name}="<: $bf.bool_str(${v}) :>"` : attrValue(this.jsStringOutput(parsed, v))
       const valueParsed = value.parsed ?? parseExpression(value.expr.trim())
       // Each kind is documented on `AttrExpressionPlan`.
       switch (plan.kind) {
@@ -1376,7 +1379,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
           const shown = isBooleanResultParsed(m.consequentParsed)
             ? `$bf.bool_str(${val})`
             : this.jsStringOutput(m.consequentParsed, val)
-          return `\n: if (${truthyTest(this.testPlan(m.testParsed), cond)}) {\n${name}="<: ${shown} :>"\n: }\n`
+          return `\n: if (${truthyTest(this.testPlan(m.testParsed), cond)}) {\n${attrValue(shown)}\n: }\n`
         }
         case 'omit-nil':
         case 'plain': {
@@ -1397,7 +1400,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     },
     emitBooleanAttr: (_value, name) => name,
     emitTemplate: (value, name) =>
-      `${name}="<: ${this.convertTemplateLiteralPartsToKolon(value.parts)} :>"`,
+      `${name}="<: $bf.attr_value(${this.convertTemplateLiteralPartsToKolon(value.parts)}) :>"`,
     // Spread attributes (`<div {...attrs()} />`) lower through the
     // `$bf.spread_attrs` runtime helper, mirroring the Mojo adapter.
     emitSpread: (value) => {

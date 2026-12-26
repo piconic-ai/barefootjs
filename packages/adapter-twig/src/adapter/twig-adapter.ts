@@ -1207,8 +1207,11 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
         isLoopBound: (n) => this.isLoopBoundName(n),
         boolStr: (expr, attr) => this.shouldBoolStr(expr, attr),
       })
+      // A dynamic value is printed through `bf.attr_value`, which escapes
+      // markup the component received.
+      const attrValue = (printed: string) => `${name}="{{ bf.attr_value(${printed}) }}"`
       const attr = (v: string, boolStr: boolean) =>
-        boolStr ? `${name}="{{ bf.bool_str(${v}) }}"` : `${name}="{{ bf.string(${v}) }}"`
+        boolStr ? `${name}="{{ bf.bool_str(${v}) }}"` : attrValue(`bf.string(${v})`)
       // Each kind is documented on `AttrExpressionPlan`.
       switch (plan.kind) {
         case 'omit-nullable': {
@@ -1230,7 +1233,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
           const m = plan.ternary
           const cond = this.convertConditionToTwig('', m.testParsed)
           const val = this.convertExpressionToTwig('', m.consequentParsed)
-          return `\n{% if ${cond} %}\n${name}="{{ bf.string(${val}) }}"\n{% endif %}\n`
+          return `\n{% if ${cond} %}\n${attrValue(`bf.string(${val})`)}\n{% endif %}\n`
         }
         case 'omit-nil': {
           const v = this.convertExpressionToTwig(value.expr, value.parsed)
@@ -1248,7 +1251,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     // otherwise close the attribute. The joined parts are already a string,
     // so the call does not change the value.
     emitTemplate: (value, name) =>
-      `${name}="{{ bf.string(${this.convertTemplateLiteralPartsToTwig(value.parts)}) }}"`,
+      `${name}="{{ bf.attr_value(bf.string(${this.convertTemplateLiteralPartsToTwig(value.parts)})) }}"`,
     // Spread attributes (`<div {...attrs()} />`) lower through the
     // `bf.spread_attrs` runtime helper, mirroring the Jinja adapter.
     emitSpread: (value) => {

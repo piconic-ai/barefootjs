@@ -710,6 +710,10 @@ import { fixture as nullishSeedOverUnknownProp } from './nullish-seed-over-unkno
 import { fixture as childrenDynamicReadIntoState } from './children-dynamic-read-into-state'
 import { fixture as childrenTextReadIntoState } from './children-text-read-into-state'
 import { fixture as receivedMarkupInAttribute } from './received-markup-in-attribute'
+import { fixture as receivedMarkupInAttributeShapes } from './received-markup-in-attribute-shapes'
+import { fixture as receivedMarkupInAttributeSpread } from './received-markup-in-attribute-spread'
+import { fixture as childrenTextInAttribute } from './children-text-in-attribute'
+import { fixture as childrenTextInAttributeTemplateLiteral } from './children-text-in-attribute-template-literal'
 import { fixture as childrenForwardedIntoChildPropSeed } from './children-forwarded-into-child-prop-seed'
 import { fixture as childrenForwardedIntoChildPropSeedForms } from './children-forwarded-into-child-prop-seed-forms'
 import { fixture as childrenForwardedIntoChildPropDelivered } from './children-forwarded-into-child-prop-delivered'
@@ -3030,6 +3034,10 @@ export const jsxFixtures: JSXFixture[] = [
   childrenDynamicReadIntoState,
   childrenTextReadIntoState,
   receivedMarkupInAttribute,
+  receivedMarkupInAttributeShapes,
+  receivedMarkupInAttributeSpread,
+  childrenTextInAttribute,
+  childrenTextInAttributeTemplateLiteral,
   childrenForwardedIntoChildPropSeed,
   childrenForwardedIntoChildPropSeedForms,
   childrenForwardedIntoChildPropDelivered,

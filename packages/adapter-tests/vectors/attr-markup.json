@@ -1,0 +1,19 @@
+{
+  "note": "Rendered markup as the text of an attribute value (each template runtime's `attr_value`). `<`, `>`, `\"` and `'` are always escaped; `&` is escaped inside a tag and inside an element, and kept in a character reference outside any element.",
+  "cases": [
+    { "note": "empty", "html": "", "expect": "" },
+    { "note": "escaped text is not encoded again", "html": "a &#34;b&#34; c &amp; d", "expect": "a &#34;b&#34; c &amp; d" },
+    { "note": "specials in bare text", "html": "a \"b\" 'c' > d", "expect": "a &#34;b&#34; &#39;c&#39; &gt; d" },
+    { "note": "an ampersand that starts no reference", "html": "a & b &c d&#; &#x;", "expect": "a &amp; b &amp;c d&amp;#; &amp;#x;" },
+    { "note": "named, decimal and hex references", "html": "&quot; &#39; &#x27;", "expect": "&quot; &#39; &#x27;" },
+    { "note": "comment markers around text", "html": "<!--bf:s0-->a &amp; b<!--/-->", "expect": "&lt;!--bf:s0--&gt;a &amp; b&lt;!--/--&gt;" },
+    { "note": "an element with a quoted attribute", "html": "<i title=\"a &#34;b&#34;\">c</i>", "expect": "&lt;i title=&#34;a &amp;#34;b&amp;#34;&#34;&gt;c&lt;/i&gt;" },
+    { "note": "text inside an element reads back as written", "html": "<i>a &amp; b</i>", "expect": "&lt;i&gt;a &amp;amp; b&lt;/i&gt;" },
+    { "note": "text before, inside and after an element", "html": "a &amp; <i>b &amp; <b>c</b> &amp;</i> d &amp;", "expect": "a &amp; &lt;i&gt;b &amp;amp; &lt;b&gt;c&lt;/b&gt; &amp;amp;&lt;/i&gt; d &amp;" },
+    { "note": "a void element opens no element", "html": "<br>a &amp; <IMG src=\"x\">b &amp;", "expect": "&lt;br&gt;a &amp; &lt;IMG src=&#34;x&#34;&gt;b &amp;" },
+    { "note": "a self-closing tag opens no element", "html": "<path d=\"M0\" />a &amp;", "expect": "&lt;path d=&#34;M0&#34; /&gt;a &amp;" },
+    { "note": "a tag over two lines", "html": "<i\n  class=\"a b\">c</i>", "expect": "&lt;i\n  class=&#34;a b&#34;&gt;c&lt;/i&gt;" },
+    { "note": "an unclosed angle bracket", "html": "a < b <i>c</i>", "expect": "a &lt; b &lt;i&gt;c&lt;/i&gt;" },
+    { "note": "non-ASCII text", "html": "é <i>日本</i> &amp;", "expect": "é &lt;i&gt;日本&lt;/i&gt; &amp;" }
+  ]
+}

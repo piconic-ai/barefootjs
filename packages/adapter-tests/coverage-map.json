@@ -3647,6 +3647,28 @@
         "text"
       ]
     },
+    "children-text-in-attribute": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
+    "children-text-in-attribute-template-literal": {
+      "kinds": [
+        "identifier",
+        "member",
+        "template-literal"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "children-text-read-into-state": {
       "kinds": [
         "call",
@@ -24000,6 +24022,36 @@
       "contexts": [
         "attribute",
         "text"
+      ]
+    },
+    "received-markup-in-attribute-shapes": {
+      "kinds": [
+        "binary",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "template-literal"
+      ],
+      "axes": [
+        "binary:+",
+        "literal:boolean",
+        "literal:string",
+        "logical:??",
+        "logical:||"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
+    "received-markup-in-attribute-spread": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
       ]
     },
     "record-const-index-early-return": {
