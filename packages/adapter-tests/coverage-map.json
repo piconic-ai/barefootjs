@@ -21899,6 +21899,17 @@
         "text"
       ]
     },
+    "object-entries-hole": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "object-entries-map": {
       "kinds": [
         "identifier"
