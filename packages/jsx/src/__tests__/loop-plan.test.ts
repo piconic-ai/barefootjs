@@ -218,6 +218,7 @@ describe('planLoop', () => {
     ])
     const spelled = spellDestructureLocals(tuple, 'it', {
       accessor: (item, segments) => item + segments.map((s) => (s.kind === 'index' ? `[${s.index}]` : `.${s.key}`)).join(''),
+      length: (parent) => `length(${parent})`,
       slice: (parent, from) => `slice(${parent}, ${from})`,
       omit: (parent, keys) => `omit(${parent}, ${keys.join('|')})`,
     })
@@ -225,6 +226,26 @@ describe('planLoop', () => {
       { name: 'head', value: 'it[0]' },
       { name: 'tail', value: 'slice(it, 1)' },
     ])
+  })
+
+  test('a path ending in `length` is a length read of the value it ends on, not a field lookup', () => {
+    const spelled = (param: string) => spellDestructureLocals(
+      plan(`export function Test(props: { rows: any[] }) { return <ul>{props.rows.map((${param}) => <li>x</li>)}</ul> }`),
+      'it',
+      {
+        accessor: (item, segments) => item + segments.map((s) => (s.kind === 'index' ? `[${s.index}]` : `.${s.key}`)).join(''),
+        length: (parent, segments) => `length(${parent}; ${segments.length})`,
+        slice: (parent, from) => `slice(${parent}, ${from})`,
+        omit: (parent, keys) => `omit(${parent}, ${keys.join('|')})`,
+      },
+    ).map(({ name, value }) => `${name} = ${value}`)
+    expect(spelled('{ length }')).toEqual(['length = length(it; 0)'])
+    expect(spelled('{ length: n = 1 }')).toEqual(['n = length(it; 0)'])
+    expect(spelled('{ name: { length } }')).toEqual(['length = length(it.name; 1)'])
+    expect(spelled('[{ length }, ...tail]')).toEqual(['length = length(it[0]; 1)', 'tail = slice(it, 1)'])
+    // A field read through `length` is an object's own field.
+    expect(spelled('{ length: { unit } }')).toEqual(['unit = it.length.unit'])
+    expect(spelled('{ length, size }')).toEqual(['length = length(it; 0)', 'size = it.size'])
   })
 
   test('an unlowerable destructure binds no locals', () => {

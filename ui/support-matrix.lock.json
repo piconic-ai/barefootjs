@@ -364,12 +364,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -926,12 +920,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -1467,12 +1455,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -2188,12 +2170,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -2774,12 +2750,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -3333,12 +3303,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -4484,12 +4448,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -5043,12 +5001,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -16703,12 +16655,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -17953,12 +17899,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -19230,12 +19170,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -20780,12 +20714,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -22051,12 +21979,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -23295,12 +23217,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -25792,12 +25708,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -27042,12 +26952,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -30340,12 +30244,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -32070,12 +31968,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -33863,12 +33755,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -36241,12 +36127,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -37998,12 +37878,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -39728,12 +39602,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -43185,12 +43053,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -44921,12 +44783,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -47322,12 +47178,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -48692,12 +48542,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -50137,12 +49981,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -52005,12 +51843,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -53408,12 +53240,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -54784,12 +54610,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -57563,12 +57383,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -58939,12 +58753,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -102405,12 +102213,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -103445,12 +103247,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -104542,12 +104338,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -106050,12 +105840,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -107117,12 +106901,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -108151,12 +107929,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {
@@ -110264,12 +110036,6 @@
               ]
             },
             {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
-              ]
-            },
-            {
               "fixture": "every-typeof-predicate",
               "limitations": [
                 "off-subset-callback-body"
@@ -111304,12 +111070,6 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
-              ]
-            },
-            {
-              "fixture": "destructure-length-in-map",
-              "limitations": [
-                "destructured-length-on-string-or-array-row"
               ]
             },
             {

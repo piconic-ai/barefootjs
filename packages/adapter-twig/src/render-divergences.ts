@@ -104,9 +104,6 @@ export const renderDivergences: RenderDivergences = {
   // renders an empty array (`0`).
   // A const object whose members read a signal, passed bare as a child
   // component prop, reaches the child without its value.
-  // A `.map()` callback destructuring `length` off a string or array row
-  // reads the row's field, which a string or list does not have.
-  'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },
   // `props-object-non-props-name-operand-typing` used to sit here: a props
   // object not named `props` left its members untyped, and the native `+`
   // over them did not concatenate. Since the runtime carries `undefined`

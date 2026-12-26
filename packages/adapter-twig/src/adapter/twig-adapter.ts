@@ -244,6 +244,7 @@ import type { TwigAdapterOptions } from './lib/types.ts'
 /** How a lowered loop destructure binding reads off the row item. */
 const DESTRUCTURE_SPELLING: DestructureSpelling = {
   accessor: twigLoopBindingAccessor,
+  length: (parent) => `bf.length(${parent})`,
   slice: (parent, from) => `bf.slice(${parent}, ${from}, bf.undefined())`,
   omit: (parent, keys) => `bf.omit(${parent}, [${keys.map((k) => twigStringLiteral(k)).join(', ')}])`,
 }

@@ -146,6 +146,7 @@ function perlSegmentAccessor(base: string, segments: readonly LoopBindingPathSeg
 /** How a lowered loop destructure binding reads off the row item. */
 const DESTRUCTURE_SPELLING: DestructureSpelling = {
   accessor: perlSegmentAccessor,
+  length: (parent) => `bf->length(${parent})`,
   slice: (parent, from) => `bf->slice(${parent}, ${from}, bf->undefined)`,
   omit: (parent, keys) => `bf->omit(${parent}, [${keys.map(perlStringLiteral).join(', ')}])`,
 }

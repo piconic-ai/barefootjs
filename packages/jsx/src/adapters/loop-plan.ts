@@ -97,19 +97,38 @@ export type DestructureValue =
 export interface DestructureSpelling {
   /** The value at `segments` off `item`. */
   accessor(item: string, segments: readonly LoopBindingPathSegment[]): string
+  /**
+   * JS `parent.length` over a parent of any kind, the adapter's spelling of a
+   * `.length` member read: a string's UTF-16 code-unit count, an array's
+   * element count, an object's own `length` field. `segments` is the path
+   * `parent` was read at.
+   */
+  length(parent: string, segments: readonly LoopBindingPathSegment[]): string
   /** The array `parent` from index `from` on. */
   slice(parent: string, from: number): string
   /** The object `parent` without the `keys`. */
   omit(parent: string, keys: readonly string[]): string
 }
 
-/** Spell each destructure local's value off the row item `item`. */
+/**
+ * Spell each destructure local's value off the row item `item`.
+ *
+ * A path that ends in a `length` field (`({ length }) => …`) is the `.length`
+ * read of the value it ends on, not a field lookup: `length` is an own
+ * property of a string and of an array, which no template backend stores as
+ * a field. The decision is made here, so an adapter only spells the read.
+ */
 export function spellDestructureLocals(
   plan: Pick<LoopPlan<unknown>, 'destructureLocals'>,
   item: string,
   spelling: DestructureSpelling,
 ): Array<{ name: string; value: string }> {
   return plan.destructureLocals.map(({ name, value }) => {
+    const last = value.segments.at(-1)
+    if (value.kind === 'path' && last?.kind === 'field' && last.key === 'length') {
+      const path = value.segments.slice(0, -1)
+      return { name, value: spelling.length(spelling.accessor(item, path), path) }
+    }
     const parent = spelling.accessor(item, value.segments)
     if (value.kind === 'slice') return { name, value: spelling.slice(parent, value.from) }
     if (value.kind === 'omit') return { name, value: spelling.omit(parent, value.exclude) }

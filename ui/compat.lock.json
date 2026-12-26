@@ -11954,56 +11954,6 @@
           }
         }
       },
-      "destructure-length-in-map": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "destructured-length-on-string-or-array-row"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "destructured-length-on-string-or-array-row"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "destructured-length-on-string-or-array-row"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "destructured-length-on-string-or-array-row"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "destructured-length-on-string-or-array-row"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "destructured-length-on-string-or-array-row"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "destructured-length-on-string-or-array-row"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "destructured-length-on-string-or-array-row"
-          ]
-        }
-      },
       "element-spread-props-in-signal-loop-row": {
         "go-template": {
           "kind": "render",
@@ -36849,10 +36799,6 @@
         "description": "Markup calling a literal const method that spreads a defaulted destructured array prop renders the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-spread-method-text.ts"
       },
-      "destructure-length-in-map": {
-        "description": "Destructured { length } of string and array rows in .map()",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-length-in-map.ts"
-      },
       "element-spread-props-in-signal-loop-row": {
         "description": "Props-object element spread inside a signal-array loop row",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/element-spread-props-in-signal-loop-row.ts"
@@ -40176,26 +40122,6 @@
       ],
       "diagnostics": [
         "BF101"
-      ]
-    },
-    "destructured-length-on-string-or-array-row": {
-      "title": "A destructured `length` off a string or array row",
-      "kind": "silent",
-      "given": "a `.map()` callback that destructures `length` off each row (`({ length }) => …`) where the rows are strings or arrays",
-      "expected": "each row reads its own length: a string's UTF-16 code-unit count, an array's element count (`'abc'` gives `3`, `['x', 'y']` gives `2`)",
-      "actual": "renders every row's `length` empty (and a `key={length}` as `data-key=\"\"`), with no diagnostic, or fails the render",
-      "fixtures": [
-        "destructure-length-in-map"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "twig",
-        "xslate"
       ]
     },
     "dynamic-text-in-style-script-element": {

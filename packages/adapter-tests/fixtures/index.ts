@@ -751,6 +751,9 @@ import { fixture as restDestructureNestedInMap } from './rest-destructure-nested
 // `segments`-based accessor emitters; Hono/CSR lowered them all along.
 import { fixture as destructureArrayIndexInMap } from './destructure-array-index-in-map'
 import { fixture as destructureLengthInMap } from './destructure-length-in-map'
+import { fixture as destructureLengthBindingShapes } from './destructure-length-binding-shapes'
+import { fixture as destructureLengthObjectRow } from './destructure-length-object-row'
+import { fixture as destructureLengthRowSources } from './destructure-length-row-sources'
 import { fixture as destructureNestedObjectInMap } from './destructure-nested-object-in-map'
 // Priority 11: JS Array / String method lowering (#1448 Tier A).
 // One fixture per method — every adapter starts pinned with BF101 in
@@ -3063,6 +3066,9 @@ export const jsxFixtures: JSXFixture[] = [
   // #2087 Phase A: fixed-binding (no-rest) destructure — array-index / nested.
   destructureArrayIndexInMap,
   destructureLengthInMap,
+  destructureLengthBindingShapes,
+  destructureLengthObjectRow,
+  destructureLengthRowSources,
   destructureNestedObjectInMap,
   // #1448 Tier A — Array methods.
   arrayIncludes,

@@ -89,9 +89,6 @@ export const renderDivergences: RenderDivergences = {
   // An imported child can ignore the prop, but Perl still evaluates the
   // parent's undeclared variable when constructing the child call.
   'imported-child-unused-const-prop': { limitation: 'imported-child-unused-const-prop' },
-  // A `.map()` callback destructuring `length` off a string or array row
-  // reads the row's field, which a string or list does not have.
-  'destructure-length-in-map': { limitation: 'destructured-length-on-string-or-array-row' },
   // A props object parameter not named `props` (`function C(p)`): its
   // members are not typed as the component's props, so `p.label + p.n`
   // does not concatenate (or the boolean `p.on` prints as `1`). Since the

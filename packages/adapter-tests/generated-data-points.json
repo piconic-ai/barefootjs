@@ -9560,6 +9560,14 @@
       }
     }
   ],
+  "destructure-length-object-row": [
+    {
+      "name": "gen:planks:empty",
+      "props": {
+        "planks": []
+      }
+    }
+  ],
   "destructured-object-prop-nested": [
     {
       "name": "gen:user:object:minimal",
