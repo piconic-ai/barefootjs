@@ -11318,6 +11318,16 @@
         "text"
       ]
     },
+    "jsx-prop-space-between-elements": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "jsx-prop-template-delimiters": {
       "kinds": [
         "identifier",
@@ -13030,6 +13040,24 @@
         "text"
       ]
     },
+    "loop-row-added-children": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "literal:string",
+        "logical:||"
+      ],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
     "loop-row-array-literal-child-prop": {
       "kinds": [
         "array-literal",
@@ -14444,6 +14472,18 @@
       "kinds": [
         "array-literal",
         "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "map-array-builder-component-children": {
+      "kinds": [
         "identifier",
         "member"
       ],

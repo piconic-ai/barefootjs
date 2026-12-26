@@ -463,6 +463,7 @@ import { fixture as mapIfChainBody } from './map-if-chain-body'
 import { fixture as mapSwitchFallthroughBody } from './map-switch-fallthrough-body'
 import { fixture as mapPreambleBranchBody } from './map-preamble-branch-body'
 import { fixture as mapArrayBuilderBody } from './map-array-builder-body'
+import { fixture as mapArrayBuilderComponentChildren } from './map-array-builder-component-children'
 import { fixture as mapArrayBuilderBodyClient } from './map-array-builder-body-client'
 import { fixture as mapArrayBuilderEscaping } from './map-array-builder-escaping'
 import { fixture as sortSimple } from './sort-simple'
@@ -956,6 +957,7 @@ import { fixture as svgInnerLoop } from './svg-inner-loop'
 import { fixture as siblingLoopsKeyIsolation } from './sibling-loops-key-isolation'
 import { fixture as conditionalReturnNull } from './conditional-return-null'
 import { fixture as jsxElementProp } from './jsx-element-prop'
+import { fixture as jsxPropSpaceBetweenElements } from './jsx-prop-space-between-elements'
 import { fixture as jsxElementPropTernary } from './jsx-element-prop-ternary'
 import { fixture as jsxElementPropArray } from './jsx-element-prop-array'
 import { fixture as jsxElementPropChildrenEscape } from './jsx-element-prop-children-escape'
@@ -1589,6 +1591,7 @@ import { fixture as loopRowChildChildrenHandler } from './loop-row-child-childre
 import { fixture as loopRowChildChildrenRef } from './loop-row-child-children-ref'
 import { fixture as loopRowNestedChildChildrenHandler } from './loop-row-nested-child-children-handler'
 import { fixture as loopElementRowNestedChildrenClick } from './loop-element-row-nested-children-click'
+import { fixture as loopRowAddedChildren } from './loop-row-added-children'
 import { fixture as staticLoopRowChildOwnSlot } from './static-loop-row-child-own-slot'
 import { fixture as loopRowFragmentRootStaticHandler } from './loop-row-fragment-root-static-handler'
 import { fixture as loopRowChildChildrenInnerLoopHandler } from './loop-row-child-children-inner-loop-handler'
@@ -2793,6 +2796,7 @@ export const jsxFixtures: JSXFixture[] = [
   mapSwitchFallthroughBody,
   mapPreambleBranchBody,
   mapArrayBuilderBody,
+  mapArrayBuilderComponentChildren,
   mapArrayBuilderBodyClient,
   mapArrayBuilderEscaping,
   sortSimple,
@@ -3218,6 +3222,7 @@ export const jsxFixtures: JSXFixture[] = [
   siblingLoopsKeyIsolation,
   conditionalReturnNull,
   jsxElementProp,
+  jsxPropSpaceBetweenElements,
   jsxElementPropTernary,
   jsxElementPropArray,
   jsxElementPropChildrenEscape,
@@ -3616,6 +3621,7 @@ export const jsxFixtures: JSXFixture[] = [
   loopRowChildChildrenRef,
   loopRowNestedChildChildrenHandler,
   loopElementRowNestedChildrenClick,
+  loopRowAddedChildren,
   staticLoopRowChildOwnSlot,
   loopRowFragmentRootStaticHandler,
   loopRowChildChildrenInnerLoopHandler,

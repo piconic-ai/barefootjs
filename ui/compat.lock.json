@@ -14607,6 +14607,125 @@
           }
         }
       },
+      "map-array-builder-component-children": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF021"
+          ],
+          "limitations": [
+            "statement-body-callback"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "map-array-builder-body-client"
+          }
+        }
+      },
       "map-array-builder-escaping": {
         "blade": {
           "kind": "refusal",
@@ -37099,6 +37218,10 @@
         "description": "imperative array-builder .map() body — JS-runtime verbatim, DSL refuses (BF021)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/map-array-builder-body.ts"
       },
+      "map-array-builder-component-children": {
+        "description": "Elements built in a .map() preamble render as markup when the row passes them as component children",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/map-array-builder-component-children.ts"
+      },
       "map-array-builder-escaping": {
         "description": "special characters in array-builder leaf text escape identically at SSR and CSR",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/map-array-builder-escaping.ts"
@@ -40668,6 +40791,28 @@
         "xslate"
       ]
     },
+    "jsx-prop-space-between-elements": {
+      "title": "A space between two elements of a JSX-valued prop",
+      "kind": "silent",
+      "given": "a JSX-valued prop whose fragment holds two elements with only a space between them (`header={<><i>1</i> <i>2</i></>}`)",
+      "expected": "the space renders between the elements (`<i>1</i> <i>2</i>`)",
+      "actual": "drops the space on the client once the component initializes (`<i>1</i><i>2</i>`)",
+      "fixtures": [
+        "jsx-prop-space-between-elements"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
     "jsx-wrapped-in-non-children-prop": {
       "title": "JSX wrapped in a ternary or array at a non-children prop",
       "kind": "by-design",
@@ -40745,6 +40890,28 @@
       ],
       "adapters": [
         "go-template"
+      ]
+    },
+    "loop-row-added-children-placement": {
+      "title": "The children of a loop-row component, in a row added on the client",
+      "kind": "silent",
+      "given": "a component that is itself the loop row, receives children (`rows().map(row => <Box key={row} children={row} />)`, or as JSX children), and places them below its root element (`<li><span>{props.children}</span></li>`), reads them with a fallback (`{props.children || 'empty'}`) or holds them in state, in a row added after the first render",
+      "expected": "the children render once, where the component places them, as in a row present at the first render",
+      "actual": "renders the children at the end of the row's root element, so the place the component gives them is empty, or shows the fallback or a second copy",
+      "fixtures": [
+        "loop-row-added-children"
+      ],
+      "adapters": [
+        "hono",
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
       ]
     },
     "loop-row-array-literal-child-prop": {
@@ -41667,12 +41834,14 @@
       "kind": "silent",
       "given": "a component that binds markup it receives into an element attribute: its JSX children, read directly or held in state (`title={props.children}`, `const [value] = createSignal(props.children)` with `title={value()}`, in a template literal or a conditional attribute), or a JSX-valued prop (`title={props.header}`), called with an element whose own attributes are quoted (`<i className=\"label\">hello</i>`)",
       "expected": "the attribute holds the markup as escaped text, quotes included (`title=\"&lt;i class=&quot;label&quot;&gt;hello&lt;/i&gt;\"`), and element content renders it as markup",
-      "actual": "renders the markup unescaped inside the attribute, so its quotes end the value (`title=\"<i class=\"label\">hello</i>\"`), or renders its text only or `[object Object]`, or throws",
+      "actual": "renders the markup unescaped inside the attribute, so its quotes end the value (`title=\"<i class=\"label\">hello</i>\"`), or renders its text only or `[object Object]`, or throws; on the client, removes the attribute or writes `undefined` into it once the component initializes, when the markup is JSX children held in state",
       "fixtures": [
         "received-markup-in-attribute"
       ],
       "adapters": [
+        "hono",
         "blade",
+        "erb",
         "go-template",
         "jinja",
         "minijinja",
@@ -42038,6 +42207,7 @@
       "actual": "the compiler refuses with BF021",
       "fixtures": [
         "map-array-builder-body",
+        "map-array-builder-component-children",
         "map-array-builder-escaping",
         "preamble-cells",
         "tag-cloud"

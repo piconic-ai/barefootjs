@@ -14,6 +14,7 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
+import ts from 'typescript'
 import { compileJSX } from '../../../jsx/src/compiler'
 import { HonoAdapter } from '../../../adapter-hono/src/adapter'
 import { renderHonoComponent } from '../../../adapter-hono/src/test-render'
@@ -161,13 +162,26 @@ const cases: Case[] = [
   },
 ]
 
+/** Point the compiled module's runtime import declarations at the runtime source. */
+function useRuntimeSource(clientJs: string): string {
+  const file = ts.createSourceFile('client.mjs', clientJs, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
+  let out = clientJs
+  for (const statement of [...file.statements].reverse()) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue
+    const specifier = statement.moduleSpecifier
+    if (specifier.text !== '@barefootjs/client/runtime') continue
+    out = out.slice(0, specifier.getStart(file)) + JSON.stringify(runtimePath) + out.slice(specifier.getEnd())
+  }
+  return out
+}
+
 async function register(name: string, source: string): Promise<string> {
   const full = `'use client'\nimport { createSignal, createMemo } from '@barefootjs/client'\n${source}`
   const { files, errors } = compileJSX(full, `${name}.tsx`, { adapter: new HonoAdapter() })
   expect(errors.filter(e => e.severity === 'error')).toEqual([])
   const clientJs = files.find(f => f.type === 'clientJs')!.content
   const file = join(dir, `${name}.mjs`)
-  writeFileSync(file, clientJs.replaceAll(`'@barefootjs/client/runtime'`, `'${runtimePath}'`))
+  writeFileSync(file, useRuntimeSource(clientJs))
   await import(file)
   return full
 }

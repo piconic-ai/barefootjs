@@ -10,6 +10,7 @@ import { describe, test, expect } from 'bun:test'
 import { jsxFixtures } from '../../fixtures'
 import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from '../jsx-runner'
 import { renderCsrComponent, renderMountedCsrComponent } from '../csr-render'
+import { renderCsrFixture } from '../csr-fixture'
 import { CSR_REFERENCE_REFUSALS, CSR_RENDER_DIVERGENCES, CSR_SKIP_FIXTURES } from '../csr-skip-set'
 import { findLimitation } from '../../limitations'
 import { limitationDiagnostics } from '../limitations'
@@ -34,39 +35,6 @@ const clientLoopTwinRows: Record<string, string | undefined> = {
     '<ul bf-s="test" bf="s1"><li data-key="1"><!--bf:s0-->a@example.com<!--/--></li>' +
     '<li data-key="2"><!--bf:s0-->b@example.com<!--/--></li></ul>',
 }
-
-// These fixtures exercise value imports or init-phase DOM writes. The
-// template evaluator stubs both, so use the real module and runtime here.
-const mountFixtures = new Set([
-  // JSX children held in state, or beside a reactive fallback: the template
-  // renders them, and `init` then writes the slot.
-  'children-element-read-into-state',
-  'children-markup-nullish-seed',
-  'children-markup-nullish-memo',
-  'children-markup-nullish-seed-bindings',
-  'children-param-default-nullish-seed',
-  'children-fallback-reactive-read',
-  'server-value-component-const-dynamic-date-field',
-  'server-value-component-const-imported-helper',
-  'server-value-component-const-imported-helper-fallback',
-  // A value the component's init computes (a module call, a const read through a
-  // prop, a literal const's method): the template-only evaluator omits init.
-  'component-const-children-fallback-module-call-server',
-  'array-const-callback-item',
-  'array-const-prop-method-item',
-  'memo-array-const-mapped-join-length',
-  'memo-literal-const-method-length',
-  'component-const-mapped-join-read',
-  'component-const-callback-position-reads',
-  'component-const-callback-find-read',
-  'component-const-filter-read',
-  'const-type-filter-join-read',
-  'memo-array-const-nullish-mapped-join-length',
-  'memo-array-const-or-mapped-join-length',
-  'signal-seed-literal-const-label-beside-method',
-  'signal-seed-literal-const-prop-label-beside-method',
-  'signal-seed-fallback-call-read-by-memo',
-])
 
 describe('CSR Conformance Tests', () => {
   test.each([
@@ -204,17 +172,7 @@ describe('CSR Conformance Tests', () => {
     }
 
     test(`[${fixture.id}] ${fixture.description}`, async () => {
-      const render = mountFixtures.has(fixture.id) ? renderMountedCsrComponent : renderCsrComponent
-      const html = await render({
-        source: fixture.source,
-        // Clone props per render so a mutating method in the fixture
-        // source (`.reverse()`, `.sort()`) doesn't poison the shared
-        // `fixture.props` object across SSR and CSR runs. Mirrors the
-        // same isolation in `jsx-runner.ts` for the SSR side.
-        props: fixture.props !== undefined ? structuredClone(fixture.props) : undefined,
-        components: fixture.components,
-        componentName: fixture.componentName,
-      })
+      const { html, expected: expectedHtml } = await renderCsrFixture(fixture, clientLoopTwinRows[fixture.id])
 
       expect(html).toBeTruthy()
 
@@ -226,8 +184,7 @@ describe('CSR Conformance Tests', () => {
       // the SSR-side markers; cross-adapter collapsing happens only
       // here at compare time.
       const normalizedHtml = stripConditionalMarkersForCrossAdapter(normalizeHTML(html))
-      const expectedHtml = clientLoopTwinRows[fixture.id] ?? fixture.expectedHtml
-      const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(expectedHtml!))
+      const normalizedExpected = stripConditionalMarkersForCrossAdapter(normalizeHTML(expectedHtml))
       const divergence = CSR_RENDER_DIVERGENCES[fixture.id]
       if (divergence) {
         if (normalizedHtml === normalizedExpected) {

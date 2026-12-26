@@ -241,6 +241,19 @@ export async function renderMountedCsrComponent(options: CsrRenderOptions): Prom
   }
 }
 
+/** `html` parsed and read back from the DOM `renderMountedCsrComponent` mounts into. */
+export async function serializeAsMounted(html: string): Promise<string> {
+  const registerDom = typeof document === 'undefined'
+  if (registerDom) GlobalRegistrator.register()
+  try {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    return host.innerHTML
+  } finally {
+    if (registerDom) await GlobalRegistrator.unregister()
+  }
+}
+
 /**
  * Remove every top-level `import` declaration from generated client JS
  * (named, default, namespace and bare side-effect forms), leaving the
