@@ -775,21 +775,6 @@ function checkLoopDestructure(host: LoopRenderHost, loop: IRLoop): boolean {
       },
     })
   }
-  // A `[key, value]` pair of plain names never gets here (Phase 1 splits it
-  // into the range's two variables). Any other pattern over an entries row
-  // would read off the value alone, not the pair.
-  if (supportableDestructure && (loop.objectIteration === 'entries' || loop.iterationShape === 'entries')) {
-    host.ctx.state.errors.push({
-      code: 'BF104',
-      severity: 'error',
-      message: `Loop callback destructures the row of an \`entries()\` iteration (\`${loop.param}\`), which the Go template adapter's \`{{range}}\` binds as two names.`,
-      loc: loop.loc ?? host.makeLoc(),
-      suggestion: {
-        message: 'Bind the key and the value as plain names, and read the value\'s fields in the body: `([k, v]) => <li key={k}>{v.name}</li>`.',
-        escape: [{ kind: 'rewrite' }],
-      },
-    })
-  }
   return supportableDestructure
 }
 

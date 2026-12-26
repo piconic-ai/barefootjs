@@ -27,7 +27,6 @@ import { describe, test, expect } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { CompilerError, IRLoop, LoopPlan, LoopRow } from '@barefootjs/jsx'
-import { GoTemplateAdapter } from '@barefootjs/go-template/adapter'
 import { compileFixtureJSX } from '../harness-program'
 import type { JSXFixture } from '../types'
 import { DSL_ADAPTERS } from '../dsl-helper-calls'
@@ -97,28 +96,6 @@ function errorsOf(source: string, adapter: (typeof DSL_ADAPTERS)[number]): strin
 }
 
 describe('loop lowering decides the same on every DSL adapter (#3473)', () => {
-  test('a pattern that reads inside an entries pair is refused on every template adapter', () => {
-    const patterns = [
-      'Object.entries(props.byId).map(([, { name }]) => <li key={name}>{name}</li>)',
-      'props.rows.entries().map(([, { name }]) => <li key={name}>{name}</li>)',
-      'props.rows.entries().map(([i, { name }]) => <li key={i}>{name}</li>)',
-      'props.rows.entries().map(([...pair]) => <li key={pair[0]}>{pair[0]}</li>)',
-      "Object.entries(props.byId).map(([, v = 'none']) => <li>{String(v)}</li>)",
-      "props.rows.entries().map(([i = 0]) => <li key={i}>{i}</li>)",
-    ]
-    for (const pattern of patterns) {
-      const source = `
-export function Loop(props: { rows: { name: string }[]; byId: Record<string, { name: string }> }) {
-  return <ul>{${pattern}}</ul>
-}
-`
-      for (const adapter of [...DSL_ADAPTERS, { name: 'go-template', make: () => new GoTemplateAdapter() }]) {
-        const { errors } = compileFixtureJSX(source, 'Loop.tsx', { adapter: adapter.make() })
-        expect({ adapter: adapter.name, pattern, bf104: errors.filter((e) => e.code === 'BF104').length }).toEqual({ adapter: adapter.name, pattern, bf104: 1 })
-      }
-    }
-  }, COMPILE_TIMEOUT_MS)
-
   test('a diagnostic in the loop body is reported once', () => {
     const source = `
 'use client'

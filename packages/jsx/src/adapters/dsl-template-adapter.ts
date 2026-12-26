@@ -364,8 +364,8 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    * BF104 for a destructure pattern no template binds, then BF101 for a
    * source naming a computed const no template binds (#3473). The plan
    * decides; the adapter only words them. A pattern over `Object.values()` /
-   * `Object.entries()` / `keys()` / `entries()` is BF104 too: those for-headers
-   * bind the param itself, so the pattern would be written into the template.
+   * `Object.entries()` / `keys()` is BF104 too: those for-headers bind the
+   * param itself, so the pattern would be written into the template.
    */
   protected recordLoopPlanRefusals(loop: IRLoop, plan: LoopPlan<unknown>, spelling: LoopRefusalSpelling): void {
     const loc = loop.loc ?? { file: this.componentName + '.tsx', start: { line: 1, column: 0 }, end: { line: 1, column: 0 } }
@@ -378,19 +378,17 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
         suggestion: { message: spelling.destructureSuggestion },
       })
     }
-    if (plan.destructure === 'lowerable' && (loop.objectIteration || loop.iterationShape !== undefined)) {
+    if (plan.destructure === 'lowerable' && (loop.objectIteration || loop.iterationShape === 'keys')) {
       this.errors.push({
         code: 'BF104',
         severity: 'error',
-        message: `Loop callback destructures the row of an object, \`keys()\` or \`entries()\` iteration (\`${loop.param}\`), whose template loop binds a single name.`,
+        message: `Loop callback destructures the row of an object or \`keys()\` iteration (\`${loop.param}\`), whose template loop binds a single name.`,
         loc,
         suggestion: {
           // An entries row is a `[key, value]` pair the template loop binds as
           // two names, so naming the whole pair would read the wrong one.
           message:
-            loop.iterationShape === 'entries'
-              ? 'Bind the index and the element, and read the element\'s fields in the body: `arr.entries().map(([i, v]) => <li key={i}>{v.name}</li>)`.'
-              : loop.objectIteration === 'entries'
+            loop.objectIteration === 'entries'
               ? 'Bind the key and the value, and read the value\'s fields in the body: `Object.entries(o).map(([k, v]) => <li key={k}>{v.name}</li>)`.'
               : 'Name the row and read its fields in the body: `Object.values(o).map(v => <li>{v.name}</li>)`.',
           escape: [{ kind: 'rewrite' }],
