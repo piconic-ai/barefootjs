@@ -16,8 +16,6 @@ A `.map()` callback that destructures `length` off a string or array row (`words
 Go, not covered:
 
 - A component as the loop row itself (`words.map(({ length }) => <Count key={length} n={length} />)`, or with `n={w.length}`) still does not render: the generated constructor builds no rows for it, so the host has to supply them. When that component also has children, `key={length}` is refused with BF101. A component inside the row's element (`<li><Count n={length} /></li>`) renders.
-- A destructure that reads the pair of an `Object.entries()` or `.entries()` row (`([k, { length }]) => …`) is now refused with BF104. It rendered wrong values or failed the render. `([k, v]) => …` is unchanged.
-
-`Object.keys(o).map(({ length }) => …)` reads the key on Go; it failed the render there.
+- `length` destructured off an `Object.keys()`, `Object.entries()` or `.entries()` row: the output is as before.
 
 A template adapter maintained outside this repository that calls `spellDestructureLocals` has to add `length(parent)` to its `DestructureSpelling`: the spelling it already uses for a `.length` member read.
