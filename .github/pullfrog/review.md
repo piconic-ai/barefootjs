@@ -50,6 +50,11 @@ divergence, steer it toward the three-piece set (a registry entry under
 `packages/adapter-tests/limitations/` + fixture asserting the correct output + pins on the
 broken side citing the entry), not a prose report.
 
+Rate a reproducible silent divergence as blocking even when only a less common input, type or
+code shape reaches it. How rare the trigger is does not make wrong output without an error
+acceptable, so never list it as non-blocking. The same holds for a remaining case of an earlier
+finding after its reported case was fixed: raise it again.
+
 ## Output
 
 Write reviews in English.
