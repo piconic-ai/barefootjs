@@ -33758,6 +33758,12 @@
               ]
             },
             {
+              "fixture": "destructure-length-component-row",
+              "limitations": [
+                "loop-component-row-length-prop"
+              ]
+            },
+            {
               "fixture": "element-spread-props-in-signal-loop-row",
               "limitations": [
                 "props-spread-element-in-signal-loop-row"
@@ -66077,6 +66083,12 @@
               "fixture": "destructure-default-spread-method-text",
               "limitations": [
                 "array-literal-element-spread"
+              ]
+            },
+            {
+              "fixture": "destructure-length-component-row",
+              "limitations": [
+                "loop-component-row-length-prop"
               ]
             },
             {

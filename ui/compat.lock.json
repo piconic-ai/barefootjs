@@ -11954,6 +11954,14 @@
           }
         }
       },
+      "destructure-length-component-row": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "loop-component-row-length-prop"
+          ]
+        }
+      },
       "element-spread-props-in-signal-loop-row": {
         "go-template": {
           "kind": "render",
@@ -36799,6 +36807,10 @@
         "description": "Markup calling a literal const method that spreads a defaulted destructured array prop renders the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-spread-method-text.ts"
       },
+      "destructure-length-component-row": {
+        "description": "Destructured { length } passed to a component that is the loop row",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-length-component-row.ts"
+      },
       "element-spread-props-in-signal-loop-row": {
         "description": "Props-object element spread inside a signal-array loop row",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/element-spread-props-in-signal-loop-row.ts"
@@ -40594,6 +40606,19 @@
       "fixtures": [
         "raw-text-literal-comment",
         "raw-text-literal-comment-dropped"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "loop-component-row-length-prop": {
+      "title": "A row's `length` passed to a component that is itself the loop row",
+      "kind": "silent",
+      "given": "a `.map()` over an array of strings or arrays whose row is a component that takes the row's length as a prop, destructured or not (`words.map(({ length }) => <Count key={length} n={length} />)`, `words.map((w, i) => <Count key={i} n={w.length} />)`)",
+      "expected": "every row renders the component with that row's own length",
+      "actual": "leaves the rows for the host to supply: the generated code builds none, with no diagnostic",
+      "fixtures": [
+        "destructure-length-component-row"
       ],
       "adapters": [
         "go-template"

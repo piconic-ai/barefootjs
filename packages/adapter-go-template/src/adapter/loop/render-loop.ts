@@ -325,14 +325,14 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     goArray = `(bf_iter ${goArray})`
   }
 
+  // `Object.keys(o).map(({ length }) => …)` destructures the key, which a Go
+  // range over a map binds in its first slot.
+  const itemIsMapKey = supportableDestructure && loop.objectIteration === 'keys' && !rowsChild
   const { rowType, preambleAssignments, children, itemMarker, rowPath } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue)
-  // A row component the body renders per row names its row by the keys of the
-  // loops around it: this loop then declares its row's path, from its key (else
-  // its index, which a loop that does not read it leaves out of the range).
   let rowPathDecl = ''
   if (rowPath) {
-    if (!rowPath.key && rangeIndex === '_') rangeIndex = rowPathIndexVar(loop)
-    rowPathDecl = `{{${rowPath.name} := bf_row ${rowPath.prev} ${rowPath.key ?? `$${rangeIndex}`}}}`
+    if (!rowPath.key && rangeIndex === '_' && !itemIsMapKey) rangeIndex = rowPathIndexVar(loop)
+    rowPathDecl = rowPathDeclaration(rowPath, itemIsMapKey ? rangeValue : rangeIndex)
   }
 
   // Apply sort if present: wrap the array in a sort pipeline before `range`.
@@ -352,7 +352,18 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     return renderFilteredLoop(host, loop, loop.filterPredicate, { goArray, rangeIndex, rangeValue, rowValueDecl, rowType, preambleAssignments: rowPathDecl + preambleAssignments, itemMarker, children })
   }
 
-  return `{{bfComment "loop:${loop.markerId}"}}{{range $${rangeIndex}, $${rangeValue} := ${goArray}}}${rowValueDecl}${rowPathDecl}${preambleAssignments}${itemMarker}${children}{{end}}{{bfComment "/loop:${loop.markerId}"}}`
+  const rangeVars = itemIsMapKey ? `$${rangeValue}, $_` : `$${rangeIndex}, $${rangeValue}`
+  return `{{bfComment "loop:${loop.markerId}"}}{{range ${rangeVars} := ${goArray}}}${rowValueDecl}${rowPathDecl}${preambleAssignments}${itemMarker}${children}{{end}}{{bfComment "/loop:${loop.markerId}"}}`
+}
+
+/**
+ * A row component the body renders per row names its row by the keys of the
+ * loops around it: the loop then declares its row's path, from its key, else
+ * from `indexVar`, the range variable that holds the row's index (which a loop
+ * that does not read it leaves out of the range).
+ */
+function rowPathDeclaration(rowPath: NonNullable<LoopRowRender['rowPath']>, indexVar: string): string {
+  return `{{${rowPath.name} := bf_row ${rowPath.prev} ${rowPath.key ?? `$${indexVar}`}}}`
 }
 
 /** What {@link renderLoopRow} rendered inside a loop's row scope. */
@@ -432,7 +443,9 @@ function renderLoopRow(
     loop.iterationShape === 'keys' ? { ...loop, param: '', index: loop.param } : { ...loop, rowType }
   const prevScope = host.scope()
   const rowsLoop = isRowsFieldLoop(loop, prevScope)
-  const seedRow = rowsLoop ? undefined : loopSourceRowShape(host, loop.arrayParsed, rowType)
+  // A destructured `Object.keys(o)` row is the key, not a value of `o`.
+  const rowIsKey = supportableDestructure && loop.objectIteration === 'keys'
+  const seedRow = rowsLoop || rowIsKey ? undefined : loopSourceRowShape(host, loop.arrayParsed, rowType)
   host.setScope(prevScope.enterLoopRow(scopeLoop))
   if (seedRow) registerSeedRow(host, loop, seedRow)
   // Track Go template loop variables. The range *index* variable needs
@@ -729,7 +742,12 @@ function checkLoopDestructure(host: LoopRenderHost, loop: IRLoop): boolean {
   // component), and a `.filter().map(destructure)` chain — those need either the
   // actual residual object or a filter-param retarget this lowering doesn't do.
   const destructure = !!(loop.paramBindings && loop.paramBindings.length > 0)
-  const supportableDestructure = destructure && isLowerableLoopDestructure(loop)
+  // A pattern that reads the pair of an `.entries()` / `Object.entries()` row
+  // (`([k, { length }]) => …`, `({ length }) => …`) has no pair to read: the
+  // range binds the key and the value apart, and only `([k, v]) => …`, which
+  // Phase 1 resolves into the two, maps onto them.
+  const readsEntryPair = loop.iterationShape === 'entries' || loop.objectIteration === 'entries'
+  const supportableDestructure = destructure && !readsEntryPair && isLowerableLoopDestructure(loop)
   if (destructure && !supportableDestructure) {
     host.ctx.state.errors.push({
       code: 'BF104',
@@ -956,7 +974,7 @@ function buildDestructureBindingMap(
   const locals = spellDestructureLocals(
     { destructureLocals: bound.map(b => ({ name: b.name, value: destructureValue(b) })) },
     `$${rangeVar}`,
-    goDestructureSpelling(seedRow),
+    goDestructureSpelling(`$${rangeVar}`, seedRow),
   )
   const bindings = new Map(locals.map(({ name, value }) => [name, value]))
   const restExcludes = new Map<string, { parent: string; excludeKeys: string[] }>()
@@ -981,12 +999,15 @@ function destructureValue(b: LoopParamBinding): DestructureValue {
 /**
  * How a destructure binding reads off the range var of a row of `shape`. The
  * `length` read is the one a `.length` member takes (`renderFieldMemberRead`):
- * `bf_length`, or the exact-key getter over a source-keyed map.
+ * `bf_length`, or the exact-key getter over a source-keyed map. The value it
+ * reads is reached by the JS index read (`bf_get`), since Go's `index` on a
+ * string is a byte, which has no length.
  */
-function goDestructureSpelling(shape: SeedShape | undefined): DestructureSpelling {
+function goDestructureSpelling(base: string, shape: SeedShape | undefined): DestructureSpelling {
   return {
     accessor: (item, segments) => buildSegmentAccessor(item, segments, shape),
-    length: (parent, segments) => {
+    length: (_parent, segments) => {
+      const parent = buildSegmentAccessor(base, segments, shape, true)
       const getter = seedMemberGetter(seedShapeAtPath(shape, segments))
       return getter === 'bf_get_exact' ? `(${renderGoGet(parent, '"length"', getter)})` : `(bf_length ${parent})`
     },
@@ -1004,11 +1025,12 @@ function goDestructureSpelling(shape: SeedShape | undefined): DestructureSpellin
  * `data-priority` → `DataPriority`) — Go dot-syntax only requires the EMITTED
  * name to be a legal identifier, not the original JS key. An `index` step
  * has no dot-notation form. A settled row uses the same missing-element-safe
- * accessor as a direct index read; other rows keep the native `index` form.
+ * accessor as a direct index read, as does every row under `jsIndex`; other
+ * rows keep the native `index` form.
  */
-function buildSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[], shape?: SeedShape): string {
+function buildSegmentAccessor(base: string, segments: readonly LoopBindingPathSegment[], shape?: SeedShape, jsIndex = false): string {
   let acc = base
-  const settled = shape !== undefined
+  const settled = shape !== undefined || jsIndex
   let throughIndex = false
   for (const seg of segments) {
     const key = seg.kind === 'field' ? seg.key : String(seg.index)

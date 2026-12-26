@@ -8912,6 +8912,17 @@
         "text"
       ]
     },
+    "destructure-length-component-row": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "loop",
+        "text"
+      ]
+    },
     "destructure-length-in-map": {
       "kinds": [
         "array-literal",

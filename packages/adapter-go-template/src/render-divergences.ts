@@ -220,6 +220,10 @@ export const renderDivergences: RenderDivergences = {
   // payload carries the member's keys capitalised.
   'intersection-member-index-signature-named-owner': { limitation: 'go-declined-intersection-nested-payload-keys' },
   // The unresolved string .at() call leaves the signal's title and text empty.
+  // Component rows that read the row's `length` are the host's to supply:
+  // the constructor builds none, and the harness's stand-in for the host reads
+  // `item.Length`, which does not compile on a string or a slice.
+  'destructure-length-component-row': { limitation: 'loop-component-row-length-prop' },
   // A JSX prop holding a nested component, forwarded by the receiving
   // component to a grandchild prop, renders nothing in the grandchild.
   'jsx-prop-nested-component-forwarded': { limitation: 'nested-component-in-jsx-prop-forwarded' },

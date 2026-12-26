@@ -752,6 +752,7 @@ import { fixture as restDestructureNestedInMap } from './rest-destructure-nested
 import { fixture as destructureArrayIndexInMap } from './destructure-array-index-in-map'
 import { fixture as destructureLengthInMap } from './destructure-length-in-map'
 import { fixture as destructureLengthBindingShapes } from './destructure-length-binding-shapes'
+import { fixture as destructureLengthComponentRow } from './destructure-length-component-row'
 import { fixture as destructureLengthObjectRow } from './destructure-length-object-row'
 import { fixture as destructureLengthRowSources } from './destructure-length-row-sources'
 import { fixture as destructureNestedObjectInMap } from './destructure-nested-object-in-map'
@@ -3067,6 +3068,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureArrayIndexInMap,
   destructureLengthInMap,
   destructureLengthBindingShapes,
+  destructureLengthComponentRow,
   destructureLengthObjectRow,
   destructureLengthRowSources,
   destructureNestedObjectInMap,
