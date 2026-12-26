@@ -11954,53 +11954,125 @@
           }
         }
       },
-      "destructure-length-in-map": {
+      "destructure-length-component-row": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "loop-component-row-length-prop"
+          ]
+        }
+      },
+      "destructure-length-string-character": {
         "blade": {
           "kind": "render",
           "limitations": [
-            "destructured-length-on-string-or-array-row"
+            "destructured-length-of-string-character"
           ]
         },
         "erb": {
           "kind": "render",
           "limitations": [
-            "destructured-length-on-string-or-array-row"
+            "destructured-length-of-string-character"
           ]
         },
         "go-template": {
           "kind": "render",
           "limitations": [
-            "destructured-length-on-string-or-array-row"
+            "destructured-length-of-string-character"
           ]
         },
         "jinja": {
           "kind": "render",
           "limitations": [
-            "destructured-length-on-string-or-array-row"
+            "destructured-length-of-string-character"
           ]
         },
         "minijinja": {
           "kind": "render",
           "limitations": [
-            "destructured-length-on-string-or-array-row"
+            "destructured-length-of-string-character"
           ]
         },
         "mojolicious": {
           "kind": "render",
           "limitations": [
-            "destructured-length-on-string-or-array-row"
+            "destructured-length-of-string-character"
+          ]
+        },
+        "pebble": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-of-string-character"
           ]
         },
         "twig": {
           "kind": "render",
           "limitations": [
-            "destructured-length-on-string-or-array-row"
+            "destructured-length-of-string-character"
           ]
         },
         "xslate": {
           "kind": "render",
           "limitations": [
-            "destructured-length-on-string-or-array-row"
+            "destructured-length-of-string-character"
+          ]
+        }
+      },
+      "destructure-length-untyped-primitive-row": {
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
+          ]
+        }
+      },
+      "destructure-length-untyped-row": {
+        "blade": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
+          ]
+        },
+        "erb": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
+          ]
+        },
+        "go-template": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
+          ]
+        },
+        "jinja": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
+          ]
+        },
+        "minijinja": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
+          ]
+        },
+        "mojolicious": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
+          ]
+        },
+        "twig": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
+          ]
+        },
+        "xslate": {
+          "kind": "render",
+          "limitations": [
+            "destructured-length-untyped-row"
           ]
         }
       },
@@ -27070,6 +27142,112 @@
           }
         }
       },
+      "object-values-destructured-row": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF104"
+          ],
+          "limitations": [
+            "destructured-object-iteration-row"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "object-values-named-row"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF104"
+          ],
+          "limitations": [
+            "destructured-object-iteration-row"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "object-values-named-row"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF104"
+          ],
+          "limitations": [
+            "destructured-object-iteration-row"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "object-values-named-row"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF104"
+          ],
+          "limitations": [
+            "destructured-object-iteration-row"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "object-values-named-row"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF104"
+          ],
+          "limitations": [
+            "destructured-object-iteration-row"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "object-values-named-row"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF104"
+          ],
+          "limitations": [
+            "destructured-object-iteration-row"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "object-values-named-row"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF104"
+          ],
+          "limitations": [
+            "destructured-object-iteration-row"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "object-values-named-row"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF104"
+          ],
+          "limitations": [
+            "destructured-object-iteration-row"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "object-values-named-row"
+          }
+        }
+      },
       "opaque-local-accessor-call": {
         "blade": {
           "kind": "refusal",
@@ -36976,9 +37154,21 @@
         "description": "Markup calling a literal const method that spreads a defaulted destructured array prop renders the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-default-spread-method-text.ts"
       },
-      "destructure-length-in-map": {
-        "description": "Destructured { length } of string and array rows in .map()",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-length-in-map.ts"
+      "destructure-length-component-row": {
+        "description": "Destructured { length } passed to a component that is the loop row",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-length-component-row.ts"
+      },
+      "destructure-length-string-character": {
+        "description": "Destructured { length } of the first character of string rows",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-length-string-character.ts"
+      },
+      "destructure-length-untyped-primitive-row": {
+        "description": "Destructured { length } of numbers and booleans in an any[] prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-length-untyped-primitive-row.ts"
+      },
+      "destructure-length-untyped-row": {
+        "description": "Destructured { length } of strings and arrays in an any[] prop",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/destructure-length-untyped-row.ts"
       },
       "element-spread-props-in-signal-loop-row": {
         "description": "Props-object element spread inside a signal-array loop row",
@@ -37695,6 +37885,10 @@
       "object-spread-prop-child": {
         "description": "an object prop spread onto a child component merges in source order (#3861)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/object-spread-prop-child.ts"
+      },
+      "object-values-destructured-row": {
+        "description": "Destructured rows over Object.values()",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/object-values-destructured-row.ts"
       },
       "opaque-local-accessor-call": {
         "description": "Local accessor bound to an opaque helper call, invoked in text position, renders its result on the…",
@@ -38707,6 +38901,10 @@
       "nested-loop-child-component-rest-own-child-client": {
         "description": "/* @client */ twin of nested-loop-child-component-rest-own-child — the inner loop renders in the…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/nested-loop-child-component-rest-own-child-client.ts"
+      },
+      "object-values-named-row": {
+        "description": "Named rows over Object.values()",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/object-values-named-row.ts"
       },
       "opaque-local-accessor-call-client": {
         "description": "Local accessor bound to an opaque helper call, read deferred to the client via /* @client */",
@@ -40313,14 +40511,36 @@
         "BF101"
       ]
     },
-    "destructured-length-on-string-or-array-row": {
-      "title": "A destructured `length` off a string or array row",
+    "destructured-length-of-string-character": {
+      "title": "A `length` destructured off an element of a string",
       "kind": "silent",
-      "given": "a `.map()` callback that destructures `length` off each row (`({ length }) => …`) where the rows are strings or arrays",
-      "expected": "each row reads its own length: a string's UTF-16 code-unit count, an array's element count (`'abc'` gives `3`, `['x', 'y']` gives `2`)",
-      "actual": "renders every row's `length` empty (and a `key={length}` as `data-key=\"\"`), with no diagnostic, or fails the render",
+      "given": "a `.map()` callback over strings whose array pattern destructures `length` off one of their characters (`([{ length }]) => …`)",
+      "expected": "the UTF-16 length of the character, which an array pattern reads by code point (`'😀a'` gives `2`)",
+      "actual": "renders the length empty, as `1` for a character outside the BMP, or fails the render, with no diagnostic",
       "fixtures": [
-        "destructure-length-in-map"
+        "destructure-length-string-character"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ]
+    },
+    "destructured-length-untyped-row": {
+      "title": "A destructured `length` off a value whose type is open",
+      "kind": "silent",
+      "given": "a `.map()` callback that destructures `length` off a value the types do not prove to be a string or an array (`({ length }) => …` over an `any[]` prop)",
+      "expected": "a string or an array reads its own length, and a number or a boolean renders nothing",
+      "actual": "renders a string's or an array's `length` empty, or fails the render, with no diagnostic",
+      "fixtures": [
+        "destructure-length-untyped-primitive-row",
+        "destructure-length-untyped-row"
       ],
       "adapters": [
         "blade",
@@ -40331,6 +40551,29 @@
         "mojolicious",
         "twig",
         "xslate"
+      ]
+    },
+    "destructured-object-iteration-row": {
+      "title": "A destructured row of an object iteration",
+      "kind": "refusal",
+      "given": "a `.map()` over `Object.values(o)` whose callback destructures the row (`({ name }) => …`)",
+      "expected": "each row reads its own value's fields",
+      "actual": "the compiler refuses with BF104",
+      "fixtures": [
+        "object-values-destructured-row"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF104"
       ]
     },
     "dynamic-text-in-style-script-element": {
@@ -40839,6 +41082,19 @@
       "fixtures": [
         "raw-text-literal-comment",
         "raw-text-literal-comment-dropped"
+      ],
+      "adapters": [
+        "go-template"
+      ]
+    },
+    "loop-component-row-length-prop": {
+      "title": "A row's `length` passed to a component that is itself the loop row",
+      "kind": "silent",
+      "given": "a `.map()` over an array of strings or arrays whose row is a component that takes the row's length as a prop, destructured or not (`words.map(({ length }) => <Count key={length} n={length} />)`, `words.map((w, i) => <Count key={i} n={w.length} />)`)",
+      "expected": "every row renders the component with that row's own length",
+      "actual": "leaves the rows for the host to supply: the generated code builds none, with no diagnostic",
+      "fixtures": [
+        "destructure-length-component-row"
       ],
       "adapters": [
         "go-template"

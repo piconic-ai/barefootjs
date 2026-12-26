@@ -18,7 +18,7 @@ import { type ParsedExpr, parseExpression, renameFreeIdentifiers, type SortCompa
 import { isLowerableLoopDestructure } from '../loop-destructure.ts'
 import type { BindingScope, ScopeBindingSource } from '../scope/binding-scope.ts'
 import { resolveStaticLoopSource } from '../static-literal.ts'
-import type { ConstantInfo, IRLoop, LoopBindingPathSegment } from '../types.ts'
+import type { ConstantInfo, IRLoop, LoopBindingPathSegment, LoopParamBinding } from '../types.ts'
 import {
   type CallbackEvalSpelling,
   type CallbackLoweringOptions,
@@ -85,11 +85,13 @@ export interface LoopPlan<Spelled> {
 
 /**
  * What a lowered destructure binding reads off the row item: the value at
- * `segments`, or for a rest binding the residual of the value there (the
- * array from `from` on, or the object without the `exclude` keys).
+ * `segments`, the JS `.length` of the value there, or for a rest binding the
+ * residual of the value there (the array from `from` on, or the object
+ * without the `exclude` keys).
  */
 export type DestructureValue =
   | { kind: 'path'; segments: readonly LoopBindingPathSegment[] }
+  | { kind: 'length'; segments: readonly LoopBindingPathSegment[] }
   | { kind: 'slice'; segments: readonly LoopBindingPathSegment[]; from: number }
   | { kind: 'omit'; segments: readonly LoopBindingPathSegment[]; exclude: readonly string[] }
 
@@ -97,6 +99,11 @@ export type DestructureValue =
 export interface DestructureSpelling {
   /** The value at `segments` off `item`. */
   accessor(item: string, segments: readonly LoopBindingPathSegment[]): string
+  /**
+   * JS `parent.length` over a string or an array: the UTF-16 code-unit count,
+   * or the element count.
+   */
+  length(parent: string): string
   /** The array `parent` from index `from` on. */
   slice(parent: string, from: number): string
   /** The object `parent` without the `keys`. */
@@ -111,6 +118,7 @@ export function spellDestructureLocals(
 ): Array<{ name: string; value: string }> {
   return plan.destructureLocals.map(({ name, value }) => {
     const parent = spelling.accessor(item, value.segments)
+    if (value.kind === 'length') return { name, value: spelling.length(parent) }
     if (value.kind === 'slice') return { name, value: spelling.slice(parent, value.from) }
     if (value.kind === 'omit') return { name, value: spelling.omit(parent, value.exclude) }
     return { name, value: parent }
@@ -312,12 +320,35 @@ function indexLocal(loop: IRLoop): string | null {
   return loop.iterationShape === 'keys' ? loop.param : loop.index
 }
 
+/**
+ * Whether the item var holds the callback's row. It does not for an
+ * `entries()` iteration, whose row is a pair no backend materializes, nor for
+ * a `keys()` one, whose row is the index or the key of the value a range may
+ * bind.
+ */
+function itemIsRow(loop: IRLoop): boolean {
+  return loop.iterationShape === undefined && loop.objectIteration !== 'entries' && loop.objectIteration !== 'keys'
+}
+
+/**
+ * A `length` binding that Phase 1 marked `ownLength` is the `.length` read of
+ * the string or array it is destructured from, not a field lookup: no template
+ * backend stores that property as a field. Off an item that is not the row it
+ * would measure the wrong value, so the binding stays a field read there.
+ */
+function pathValue(loop: IRLoop, binding: LoopParamBinding): DestructureValue {
+  const segments = binding.segments ?? []
+  return binding.ownLength && itemIsRow(loop)
+    ? { kind: 'length', segments: segments.slice(0, -1) }
+    : { kind: 'path', segments }
+}
+
 function destructureLocals(loop: IRLoop): LoopPlan<unknown>['destructureLocals'] {
   return (loop.paramBindings ?? []).map((b) => {
     const segments = b.segments ?? []
     if (b.rest?.kind === 'array') return { name: b.name, value: { kind: 'slice', segments, from: b.rest.from } }
     if (b.rest?.kind === 'object') return { name: b.name, value: { kind: 'omit', segments, exclude: b.rest.exclude.map((k) => k.key) } }
-    return { name: b.name, value: { kind: 'path', segments } }
+    return { name: b.name, value: pathValue(loop, b) }
   })
 }
 
