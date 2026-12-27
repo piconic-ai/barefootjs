@@ -108,10 +108,13 @@ describe('element rows over a struct whose JSON keys differ from the authored on
     expect(template).toContain('(bf_js_order .P.O)')
   })
 
-  test('keys with a second callback param still fails at render', async () => {
-    // `k` would bind the value there (`bindsObjectKey`), so a struct must not render.
-    const run = rows('Object.keys(o).map((k, _i) => <li key={k}>{k}</li>)', { a: 'one' }, '{ a: string }')
-    await expect(run).rejects.toThrow("range can't iterate over")
+  // A second param binds the key, not the position, and leaves a `keys()` param
+  // on the value: a struct must not render there.
+  test.each([
+    'Object.keys(o).map((k, _i) => <li key={k}>{k}</li>)',
+    'Object.values(o).map((v, i) => { const pos = i; return <li key={v}>{pos}={v}</li> })',
+  ])('a second callback param still fails at render: %s', async body => {
+    await expect(rows(body, { a: 'one' }, '{ a: string }')).rejects.toThrow("range can't iterate over")
   })
 
   test('a signal-held struct with capitalised keys fails at render', async () => {

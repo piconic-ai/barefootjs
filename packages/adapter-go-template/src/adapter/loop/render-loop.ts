@@ -204,9 +204,11 @@ function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildC
   // `bf.Opt[T]`, as `bf_iter` does. A struct fails the range unless it writes
   // the authored keys, when `bf_struct_order` iterates it.
   if (loop.objectIteration) {
-    // A `keys()` param that isn't bound as the key would print the value.
-    const keysBound = loop.objectIteration !== 'keys' || bindsObjectKey(loop)
-    const struct = keysBound && loop.arrayParsed !== undefined && hasReproducibleStructKeys(host.ctx, loop.arrayParsed, host.scope())
+    // A struct is iterated only where the row's params bind what JS binds: a
+    // second param binds the key, not the position, and a `keys()` param that
+    // isn't the range key binds the value.
+    const paramsBound = !loop.index && (loop.objectIteration !== 'keys' || bindsObjectKey(loop))
+    const struct = paramsBound && loop.arrayParsed !== undefined && hasReproducibleStructKeys(host.ctx, loop.arrayParsed, host.scope())
     return `(${struct ? 'bf_struct_order' : 'bf_js_order'} ${wrapIfMultiToken(goArray)})`
   }
   // A prop field holding the JS value (`resolvePropGoType`), or a row's
