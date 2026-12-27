@@ -1,5 +1,11 @@
 # @barefootjs/router
 
+## 0.47.0
+
+### Patch Changes
+
+- @barefootjs/shared@0.47.0
+
 ## 0.46.0
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @barefootjs/hono
 
+## 0.47.0
+
+### Patch Changes
+
+- 8aa8b86: An `entries()` row bound to one name (`pair => pair[0]`) now renders the `[key, value]` pair. Template adapters rendered only the value under that name, and `items.entries().map(pair => …)` dropped `.entries()` in the Hono and client output. In client rendering, such a row inside another loop or over a static array still binds the element, as before.
+
 ## 0.46.0
 
 ### Patch Changes
