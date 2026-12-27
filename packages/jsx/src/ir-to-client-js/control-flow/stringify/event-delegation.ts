@@ -217,9 +217,9 @@ function emitKeyedRowLookup(
   handlerCall: string,
   lookup: KeyedItemLookup,
 ): void {
-  const { keyWithRow, indexParam } = lookup
-  if (keyWithRow !== undefined && indexParam && ev.nestedLoops.length === 0) {
-    emitIndexKeyedLookup(ls, ev, handlerCall, lookup, keyWithRow, indexParam)
+  const { indexedKey, indexParam } = lookup
+  if (indexedKey !== undefined && indexParam && ev.nestedLoops.length === 0) {
+    emitIndexKeyedLookup(ls, ev, handlerCall, lookup, indexedKey, indexParam)
   } else {
     emitKeyedLookup(ls, ev, handlerCall, lookup)
   }
@@ -227,28 +227,28 @@ function emitKeyedRowLookup(
 
 /**
  * Matched by position, so a row whose item is `undefined` is still found.
- * Every local is `__bf`-prefixed: the user's index may be named `key`, `item`,
- * and so on. The index is bound before the preamble, which may read it.
+ * The lookup's own locals are `__bf`-prefixed: the user's param or index may
+ * be named `key`, `item`, and so on. The index is bound before the preamble,
+ * which may read it.
  */
 function emitIndexKeyedLookup(
   ls: string[],
   ev: LoopChildEvent,
   handlerCall: string,
   lookup: KeyedItemLookup,
-  keyWithRow: string,
+  indexedKey: string,
   keyIndex: string,
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
-  const bindIndex = preambleLine !== null || extractFreeIdentifiersFromText(ev.handler).has(keyIndex)
   ls.push(`      const li = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
   ls.push(`      if (li) {`)
   ls.push(`        const __bfKey = li.getAttribute('${DATA_KEY}')`)
   ls.push(`        const __bfRows = ${arrayExpr}`)
-  ls.push(`        const __bfIdx = __bfRows.findIndex((__bfRow, ${keyIndex}) => String(${keyWithRow}) === __bfKey)`)
+  ls.push(`        const __bfIdx = __bfRows.findIndex((${param}, ${keyIndex}) => String(${indexedKey}) === __bfKey)`)
   ls.push(`        if (__bfIdx !== -1) {`)
   ls.push(`          const ${param} = __bfRows[__bfIdx]`)
-  if (bindIndex) ls.push(`          const ${keyIndex} = __bfIdx;`)
+  ls.push(`          const ${keyIndex} = __bfIdx;`)
   if (preambleLine) ls.push(`          ${preambleLine}`)
   ls.push(`          ;${handlerCall}`)
   ls.push(`        }`)

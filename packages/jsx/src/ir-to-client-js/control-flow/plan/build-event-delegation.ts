@@ -158,10 +158,9 @@ function buildKeyedOrIndexLookup(args: {
   if (args.key !== null) {
     // For destructured params the regex replace can't reach binding names, so
     // we substitute bindings with `item.<path>` directly (#951).
-    const keyFor = (row: string) => hasBindings
-      ? substituteLoopBindings(args.key!, args.paramBindings!, row)
-      : args.key!.replace(identifierPattern(args.param, 'g'), row)
-    const keyWithItem = keyFor('item')
+    const keyWithItem = hasBindings
+      ? substituteLoopBindings(args.key, args.paramBindings!, 'item')
+      : args.key.replace(identifierPattern(args.param, 'g'), 'item')
     return {
       kind: 'keyed',
       arrayExpr: args.array,
@@ -172,9 +171,9 @@ function buildKeyedOrIndexLookup(args: {
       mapPreambleDeclaredNames: args.mapPreambleDeclaredNames,
       hasBindings,
       indexParam: args.index,
-      // A key that reads the index is rebuilt in a two-parameter callback, so
-      // the row takes a name no index binding can collide with.
-      keyWithRow: args.keyReadsIndex ? keyFor('__bfRow') : undefined,
+      // A key that reads the index is rebuilt as `loopKeyFn` builds it: the
+      // authored expression under the authored names, so no text is rewritten.
+      indexedKey: args.keyReadsIndex ? args.key : undefined,
     }
   }
   return {

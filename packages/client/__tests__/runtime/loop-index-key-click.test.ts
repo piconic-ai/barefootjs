@@ -87,6 +87,8 @@ async function mount(body: string): Promise<HTMLElement> {
 const shapes: [label: string, body: string, want: string, selector?: string][] = [
   ['entries() pair', `<ul>{items().entries().map(([i, v]) => <li key={i} onClick={() => pick(i)}>{v}</li>)}</ul>`, '1'],
   ['entries() index slot only', `<ul>{items().entries().map(([i]) => <li key={i} onClick={() => pick(i)}>{i}</li>)}</ul>`, '1'],
+  ['key literal holding the param name', '<ul>{items().map((item, i) => <li key={`item-${i}`} onClick={() => pick(item! + i)}>{item}</li>)}</ul>', 'y1'],
+  ['param named key', '<ul>{items().map((key, i) => <li key={`key-${key}-${i}`} onClick={() => pick(key! + i)}>{key}</li>)}</ul>', 'y1'],
   ['index parameter', `<ul>{items().map((v, i) => <li key={i} onClick={() => pick(i)}>{v}</li>)}</ul>`, '1'],
   ['key from item and index', '<ul>{items().map((v, i) => <li key={`${v}-${i}`} onClick={() => pick(v + i)}>{v}</li>)}</ul>', 'y1'],
   ['names item / index', `<ul>{items().map((item, index) => <li key={index} onClick={() => pick(item! + index)}>{item}</li>)}</ul>`, 'y1'],

@@ -102,11 +102,11 @@ export interface KeyedItemLookup {
   /** True when `paramBindings` is non-empty — drives TDZ-safe lookup shape. */
   hasBindings: boolean
   /**
-   * Set when the key reads `indexParam`: the key with the row named
-   * `__bfRow`. The single-level lookup then matches by position
-   * (`findIndex`), passing the index.
+   * Set when the key reads `indexParam`: the key as authored, to be
+   * evaluated under `param` and `indexParam`. The single-level lookup then
+   * matches by position (`findIndex`).
    */
-  keyWithRow?: string
+  indexedKey?: string
 }
 
 export interface DynamicIndexItemLookup {
