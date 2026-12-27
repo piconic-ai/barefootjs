@@ -6212,38 +6212,6 @@ export function resolveLoopSource(
   return plan
 }
 
-/**
- * An array's `.entries()` / `.keys()` yields the position as the key, so a
- * second callback param only repeats it. It is bound in one shape, `([, v], i)`
- * with no `.filter()`, where it is simply the row's index. Elsewhere a row
- * whose markup reads it is refused; a handler, `ref` or `/* @client *\/` read
- * compiles as it did.
- */
-function refuseIteratorPositionRead(
-  node: ts.CallExpression,
-  callback: ts.ArrowFunction,
-  source: LoopSourcePlan,
-  row: LoopRowParams,
-  ctx: TransformContext,
-  isClientOnly: boolean,
-): void {
-  if (isClientOnly || !source.iterationShape) return
-  const position = callback.parameters[1]?.name
-  if (!position || !ts.isIdentifier(position)) return
-  if (source.iterationShape === 'entries' && row.index === position.text) return
-  if (!readsRowPosition(callback, ctx.sourceFile)) return
-  ctx.analyzer.errors.push(
-    createError(ErrorCodes.UNSUPPORTED_JSX_PATTERN, getSourceLocation(node, ctx.sourceFile, ctx.filePath), {
-      message:
-        `The second param \`${position.text}\` of .map() over .${source.iterationShape}() ` +
-        'is not bound in this shape.',
-      suggestion: {
-        message: `Drop .${source.iterationShape}() and read the position from the array's own .map((value, ${position.text}) => …).`,
-      },
-    })
-  )
-}
-
 /** The names one loop row binds, read off the callback's parameter list. */
 export interface LoopRowParams {
   param: string
@@ -6322,7 +6290,7 @@ function loopParamBindingsOrRefuse(
  */
 export function resolveLoopRowParams(
   callback: ts.ArrowFunction,
-  source: Pick<LoopSourcePlan, 'iterationShape' | 'objectIteration' | 'filterPredicate'>,
+  source: Pick<LoopSourcePlan, 'iterationShape' | 'objectIteration' | 'filterPredicate' | 'arrayExpr'>,
   ctx: TransformContext,
 ): LoopRowParams {
   const row: LoopRowParams = {
@@ -6364,9 +6332,10 @@ export function resolveLoopRowParams(
     }
   }
   // `([, v], i)`: the left-out key is the position, so `i` names the row index.
+  // Not behind a `.filter()`, lifted out or left in the array expression.
   const position = callback.parameters[1]?.name
   if (
-    source.iterationShape === 'entries' && !source.filterPredicate
+    source.iterationShape === 'entries' && !source.filterPredicate && !isIteratorShapeCall(source.arrayExpr)
     && row.index === '__bf_k' && row.param !== '__bf_v'
     && position && ts.isIdentifier(position) && readsRowPosition(callback)
   ) {
@@ -7292,7 +7261,6 @@ function transformMapCall(
   }
 
   const row = resolveLoopRowParams(callback, source, ctx)
-  refuseIteratorPositionRead(node, callback, source, row, ctx, isClientOnly)
   const body = withLoopRowScope(ctx, row, (savedScope) =>
     transformLoopCallbackBody(callback, row, savedScope, ctx, isClientOnly, method),
   )

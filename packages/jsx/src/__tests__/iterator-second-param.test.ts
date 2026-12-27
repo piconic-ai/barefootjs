@@ -1,6 +1,6 @@
 /**
- * The second param of `.map()` over an array's `.entries()` / `.keys()` is bound
- * only as `([, v], i)` without a filter. Elsewhere markup reading it is refused.
+ * The second param of `.map()` over an array's `.entries()` is bound as the row
+ * index only in the unfiltered `([, v], i)` shape.
  */
 import { describe, expect, test } from 'bun:test'
 import { compileJSX } from '../compiler.ts'
@@ -26,26 +26,26 @@ describe('second param of an iterator map', () => {
   })
 
   test.each([
-    ['a named key', 'items.entries().map(([k, v], i) => <li key={k}>{i}{v}</li>)'],
-    ['a whole pair', 'items.entries().map((p, i) => <li key={p[0]}>{i}</li>)'],
-    ['a left-out key behind a filter', 'items.filter(x => x).entries().map(([, v], i) => <li key={v}>{i}</li>)'],
-    ['keys()', 'items.keys().map((k, i) => <li key={k}>{i}</li>)'],
-    ['a local', 'items.entries().map(([k, v], i) => { const n = i; return <li key={k}>{n}</li> })'],
-    ['the key attribute', 'items.entries().map(([k, v], i) => <li key={i}>{v}</li>)'],
-  ])('is refused when markup reads it beside %s', (_name, map) => {
-    const { errors } = compile(map)
-    expect(errors.map(e => e.suggestion?.message).join()).toContain("the array's own .map((value, i)")
+    ['a ternary condition', '<li key={v}>{i === 0 ? <b>{v}</b> : <i>{v}</i>}</li>'],
+    ['a component prop', '<li key={v}><Row n={i} /></li>'],
+    ['a nested map', '<li key={v}>{[v].map(t => <b key={t}>{i}</b>)}</li>'],
+    ['a ref', '<li key={v} ref={() => pick(i)}>{v}</li>'],
+  ])('is bound when read by %s', (_name, row) => {
+    const { errors, js } = compile(`items.entries().map(([, v], i) => ${row})`)
+    expect(errors).toEqual([])
+    expect(js).toContain('.map(([i, v]) =>')
+    expect(js).not.toContain('__bf_k')
   })
 
   test.each([
-    ['unread', 'items.entries().map(([k, v], _) => <li key={k}>{v}</li>)'],
-    ['unread beside a left-out key', 'items.entries().map(([, v], bf) => <li key={v}>{v}</li>)'],
-    ['read by a handler', 'items.entries().map(([k, v], i) => <li key={v} onClick={() => pick(i)}>{v}</li>)'],
-    ['read by @client', 'items.entries().map(([k, v], i) => <li key={k}>{/* @client */ i}</li>)'],
-  ])('compiles as before when %s', (_name, map) => {
-    const { errors, js } = compile(map)
-    expect(errors).toEqual([])
-    expect(js).not.toContain('const i =')
-    expect(js).not.toContain('.map(([bf,')
+    ['unread', 'items.entries().map(([, v], bf) => <li key={v}>{v}</li>)'],
+    ['beside a named key', 'items.entries().map(([k, v], i) => <li key={k}>{i}{v}</li>)'],
+    ['behind a filter', 'items.filter(x => x !== "").entries().map(([, v], i) => <li key={v}>{i}</li>)'],
+    ['behind filter(Boolean)', 'items.filter(Boolean).entries().map(([, v], i) => <li key={v}>{i}</li>)'],
+    ['over keys()', 'items.keys().map((k, i) => <li key={k}>{i}</li>)'],
+  ])('is left alone when %s', (_name, map) => {
+    const { js } = compile(map)
+    expect(js).not.toContain('.map(([i, v]) =>')
+    expect(js).not.toContain('.map(([bf, v]) =>')
   })
 })
