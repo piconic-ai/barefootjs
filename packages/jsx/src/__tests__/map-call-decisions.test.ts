@@ -170,8 +170,14 @@ describe('resolveLoopSource — which array the loop iterates', () => {
   })
 
   test.each([
-    ['Object.keys(dict).map((k, i) => <li key={k}>{i}</li>)', 'dict'],
-    ['Object.values(dict).map((v, i) => <li key={v}>{i}</li>)', 'dict'],
+    'Object.keys(dict).map((k, i) => <li key={k}>{i}</li>)',
+    'Object.values(dict).map((v, i) => <li key={v}>{i}</li>)',
+  ])('a read position over a record keeps the call: %s', (body) => {
+    const { node, ctx } = mapCallOf(component(`{${body}}`, dictProps))
+    expect(resolveLoopSource(node, ctx, false).objectIteration).toBeUndefined()
+  })
+
+  test.each([
     ['list.entries().map(([n, v], i) => <li key={n}>{i}</li>)', 'list'],
     ['list.keys().map((n, i) => <li key={n}>{i}</li>)', 'list'],
     ['Object.entries(dict ?? {}).map(([k, v], i) => <li key={k}>{i}</li>)', 'dict ?? {}'],

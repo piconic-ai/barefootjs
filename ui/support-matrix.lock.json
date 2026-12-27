@@ -16763,6 +16763,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -17987,6 +17993,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -19318,6 +19330,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -20834,6 +20852,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -22099,6 +22123,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -23317,6 +23347,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -24581,6 +24617,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -25828,6 +25870,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -27064,6 +27112,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -30376,6 +30430,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -32116,6 +32176,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -34071,6 +34137,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -36379,6 +36451,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -38160,6 +38238,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -39900,6 +39984,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -41674,6 +41764,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -43414,6 +43510,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -45171,6 +45273,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -63832,6 +63940,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -65176,6 +65290,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -66663,6 +66783,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -68413,6 +68539,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -69798,6 +69930,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -71136,6 +71274,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]
@@ -72520,6 +72664,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -73887,6 +74037,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position-record",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "map-array-builder-body",
               "limitations": [
                 "statement-body-callback"
@@ -75243,6 +75399,12 @@
             },
             {
               "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position-record",
               "limitations": [
                 "loop-iterator-position"
               ]

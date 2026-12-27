@@ -933,6 +933,9 @@ import { fixture as objectKeysStringType } from './object-keys-string-type'
 import { fixture as loopIteratorPosition } from './loop-iterator-position'
 import { fixture as loopIteratorPositionClient } from './loop-iterator-position-client'
 import { fixture as loopIteratorUnusedPosition } from './loop-iterator-unused-position'
+import { fixture as loopIteratorPositionRecord } from './loop-iterator-position-record'
+import { fixture as loopIteratorPositionRecordClient } from './loop-iterator-position-record-client'
+import { fixture as loopIteratorUnusedPositionRecord } from './loop-iterator-unused-position-record'
 import { fixture as objectEntriesMap } from './object-entries-map'
 import { fixture as objectEntriesPair } from './object-entries-pair'
 import { fixture as objectEntriesHole } from './object-entries-hole'
@@ -3221,6 +3224,9 @@ export const jsxFixtures: JSXFixture[] = [
   loopIteratorPosition,
   loopIteratorPositionClient,
   loopIteratorUnusedPosition,
+  loopIteratorPositionRecord,
+  loopIteratorPositionRecordClient,
+  loopIteratorUnusedPositionRecord,
   objectEntriesMap,
   objectEntriesPair,
   objectEntriesHole,

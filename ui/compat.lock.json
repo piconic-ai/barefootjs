@@ -14650,6 +14650,125 @@
           }
         }
       },
+      "loop-iterator-position-record": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-record-client"
+          }
+        }
+      },
       "loop-key-to-string-number-component-row": {
         "go-template": {
           "kind": "refusal",
@@ -37526,6 +37645,10 @@
         "description": "The position param of a map over Object.entries is the row position",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-iterator-position.ts"
       },
+      "loop-iterator-position-record": {
+        "description": "The position param of a map over Object.keys / values of a record is the row position",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-iterator-position-record.ts"
+      },
       "loop-key-to-string-number-component-row": {
         "description": "A component loop row over a number array keyed by n.toString() renders data-key",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-key-to-string-number-component-row.ts"
@@ -38917,6 +39040,10 @@
       "loop-iterator-position-client": {
         "description": "A map reading its position over Object.entries, deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-iterator-position-client.ts"
+      },
+      "loop-iterator-position-record-client": {
+        "description": "A map reading its position over Object.keys / values, deferred to the client via /* @client */",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-iterator-position-record-client.ts"
       },
       "loop-key-to-string-number-component-row-client": {
         "description": "A component loop row over a number array keyed by n.toString(), deferred to the client via /*…",
@@ -41330,13 +41457,14 @@
       ]
     },
     "loop-iterator-position": {
-      "title": "The position param of a map over Object.entries",
+      "title": "The position param of a map over Object.entries, keys or values",
       "kind": "refusal",
-      "given": "a `.map()` directly over `Object.entries(x)`, `x` a name or property path, whose callback reads its second param (`Object.entries(o).map(([k, v], i) => …)`)",
+      "given": "a `.map()` directly over `Object.entries(x)`, or over `Object.keys(x)` / `Object.values(x)` with `x` typed as a record, `x` a name or property path, whose callback reads its second param (`Object.entries(o).map(([k, v], i) => …)`)",
       "expected": "the second param is the row position (`0`, `1`, …)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "loop-iterator-position"
+        "loop-iterator-position",
+        "loop-iterator-position-record"
       ],
       "adapters": [
         "blade",

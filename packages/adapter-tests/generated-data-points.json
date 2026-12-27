@@ -12795,6 +12795,88 @@
       }
     }
   ],
+  "loop-iterator-position-record": [
+    {
+      "name": "gen:i:absent",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        }
+      }
+    },
+    {
+      "name": "gen:i:empty",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "i": ""
+      }
+    },
+    {
+      "name": "gen:i:markup",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "i": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:i:multibyte",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "i": "日本語"
+      }
+    }
+  ],
+  "loop-iterator-position-record-client": [
+    {
+      "name": "gen:i:absent",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        }
+      }
+    },
+    {
+      "name": "gen:i:empty",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "i": ""
+      }
+    },
+    {
+      "name": "gen:i:markup",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "i": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:i:multibyte",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "i": "日本語"
+      }
+    }
+  ],
   "loop-param-named-props": [
     {
       "name": "gen:suffix:empty",

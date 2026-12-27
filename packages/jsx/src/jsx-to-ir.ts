@@ -5932,31 +5932,80 @@ function isPlainPath(expr: ts.Expression): boolean {
 }
 
 /**
- * Whether the callback's body reads its second param, the row's position: not
- * a same-named declaration of a nested scope, a key or markup.
+ * Whether the server render evaluates the read at `id` directly: in a JSX child
+ * or a non-`on*`, non-`ref` attribute, of intrinsic elements all the way up to
+ * `callback`, outside any function and any `/* @client *\/` expression.
  */
-function readsRowPosition(callback: ts.Expression | undefined): boolean {
+function isServerRenderedRead(id: ts.Identifier, callback: ts.Node, sourceFile: ts.SourceFile): boolean {
+  let inJsx = false
+  for (let node: ts.Node = id; node !== callback && node.parent; node = node.parent) {
+    if (ts.isFunctionLike(node)) return false
+    if (ts.isJsxExpression(node)) {
+      if (node.expression && hasLeadingClientDirective(node.expression, sourceFile)) return false
+      inJsx = true
+    } else if (ts.isJsxAttribute(node)) {
+      if (/^(on[A-Z]|ref$)/.test(node.name.getText(sourceFile))) return false
+    } else if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = (ts.isJsxElement(node) ? node.openingElement : node).tagName
+      if (!ts.isIdentifier(tag) || !/^[a-z]/.test(tag.text)) return false
+    }
+  }
+  return inJsx
+}
+
+/**
+ * Whether the callback's body reads its second param, the row's position: not
+ * a same-named declaration of a nested scope, a key or markup. With
+ * `renderedIn`, only a read {@link isServerRenderedRead} accepts counts.
+ */
+function readsRowPosition(callback: ts.Expression | undefined, renderedIn?: ts.SourceFile): boolean {
   if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return false
   const position = callback.parameters[1]?.name
   if (!position || !ts.isIdentifier(position)) return false
   return extractFreeIdentifiersFromNode(
     callback.body,
     undefined,
-    (id) => isJsxMarkupName(id) || hasLexicalBinding(id, callback),
+    (id) => isJsxMarkupName(id) || hasLexicalBinding(id, callback)
+      || (renderedIn !== undefined && !isServerRenderedRead(id, callback, renderedIn)),
   ).has(position.text)
+}
+
+/**
+ * Whether every member of `type` is declared as a keyed object (a `Record`, an
+ * interface, an object type), so never an array, a string or `any`.
+ */
+function isKeyedObjectType(type: ts.Type, checker: ts.TypeChecker): boolean {
+  if (type.isUnion()) return type.types.every(member => isKeyedObjectType(member, checker))
+  if (!(type.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection))) return false
+  if (checker.isArrayType(type) || checker.isTupleType(type) || type.getProperty('length')) return false
+  return type.getProperties().length > 0 || checker.getIndexInfosOfType(type).length > 0
+}
+
+/** A `.map()` directly over `Object.<method>(x)`, `x` a name or property path. */
+function isDirectObjectMap(node: ts.CallExpression, stripped: ReturnType<typeof stripIteratorWrapper>): boolean {
+  return stripped.objectIteration !== undefined
+    && isPlainPath(stripped.chainSource)
+    && (node.expression as ts.PropertyAccessExpression).name.text === 'map'
 }
 
 /**
  * `Object.entries(x).map(([k, v], i) => …)` with `i` read: stripping the call
  * binds `index` to the key and drops `i`, so this shape keeps the authored
- * call as an ordinary array `.map()`. Only for a plain `x` with nothing
- * chained before the `.map()`; every other source is stripped as usual.
+ * call as an ordinary array `.map()`. `keys` / `values` do the same only for
+ * an `x` typed as a keyed object and an `i` the server renders
+ * ({@link isServerRenderedRead}). Every other source is stripped as usual.
  */
-function keepsEntriesCall(node: ts.CallExpression, stripped: ReturnType<typeof stripIteratorWrapper>): boolean {
-  return stripped.objectIteration === 'entries'
-    && isPlainPath(stripped.chainSource)
-    && (node.expression as ts.PropertyAccessExpression).name.text === 'map'
-    && readsRowPosition(node.arguments[0])
+function keepsObjectCall(
+  node: ts.CallExpression,
+  stripped: ReturnType<typeof stripIteratorWrapper>,
+  ctx: TransformContext,
+): boolean {
+  if (!isDirectObjectMap(node, stripped)) return false
+  if (stripped.objectIteration === 'entries') return readsRowPosition(node.arguments[0])
+  const checker = ctx.analyzer.checker
+  return !!checker
+    && isKeyedObjectType(checker.getTypeAtLocation(stripped.chainSource), checker)
+    && readsRowPosition(node.arguments[0], ctx.sourceFile)
 }
 
 /**
@@ -6102,7 +6151,7 @@ export function resolveLoopSource(
   const propAccess = node.expression as ts.PropertyAccessExpression
   const mapSource = propAccess.expression
   const stripped = stripIteratorWrapper(mapSource)
-  const iteration: typeof stripped = keepsEntriesCall(node, stripped)
+  const iteration: typeof stripped = keepsObjectCall(node, stripped, ctx)
     ? { chainSource: mapSource, iterationShape: undefined, objectIteration: undefined }
     : stripped
   const plan: LoopSourcePlan = {

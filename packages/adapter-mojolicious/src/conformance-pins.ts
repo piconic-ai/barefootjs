@@ -111,6 +111,7 @@ export const conformancePins: ConformancePins = {
   'preamble-cells': [{ code: 'BF021', severity: 'error', limitation: 'statement-body-callback' }],
   // The position param keeps the authored iterator call as the loop's array.
   'loop-iterator-position': [{ code: 'BF101', severity: 'error', limitation: 'loop-iterator-position' }],
+  'loop-iterator-position-record': [{ code: 'BF101', severity: 'error', limitation: 'loop-iterator-position' }],
   // Refused for the COMPUTED loop array (`const entries = Object.entries(...)
   // .filter(...)`), not the destructure param (that lowers, #2087) — loud
   // BF101 instead of silently iterating an unbound name zero times.
