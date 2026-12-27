@@ -153,7 +153,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       const handlerCall = withTurn(`(${ev.handler.trim()})(__bfEvt)`, profileComponentName, ev.childSlotId, ev.eventName)
       switch (itemLookup.kind) {
         case 'keyed':
-          emitKeyedLookup(lines, ev, handlerCall, itemLookup)
+          emitKeyedRowLookup(lines, ev, handlerCall, itemLookup)
           break
         case 'dynamic-index':
           emitDynamicIndexLookup(lines, ev, handlerCall, itemLookup)
@@ -206,6 +206,55 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
   }
 }
 
+/**
+ * A key that reads the loop index needs the index to be rebuilt, so the
+ * single-level lookup for it matches by position. Every other keyed lookup
+ * goes to `emitKeyedLookup`.
+ */
+function emitKeyedRowLookup(
+  ls: string[],
+  ev: LoopChildEvent,
+  handlerCall: string,
+  lookup: KeyedItemLookup,
+): void {
+  const { keyWithRow, indexParam } = lookup
+  if (keyWithRow !== undefined && indexParam && ev.nestedLoops.length === 0) {
+    emitIndexKeyedLookup(ls, ev, handlerCall, lookup, keyWithRow, indexParam)
+  } else {
+    emitKeyedLookup(ls, ev, handlerCall, lookup)
+  }
+}
+
+/**
+ * Matched by position, so a row whose item is `undefined` is still found.
+ * Every local is `__bf`-prefixed: the user's index may be named `key`, `item`,
+ * and so on. The index is bound before the preamble, which may read it.
+ */
+function emitIndexKeyedLookup(
+  ls: string[],
+  ev: LoopChildEvent,
+  handlerCall: string,
+  lookup: KeyedItemLookup,
+  keyWithRow: string,
+  keyIndex: string,
+): void {
+  const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames } = lookup
+  const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
+  const bindIndex = preambleLine !== null || extractFreeIdentifiersFromText(ev.handler).has(keyIndex)
+  ls.push(`      const li = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
+  ls.push(`      if (li) {`)
+  ls.push(`        const __bfKey = li.getAttribute('${DATA_KEY}')`)
+  ls.push(`        const __bfRows = ${arrayExpr}`)
+  ls.push(`        const __bfIdx = __bfRows.findIndex((__bfRow, ${keyIndex}) => String(${keyWithRow}) === __bfKey)`)
+  ls.push(`        if (__bfIdx !== -1) {`)
+  ls.push(`          const ${param} = __bfRows[__bfIdx]`)
+  if (bindIndex) ls.push(`          const ${keyIndex} = __bfIdx;`)
+  if (preambleLine) ls.push(`          ${preambleLine}`)
+  ls.push(`          ;${handlerCall}`)
+  ls.push(`        }`)
+  ls.push(`      }`)
+}
+
 function emitKeyedLookup(
   ls: string[],
   ev: LoopChildEvent,
@@ -214,29 +263,6 @@ function emitKeyedLookup(
 ): void {
   const { arrayExpr, param, keyWithItem, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
-  // Set when the key reads the loop index: rebuilding it needs the index.
-  const keyIndex = lookup.keyWithRow !== undefined ? indexParam : null
-
-  if (keyIndex && ev.nestedLoops.length === 0) {
-    // Matched by position, so a row whose item is `undefined` is still found.
-    // Every local is `__bf`-prefixed: the user's index may be named `key`,
-    // `item`, and so on. The index is bound before the preamble, which may
-    // read it.
-    const bindIndex = preambleLine !== null || extractFreeIdentifiersFromText(ev.handler).has(keyIndex)
-    ls.push(`      const li = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
-    ls.push(`      if (li) {`)
-    ls.push(`        const __bfKey = li.getAttribute('${DATA_KEY}')`)
-    ls.push(`        const __bfRows = ${arrayExpr}`)
-    ls.push(`        const __bfIdx = __bfRows.findIndex((__bfRow, ${keyIndex}) => String(${lookup.keyWithRow}) === __bfKey)`)
-    ls.push(`        if (__bfIdx !== -1) {`)
-    ls.push(`          const ${param} = __bfRows[__bfIdx]`)
-    if (bindIndex) ls.push(`          const ${keyIndex} = __bfIdx;`)
-    if (preambleLine) ls.push(`          ${preambleLine}`)
-    ls.push(`          ;${handlerCall}`)
-    ls.push(`        }`)
-    ls.push(`      }`)
-    return
-  }
 
   if (ev.nestedLoops.length === 0) {
     // Single-level keyed lookup.
