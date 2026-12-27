@@ -195,6 +195,20 @@ function readsJsValuedProp(host: LoopRenderHost, array: ParsedExpr | undefined):
   return name !== null && state.nillablePropNames.has(name)
 }
 
+/** The pipeline a loop's `{{range}}` iterates, given `goArray`, its lowered source. */
+function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildComponent | undefined, goArray: string): string {
+  if (rowsChild) return `.${host.nestedRowsField({ name: rowsChild.name, loopMarkerId: loop.markerId })}`
+  // `Object.entries/keys/values(o)`: `{{range}}` orders a map's keys as
+  // strings, `bf_js_order` as JS does. It also iterates nothing for an omitted
+  // `bf.Opt[T]`, as `bf_iter` does.
+  if (loop.objectIteration) return `(bf_js_order ${wrapIfMultiToken(goArray)})`
+  // A prop field holding the JS value (`resolvePropGoType`), or a row's
+  // `bf.Opt[T]` field, is `bf.Undefined` when omitted, which `{{range}}`
+  // can't iterate (`items?.map(...)`): `bf_iter` iterates nothing for it.
+  const jsValued = readsJsValuedProp(host, loop.arrayParsed) || (loop.arrayParsed !== undefined && host.readsOptField(loop.arrayParsed))
+  return jsValued ? `(bf_iter ${goArray})` : goArray
+}
+
 /** Render a `.map()` loop as a Go-template `{{range}}` (the adapter's `renderLoop`). */
 export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // clientOnly loops: emit SSR markers so the client can insert DOM nodes. The
@@ -317,14 +331,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // Such loops keep iterating the real collection; the nested child renders
   // through the parent's once-per-slot instance (see `renderComponent`'s
   // non-wrapper in-loop branch).
-  if (rowsChild) {
-    goArray = `.${host.nestedRowsField({ name: rowsChild.name, loopMarkerId: loop.markerId })}`
-  } else if (readsJsValuedProp(host, loop.arrayParsed) || (loop.arrayParsed !== undefined && host.readsOptField(loop.arrayParsed))) {
-    // A prop field holding the JS value (`resolvePropGoType`), or a row's
-    // `bf.Opt[T]` field, is `bf.Undefined` when omitted, which `{{range}}`
-    // can't iterate (`items?.map(...)`): `bf_iter` iterates nothing for it.
-    goArray = `(bf_iter ${goArray})`
-  }
+  goArray = rangeSource(host, loop, rowsChild, goArray)
 
   const { rowType, pairDecl, preambleAssignments, children, itemMarker, rowPath } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue, pair)
   // A row component the body renders per row names its row by the keys of the
