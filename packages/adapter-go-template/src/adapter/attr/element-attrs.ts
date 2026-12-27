@@ -251,7 +251,11 @@ function emitConditionalAttr(
     (e.kind === 'literal' && (e.value === null || e.value === undefined))
   if (undef(parsed.alternate) !== undef(parsed.consequent)) {
     const omitting = omittingConditional(host, name, parsed)
-    if (omitting !== null) return emitOmittableTernaryAttr(host, name, omitting)
+    const widened = omitting && lowerOrDiscard(host, () => emitOmittableTernaryAttr(host, name, omitting))
+    if (widened !== null) return widened
+  }
+  if (undef(parsed.alternate) && !undef(parsed.consequent)) {
+    return emitOmittableTernaryAttr(host, name, parsed)
   }
   // #2743 follow-up (pullfrog review on #2841): a `query` guard-list
   // value (queryHref) reachable through EITHER branch of this ternary
@@ -272,6 +276,24 @@ function emitConditionalAttr(
     return `{{if ne ${ternary} nil}}${host.attrNameToken(name)}="{{${ternaryText}}}"{{end}}`
   }
   return `${host.valueAttrNameToken(name)}="{{${ternaryText}}}"`
+}
+
+/**
+ * `lower`'s template text, or `null` when it reports a diagnostic; whatever
+ * the attempt recorded on the adapter state is then undone. The widened
+ * condition of an omitting ternary reads the value a second time, in a
+ * position Go cannot lower for every value it can print (a const `Record`
+ * read), and such an attribute keeps the unwidened form.
+ */
+function lowerOrDiscard(host: ElementAttrHost, lower: () => string): string | null {
+  const { state } = host.ctx
+  const errorCount = state.errors.length
+  const { templateVarCounter, usesFmt, usesHtmlTemplate } = state
+  const text = lower()
+  if (state.errors.length === errorCount) return text
+  state.errors.length = errorCount
+  Object.assign(state, { templateVarCounter, usesFmt, usesHtmlTemplate })
+  return null
 }
 
 /**
