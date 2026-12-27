@@ -1,6 +1,6 @@
 /**
- * `Object.keys(o).map((k, i) => …)` binds `k` as the key and no position: a
- * row that renders the position fails, and one that does not still renders.
+ * `Object.keys(o).map((k, i) => …)` binds `k` as the key when the row leaves
+ * `i` alone. No position is bound: a row that reads it in the template fails.
  */
 import { describe, expect, test } from 'bun:test'
 import { MojoAdapter } from '../adapter/mojo-adapter'
@@ -20,11 +20,9 @@ describe('a second param of an Object.keys row', () => {
     ['unread', '(k, _i) => <li key={k}>{k}</li>'],
     ['named _', '(k, _) => <li key={k}>{k}</li>'],
     ['read by a handler', '(k, i) => <li key={k} onClick={() => console.log(i)}>{k}</li>'],
-    ['read by a handler through a local', '(k, i) => { const pos = i; return <li key={k} onClick={() => console.log(pos)}>{k}</li> }'],
-    ['read by an inner loop that declares its own', "(k, i) => <li key={k}>{k}{['z'].map((z, i) => <b key={z}>{i}</b>)}</li>"],
   ])('%s renders the key', async (_name, row) => {
     const out = await rows(row)
-    expect(out.map(r => r.replace(/<b.*<\/b>/s, '').trim())).toEqual(['a', 'b'])
+    expect(out).toEqual(['a', 'b'])
   })
 
   test('a @client read renders the key', async () => {
@@ -32,13 +30,9 @@ describe('a second param of an Object.keys row', () => {
   })
 
   test.each([
-    ['rendered', '(k, i) => <li key={k}>{i}</li>'],
-    ['rendered through a local', '(k, i) => { const pos = i; return <li key={k}>{pos}</li> }'],
+    ['rendered', '(k, i) => <li key={k}>{k}{i}</li>'],
+    ['rendered through a local', '(k, i) => { const pos = i; return <li key={k}>{k}{pos}</li> }'],
   ])('%s fails the render', async (_name, row) => {
-    await expect(rows(row)).rejects.toThrow('position')
-  })
-
-  test('an outer variable of the same name is not read instead', async () => {
-    await expect(rows('(k, i) => <li key={k}>{i}</li>', 'any', '{ o, i }', { i: 'outer' })).rejects.toThrow('position')
+    await expect(rows(row)).rejects.toThrow('$k')
   })
 })

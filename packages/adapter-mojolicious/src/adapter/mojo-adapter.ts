@@ -177,43 +177,14 @@ function readsPerlVar(text: string, name: string): boolean {
   return text.split(`$${name}`).slice(1).some(rest => !/^\w/.test(rest))
 }
 
-/** `body` without the nested loops that declare their own `$name`. */
-function withoutRebindingLoops(body: string, name: string): string {
-  let out = ''
-  let from = 0
-  // A scan, not a backtracking regex: the body is as long as the source makes it.
-  for (let at = body.indexOf('comment("loop:'); at >= 0; at = body.indexOf('comment("loop:', from)) {
-    const idStart = at + 'comment("loop:'.length
-    const close = `comment("/loop:${body.slice(idStart, body.indexOf('"', idStart))}")`
-    const end = body.indexOf(close, idStart)
-    if (end < 0) break
-    const loop = body.slice(at, end + close.length)
-    const rebinds = loop.includes(`my $${name} `) || loop.includes(`my $${name};`)
-    out += body.slice(from, at) + (rebinds ? '' : loop)
-    from = end + close.length
-  }
-  return out + body.slice(from)
-}
-
 /**
- * Declares the second param of an `Object.keys()` row, so an outer variable of
- * that name is never read in its place. The loop binds no position: a row
- * that renders it, directly or through a preamble local, dies, and one that
- * only copies it (for a handler) gets an undefined value.
+ * Whether an `Object.keys()` row can bind its param as the key. The loop binds
+ * no position, so a row that reads a second param keeps its old emission,
+ * which leaves the key undeclared and fails the render rather than print the
+ * key as the position.
  */
-function declareKeysPosition(loop: IRLoop, preamble: readonly string[], body: string): string[] {
-  const name = loop.index
-  // `$_` is Perl's topic variable, which `my` cannot redeclare.
-  if (loop.objectIteration !== 'keys' || !name || name === '_') return []
-  const derived = [name]
-  for (const [i, line] of preamble.entries()) {
-    const value = line.slice(line.indexOf('=') + 1)
-    const local = loop.preamble?.declarations?.[i]?.name
-    if (local && derived.some(from => readsPerlVar(value, from))) derived.push(local)
-  }
-  const rendered = withoutRebindingLoops(body, name)
-  if (!derived.some(from => readsPerlVar(rendered, from))) return [`% my $${name};`]
-  return [`% my $${name} = die "the position of an Object.keys row is not available\\n";`]
+function canBindKeysParam(loop: IRLoop, row: string): boolean {
+  return loop.objectIteration === 'keys' && !(loop.index && readsPerlVar(row, loop.index))
 }
 
 function stringifyBranchesKeepingNullish(expr: ParsedExpr): ParsedExpr {
@@ -1003,8 +974,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     const indexFromCount = filtered && !!loop.index && !loop.objectIteration && (!loop.iterationShape || loopPlan.pairKey !== null)
     const rowPath = this.rowPathLines(loop, row, filtered, indexFromCount)
     if (indexFromCount || rowPath.counted) lines.push(`% bf->row_count_reset('${loop.markerId}');`)
-    lines.push(...this.perlLoopOpening(loop, loopPlan, array, indexFromCount))
-    lines.push(...declareKeysPosition(loop, preambleLines, children + rowPath.push))
+    const bindKey = canBindKeysParam(loop, preambleLines.join('\n') + children + rowPath.push)
+    lines.push(...this.perlLoopOpening(loop, loopPlan, array, indexFromCount, bindKey))
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
@@ -1081,7 +1052,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
    * iteration the index range with the item (and, for a lowered
    * destructure, one local per binding) read off it.
    */
-  private perlLoopOpening(loop: IRLoop, loopPlan: LoopPlan<unknown>, array: string, indexFromCount = false): string[] {
+  private perlLoopOpening(loop: IRLoop, loopPlan: LoopPlan<unknown>, array: string, indexFromCount = false, bindKey = false): string[] {
     const param = loop.param
     if (loop.objectIteration) {
       // `objectIteration` (#2168 object-entries-map): a Perl hash has no
@@ -1092,10 +1063,10 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       // convention for a deterministic, alphabetically-sorted iteration
       // (not JS insertion order — a documented known limitation for
       // out-of-alphabetical-order data, same as Go/Rust/Xslate).
-      // A `keys()` param is the key whatever params follow
-      // (`declareKeysPosition` handles a second one).
+      // A `keys()` param is the key, also beside an unread second param
+      // (`canBindKeysParam`).
       const keys = loop.objectIteration === 'keys'
-      const keyVar = loop.objectIteration === 'values' ? '$__bf_k' : `$${keys ? param : loop.index ?? param}`
+      const keyVar = loop.objectIteration === 'values' ? '$__bf_k' : `$${bindKey ? param : loop.index ?? param}`
       const header = `% for my ${keyVar} (sort keys %{${array}}) {`
       return keys ? [header] : [header, `% my $${param} = ${array}->{${keyVar}};`]
     }
