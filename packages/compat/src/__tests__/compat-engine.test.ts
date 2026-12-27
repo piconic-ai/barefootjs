@@ -86,6 +86,7 @@ describe('compileForCompat', () => {
           'imported-helper-initial-value',
           'init-statement-mutation-unrun-on-server',
           'literal-const-method-shorthand-read',
+          'loop-iterator-position',
           'loop-row-child-children-attrs-frozen',
           'loop-row-child-forwarded-row-prop-no-rebuild',
           'loop-row-child-scalar-row-nested-component',

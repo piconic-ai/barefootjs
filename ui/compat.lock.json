@@ -336,6 +336,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -393,6 +394,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -459,6 +461,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -534,6 +537,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -592,6 +596,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -650,6 +655,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -708,6 +714,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -766,6 +773,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -824,6 +832,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -951,6 +960,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1008,6 +1018,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1074,6 +1085,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -1149,6 +1161,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1207,6 +1220,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1265,6 +1279,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1323,6 +1338,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1381,6 +1397,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1439,6 +1456,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1694,6 +1712,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1751,6 +1770,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1817,6 +1837,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -1892,6 +1913,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -1950,6 +1972,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2008,6 +2031,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2066,6 +2090,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2124,6 +2149,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -2182,6 +2208,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3461,6 +3488,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3515,6 +3543,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3578,6 +3607,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -3653,6 +3683,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3708,6 +3739,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3763,6 +3795,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3818,6 +3851,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3873,6 +3907,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -3928,6 +3963,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4052,6 +4088,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4109,6 +4146,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4175,6 +4213,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "loop-row-child-children-attrs-frozen",
               "loop-row-child-forwarded-row-prop-no-rebuild",
               "loop-row-child-scalar-row-nested-component",
@@ -4250,6 +4289,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4308,6 +4348,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4366,6 +4407,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4424,6 +4466,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4482,6 +4525,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -4540,6 +4584,7 @@
               "imported-helper-initial-value",
               "init-statement-mutation-unrun-on-server",
               "literal-const-method-shorthand-read",
+              "loop-iterator-position",
               "memo-literal-const-method-call",
               "module-let-reassigned-const-read",
               "module-scope-helper-call",
@@ -14483,6 +14528,125 @@
           "escape": {
             "state": "escapable",
             "twin": "literal-const-method-shorthand-text-client"
+          }
+        }
+      },
+      "loop-iterator-position": {
+        "blade": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
+          }
+        },
+        "erb": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
+          }
+        },
+        "go-template": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
+          }
+        },
+        "jinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
+          }
+        },
+        "minijinja": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
+          }
+        },
+        "mojolicious": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
+          }
+        },
+        "pebble": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
+          }
+        },
+        "twig": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
+          }
+        },
+        "xslate": {
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
+          "limitations": [
+            "loop-iterator-position"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "loop-iterator-position-client"
           }
         }
       },
@@ -37358,6 +37522,10 @@
         "description": "A literal const method written in shorthand renders its result in text",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-text.ts"
       },
+      "loop-iterator-position": {
+        "description": "The position param of a map over Object.entries is the row position",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-iterator-position.ts"
+      },
       "loop-key-to-string-number-component-row": {
         "description": "A component loop row over a number array keyed by n.toString() renders data-key",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-key-to-string-number-component-row.ts"
@@ -38745,6 +38913,10 @@
       "literal-const-method-shorthand-text-client": {
         "description": "The client-directive escape of a literal const shorthand method read",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-text-client.ts"
+      },
+      "loop-iterator-position-client": {
+        "description": "A map reading its position over Object.entries, deferred to the client via /* @client */",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-iterator-position-client.ts"
       },
       "loop-key-to-string-number-component-row-client": {
         "description": "A component loop row over a number array keyed by n.toString(), deferred to the client via /*…",
@@ -41155,6 +41327,30 @@
       ],
       "adapters": [
         "go-template"
+      ]
+    },
+    "loop-iterator-position": {
+      "title": "The position param of a map over Object.entries",
+      "kind": "refusal",
+      "given": "a `.map()` directly over `Object.entries(x)`, `x` a name or property path, whose callback reads its second param (`Object.entries(o).map(([k, v], i) => …)`)",
+      "expected": "the second param is the row position (`0`, `1`, …)",
+      "actual": "the compiler refuses with BF101",
+      "fixtures": [
+        "loop-iterator-position"
+      ],
+      "adapters": [
+        "blade",
+        "erb",
+        "go-template",
+        "jinja",
+        "minijinja",
+        "mojolicious",
+        "pebble",
+        "twig",
+        "xslate"
+      ],
+      "diagnostics": [
+        "BF101"
       ]
     },
     "loop-row-added-children-placement": {

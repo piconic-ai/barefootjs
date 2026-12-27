@@ -36,6 +36,20 @@ function isDeclaredOrKeyName(id: ts.Identifier): boolean {
 }
 
 /**
+ * `id` spells markup: a JSX attribute name, an intrinsic tag name (`<i>`,
+ * `</i>`, `<br/>`), or either half of a namespaced name. A capitalised tag
+ * or the object of a member tag (`<Icons.Star>`) reads a binding.
+ */
+export function isJsxMarkupName(id: ts.Identifier): boolean {
+  const parent = id.parent
+  if (!parent) return false
+  if (ts.isJsxNamespacedName(parent)) return true
+  if (ts.isJsxAttribute(parent)) return parent.name === id
+  return (ts.isJsxOpeningElement(parent) || ts.isJsxClosingElement(parent) || ts.isJsxSelfClosingElement(parent))
+    && parent.tagName === id && /^[a-z]/.test(id.text)
+}
+
+/**
  * Extract free identifier references from an AST node by walking the tree.
  * Skips property keys, member access properties, bound parameter names,
  * and identifiers nested inside TypeScript type nodes (`as { … }` cast
@@ -45,7 +59,11 @@ function isDeclaredOrKeyName(id: ts.Identifier): boolean {
  * referenced const to `external-name`, which cascades into spurious
  * BF061 diagnostics and `(undefined …)` template fallbacks (#1404).
  */
-export function extractFreeIdentifiersFromNode(node: ts.Node, skipsFunction?: (fn: ts.Node) => boolean): Set<string> {
+export function extractFreeIdentifiersFromNode(
+  node: ts.Node,
+  skipsFunction?: (fn: ts.Node) => boolean,
+  skipsName?: (id: ts.Identifier) => boolean,
+): Set<string> {
   const ids = new Set<string>()
   const boundNames = new Set<string>()
 
@@ -62,7 +80,7 @@ export function extractFreeIdentifiersFromNode(node: ts.Node, skipsFunction?: (f
     // here.
     if (ts.isTypeNode(n)) return
     if (ts.isIdentifier(n)) {
-      if (isDeclaredOrKeyName(n)) return
+      if (isDeclaredOrKeyName(n) || skipsName?.(n)) return
       if (boundNames.has(n.text)) return
       ids.add(n.text)
       return
