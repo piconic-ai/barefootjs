@@ -108,6 +108,12 @@ describe('element rows over a struct whose JSON keys differ from the authored on
     expect(template).toContain('(bf_js_order .P.O)')
   })
 
+  test('keys with a second callback param still fails at render', async () => {
+    // `k` would bind the value there (`bindsObjectKey`), so a struct must not render.
+    const run = rows('Object.keys(o).map((k, _i) => <li key={k}>{k}</li>)', { a: 'one' }, '{ a: string }')
+    await expect(run).rejects.toThrow("range can't iterate over")
+  })
+
   test('a signal-held struct with capitalised keys fails at render', async () => {
     const signal = `"use client"
 import { createSignal } from '@barefootjs/client'
