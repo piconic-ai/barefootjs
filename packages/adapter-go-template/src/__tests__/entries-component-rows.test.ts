@@ -1,7 +1,7 @@
 /**
  * A child component rendered per `Object.entries(record).map(([k, v]) => …)`
  * row: `New<Name>Props` builds the typed rows field from the map, in sorted
- * key order (how Go ranges a map).
+ * key order, array-index keys first.
  */
 import { describe, expect, test } from 'bun:test'
 import { compileJSX } from '@barefootjs/jsx'
@@ -35,6 +35,19 @@ describe('component rows over Object.entries', () => {
     ['a props object member', 'props: { o: Record<string, string> }', rows.replace('entries(o)', 'entries(props.o)')],
   ])('renders one row per entry of %s', async (_name, signature, body) => {
     expect(await render(parent(signature, body), { o: { b: '2', a: '1' } })).toEqual(['a/a/1', 'b/b/2'])
+  })
+
+  test('orders array-index keys first, by number, as JS does', async () => {
+    const source = parent('{ o }: { o: Record<string, string> }', rows)
+    expect(await render(source, { o: { '10': 'x', '2': 'y', a: 'z' } })).toEqual(['2/2/y', '10/10/x', 'a/a/z'])
+  })
+
+  test('builds rows for a child whose rows local is `entries`', async () => {
+    const source = `${item.replace('function Item', 'function Entrie')}
+export function Rows({ o }: { o: Record<string, string> }) {
+  return <ul>{Object.entries(o).map(([k, v]) => <Entrie key={k} label={k} value={v} />)}</ul>
+}`
+    expect(await render(source, { o: { a: '1' } })).toEqual(['a/a/1'])
   })
 
   test('renders no rows for an empty map', async () => {

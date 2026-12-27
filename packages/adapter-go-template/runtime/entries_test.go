@@ -20,3 +20,19 @@ func TestMapEntries(t *testing.T) {
 		}
 	}
 }
+
+func TestMapEntriesKeyOrder(t *testing.T) {
+	m := map[string]string{}
+	want := []string{"0", "2", "10", "4294967294", "-1", "01", "1.5", "4294967295", "a"}
+	for _, k := range want {
+		m[k] = k
+	}
+	entries, ok := MapEntries[string](m)
+	got := make([]string, len(entries))
+	for i, e := range entries {
+		got[i] = e.Key
+	}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, %v", got, ok)
+	}
+}
