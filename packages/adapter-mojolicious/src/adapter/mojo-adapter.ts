@@ -179,8 +179,20 @@ function readsPerlVar(text: string, name: string): boolean {
 
 /** `body` without the nested loops that declare their own `$name`. */
 function withoutRebindingLoops(body: string, name: string): string {
-  return body.replace(/comment\("loop:(\w+)"\)[\s\S]*?comment\("\/loop:\1"\)/g, loop =>
-    loop.includes(`my $${name} `) || loop.includes(`my $${name};`) ? '' : loop)
+  let out = ''
+  let from = 0
+  // A scan, not a backtracking regex: the body is as long as the source makes it.
+  for (let at = body.indexOf('comment("loop:'); at >= 0; at = body.indexOf('comment("loop:', from)) {
+    const idStart = at + 'comment("loop:'.length
+    const close = `comment("/loop:${body.slice(idStart, body.indexOf('"', idStart))}")`
+    const end = body.indexOf(close, idStart)
+    if (end < 0) break
+    const loop = body.slice(at, end + close.length)
+    const rebinds = loop.includes(`my $${name} `) || loop.includes(`my $${name};`)
+    out += body.slice(from, at) + (rebinds ? '' : loop)
+    from = end + close.length
+  }
+  return out + body.slice(from)
 }
 
 /**
