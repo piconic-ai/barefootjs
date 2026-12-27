@@ -197,7 +197,7 @@ function readsJsValuedProp(host: LoopRenderHost, array: ParsedExpr | undefined):
 }
 
 /** The pipeline a loop's `{{range}}` iterates, given `goArray`, its lowered source. */
-function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildComponent | undefined, goArray: string): string {
+function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildComponent | undefined, goArray: string, row: string): string {
   if (rowsChild) return `.${host.nestedRowsField({ name: rowsChild.name, loopMarkerId: loop.markerId })}`
   // `Object.entries/keys/values(o)`: `{{range}}` orders a map's keys as
   // strings, `bf_js_order` as JS does. It also iterates nothing for an omitted
@@ -205,9 +205,11 @@ function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildC
   // the authored keys, when `bf_struct_order` iterates it.
   if (loop.objectIteration) {
     // A struct is iterated only where the row's params bind what JS binds: a
-    // second `keys()`/`values()` param binds the key, not the position, and then
-    // the `keys()` param binds the value. An `entries()` `index` is its key.
-    const paramsBound = loop.objectIteration === 'keys' ? bindsObjectKey(loop) : loop.objectIteration !== 'values' || !loop.index
+    // second `keys()`/`values()` param binds the key, not the position, so a
+    // `keys()` row that reads it fails instead. An `entries()` `index` is its key.
+    const paramsBound = loop.objectIteration === 'keys'
+      ? bindsObjectKey(loop) && !(loop.index && readsTemplateVar(row, loop.index))
+      : loop.objectIteration !== 'values' || !loop.index
     const struct = paramsBound && loop.arrayParsed !== undefined && hasReproducibleStructKeys(host.ctx, loop.arrayParsed, host.scope())
     return `(${struct ? 'bf_struct_order' : 'bf_js_order'} ${wrapIfMultiToken(goArray)})`
   }
@@ -340,9 +342,8 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // Such loops keep iterating the real collection; the nested child renders
   // through the parent's once-per-slot instance (see `renderComponent`'s
   // non-wrapper in-loop branch).
-  goArray = rangeSource(host, loop, rowsChild, goArray)
-
   const { rowType, pairDecl, preambleAssignments, children, itemMarker, rowPath } = renderLoopRow(host, loop, supportableDestructure, param, rangeIndex, rangeValue, pair)
+  goArray = rangeSource(host, loop, rowsChild, goArray, preambleAssignments + itemMarker + children)
   // A row component the body renders per row names its row by the keys of the
   // loops around it: this loop then declares its row's path, from its key (else
   // its index, which a loop that does not read it leaves out of the range).
@@ -375,10 +376,25 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
 
 /**
  * An `Object.keys(o).map(k => …)` row: `k` is the map key `{{range}}` binds
- * first, never the value. A second callback param (a position) is not covered.
+ * first, never the value, whatever params follow it.
  */
 function bindsObjectKey(loop: IRLoop): boolean {
-  return loop.objectIteration === 'keys' && !loop.index && !loop.paramBindings?.length
+  return loop.objectIteration === 'keys' && !loop.paramBindings?.length
+}
+
+/**
+ * The position param beside a {@link bindsObjectKey} row's key, or null. The
+ * range binds no position: the name aliases the key, which is the position of
+ * an array's `Object.keys()`. Phase 1 keeps the authored call, refused with
+ * BF101, where a record's position is rendered.
+ */
+function objectKeyPosition(loop: IRLoop, rowsField: boolean): string | null {
+  return !rowsField && bindsObjectKey(loop) ? loop.index : null
+}
+
+/** Whether the rendered row `text` reads the template variable `$name`. */
+function readsTemplateVar(text: string, name: string): boolean {
+  return text.split(`$${name}`).slice(1).some(rest => !/^\w/.test(rest))
 }
 
 /** Whether the callback param is the first `{{range}}` variable: an index, or a map key. */
@@ -505,7 +521,8 @@ function renderLoopRow(
   // variable's dot-context resolution now comes from `scope` above).
   // Ref-counting (not a flat Set) keeps nested loops with the same index
   // var name from clobbering the outer entry on cleanup.
-  const addedLoopVars: string[] = []
+  const position = objectKeyPosition(loop, rowsLoop)
+  const addedLoopVars = registerRowLocals(host, loop, position)
   // A `.map()` callback preamble lowers to one `{{$cls := …}}` per-row
   // variable per declaration (#2447). Registering the names on
   // `loopVarRefCount` is what makes `identifier()` resolve each read as
@@ -513,10 +530,6 @@ function renderLoopRow(
   // `$.Cls` — a PARENT-struct field, never populated, which rendered the
   // attribute empty on every row (the same hoisted-to-parent class of
   // defect as #2445).
-  for (const d of loop.preamble?.declarations ?? []) {
-    host.loopVarRefCount().set(d.name, (host.loopVarRefCount().get(d.name) ?? 0) + 1)
-    addedLoopVars.push(d.name)
-  }
   const outerDestructureRangeVar = host.innermostDestructureRangeVar()
   host.setInnermostDestructureRangeVar(supportableDestructure ? rangeValue : null)
   const pushedBindingMap = bindLoopRowVars(host, loop, supportableDestructure, param, rangeIndex, rangeValue, addedLoopVars, seedRow, pair ? { scopeLoop, pairVar } : undefined)
@@ -577,8 +590,22 @@ function renderLoopRow(
     host.loopRestExcludeStack().pop()
   }
   host.setInLoop(wasInLoopOuter)
-  const pairDecl = pair ? `{{${pairVar} := bf_arr $${rangeIndex} $${rangeValue}}}` : ''
+  const pairDecl = rowBindingDecl(pair ? pairVar : null, position, rangeIndex, rangeValue)
   return { rowType, pairDecl, preambleAssignments, children, itemMarker, rowPath }
+}
+
+/** Register the row's template variables that are not range variables. */
+function registerRowLocals(host: LoopRenderHost, loop: IRLoop, position: string | null): string[] {
+  const names = (loop.preamble?.declarations ?? []).map(d => d.name)
+  if (position) names.push(position)
+  for (const name of names) host.loopVarRefCount().set(name, (host.loopVarRefCount().get(name) ?? 0) + 1)
+  return names
+}
+
+/** Declares what a row binds beyond its range variables: an `entries()` pair, or an {@link objectKeyPosition}. */
+function rowBindingDecl(pairVar: string | null, position: string | null, rangeIndex: string, rangeValue: string): string {
+  if (pairVar) return `{{${pairVar} := bf_arr $${rangeIndex} $${rangeValue}}}`
+  return position ? `{{$${position} := $${rangeIndex}}}` : ''
 }
 
 function loopSourceRowShape(host: LoopRenderHost, array: ParsedExpr | undefined, rowType: TypeInfo | null): SeedShape | undefined {

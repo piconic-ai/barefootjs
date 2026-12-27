@@ -1047,9 +1047,14 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       // convention for a deterministic, alphabetically-sorted iteration
       // (not JS insertion order — a documented known limitation for
       // out-of-alphabetical-order data, same as Go/Rust/Xslate).
-      const keyVar = loop.objectIteration === 'values' ? '$__bf_k' : `$${loop.index ?? param}`
+      // A `keys()` param is the key whatever params follow. The loop binds no
+      // position: a second name aliases the key, and Phase 1 refuses (BF101)
+      // a record row that renders it.
+      const keys = loop.objectIteration === 'keys'
+      const keyVar = loop.objectIteration === 'values' ? '$__bf_k' : `$${keys ? param : loop.index ?? param}`
       const header = `% for my ${keyVar} (sort keys %{${array}}) {`
-      return loop.objectIteration === 'keys' ? [header] : [header, `% my $${param} = ${array}->{${keyVar}};`]
+      if (!keys) return [header, `% my $${param} = ${array}->{${keyVar}};`]
+      return loop.index ? [header, `% my $${loop.index} = ${keyVar};`] : [header]
     }
     // `.keys().map(k => ...)` — the callback param is the index.
     // Use it as the for-loop variable and skip the per-item value

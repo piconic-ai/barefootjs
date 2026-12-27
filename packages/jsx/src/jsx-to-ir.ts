@@ -5953,21 +5953,51 @@ function isServerRenderedRead(id: ts.Identifier, callback: ts.Node, sourceFile: 
   return inJsx
 }
 
+/** Every name a declaration's binding pattern declares. */
+function declaredNames(name: ts.BindingName): string[] {
+  if (ts.isIdentifier(name)) return [name.text]
+  return name.elements.flatMap(element => ts.isOmittedExpression(element) ? [] : declaredNames(element.name))
+}
+
+/**
+ * The locals a block callback declares from `position`, directly or through an
+ * earlier such local (`const pos = i; const next = pos + 1`).
+ */
+function localsReadingPosition(body: ts.ConciseBody, position: string): Set<string> {
+  const derived = new Set<string>()
+  if (!ts.isBlock(body)) return derived
+  for (const statement of body.statements) {
+    if (!ts.isVariableStatement(statement)) continue
+    for (const { name, initializer } of statement.declarationList.declarations) {
+      if (!initializer) continue
+      const reads = extractFreeIdentifiersFromNode(initializer)
+      if (!reads.has(position) && ![...derived].some(local => reads.has(local))) continue
+      for (const local of declaredNames(name)) derived.add(local)
+    }
+  }
+  return derived
+}
+
 /**
  * Whether the callback's body reads its second param, the row's position: not
  * a same-named declaration of a nested scope, a key or markup. With
- * `renderedIn`, only a read {@link isServerRenderedRead} accepts counts.
+ * `renderedIn`, only a read {@link isServerRenderedRead} accepts counts, of
+ * the param or of a local declared from it.
  */
 function readsRowPosition(callback: ts.Expression | undefined, renderedIn?: ts.SourceFile): boolean {
   if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return false
   const position = callback.parameters[1]?.name
   if (!position || !ts.isIdentifier(position)) return false
-  return extractFreeIdentifiersFromNode(
-    callback.body,
-    undefined,
-    (id) => isJsxMarkupName(id) || hasLexicalBinding(id, callback)
-      || (renderedIn !== undefined && !isServerRenderedRead(id, callback, renderedIn)),
-  ).has(position.text)
+  const { body } = callback
+  const skipped = (id: ts.Identifier, below: ts.Node) => isJsxMarkupName(id) || hasLexicalBinding(id, below)
+    || (renderedIn !== undefined && !isServerRenderedRead(id, callback, renderedIn))
+  if (extractFreeIdentifiersFromNode(body, undefined, id => skipped(id, callback)).has(position.text)) return true
+  if (renderedIn === undefined) return false
+  const locals = localsReadingPosition(body, position.text)
+  if (locals.size === 0) return false
+  // The body declares these names itself, so only a scope below it shadows one.
+  const reads = extractFreeIdentifiersFromNode(body, undefined, id => skipped(id, body))
+  return [...locals].some(local => reads.has(local))
 }
 
 /**

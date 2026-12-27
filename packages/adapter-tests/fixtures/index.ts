@@ -762,6 +762,7 @@ import { fixture as destructureLengthUntypedRow } from './destructure-length-unt
 import { fixture as destructureLengthStringCharacter } from './destructure-length-string-character'
 import { fixture as objectValuesDestructuredRow } from './object-values-destructured-row'
 import { fixture as objectValuesNamedRow } from './object-values-named-row'
+import { fixture as objectKeysSecondParam } from './object-keys-second-param'
 import { fixture as destructureLengthComponentRow } from './destructure-length-component-row'
 import { fixture as destructureLengthObjectRow } from './destructure-length-object-row'
 import { fixture as destructureLengthRowSources } from './destructure-length-row-sources'
@@ -3101,6 +3102,7 @@ export const jsxFixtures: JSXFixture[] = [
   destructureLengthStringCharacter,
   objectValuesDestructuredRow,
   objectValuesNamedRow,
+  objectKeysSecondParam,
   destructureLengthComponentRow,
   destructureLengthObjectRow,
   destructureLengthRowSources,
