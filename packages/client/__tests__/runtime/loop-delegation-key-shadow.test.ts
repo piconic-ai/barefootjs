@@ -42,9 +42,11 @@ function rewriteImports(clientJs: string): string {
   return out
 }
 
+// An unkeyed list is reported (BF023) but still emitted, with the positional
+// lookup under test.
 async function load(source: string, filename: string): Promise<void> {
   const result = compileJSX(source, filename, { adapter })
-  expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
+  expect(result.errors.filter(e => e.severity === 'error' && e.code !== 'BF023')).toEqual([])
   const clientJs = result.files.find(f => f.type === 'clientJs')!.content
   const dir = mkdtempSync(join(tmpdir(), 'bf-key-shadow-'))
   const file = join(dir, `${filename}.mjs`)
@@ -63,7 +65,7 @@ async function mount(body: string): Promise<HTMLElement> {
   const name = `K${seq++}`
   await load(`
     'use client'
-    import { createSignal } from '@barefootjs/client'
+    import { createSignal, createPortal } from '@barefootjs/client'
     export function ${name}() {
       const [items] = createSignal<(string | undefined)[]>(['x', 'y'])
       const OPTS = ['o', 'p']
@@ -74,6 +76,14 @@ async function mount(body: string): Promise<HTMLElement> {
       const li = 'L'
       const target = 'T'
       const idx = 'X'
+      const [box] = createSignal({ kids: ['o', 'p'] })
+      const LIST = ['o', 'p']
+      const GROUPS = [{ id: 'a', kids: ['o', 'p'] }, { id: 'b', kids: ['o', 'p'] }]
+      const [on] = createSignal(true)
+      const moveOut = (el: HTMLElement) => {
+        const ownerScope = el.closest('[bf-s]') ?? undefined
+        createPortal(el, document.body, { ownerScope })
+      }
       const [picked, setPicked] = createSignal('-')
       const pick = (v: unknown) => setPicked(String(v))
       return (
@@ -113,12 +123,37 @@ const shapes: [string, string, string, string?][] = [
   ['nested: inner key param', `<ul>{rows().map(r => <li key={r.id}>{r.kids.map(key => <b key={"k-" + key} onClick={() => pick(r.n + key)}>{key}</b>)}</li>)}</ul>`, 'yp', 'li:nth-of-type(2) b:nth-of-type(2)'],
 ]
 
+const row = 'li:nth-of-type(2)'
+const inner = 'li:nth-of-type(2) b:nth-of-type(2)'
+const indexShapes: [string, string, string, string?][] = [
+  ['keyed, preamble reads index', `<ul>{items().map((v, i) => { const label = v! + i; return <li key={v} onClick={() => pick(label)}>{v}</li> })}</ul>`, 'y1'],
+  ['keyed destructured, preamble reads index', `<ul>{rows().map(({ n }, i) => { const label = n + i; return <li key={n} onClick={() => pick(label)}>{n}</li> })}</ul>`, 'y1'],
+  ['index-keyed, preamble reads index', `<ul>{items().map((v, i) => { const label = v! + i; return <li key={v! + i} onClick={() => pick(label)}>{v}</li> })}</ul>`, 'y1'],
+  ['unkeyed, preamble reads index', `<ul>{items().map((v, i) => { const label = v! + i; return <li onClick={() => pick(label)}>{v}</li> })}</ul>`, 'y1'],
+  ['unkeyed destructured, preamble reads index', `<ul>{rows().map(({ n }, i) => { const label = n + i; return <li onClick={() => pick(label)}>{n}</li> })}</ul>`, 'y1'],
+  ['static, preamble reads index', `<ul>{OPTS.map((o, i) => { const label = o + i; return <li key={o} onClick={() => pick(label)}>{o}</li> })}</ul>`, 'p1'],
+  ['branch loop, preamble reads index', `<div>{on() ? <ul>{items().map((v, i) => { const label = v! + i; return <li key={v} onClick={() => pick(label)}>{v}</li> })}</ul> : null}</div>`, 'y1'],
+  ['static nested, outer preamble reads index', `<ul>{GROUPS.map((g, i) => { const label = g.id + i; return <li key={g.id}>{g.kids.map(k => <b key={k} onClick={() => pick(label + k)}>{k}</b>)}</li> })}</ul>`, 'b1p', inner],
+  ['static nested, handler reads inner index', `<ul>{GROUPS.map(g => <li key={g.id}>{g.kids.map((k, j) => <b key={k} onClick={() => pick(k + j)}>{k}</b>)}</li>)}</ul>`, 'p1', inner],
+  // A static array whose rows portal an element out takes the keyed lookup,
+  // the one route to its nested-loop form.
+  ['keyed nested, key and handler read inner index', `<ul>{GROUPS.map((g, i) => { const label = g.id + i; return <li key={g.id}><i ref={moveOut} />{g.kids.map((k, j) => <b key={k + j} onClick={() => pick(label + k + j)}>{k}</b>)}</li> })}</ul>`, 'b1p1', inner],
+  ['keyed nested, inner index shadows the outer name', `<ul>{GROUPS.map((g, i) => { const label = g.id + i; return <li key={g.id}><i ref={moveOut} />{g.kids.map((k, i) => <b key={k} onClick={() => pick(label + k + i)}>{k}</b>)}</li> })}</ul>`, 'b1p1', inner],
+  ['static nested, inner index shadows the outer name', `<ul>{GROUPS.map((g, i) => { const label = g.id + i; return <li key={g.id}>{g.kids.map((k, i) => <b key={k} onClick={() => pick(label + k + i)}>{k}</b>)}</li> })}</ul>`, 'b1p1', inner],
+  ['keyed, param named as array source', `<ul>{box().kids.map(box => <li key={box} onClick={() => pick(box)}>{box}</li>)}</ul>`, 'p'],
+  ['keyed, param named as array source, index', `<ul>{box().kids.map((box, i) => { const label = box + i; return <li key={box} onClick={() => pick(label + i)}>{box}</li> })}</ul>`, 'p11'],
+  ['index-keyed, param named as array source', `<ul>{box().kids.map((box, i) => <li key={box + i} onClick={() => pick(box + i)}>{box}</li>)}</ul>`, 'p1'],
+  ['unkeyed, param named as array source', `<ul>{box().kids.map(box => <li onClick={() => pick(box)}>{box}</li>)}</ul>`, 'p'],
+  ['static, param named as array source', `<ul>{LIST.map(LIST => <li key={LIST} onClick={() => pick(LIST)}>{LIST}</li>)}</ul>`, 'p'],
+  ['index named as array source, preamble', `<ul>{items().map((v, items) => { const label = v! + 'z'; return <li key={v} onClick={() => pick(label)}>{v}</li> })}</ul>`, 'yz'],
+]
+
 describe('delegated click where a user name matches a lookup local', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
   })
 
-  for (const [label, body, want, selector = 'li:nth-of-type(2)'] of shapes) {
+  for (const [label, body, want, selector = row] of [...shapes, ...indexShapes]) {
     test(label, async () => {
       const el = await mount(body)
       ;(el.querySelector(selector) as HTMLElement).click()

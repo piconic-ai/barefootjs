@@ -548,9 +548,6 @@
       ]
     },
     "packages/jsx/src/ir-to-client-js/control-flow/stringify/event-delegation.ts": {
-      "emitKeyedLookup": [
-        26
-      ],
       "stringifyEventDelegation": [
         31
       ]
