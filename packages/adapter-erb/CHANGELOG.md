@@ -1,5 +1,45 @@
 # @barefootjs/erb
 
+## 0.47.0
+
+### Minor Changes
+
+- 4542ae0: ERB: a string or number passed as the `children` attribute now renders as text, as Hono renders it.
+  
+  `<Box children={s} />`, a spread that carries `children`, and a wrapper that forwards it all print the value as text. Children written as JSX (`<Box><b>x</b></Box>`) render as markup, as before.
+  
+  **Breaking.** A Ruby host that passes finished markup as `children` says so on the value:
+  
+  - Wrap a plain string with the backend: `bf.island('Card', children: bf.backend.mark_raw(html))`.
+  - The same goes for a Proc passed to `island` or `render_child` as `children`: return `bf.backend.mark_raw(html)` from it. A plain string it returns renders as text.
+  - The result of `bf.island` can be passed as it is, but a string built from it (`+`, `join`, `strip`, `to_s`, interpolation) is a plain string, so wrap that too.
+  - A string that answers `html_safe?` (Rails' `capture { ... }`) needs no change when it is passed to `island` or `render_child`. A host that fills the template variables itself wraps it; that includes `derive_vars_from_defaults(...).merge(props)` passed straight to `render_named`.
+  
+  Recompile the templates to get the new output.
+
+### Patch Changes
+
+- ac20b6c: A value in a template-literal attribute that also holds a ternary between string literals or a `Record` lookup now prints as it does in the same literal without it, and as Hono prints it. An absent optional value prints `undefined` instead of nothing (`/x/` is now `/x/undefined`). On Mojolicious and Xslate, a prop typed `boolean` prints `true` / `false` instead of `1` / `0`, and a required prop typed as an array of strings, numbers or booleans prints its items instead of a memory address; other arrays, untyped values, and props read through a props object not named `props` print there as before when present. Give the prop a default (`{ d = '' }`) to print nothing. Recompile the templates to get the new output.
+- fdf45f7: A `.map()` callback that destructures `length` off a string or array row (`words.map(({ length }) => <li key={length}>{length}</li>)`) now renders each row's own length on the server, as Hono and the client do: a string's UTF-16 code-unit count, an array's element count.
+  
+  Before, it rendered empty on Blade, ERB, Jinja, MiniJinja, Mojolicious, Twig and Xslate, and failed the render on Go. Renamed (`{ length: n }`) and nested (`{ name: { length } }`) bindings are covered, and an object row with a `length` field of its own still reads that field. Recompile the templates to get the new output.
+  
+  The compiler has to know that the value is a string or an array, from its type. An `any` or nullable row, a character of a string (`([{ length }]) => …`), and an `Object.keys()`, `Object.entries()` or `.entries()` row print what they did before.
+  
+  On every template adapter but Go, a callback that destructures the row of `Object.values()`, `Object.entries()` (other than `([k, v]) => …`) or `.keys()` is now refused with BF104. The template it generated did not parse, or printed the value itself on Mojolicious. Name the row instead: `Object.values(o).map(v => <li>{v.name}</li>)`.
+  
+  Jinja: a destructured field named like a method of a Python dict (`({ items }) => …`) reads the field. It printed the method.
+  
+  Go, not covered: a component as the loop row itself (`words.map(({ length }) => <Count key={length} n={length} />)`, or with `n={w.length}`) still does not render. The generated constructor builds no rows for it, so the host has to supply them. When that component also has children, `key={length}` is refused with BF101. A component inside the row's element (`<li><Count n={length} /></li>`) renders.
+  
+  **Breaking.** `DestructureSpelling`, which a template adapter passes to `spellDestructureLocals`, has a new required member:
+  
+  - Upgrade `@barefootjs/jsx` and the adapter packages together. An older adapter with this compiler throws `spelling.length is not a function` on a loop that destructures `length`.
+  - An adapter maintained outside this repository adds `length(parent)`: the spelling it already uses for a `.length` member read.
+- 8aa8b86: An `entries()` row bound to one name (`pair => pair[0]`) now renders the `[key, value]` pair. Template adapters rendered only the value under that name, and `items.entries().map(pair => …)` dropped `.entries()` in the Hono and client output. In client rendering, such a row inside another loop or over a static array still binds the element, as before.
+- 176515a: Treat the key of `Object.entries()` / `Object.keys()` as a string. Comparisons such as `k === 'x'` no longer compile to a constant false, `k + 1` concatenates, the Go adapter binds an `Object.keys()` callback param to the map key instead of the value, and the ERB adapter converts Symbol hash keys to strings. Array `.entries()` / `.keys()` positions stay numbers.
+- @barefootjs/shared@0.47.0
+
 ## 0.46.0
 
 ### Patch Changes
