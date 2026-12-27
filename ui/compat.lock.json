@@ -17079,62 +17079,6 @@
           ]
         }
       },
-      "memo-type-comparison-length": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        }
-      },
       "memo-type-concat-includes": {
         "blade": {
           "kind": "render",
@@ -37789,10 +37733,6 @@
         "description": "A memo ternary testing an array literal renders the chosen string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-ternary-over-array-literal-of-seed.ts"
       },
-      "memo-type-comparison-length": {
-        "description": "A memo comparing with `.length` is a boolean and renders nothing",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-comparison-length.ts"
-      },
       "memo-type-concat-includes": {
         "description": "A memo concatenating a string with an `.includes()` result renders the text",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-concat-includes.ts"
@@ -42957,11 +42897,10 @@
     "type-guessed-from-inner-operand": {
       "title": "A value typed by a `.length` or `.includes()` inside it",
       "kind": "silent",
-      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a comparison, a choice with one string arm, `Number()` or `String()` of it, a concatenation ending in it, a `.filter()` or `.join()` argument using it",
+      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a choice with one string arm, `Number()` or `String()` of it, a concatenation ending in it, a `.filter()` or `.join()` argument using it",
       "expected": "the value renders by what it is",
       "actual": "renders it as the guessed type: a boolean as text, a number as nothing, a string as `NaN`, or Go that does not compile",
       "fixtures": [
-        "memo-type-comparison-length",
         "memo-type-concat-includes",
         "memo-type-filter-rows-in-components",
         "memo-type-join-separator-includes",

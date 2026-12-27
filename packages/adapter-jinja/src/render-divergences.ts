@@ -223,8 +223,6 @@ export const renderDivergences: RenderDivergences = {
   // A found element read as text renders empty.
   'component-const-callback-find-read': { limitation: 'component-const-callback-element-read' },
   'component-const-filter-read': { limitation: 'component-const-callback-element-read' },
-  // The comparison is typed a number, so it renders as text.
-  'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
   // `Number()` is typed a boolean, so it renders nothing.
   'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
   // `.concat()` of a string argument drops the element.

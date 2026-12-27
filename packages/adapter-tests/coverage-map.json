@@ -16900,6 +16900,28 @@
         "text"
       ]
     },
+    "memo-type-negated-length": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "unary"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:number",
+        "literal:string",
+        "member:optional",
+        "unary:!"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "memo-type-nullish-boolean-fallback": {
       "kinds": [
         "call",

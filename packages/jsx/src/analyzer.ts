@@ -52,7 +52,7 @@ import { isNonReferenceIdentifierPosition } from './value-references.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
-import { disprovesTypeGuess } from './proven-string.ts'
+import { disprovenTypeGuess } from './proven-string.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
@@ -5325,7 +5325,8 @@ function findTypeDeclaration(
  * {@link guessTypeFromText} reads off the ends of its text, except where the
  * parsed tree proves that wrong. `'n=' + tags().length` is guessed a number
  * and `rows().filter(r => tags().includes(r)).join()` a boolean, from an
- * inner operand; both are strings (#4159).
+ * inner operand; both are strings (#4159). `!tags().length` is guessed a
+ * number and is a boolean.
  *
  * The guess is kept everywhere else, right or not: a type changes how the
  * template adapters lower the value, so only a proven contradiction overrides
@@ -5334,7 +5335,8 @@ function findTypeDeclaration(
 function inferTypeFromValue(value: string): TypeInfo {
   const guess = guessTypeFromText(value)
   if (guess.primitive !== 'number' && guess.primitive !== 'boolean') return guess
-  return disprovesTypeGuess(value, guess.primitive) ? { kind: 'primitive', raw: 'string', primitive: 'string' } : guess
+  const proven = disprovenTypeGuess(value, guess.primitive)
+  return proven ? { kind: 'primitive', raw: proven, primitive: proven } : guess
 }
 
 function guessTypeFromText(value: string): TypeInfo {
