@@ -43,6 +43,11 @@ describe('position param over Object.keys / values', () => {
       expect(out).not.toContain(`Object.${method}(o).map((x, i)`)
     })
 
+    test(`${method} with a local declaring its own i is stripped as before`, () => {
+      const out = template('Record<string, string>', `Object.${method}(o).map((x, i) => { const label = [x].map(y => { const i = y; return i }); return <li key={x}>{label}</li> })`)
+      expect(out).not.toContain(`Object.${method}(o).map((x, i)`)
+    })
+
     test.each([
       ['an array', 'string[]', '<li key={x}>{i}</li>'],
       ['any', 'any', '<li key={x}>{i}</li>'],

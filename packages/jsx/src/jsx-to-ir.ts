@@ -5970,7 +5970,7 @@ function localsReadingPosition(body: ts.ConciseBody, position: string): Set<stri
     if (!ts.isVariableStatement(statement)) continue
     for (const { name, initializer } of statement.declarationList.declarations) {
       if (!initializer) continue
-      const reads = extractFreeIdentifiersFromNode(initializer)
+      const reads = extractFreeIdentifiersFromNode(initializer, undefined, id => hasLexicalBinding(id, statement))
       if (!reads.has(position) && ![...derived].some(local => reads.has(local))) continue
       for (const local of declaredNames(name)) derived.add(local)
     }
