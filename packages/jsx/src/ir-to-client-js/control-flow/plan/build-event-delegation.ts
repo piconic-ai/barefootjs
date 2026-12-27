@@ -40,6 +40,7 @@ export function buildDynamicLoopDelegationPlan(
       param: elem.param,
       paramBindings: elem.paramBindings,
       key: elem.key,
+      keyReadsIndex: elem.keyReadsIndex,
       index: elem.index,
       // No loopParams spec here (unlike the row-render context) — in the
       // delegated handler `elem.param` is bound to the plain `.find()`/
@@ -77,6 +78,7 @@ export function buildBranchLoopDelegationPlan(
       param: loop.param,
       paramBindings: loop.paramBindings,
       key: loop.key,
+      keyReadsIndex: loop.keyReadsIndex,
       index: loop.index,
       // See note in `buildDynamicLoopDelegationPlan` above (BUG-3): no
       // loopParams spec — leaf refs must stay in plain-object form here.
@@ -147,6 +149,7 @@ function buildKeyedOrIndexLookup(args: {
   param: string
   paramBindings: TopLevelLoop['paramBindings']
   key: string | null
+  keyReadsIndex?: boolean
   index: string | null
   mapPreamble: string | null
   mapPreambleDeclaredNames: readonly string[]
@@ -155,9 +158,12 @@ function buildKeyedOrIndexLookup(args: {
   if (args.key !== null) {
     // For destructured params the regex replace can't reach binding names, so
     // we substitute bindings with `item.<path>` directly (#951).
+    // A key that reads the index is rebuilt in a two-parameter callback, so
+    // the row takes a name no index binding can collide with.
+    const row = args.keyReadsIndex ? '__bfRow' : 'item'
     const keyWithItem = hasBindings
-      ? substituteLoopBindings(args.key, args.paramBindings!, 'item')
-      : args.key.replace(identifierPattern(args.param, 'g'), 'item')
+      ? substituteLoopBindings(args.key, args.paramBindings!, row)
+      : args.key.replace(identifierPattern(args.param, 'g'), row)
     return {
       kind: 'keyed',
       arrayExpr: args.array,
@@ -168,6 +174,7 @@ function buildKeyedOrIndexLookup(args: {
       mapPreambleDeclaredNames: args.mapPreambleDeclaredNames,
       hasBindings,
       indexParam: args.index,
+      keyReadsIndex: args.keyReadsIndex,
     }
   }
   return {

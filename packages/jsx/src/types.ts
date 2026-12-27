@@ -805,6 +805,8 @@ export interface IRLoop {
   param: string
   index: string | null
   key: JsSourceText | null
+  /** `key` reads this loop's `index` binding, so rebuilding it needs the index. */
+  keyReadsIndex?: boolean
   children: IRNode[]
   slotId: string | null
   /**

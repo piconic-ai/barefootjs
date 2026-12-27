@@ -214,6 +214,29 @@ function emitKeyedLookup(
 ): void {
   const { arrayExpr, param, keyWithItem, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
+  // Set when the key reads the loop index: rebuilding it needs the index.
+  const keyIndex = lookup.keyReadsIndex ? indexParam : null
+
+  if (keyIndex && ev.nestedLoops.length === 0) {
+    // Matched by position, so a row whose item is `undefined` is still found.
+    // Every local is `__bf`-prefixed: the user's index may be named `key`,
+    // `item`, and so on. The index is bound before the preamble, which may
+    // read it.
+    const bindIndex = preambleLine !== null || extractFreeIdentifiersFromText(ev.handler).has(keyIndex)
+    ls.push(`      const li = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
+    ls.push(`      if (li) {`)
+    ls.push(`        const __bfKey = li.getAttribute('${DATA_KEY}')`)
+    ls.push(`        const __bfRows = ${arrayExpr}`)
+    ls.push(`        const __bfIdx = __bfRows.findIndex((__bfRow, ${keyIndex}) => String(${keyWithItem}) === __bfKey)`)
+    ls.push(`        if (__bfIdx !== -1) {`)
+    ls.push(`          const ${param} = __bfRows[__bfIdx]`)
+    if (bindIndex) ls.push(`          const ${keyIndex} = __bfIdx;`)
+    if (preambleLine) ls.push(`          ${preambleLine}`)
+    ls.push(`          ;${handlerCall}`)
+    ls.push(`        }`)
+    ls.push(`      }`)
+    return
+  }
 
   if (ev.nestedLoops.length === 0) {
     // Single-level keyed lookup.
@@ -263,29 +286,55 @@ function emitKeyedLookup(
     ls.push(`      const innerKey${nested.depth} = innerLi${nested.depth}?.getAttribute('${dataAttr}')`)
   }
   ls.push(`      const outerLi = ${evVar}El.closest('[${DATA_KEY}]')`)
-  ls.push(`      const outerKey = outerLi?.getAttribute('${DATA_KEY}')`)
-  if (hasBindings) {
+  const outerKeyVar = keyIndex ? '__bfOuterKey' : 'outerKey'
+  ls.push(`      const ${outerKeyVar} = outerLi?.getAttribute('${DATA_KEY}')`)
+  if (keyIndex) {
+    ls.push(`      const __bfRows = ${arrayExpr}`)
+    ls.push(`      const __bfIdx = __bfRows.findIndex((__bfRow, ${keyIndex}) => String(${keyWithItem}) === ${outerKeyVar})`)
+    ls.push(`      const ${param} = __bfIdx !== -1 ? __bfRows[__bfIdx] : ${hasBindings ? '({})' : 'undefined'}`)
+    // Bound before the nested lookups, whose arrays and keys may read it.
+    if (!ev.nestedLoops.some(n => n.param === keyIndex)) ls.push(`      const ${keyIndex} = __bfIdx;`)
+  } else if (hasBindings) {
     ls.push(`      const __bfLoopItem = ${arrayExpr}.find(item => String(${keyWithItem}) === outerKey)`)
     ls.push(`      const ${param} = __bfLoopItem ?? ({})`)
   } else {
     ls.push(`      const ${param} = ${arrayExpr}.find(item => String(${keyWithItem}) === outerKey)`)
   }
+  const outerFound = keyIndex ? '__bfIdx !== -1' : `${hasBindings ? '__bfLoopItem' : param} !== undefined`
+  const guards = [outerFound]
+  const nestedIndexLines: string[] = []
   for (const nested of ev.nestedLoops) {
     // `nested.key` may be null for unkeyed loops; coerce to '' so the lookup
     // silently no-ops (String('') never matches a real key).
     const rawKey = nested.key ?? ''
+    const nestedIndex = nested.keyReadsIndex ? nested.index : null
+    const row = nestedIndex ? '__bfRow' : 'item'
     const innerKeyExpr = nested.paramBindings && nested.paramBindings.length > 0
-      ? substituteLoopBindings(rawKey, nested.paramBindings, 'item')
-      : rawKey.replace(identifierPattern(nested.param, 'g'), 'item')
-    const outerRef = hasBindings ? '__bfLoopItem' : param
-    ls.push(`      const ${nested.param} = ${outerRef} !== undefined ? ${applyObjectIterationWrap(nested, nested.array)}.find(item => String(${innerKeyExpr}) === innerKey${nested.depth}) : undefined`)
+      ? substituteLoopBindings(rawKey, nested.paramBindings, row)
+      : rawKey.replace(identifierPattern(nested.param, 'g'), row)
+    const nestedArray = applyObjectIterationWrap(nested, nested.array)
+    if (nestedIndex) {
+      const rows = `__bfRows${nested.depth}`
+      const idx = `__bfIdx${nested.depth}`
+      ls.push(`      const ${rows} = ${outerFound} ? ${nestedArray} : []`)
+      ls.push(`      const ${idx} = ${rows}.findIndex((__bfRow, ${nestedIndex}) => String(${innerKeyExpr}) === innerKey${nested.depth})`)
+      ls.push(`      const ${nested.param} = ${rows}[${idx}]`)
+      guards.push(`${idx} !== -1`)
+      if (extractFreeIdentifiersFromText(ev.handler).has(nestedIndex)) {
+        nestedIndexLines.push(`const ${nestedIndex} = ${idx};`)
+      }
+    } else {
+      ls.push(`      const ${nested.param} = ${outerFound} ? ${nestedArray}.find(item => String(${innerKeyExpr}) === innerKey${nested.depth}) : undefined`)
+      guards.push(`${nested.param} !== undefined`)
+    }
   }
-  const outerGuard = hasBindings ? '__bfLoopItem' : param
-  const allParams = [outerGuard, ...ev.nestedLoops.map(n => n.param)]
   // Preamble and idx binding run INSIDE the combined item guard (BUG-4) —
   // a nested `.find()` miss must short-circuit before the preamble runs.
-  const idxLine = indexBindingLine(ev.handler, indexParam, `${arrayExpr}.findIndex(item => String(${keyWithItem}) === outerKey)`)
-  ls.push(`      if (${allParams.map(p => `${p} !== undefined`).join(' && ')}) {`)
+  const idxLine = keyIndex
+    ? null
+    : indexBindingLine(ev.handler, indexParam, `${arrayExpr}.findIndex(item => String(${keyWithItem}) === outerKey)`)
+  ls.push(`      if (${guards.join(' && ')}) {`)
+  for (const line of nestedIndexLines) ls.push(`        ${line}`)
   if (preambleLine) ls.push(`        ${preambleLine}`)
   if (idxLine) ls.push(`        ${idxLine}`)
   ls.push(`        ;${handlerCall}`)
