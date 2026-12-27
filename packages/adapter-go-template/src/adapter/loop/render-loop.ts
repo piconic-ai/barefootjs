@@ -33,7 +33,6 @@ import {
   type SourceLocation,
   type TypeInfo,
   propsObjectIdentifier,
-  stringifyParsedExpr,
 } from '@barefootjs/jsx'
 
 import { analyzeBakeableStaticElementLoop } from '../analysis/static-element-loop-bake.ts'
@@ -49,7 +48,6 @@ import { isFieldlessRowType } from '../lib/loop-row-path.ts'
 import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
-import { structObjectGoType } from './struct-object-source.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
 import { seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
@@ -211,27 +209,6 @@ function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildC
   return jsValued ? `(bf_iter ${goArray})` : goArray
 }
 
-/**
- * BF101 for element rows of `Object.entries/keys/values` over an object Go
- * holds as a struct: `{{range}}` fails on it at render. Component rows are
- * left alone, since a route handler can fill their rows field.
- */
-function refuseStructObjectIteration(host: LoopRenderHost, loop: IRLoop): void {
-  if (loop.childComponent || !loop.objectIteration || !loop.arrayParsed) return
-  if (!structObjectGoType(host.ctx, loop.arrayParsed, host.scope())) return
-  const source = `Object.${loop.objectIteration}(${stringifyParsedExpr(loop.arrayParsed)})`
-  host.ctx.state.errors.push({
-    code: 'BF101',
-    severity: 'error',
-    message: `\`${source}\` iterates an object with a fixed shape, which the Go template adapter holds as a struct and can't range over.`,
-    loc: loop.loc ?? host.makeLoc(),
-    suggestion: {
-      message: 'Type the object as `Record<string, V>`, or mark the loop /* @client */ (in a "use client" component).',
-      escape: [{ kind: 'client-directive' }],
-    },
-  })
-}
-
 /** Render a `.map()` loop as a Go-template `{{range}}` (the adapter's `renderLoop`). */
 export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   // clientOnly loops: emit SSR markers so the client can insert DOM nodes. The
@@ -239,8 +216,6 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
   if (loop.clientOnly) {
     return `{{bfComment "loop:${loop.markerId}"}}{{bfComment "/loop:${loop.markerId}"}}`
   }
-
-  refuseStructObjectIteration(host, loop)
 
   const pair = bindsEntriesPair(loop)
   if (pair) loop = { ...loop, index: '__bf_k' }

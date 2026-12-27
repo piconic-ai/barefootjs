@@ -241,7 +241,7 @@ function declaredGetterType(ctx: GoEmitContext, name: string, declared: TypeInfo
 }
 
 /** The prop `props.x` or a destructured, unshadowed `x` reads; null for anything else. */
-export function propRead(ctx: GoEmitContext, expr: ParsedExpr, scope: BindingScope) {
+function propRead(ctx: GoEmitContext, expr: ParsedExpr, scope: BindingScope) {
   let name: string | null = null
   if (expr.kind === 'identifier' && !scope.isBound(expr.name)) {
     name = expr.name
