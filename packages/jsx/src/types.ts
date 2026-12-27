@@ -935,6 +935,13 @@ export interface IRLoop {
   iterationShape?: 'entries' | 'keys'
 
   /**
+   * A `'keys'` loop whose client rows are walked over `array` itself, so the
+   * client JS binds `param` as the row's position, not the element. Read by
+   * the client-JS collectors only; template output keeps the `keys()` shape.
+   */
+  keysRowIsPosition?: true
+
+  /**
    * Pre-`.map()` object iteration (#2168 object-entries-map). Distinct
    * from {@link iterationShape}, which is scoped ENTIRELY to an array's
    * own zero-arg `.entries()`/`.keys()`/`.values()` methods — those

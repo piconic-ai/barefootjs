@@ -5,7 +5,7 @@
 
 import { TEMPLATE_PROPS_PARAM } from '../generated-name-spellings.ts'
 import ts from 'typescript'
-import type { AttrValue, IRTemplatePart, LoopParamBinding, FreeReference, IRNode, IRFragment, ComponentIR, JsSourceText } from '../types.ts'
+import type { AttrValue, IRTemplatePart, LoopParamBinding, FreeReference, IRNode, IRLoop, IRFragment, ComponentIR, JsSourceText } from '../types.ts'
 import type { TopLevelLoop, BranchLoop, LoopOffset } from './types.ts'
 import { isNonReferenceIdentifierPosition } from '../value-references.ts'
 import { walkWithScope } from '../scope/lexical-scope-walk.ts'
@@ -374,6 +374,15 @@ export function isStaticAttrValue(value: AttrValue): boolean {
  */
 export function exhaustiveAttrValue(value: never): never {
   throw new Error(`Unhandled AttrValue kind: ${JSON.stringify(value)}`)
+}
+
+/**
+ * The loop as the client's row renderer walks it: a `keys()` loop marked
+ * `keysRowIsPosition` reads as `.map((__bf_v, k) => …)` over the same array.
+ */
+export function asClientRowLoop(loop: IRLoop): IRLoop {
+  if (!loop.keysRowIsPosition) return loop
+  return { ...loop, iterationShape: undefined, param: '__bf_v', index: loop.param, keyReadsIndex: true, itemType: null }
 }
 
 /**

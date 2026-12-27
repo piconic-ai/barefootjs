@@ -4,7 +4,7 @@
 
 import { type AttrValue, type IRNode, type IRElement, type IRComponent, type IRConditional, type IRLoop, type IRProp, pickAttrMetaFromIR } from '../types.ts'
 import type { ClientJsContext, ConditionalBranchChildComponent, ConditionalBranchReactiveAttr, BranchLoop, ConditionalBranchTextEffect, ConditionalElement, LoopChildBindings, LoopChildBranchSummary, LoopChildConditional, LoopOffset, NestedLoop } from './types.ts'
-import { attrValueToString, freeIdsFromRefs, PROPS_PARAM, toHtmlAttrName, rowBoundNames, withRowAccessor, type LoopParamSpec } from './utils.ts'
+import { attrValueToString, freeIdsFromRefs, PROPS_PARAM, toHtmlAttrName, rowBoundNames, withRowAccessor, asClientRowLoop, type LoopParamSpec } from './utils.ts'
 import { classifyReactivity, needsEffectWrapper, decideWrapForAttr, decideWrapForChildProp, decideWrapFromAstFlags, collectEventHandlersFromIR, collectConditionalBranchEvents, collectConditionalBranchRefs, collectConditionalBranchChildComponents, collectConditionalBranchComponentNodes, collectLoopChildEventsWithNesting, collectLoopChildReactiveAttrs, collectLoopChildReactiveTexts, collectLoopChildRefs, emptyLoopChildBindings, buildLoopRowScope, anyNameIn } from './reactivity.ts'
 import { collectRawTextHost } from './raw-text-host.ts'
 import { irToHtmlTemplate, irToPlaceholderTemplate, irChildrenToJsExpr, buildLoopSkeletonTemplate, computeSkeletonSlotPaths, renderFlatMapClientBody, renderFlatMapProjectionClientBody, flatMapCallbackHasKeyedLeaf, type SkeletonSlotPaths } from './html-template.ts'
@@ -772,7 +772,8 @@ export function collectElements(
       // attrs get collected under the parent's bindEvents path.
       descend(true)
     },
-    loop: ({ node: l, scope: inCond }) => {
+    loop: ({ node: irLoop, scope: inCond }) => {
+      const l = asClientRowLoop(irLoop)
       // Loops inside conditionals are handled by the conditional template's inline
       // .map() expression. Don't collect them separately — insert() re-renders the
       // branch when template output changes (tracked via signal reads in the template
@@ -1018,7 +1019,7 @@ export function collectElements(
         isStaticArray: clientIsStaticArray,
         useElementReconciliation,
         innerLoops: keepsInnerLoops(l, useElementReconciliation, innerLoops) ? innerLoops : undefined,
-        offset: resolveLoopOffset(siblingOffsets.get(l)),
+        offset: resolveLoopOffset(siblingOffsets.get(irLoop)),
         filterPredicate: l.filterPredicate ? {
           param: l.filterPredicate.param,
           raw: l.filterPredicate.raw,
@@ -1400,7 +1401,8 @@ function collectBranchLoops(
     element: ({ node: el, scope: parentSlotId, descend }) => {
       descend(el.slotId ?? parentSlotId)
     },
-    loop: ({ node: n, scope: parentSlotId }) => {
+    loop: ({ node: irLoop, scope: parentSlotId }) => {
+      const n = asClientRowLoop(irLoop)
       // parentSlotId comes from an enclosing element inside this branch;
       // fall back to the loop's own slotId, which jsx-to-ir propagates from
       // the nearest ancestor element when the branch itself is a fragment.
