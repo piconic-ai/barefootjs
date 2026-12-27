@@ -48,13 +48,13 @@ export function initTextareaRowBreakout(__scope, _p = {}) {
   }, 'l0')
 
   if (_s2) _s2.addEventListener('input', (__bfEvt) => {
-    const target = __bfEvt.target
-    const s1El = target.closest('[bf="s1"]')
+    const __bfTarget = __bfEvt.target
+    const s1El = __bfTarget.closest('[bf="s1"]')
     if (s1El && _s2.contains(s1El)) {
-      const li = s1El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const id = ids().find(item => String(item) === key)
+      const __bfLi = s1El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const id = ids().find((id) => String(id) === __bfKey)
         if (id !== undefined) {
           ;(() => setValue(PAYLOAD))(__bfEvt)
         }

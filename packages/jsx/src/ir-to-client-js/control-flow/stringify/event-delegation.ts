@@ -4,8 +4,8 @@
  * Output shape:
  *
  *     if (<container>) <container>.addEventListener('<eventName>', (__bfEvt) => {
- *       const target = __bfEvt.target
- *       const <slot>El = target.closest('[bf="<slotId>"]')
+ *       const __bfTarget = __bfEvt.target
+ *       const <slot>El = __bfTarget.closest('[bf="<slotId>"]')
  *       if (<slot>El && <container>.contains(<slot>El)) {
  *         <item-lookup specific>
  *         <handlerCall>
@@ -13,6 +13,10 @@
  *       }
  *       ... more events sharing the same name (deepest-first)
  *     })   // or `}, true)` for non-bubbling events
+ *
+ * Every local a lookup declares is `__bf`-prefixed, because the handler, the
+ * key and the array expression are user text evaluated in the same scope:
+ * a plain `key`, `item` or `li` would shadow the user's own binding.
  *
  * The synthetic event parameter is named `__bfEvt` (not `e`) so that user
  * loop params named `e` (e.g. `edges.map(e => ...)`) do not shadow the
@@ -45,9 +49,8 @@
  */
 
 import { applyObjectIterationWrap } from '../../utils.ts'
-import { toDomEventName, varSlotId, substituteLoopBindings, buildLoopChildIndexSubtraction, DATA_KEY, keyAttrName, NON_BUBBLING_EVENTS } from '../../utils.ts'
+import { toDomEventName, varSlotId, buildLoopChildIndexSubtraction, DATA_KEY, keyAttrName, NON_BUBBLING_EVENTS } from '../../utils.ts'
 import { extractFreeIdentifiersFromText } from '../../csr-substitute.ts'
-import { identifierPattern } from '../../../identifier-pattern.ts'
 import type {
   EventDelegationPlan,
   KeyedItemLookup,
@@ -133,7 +136,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
     } else {
       lines.push(`  if (${containerVar}) ${containerVar}.addEventListener('${listenedName}', (__bfEvt) => {`)
     }
-    lines.push(`    const target = __bfEvt.target`)
+    lines.push(`    const __bfTarget = __bfEvt.target`)
     for (const ev of evs) {
       const childVar = varSlotId(ev.childSlotId)
       // Bound the slot match to the delegating container (#2367). `bf` ids are
@@ -143,7 +146,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       // slot it delegates on, so a same-id ancestor is never a descendant of it —
       // the `container.contains(...)` guard rejects the foreign match and the
       // handler falls through to the correct branch.
-      lines.push(`    const ${childVar}El = target.closest('[bf="${ev.childSlotId}"]')`)
+      lines.push(`    const ${childVar}El = __bfTarget.closest('[bf="${ev.childSlotId}"]')`)
       // A row-portaled element sits outside the container; the registry
       // vouches for it instead (#3318).
       const inContainer = relayRowPortals
@@ -217,9 +220,9 @@ function emitKeyedRowLookup(
   handlerCall: string,
   lookup: KeyedItemLookup,
 ): void {
-  const { indexedKey, indexParam } = lookup
-  if (indexedKey !== undefined && indexParam && ev.nestedLoops.length === 0) {
-    emitIndexKeyedLookup(ls, ev, handlerCall, lookup, indexedKey, indexParam)
+  const { keyReadsIndex, indexParam } = lookup
+  if (keyReadsIndex && indexParam && ev.nestedLoops.length === 0) {
+    emitIndexKeyedLookup(ls, ev, handlerCall, lookup, indexParam)
   } else {
     emitKeyedLookup(ls, ev, handlerCall, lookup)
   }
@@ -227,25 +230,22 @@ function emitKeyedRowLookup(
 
 /**
  * Matched by position, so a row whose item is `undefined` is still found.
- * The lookup's own locals are `__bf`-prefixed: the user's param or index may
- * be named `key`, `item`, and so on. The index is bound before the preamble,
- * which may read it.
+ * The index is bound before the preamble, which may read it.
  */
 function emitIndexKeyedLookup(
   ls: string[],
   ev: LoopChildEvent,
   handlerCall: string,
   lookup: KeyedItemLookup,
-  indexedKey: string,
   keyIndex: string,
 ): void {
-  const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames } = lookup
+  const { arrayExpr, param, key, mapPreamble, mapPreambleDeclaredNames } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
-  ls.push(`      const li = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
-  ls.push(`      if (li) {`)
-  ls.push(`        const __bfKey = li.getAttribute('${DATA_KEY}')`)
+  ls.push(`      const __bfLi = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
+  ls.push(`      if (__bfLi) {`)
+  ls.push(`        const __bfKey = __bfLi.getAttribute('${DATA_KEY}')`)
   ls.push(`        const __bfRows = ${arrayExpr}`)
-  ls.push(`        const __bfIdx = __bfRows.findIndex((${param}, ${keyIndex}) => String(${indexedKey}) === __bfKey)`)
+  ls.push(`        const __bfIdx = __bfRows.findIndex((${param}, ${keyIndex}) => String(${key}) === __bfKey)`)
   ls.push(`        if (__bfIdx !== -1) {`)
   ls.push(`          const ${param} = __bfRows[__bfIdx]`)
   ls.push(`          const ${keyIndex} = __bfIdx;`)
@@ -261,18 +261,21 @@ function emitKeyedLookup(
   handlerCall: string,
   lookup: KeyedItemLookup,
 ): void {
-  const { arrayExpr, param, keyWithItem, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
+  const { arrayExpr, param, key, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
 
   if (ev.nestedLoops.length === 0) {
     // Single-level keyed lookup.
-    const idxLine = indexBindingLine(ev.handler, indexParam, `${arrayExpr}.findIndex(item => String(${keyWithItem}) === key)`)
-    ls.push(`      const li = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
-    ls.push(`      if (li) {`)
-    ls.push(`        const key = li.getAttribute('${DATA_KEY}')`)
+    // The key runs as authored, under the authored param (as `loopKeyFn` builds
+    // it), so no text is rewritten and no name in it can be captured.
+    const matchesRow = `(${param}) => String(${key}) === __bfKey`
+    const idxLine = indexBindingLine(ev.handler, indexParam, `${arrayExpr}.findIndex(${matchesRow})`)
+    ls.push(`      const __bfLi = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
+    ls.push(`      if (__bfLi) {`)
+    ls.push(`        const __bfKey = __bfLi.getAttribute('${DATA_KEY}')`)
     if (hasBindings) {
       // TDZ-safe shape — see #951.
-      ls.push(`        const __bfLoopItem = ${arrayExpr}.find(item => String(${keyWithItem}) === key)`)
+      ls.push(`        const __bfLoopItem = ${arrayExpr}.find(${matchesRow})`)
       ls.push(`        if (__bfLoopItem !== undefined) {`)
       ls.push(`          const ${param} = __bfLoopItem`)
       if (preambleLine) ls.push(`          ${preambleLine}`)
@@ -293,7 +296,7 @@ function emitKeyedLookup(
       // before a preamble that dereferences the item ever runs (BUG-4).
       // Every item guard here tests for that miss (`undefined`), never
       // truthiness: a row item can be `0`, `''` or `false` (#3433).
-      ls.push(`        const ${param} = ${arrayExpr}.find(item => String(${keyWithItem}) === key)`)
+      ls.push(`        const ${param} = ${arrayExpr}.find(${matchesRow})`)
       ls.push(`        if (${param} !== undefined) {`)
       if (preambleLine) ls.push(`          ${preambleLine}`)
       if (idxLine) ls.push(`          ${idxLine}`)
@@ -308,32 +311,30 @@ function emitKeyedLookup(
   const evVar = varSlotId(ev.childSlotId)
   for (const nested of ev.nestedLoops) {
     const dataAttr = keyAttrName(nested.depth)
-    ls.push(`      const innerLi${nested.depth} = ${evVar}El.closest('[${dataAttr}]')`)
-    ls.push(`      const innerKey${nested.depth} = innerLi${nested.depth}?.getAttribute('${dataAttr}')`)
+    ls.push(`      const __bfInnerLi${nested.depth} = ${evVar}El.closest('[${dataAttr}]')`)
+    ls.push(`      const __bfInnerKey${nested.depth} = __bfInnerLi${nested.depth}?.getAttribute('${dataAttr}')`)
   }
-  ls.push(`      const outerLi = ${evVar}El.closest('[${DATA_KEY}]')`)
-  ls.push(`      const outerKey = outerLi?.getAttribute('${DATA_KEY}')`)
+  ls.push(`      const __bfOuterLi = ${evVar}El.closest('[${DATA_KEY}]')`)
+  ls.push(`      const __bfOuterKey = __bfOuterLi?.getAttribute('${DATA_KEY}')`)
+  const matchesOuterRow = `(${param}) => String(${key}) === __bfOuterKey`
   if (hasBindings) {
-    ls.push(`      const __bfLoopItem = ${arrayExpr}.find(item => String(${keyWithItem}) === outerKey)`)
+    ls.push(`      const __bfLoopItem = ${arrayExpr}.find(${matchesOuterRow})`)
     ls.push(`      const ${param} = __bfLoopItem ?? ({})`)
   } else {
-    ls.push(`      const ${param} = ${arrayExpr}.find(item => String(${keyWithItem}) === outerKey)`)
+    ls.push(`      const ${param} = ${arrayExpr}.find(${matchesOuterRow})`)
   }
   for (const nested of ev.nestedLoops) {
     // `nested.key` may be null for unkeyed loops; coerce to '' so the lookup
-    // silently no-ops (String('') never matches a real key).
+    // silently no-ops (String() never matches a real key).
     const rawKey = nested.key ?? ''
-    const innerKeyExpr = nested.paramBindings && nested.paramBindings.length > 0
-      ? substituteLoopBindings(rawKey, nested.paramBindings, 'item')
-      : rawKey.replace(identifierPattern(nested.param, 'g'), 'item')
     const outerRef = hasBindings ? '__bfLoopItem' : param
-    ls.push(`      const ${nested.param} = ${outerRef} !== undefined ? ${applyObjectIterationWrap(nested, nested.array)}.find(item => String(${innerKeyExpr}) === innerKey${nested.depth}) : undefined`)
+    ls.push(`      const ${nested.param} = ${outerRef} !== undefined ? ${applyObjectIterationWrap(nested, nested.array)}.find((${nested.param}) => String(${rawKey}) === __bfInnerKey${nested.depth}) : undefined`)
   }
   const outerGuard = hasBindings ? '__bfLoopItem' : param
   const allParams = [outerGuard, ...ev.nestedLoops.map(n => n.param)]
   // Preamble and idx binding run INSIDE the combined item guard (BUG-4) —
   // a nested `.find()` miss must short-circuit before the preamble runs.
-  const idxLine = indexBindingLine(ev.handler, indexParam, `${arrayExpr}.findIndex(item => String(${keyWithItem}) === outerKey)`)
+  const idxLine = indexBindingLine(ev.handler, indexParam, `${arrayExpr}.findIndex(${matchesOuterRow})`)
   ls.push(`      if (${allParams.map(p => `${p} !== undefined`).join(' && ')}) {`)
   if (preambleLine) ls.push(`        ${preambleLine}`)
   if (idxLine) ls.push(`        ${idxLine}`)
@@ -349,12 +350,12 @@ function emitDynamicIndexLookup(
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
-  const idxLine = indexBindingLine(ev.handler, indexParam, 'idx')
-  ls.push(`      const li = ${varSlotId(ev.childSlotId)}El.closest('li, [bf-i]')`)
-  ls.push(`      if (li && li.parentElement) {`)
-  ls.push(`        const idx = Array.from(li.parentElement.children).indexOf(li)`)
+  const idxLine = indexBindingLine(ev.handler, indexParam, '__bfIdx')
+  ls.push(`      const __bfLi = ${varSlotId(ev.childSlotId)}El.closest('li, [bf-i]')`)
+  ls.push(`      if (__bfLi && __bfLi.parentElement) {`)
+  ls.push(`        const __bfIdx = Array.from(__bfLi.parentElement.children).indexOf(__bfLi)`)
   if (hasBindings) {
-    ls.push(`        const __bfLoopItem = ${arrayExpr}[idx]`)
+    ls.push(`        const __bfLoopItem = ${arrayExpr}[__bfIdx]`)
     ls.push(`        if (__bfLoopItem !== undefined) {`)
     ls.push(`          const ${param} = __bfLoopItem`)
     if (preambleLine) ls.push(`          ${preambleLine}`)
@@ -364,7 +365,7 @@ function emitDynamicIndexLookup(
   } else {
     // Preamble and idx binding run INSIDE the item null guard (BUG-4) — an
     // out-of-range index (stale-DOM race) must short-circuit first.
-    ls.push(`        const ${param} = ${arrayExpr}[idx]`)
+    ls.push(`        const ${param} = ${arrayExpr}[__bfIdx]`)
     ls.push(`        if (${param} !== undefined) {`)
     if (preambleLine) ls.push(`          ${preambleLine}`)
     if (idxLine) ls.push(`          ${idxLine}`)

@@ -44,13 +44,13 @@ export function initFalsyRowClicks(__scope, _p = {}) {
   }, 'l0')
 
   if (_s4) _s4.addEventListener('click', (__bfEvt) => {
-    const target = __bfEvt.target
-    const s3El = target.closest('[bf="s3"]')
+    const __bfTarget = __bfEvt.target
+    const s3El = __bfTarget.closest('[bf="s3"]')
     if (s3El && _s4.contains(s3El)) {
-      const li = s3El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const n = _p.nums.find(item => String(item) === key)
+      const __bfLi = s3El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const n = _p.nums.find((n) => String(n) === __bfKey)
         if (n !== undefined) {
           ;(() => setLast(`num:${n}`))(__bfEvt)
         }
@@ -87,13 +87,13 @@ export function initFalsyRowClicks(__scope, _p = {}) {
   }, 'l1')
 
   if (_s7) _s7.addEventListener('click', (__bfEvt) => {
-    const target = __bfEvt.target
-    const s6El = target.closest('[bf="s6"]')
+    const __bfTarget = __bfEvt.target
+    const s6El = __bfTarget.closest('[bf="s6"]')
     if (s6El && _s7.contains(s6El)) {
-      const li = s6El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const w = _p.words.find(item => String(item) === key)
+      const __bfLi = s6El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const w = _p.words.find((w) => String(w) === __bfKey)
         if (w !== undefined) {
           ;(() => setLast(`word:[${w}]`))(__bfEvt)
         }
@@ -114,8 +114,8 @@ export function initFalsyRowClicks(__scope, _p = {}) {
   }
 
   if (_s10) _s10.addEventListener('click', (__bfEvt) => {
-    const target = __bfEvt.target
-    const s9El = target.closest('[bf="s9"]')
+    const __bfTarget = __bfEvt.target
+    const s9El = __bfTarget.closest('[bf="s9"]')
     if (s9El && _s10.contains(s9El)) {
       let __el = s9El
       while (__el.parentElement && __el.parentElement !== _s10) __el = __el.parentElement
@@ -158,13 +158,13 @@ export function initFalsyRowClicks(__scope, _p = {}) {
   }, 'l3')
 
   if (_s13) _s13.addEventListener('click', (__bfEvt) => {
-    const target = __bfEvt.target
-    const s12El = target.closest('[bf="s12"]')
+    const __bfTarget = __bfEvt.target
+    const s12El = __bfTarget.closest('[bf="s12"]')
     if (s12El && _s13.contains(s12El)) {
-      const li = s12El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const f = _p.flags.find(item => String(String(item)) === key)
+      const __bfLi = s12El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const f = _p.flags.find((f) => String(String(f)) === __bfKey)
         if (f !== undefined) {
           ;(() => setLast(`flag:${f}`))(__bfEvt)
         }

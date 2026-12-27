@@ -40,13 +40,13 @@ export function initRowPortalRefBranch(__scope, _p = {}) {
       }))
   if (__loop_s6) {
   const __bfDl = (__bfEvt) => {
-    const target = __bfEvt.target
-    const s5El = target.closest('[bf="s5"]')
+    const __bfTarget = __bfEvt.target
+    const s5El = __bfTarget.closest('[bf="s5"]')
     if (s5El && (__loop_s6.contains(s5El) || isRowPortalOf(s5El, __loop_s6))) {
-      const li = s5El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const r = _p.rows.find(item => String(item) === key)
+      const __bfLi = s5El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const r = _p.rows.find((r) => String(r) === __bfKey)
         if (r !== undefined) {
           ;(() => setLast(r))(__bfEvt)
         }

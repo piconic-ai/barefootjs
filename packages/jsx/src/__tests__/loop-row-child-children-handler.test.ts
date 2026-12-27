@@ -123,7 +123,7 @@ describe('event handler in forwarded loop-row child children (#3607)', () => {
     const js = clientJsOf(
       '{rows().map(o => (<div key={o.id}><button onClick={() => pick(o.id)}>{o.label}</button></div>))}',
     )
-    expect(js).toContain(`const s3El = target.closest('[bf="s3"]')`)
+    expect(js).toContain(`const s3El = __bfTarget.closest('[bf="s3"]')`)
     expect(js).toContain(';(() => pick(o.id))(__bfEvt)')
   })
 })

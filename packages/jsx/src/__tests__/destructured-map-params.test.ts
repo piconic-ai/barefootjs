@@ -378,8 +378,8 @@ describe('destructured .map() param rewriting (#951)', () => {
     `
     const js = getClientJs(source, 'ClickToggle.tsx')
 
-    // Key lookup runs under `item.id`, not under the binding name.
-    expect(js).toContain('String(item.id)')
+    // Key lookup runs the authored key under the authored pattern.
+    expect(js).toContain('.find(({ id, label }) => String(id) === __bfKey)')
     // Sentinel local precedes the destructure — no TDZ.
     expect(js).toContain('const __bfLoopItem =')
     expect(js).toContain('const { id, label } = __bfLoopItem')

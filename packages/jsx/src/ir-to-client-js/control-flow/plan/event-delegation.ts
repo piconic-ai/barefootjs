@@ -80,12 +80,10 @@ export interface KeyedItemLookup {
   /** Destructured-binding metadata. Determines TDZ-safe `__bfLoopItem` shape (#951). */
   paramBindings: TopLevelLoop['paramBindings']
   /**
-   * Key expression with the outer loop param substituted to `item` (so it can
-   * appear inside `arr.find(item => String(KEY_WITH_ITEM) === key)`). Pre-computed
-   * by the builder so the stringifier doesn't repeat the regex / substituteLoopBindings
-   * decision.
+   * Key expression as authored, to be evaluated under `param` (and
+   * `indexParam`) to match a row against its `data-key`.
    */
-  keyWithItem: string
+  key: string
   /** Optional preamble line — emitted before the handler call, inside the item guard. */
   mapPreamble: string | null
   /**
@@ -102,11 +100,10 @@ export interface KeyedItemLookup {
   /** True when `paramBindings` is non-empty — drives TDZ-safe lookup shape. */
   hasBindings: boolean
   /**
-   * Set when the key reads `indexParam`: the key as authored, to be
-   * evaluated under `param` and `indexParam`. The single-level lookup then
-   * matches by position (`findIndex`).
+   * The key reads `indexParam`: the single-level lookup then matches by
+   * position (`findIndex`).
    */
-  indexedKey?: string
+  keyReadsIndex?: boolean
 }
 
 export interface DynamicIndexItemLookup {

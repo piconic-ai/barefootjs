@@ -40,13 +40,13 @@ export function initRowPortalRefRemove(__scope, _p = {}) {
 
   if (_s4) {
   const __bfDl = (__bfEvt) => {
-    const target = __bfEvt.target
-    const s3El = target.closest('[bf="s3"]')
+    const __bfTarget = __bfEvt.target
+    const s3El = __bfTarget.closest('[bf="s3"]')
     if (s3El && (_s4.contains(s3El) || isRowPortalOf(s3El, _s4))) {
-      const li = s3El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const r = rows().find(item => String(item) === key)
+      const __bfLi = s3El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const r = rows().find((r) => String(r) === __bfKey)
         if (r !== undefined) {
           ;(() => setRows(rs => rs.filter(x => x !== r)))(__bfEvt)
         }

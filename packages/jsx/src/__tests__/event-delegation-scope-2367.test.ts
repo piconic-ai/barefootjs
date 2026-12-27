@@ -75,7 +75,7 @@ describe('delegated handler slot lookups are container-scoped (#2367)', () => {
     }
 
     // The lookup itself stays a plain native `closest` — no new runtime helper.
-    expect(content).toContain(`target.closest('[bf="`)
+    expect(content).toContain(`__bfTarget.closest('[bf="`)
     expect(content).not.toContain('closestWithin')
   })
 
