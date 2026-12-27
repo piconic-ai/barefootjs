@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Entry is one `[key, value]` entry of a JS object held as a Go map.
@@ -70,6 +71,105 @@ func jsOrder(v any) any {
 			}
 		}
 	})
+}
+
+// structOrder is jsOrder over a generated struct: it yields the struct's
+// fields as the object the client parses from its JSON (see structEntries).
+// The generated template calls it only where the struct can write the authored
+// keys. Anything it can't read that way is left to jsOrder.
+func structOrder(v any) any {
+	rv := reflect.Indirect(reflect.ValueOf(Iter(v)))
+	if rv.Kind() != reflect.Struct {
+		return jsOrder(v)
+	}
+	entries, ok := structEntries(rv)
+	if !ok {
+		return jsOrder(v)
+	}
+	return iter.Seq2[string, any](func(yield func(string, any) bool) {
+		for _, e := range entries {
+			if !yield(e.Key, e.Value) {
+				return
+			}
+		}
+	})
+}
+
+// structEntries is `Object.entries` of the object `encoding/json` writes for
+// the struct rv: keys are the JSON names, array indices first and the rest in
+// field order, without the members `omitempty` / `omitzero` drop. It answers
+// false for a struct whose JSON does not follow from its own fields: one that
+// marshals itself or embeds another.
+func structEntries(rv reflect.Value) ([]Entry[any], bool) {
+	t := rv.Type()
+	if pt := reflect.PointerTo(t); pt.Implements(jsonMarshalerType) || pt.Implements(textMarshalerType) {
+		return nil, false
+	}
+	entries := make([]Entry[any], 0, t.NumField())
+	for i := 0; i < t.NumField(); i++ {
+		sf := t.Field(i)
+		if sf.Anonymous {
+			return nil, false
+		}
+		if !sf.IsExported() || !jsonWritesField(sf) {
+			continue
+		}
+		name, options, _ := strings.Cut(sf.Tag.Get("json"), ",")
+		if name == "" {
+			name = sf.Name
+		}
+		field := rv.Field(i)
+		if jsonOmits(field, strings.Split(options, ",")) {
+			continue
+		}
+		entries = append(entries, Entry[any]{Key: name, Value: memberValue(field.Interface())})
+	}
+	slices.SortStableFunc(entries, func(a, b Entry[any]) int {
+		_, aIsIndex := arrayIndex(a.Key)
+		_, bIsIndex := arrayIndex(b.Key)
+		if aIsIndex || bIsIndex {
+			return compareObjectKeys(a.Key, b.Key)
+		}
+		return 0
+	})
+	return entries, true
+}
+
+// jsonOmits reports whether `encoding/json` leaves the field out under the
+// tag options.
+func jsonOmits(field reflect.Value, options []string) bool {
+	if slices.Contains(options, "omitzero") {
+		if z, ok := field.Interface().(interface{ IsZero() bool }); ok {
+			return isNilValue(z) || z.IsZero()
+		}
+		if field.IsZero() {
+			return true
+		}
+	}
+	if !slices.Contains(options, "omitempty") {
+		return false
+	}
+	switch field.Kind() {
+	case reflect.Array, reflect.Map, reflect.Slice, reflect.String:
+		return field.Len() == 0
+	case reflect.Struct:
+		return false
+	}
+	return field.IsZero()
+}
+
+// memberValue is a struct field as the value a map would hold for the same
+// JSON: an Opt as its value, `null` as nil, and a pointer to anything but a
+// struct as what it points to.
+func memberValue(v any) any {
+	v = jsValue(v)
+	if isNullish(v) {
+		return nil
+	}
+	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Pointer && rv.Elem().Kind() != reflect.Struct {
+		return memberValue(rv.Elem().Interface())
+	}
+	return v
 }
 
 // compareObjectKeys orders array-index keys first, by number, then the other

@@ -48,6 +48,7 @@ import { isFieldlessRowType } from '../lib/loop-row-path.ts'
 import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
+import { hasReproducibleStructKeys } from './struct-object-source.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
 import { seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
@@ -200,8 +201,16 @@ function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildC
   if (rowsChild) return `.${host.nestedRowsField({ name: rowsChild.name, loopMarkerId: loop.markerId })}`
   // `Object.entries/keys/values(o)`: `{{range}}` orders a map's keys as
   // strings, `bf_js_order` as JS does. It also iterates nothing for an omitted
-  // `bf.Opt[T]`, as `bf_iter` does.
-  if (loop.objectIteration) return `(bf_js_order ${wrapIfMultiToken(goArray)})`
+  // `bf.Opt[T]`, as `bf_iter` does. A struct fails the range unless it writes
+  // the authored keys, when `bf_struct_order` iterates it.
+  if (loop.objectIteration) {
+    // A struct is iterated only where the row's params bind what JS binds: a
+    // second `keys()`/`values()` param binds the key, not the position, and then
+    // the `keys()` param binds the value. An `entries()` `index` is its key.
+    const paramsBound = loop.objectIteration === 'keys' ? bindsObjectKey(loop) : loop.objectIteration !== 'values' || !loop.index
+    const struct = paramsBound && loop.arrayParsed !== undefined && hasReproducibleStructKeys(host.ctx, loop.arrayParsed, host.scope())
+    return `(${struct ? 'bf_struct_order' : 'bf_js_order'} ${wrapIfMultiToken(goArray)})`
+  }
   // A prop field holding the JS value (`resolvePropGoType`), or a row's
   // `bf.Opt[T]` field, is `bf.Undefined` when omitted, which `{{range}}`
   // can't iterate (`items?.map(...)`): `bf_iter` iterates nothing for it.
