@@ -48,6 +48,7 @@ import { isFieldlessRowType } from '../lib/loop-row-path.ts'
 import { isRowsFieldLoop, type RowsFieldSite } from '../lib/nested-rows-field.ts'
 import { hasNoInputSlot, restBagOverrideFields, routesToRestBag, type ChildComponentShape } from '../lib/types.ts'
 import { loopRowType } from '../type/number-read.ts'
+import { hasUnfaithfulStructKeys } from './struct-object-source.ts'
 import { isNillableSeedSignal, loopGetterField } from '../type/state-fields.ts'
 import { seedMember, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { spreadCarriedCallerKey } from '../props/props-spread.ts'
@@ -201,7 +202,12 @@ function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildC
   // `Object.entries/keys/values(o)`: `{{range}}` orders a map's keys as
   // strings, `bf_js_order` as JS does. It also iterates nothing for an omitted
   // `bf.Opt[T]`, as `bf_iter` does.
-  if (loop.objectIteration) return `(bf_js_order ${wrapIfMultiToken(goArray)})`
+  if (loop.objectIteration) {
+    // `bf_iter` leaves a struct to fail the range, where `bf_js_order` would
+    // yield keys that differ from the authored ones.
+    const unfaithful = loop.arrayParsed !== undefined && hasUnfaithfulStructKeys(host.ctx, loop.arrayParsed, host.scope())
+    return `(${unfaithful ? 'bf_iter' : 'bf_js_order'} ${wrapIfMultiToken(goArray)})`
+  }
   // A prop field holding the JS value (`resolvePropGoType`), or a row's
   // `bf.Opt[T]` field, is `bf.Undefined` when omitted, which `{{range}}`
   // can't iterate (`items?.map(...)`): `bf_iter` iterates nothing for it.

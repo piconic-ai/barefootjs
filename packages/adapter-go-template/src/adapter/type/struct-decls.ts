@@ -76,14 +76,18 @@ export function structFieldsFor(
 }
 
 export function structFieldDeclaration(field: { tsName: string; goName: string; goType: string; nullableSeed?: boolean }): string {
+  return `\t${field.goName} ${field.goType} \`json:"${toJsonTag(field.tsName)}${structFieldOmit(field)}"\``
+}
+
+/** The `json` tag option under which a struct field drops an absent member, or ''. */
+export function structFieldOmit(field: { goType: string; nullableSeed?: boolean }): string {
   // Pointer fields represent optional nested objects. Keep a nil field
   // absent from the hydration payload rather than serializing it as null.
   // A field flipped to `interface{}` for a nullable signal seed (#3323)
   // likewise leaves a missing member out of the payload, as JS does.
   // A `bf.Opt[T]` field (an optional scalar) drops an omitted member the
   // same way, through `omitzero` (`Opt.IsZero`).
-  const omit = field.goType.startsWith('bf.Opt[') ? ',omitzero' : field.goType.startsWith('*') || field.nullableSeed ? ',omitempty' : ''
-  return `\t${field.goName} ${field.goType} \`json:"${toJsonTag(field.tsName)}${omit}"\``
+  return field.goType.startsWith('bf.Opt[') ? ',omitzero' : field.goType.startsWith('*') || field.nullableSeed ? ',omitempty' : ''
 }
 
 /**

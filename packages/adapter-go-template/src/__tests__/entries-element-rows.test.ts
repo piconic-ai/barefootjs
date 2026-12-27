@@ -4,6 +4,7 @@
  * keys first, by number.
  */
 import { describe, expect, test } from 'bun:test'
+import { compileJSX } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
 import { renderGoTemplateComponent } from '../test-render'
 
@@ -77,5 +78,40 @@ export function Rows({ p }: { p: { o?: O } }) {
 }`
     const html = await renderGoTemplateComponent({ adapter: new GoTemplateAdapter(), source, componentName: 'Rows', props: { p: { o: { a: '1' } } } })
     expect([...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(m => m[1].replace(/<!--.*?-->/g, ''))).toEqual(['a=1'])
+  })
+})
+
+// A struct that cannot write the authored keys must not render others.
+describe('element rows over a struct whose JSON keys differ from the authored ones', () => {
+  const body = 'Object.keys(o).map(k => <li key={k}>{k}</li>)'
+  const range = (source: string) =>
+    compileJSX(source, 'Rows.tsx', { adapter: new GoTemplateAdapter() }).files.find(f => f.type === 'markedTemplate')!.content
+  const source = (type: string, decl = '') => `${decl}export function Rows({ o }: { o: ${type} }) {
+  return <ul>{${body}}</ul>
+}`
+
+  test.each([
+    ['a capitalised key', '{ Upper: string }', { Upper: '1' }],
+    ['the key "-"', '{ "-": string }', { '-': '1' }],
+    ['a key with a comma', '{ "a,b": string }', { 'a,b': '1' }],
+    ['an optional member without omitempty', '{ a?: Date; b: string }', { b: '1' }],
+  ])('%s fails at render, with no diagnostic', async (_name, type, o) => {
+    expect(range(source(type))).toContain('(bf_iter .O)')
+    await expect(rows(body, o, type)).rejects.toThrow("range can't iterate over")
+  })
+
+  test('a nested struct is checked by its own keys', () => {
+    const decl = 'interface O { A: string }\n'
+    const template = range(`${decl}export function Rows({ p }: { p: { o: O } }) {
+  return <ul>{Object.keys(p.o).map(k => <li key={k}>{k}</li>)}</ul>
+}`)
+    expect(template).toContain('(bf_iter .P.O)')
+  })
+
+  test.each([
+    ['a faithful struct', '{ a?: string; b: { C: string } }'],
+    ['a Record', 'Record<string, string>'],
+  ])('%s is ordered by bf_js_order', (_name, type) => {
+    expect(range(source(type))).toContain('(bf_js_order .O)')
   })
 })
