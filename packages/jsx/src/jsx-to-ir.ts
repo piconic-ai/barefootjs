@@ -6221,6 +6221,51 @@ export interface LoopRowParams {
   paramBindings: LoopParamBinding[] | undefined
   /** Node whose checker type is the scalar item-type evidence (`IRLoop.itemType`). */
   itemTypeNode: ts.Node | undefined
+  /** A second param that names the position the row already binds: `const name = value`. */
+  positionAlias: { name: string; value: string } | undefined
+}
+
+/**
+ * An array's `.entries()` / `.keys()` yields its position as the key, so a
+ * second callback param (the iterator's counter) is another name for it. With
+ * the key left out, the param simply becomes the row's index; otherwise a row
+ * that reads it (markup, handler or `ref`) declares it from the key.
+ */
+function bindIteratorPosition(
+  callback: ts.ArrowFunction,
+  iterationShape: LoopSourcePlan['iterationShape'],
+  row: LoopRowParams,
+  ctx: TransformContext,
+): void {
+  const position = callback.parameters[1]?.name
+  if (!iterationShape || !position || !ts.isIdentifier(position)) return
+  if (iterationShape === 'entries' && row.index === '__bf_k') {
+    row.index = position.text
+    return
+  }
+  if (row.paramBindings || !readsRowPosition(callback)) return
+  // An `.entries()` row without an index binds the whole `[key, value]` pair.
+  const value = iterationShape === 'keys' ? row.param : row.index ?? `${row.param}[0]`
+  row.positionAlias = { name: position.text, value }
+  if (iterationShape === 'keys') row.index = null
+}
+
+/** The row's preamble, with the position alias declared first. */
+function withPositionAlias(
+  alias: LoopRowParams['positionAlias'],
+  preamble: MapCallbackPreamble | undefined,
+): MapCallbackPreamble | undefined {
+  if (!alias) return preamble
+  const text = `const ${alias.name} = ${alias.value};`
+  const base = preamble ?? { segments: [], ssrText: '' as TsxSourceText, declaredNames: [], declarations: [], builderNames: [] }
+  const declaration = { name: alias.name, valueParsed: parseExpression(alias.value), raw: alias.value }
+  return {
+    ...base,
+    segments: [{ kind: 'js', text: `${text} ` }, ...base.segments],
+    ssrText: `${text} ${base.ssrText}` as TsxSourceText,
+    declaredNames: [alias.name, ...base.declaredNames],
+    declarations: base.declarations && [declaration, ...base.declarations],
+  }
 }
 
 /**
@@ -6300,6 +6345,7 @@ export function resolveLoopRowParams(
     indexType: undefined,
     paramBindings: undefined,
     itemTypeNode: undefined,
+    positionAlias: undefined,
   }
   const isEntriesShape = source.iterationShape === 'entries' || source.objectIteration === 'entries'
   if (callback.parameters.length > 0) {
@@ -6331,6 +6377,7 @@ export function resolveLoopRowParams(
       row.indexType = secondParam.type.getText(ctx.sourceFile)
     }
   }
+  bindIteratorPosition(callback, source.iterationShape, row, ctx)
   return row
 }
 
@@ -6533,7 +6580,7 @@ function withPreambleRowScope<T>(
     param: row.param,
     index: row.index,
     paramBindings: row.paramBindings,
-    preamble: { declaredNames: [...preambleNames] },
+    preamble: { declaredNames: [...preambleNames, ...(row.positionAlias ? [row.positionAlias.name] : [])] },
   })
   try {
     return run()
@@ -6859,11 +6906,16 @@ function applyFlatMapFallbacks(
  */
 export function withLoopRowScope<T>(
   ctx: TransformContext,
-  row: Pick<LoopRowParams, 'param' | 'index' | 'paramBindings'>,
+  row: Pick<LoopRowParams, 'param' | 'index' | 'paramBindings' | 'positionAlias'>,
   fn: (savedScope: BindingScope) => T,
 ): T {
   const savedScope = ctx.scope
-  ctx.scope = ctx.scope.enterLoopRow({ param: row.param, index: row.index, paramBindings: row.paramBindings })
+  ctx.scope = ctx.scope.enterLoopRow({
+    param: row.param,
+    index: row.index,
+    paramBindings: row.paramBindings,
+    preamble: row.positionAlias && { declaredNames: [row.positionAlias.name] },
+  })
   ctx.loopDepth++
   try {
     return fn(savedScope)
@@ -7265,8 +7317,8 @@ function transformMapCall(
   }
 
   const { key, bodyIsItemConditional } = resolveLoopKey(callback, children, ctx, isNested, depth)
-  refusePreambleDerivedKey(node, key, body.preamble, ctx)
-  const preamble = applyPreambleBuilderPasses(node, children, body.preamble, ctx)
+  refusePreambleDerivedKey(node, key, withPositionAlias(row.positionAlias, body.preamble), ctx)
+  const preamble = withPositionAlias(row.positionAlias, applyPreambleBuilderPasses(node, children, body.preamble, ctx))
 
   // A component that is a DIRECT member of the loop body (the row root, or
   // one of several flatMap-sibling roots) owns its own per-row identity and
