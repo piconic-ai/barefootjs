@@ -392,6 +392,14 @@ function objectKeyPosition(loop: IRLoop, rowsField: boolean): string | null {
   return !rowsField && bindsObjectKey(loop) ? loop.index : null
 }
 
+/** Whether a row renders a component at its root, in any branch. */
+function hasComponentRow(nodes: readonly IRNode[]): boolean {
+  return nodes.some(node =>
+    node.type === 'component'
+    || (node.type === 'conditional' && hasComponentRow([node.whenTrue, node.whenFalse]))
+    || (node.type === 'fragment' && hasComponentRow(node.children)))
+}
+
 /** Whether the rendered row `text` reads the template variable `$name`. */
 function readsTemplateVar(text: string, name: string): boolean {
   return text.split(`$${name}`).slice(1).some(rest => !/^\w/.test(rest))
@@ -422,7 +430,9 @@ function bindsEntriesPair(loop: IRLoop): boolean {
 function placePairDecl(loop: IRLoop, pairDecl: string, rangeIndex: string, rowText: string): { counterDecl: string; rangeDecl: string; rowDecl: string } {
   if (!loop.filterPredicate) return { counterDecl: '', rangeDecl: pairDecl, rowDecl: '' }
   const readsIndex = !pairDecl && rangeIndex !== '_' && readsTemplateVar(rowText, rangeIndex)
-  if (loop.objectIteration || loop.iterationShape === 'keys' || !(pairDecl || readsIndex)) return { counterDecl: '', rangeDecl: '', rowDecl: pairDecl }
+  const counts = loop.iterationShape === 'entries'
+    || (!loop.objectIteration && !loop.iterationShape && !hasComponentRow(loop.children))
+  if (!counts || !(pairDecl || readsIndex)) return { counterDecl: '', rangeDecl: '', rowDecl: pairDecl }
   const counter = `$__bf_n_${loop.markerId}`
   const counted = readsIndex ? `{{$${rangeIndex} := ${counter}}}` : pairDecl.replace(`bf_arr $${rangeIndex} `, `bf_arr ${counter} `)
   return { counterDecl: `{{${counter} := 0}}`, rangeDecl: '', rowDecl: `${counted}{{${counter} = bf_add ${counter} 1}}` }

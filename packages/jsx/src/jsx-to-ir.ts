@@ -6256,15 +6256,53 @@ function entriesTupleBindings(
 }
 
 /**
+ * Whether every root `node` can render, in any branch, is written as an
+ * intrinsic element or is nothing. A component tag is not, and neither is
+ * anything that could stand for one (a name, a call): those answer false.
+ */
+function rendersOnlyElements(node: ts.Node): boolean {
+  if (ts.isParenthesizedExpression(node)) return rendersOnlyElements(node.expression)
+  if (ts.isJsxElement(node)) return isIntrinsicTag(node.openingElement.tagName)
+  if (ts.isJsxSelfClosingElement(node)) return isIntrinsicTag(node.tagName)
+  if (ts.isJsxFragment(node)) return node.children.every(rendersOnlyElements)
+  if (ts.isJsxText(node)) return true
+  if (ts.isJsxExpression(node)) return !node.expression || rendersOnlyElements(node.expression)
+  if (ts.isConditionalExpression(node)) {
+    return rendersOnlyElements(node.whenTrue) && rendersOnlyElements(node.whenFalse)
+  }
+  if (ts.isBinaryExpression(node)) {
+    // The left of `&&` only decides; of `||` / `??` it can render too.
+    const rightOnly = node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+    return (rightOnly || rendersOnlyElements(node.left)) && rendersOnlyElements(node.right)
+  }
+  if (ts.isBlock(node) || ts.isIfStatement(node) || ts.isSwitchStatement(node) || ts.isCaseBlock(node)
+    || ts.isCaseClause(node) || ts.isDefaultClause(node)) {
+    return ts.forEachChild(node, child =>
+      ts.isStatement(child) || ts.isCaseBlock(child) || ts.isCaseOrDefaultClause(child)
+        ? !rendersOnlyElements(child) || undefined
+        : undefined,
+    ) !== true
+  }
+  if (ts.isReturnStatement(node)) return !node.expression || rendersOnlyElements(node.expression)
+  if (ts.isVariableStatement(node)) return true
+  return node.kind === ts.SyntaxKind.NullKeyword
+}
+
+function isIntrinsicTag(tag: ts.JsxTagNameExpression): boolean {
+  return ts.isIdentifier(tag) && /^[a-z]/.test(tag.text)
+}
+
+/**
  * Behind a `.filter()`, the keys of `.keys()` are the positions in the filtered
  * array, so `filter(p).keys().map(k => …)` is `filter(p).map((_, k) => …)` and
  * is recorded as that: the row is the element the predicate reads, and `k`
  * counts the kept rows. A callback that also reads a second param keeps the
- * `keys` shape.
+ * `keys` shape, and so does one whose row is, or may be, a component: a
+ * backend builds those rows from the source outside the template.
  */
 function readFilteredKeysAsPosition(callback: ts.ArrowFunction, source: LoopSourcePlan, row: LoopRowParams): void {
   if (source.iterationShape !== 'keys' || !source.filterPredicate) return
-  if (row.paramBindings || readsRowPosition(callback)) return
+  if (row.paramBindings || readsRowPosition(callback) || !rendersOnlyElements(callback.body)) return
   source.iterationShape = undefined
   row.index = callback.parameters.length > 0 ? row.param : null
   row.indexType = row.paramType
