@@ -6331,7 +6331,7 @@ function keysRowIsArrayPosition(
   if (source.iterationShape !== 'keys' || source.filterPredicate || source.sortComparator) return false
   const checker = ctx.analyzer.checker
   if (callback.parameters.length !== 1 || !ts.isIdentifier(callback.parameters[0].name)) return false
-  if (row.param === '_' || key !== row.param || ts.isBlock(callback.body)) return false
+  if (row.param === '_' || row.param === '__bf_v' || key !== row.param || ts.isBlock(callback.body)) return false
   const isElementRow = (node: IRNode): boolean =>
     node.type === 'text' || node.type === 'expression' || (node.type === 'element' && node.children.every(isElementRow))
   return children.length === 1 && children[0].type === 'element' && isElementRow(children[0])
