@@ -9,6 +9,8 @@ import { TestAdapter } from '../adapters/test-adapter.ts'
 describe('filter().keys().flatMap()', () => {
   test.each([
     ['a block body', 'k => { return [<li key={k}>{k}</li>] }'],
+    ['a block returning an element', 'k => { return <li key={k}>{k}</li> }'],
+    ['a block with a local', 'k => { const a = k; return <li key={a}>{a}</li> }'],
     ['an array body', 'k => [<li key={k}>{k}</li>]'],
   ])('with %s keeps the keys() iteration', (_name, callback) => {
     const source = `'use client'
