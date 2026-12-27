@@ -50,7 +50,7 @@
 
 import { applyObjectIterationWrap } from '../../utils.ts'
 import { toDomEventName, varSlotId, buildLoopChildIndexSubtraction, DATA_KEY, keyAttrName, NON_BUBBLING_EVENTS } from '../../utils.ts'
-import { extractFreeIdentifiersFromText } from '../../csr-substitute.ts'
+import { extractFreeIdentifiersFromStatementText, extractFreeIdentifiersFromText } from '../../csr-substitute.ts'
 import type {
   EventDelegationPlan,
   KeyedItemLookup,
@@ -73,40 +73,74 @@ function withTurn(call: string, componentName: string | undefined, childSlotId: 
   return `beginTurn(${id}); try { ${call} } finally { endTurn() }`
 }
 
+interface IndexBinding {
+  line: string | null
+  /** The replayed preamble reads the index, so the line goes ahead of it. */
+  early: boolean
+}
+
 /**
- * Bind the loop index under the user's param name, ahead of anything that may
- * read it (#2189). A replayed preamble may read it whatever the handler does,
- * so it is always bound then; otherwise only for a handler that closes over
- * it. Returns `null` when there is no index param, nothing needs it, or the
- * name already equals the in-scope index var (a self-alias). Uses AST free
- * identifiers, not a token match, so `item.id` (property) doesn't count.
+ * Bind the loop index under the user's param name for a delegated handler
+ * (#2189), or for a replayed preamble that reads it. The line is dropped when
+ * there is no index param, nothing reads it, or the name already equals the
+ * in-scope index var (a self-alias). Uses AST free identifiers, not a token
+ * match, so `item.id` (property) doesn't count.
+ *
+ * `collides` says that declaring the index ahead of the preamble would clash
+ * with another name in the lookup; the preamble then does not get it, and the
+ * binding stays where a handler-only reference puts it.
  */
-function indexBindingLine(
+function indexBinding(
   handler: JsSourceText,
   preambleLine: string | null,
   indexParam: string | null,
   indexExpr: string,
-): string | null {
-  if (!indexParam || indexParam === indexExpr) return null
-  if (!preambleLine && !extractFreeIdentifiersFromText(handler).has(indexParam)) return null
-  return `const ${indexParam} = ${indexExpr}`
+  collides: boolean,
+): IndexBinding {
+  if (!indexParam || indexParam === indexExpr) return { line: null, early: false }
+  const early = !collides && !!preambleLine && extractFreeIdentifiersFromStatementText(preambleLine).has(indexParam)
+  const needed = early || extractFreeIdentifiersFromText(handler).has(indexParam)
+  return { line: needed ? `const ${indexParam} = ${indexExpr}` : null, early }
+}
+
+/** The index binding and the preamble, in the order `index.early` asks for. */
+function pushRowStatements(ls: string[], indent: string, index: IndexBinding, preambleLine: string | null): void {
+  const lines = index.early ? [index.line, preambleLine] : [preambleLine, index.line]
+  for (const line of lines) {
+    if (line) ls.push(`${indent}${line}`)
+  }
+}
+
+/** The names a `.map()` row param binds: itself, or its pattern's bindings. */
+function rowNames(row: { param: string; paramBindings?: readonly { name: string }[] }): string[] {
+  return row.paramBindings?.length ? row.paramBindings.map((b) => b.name) : [row.param]
+}
+
+/** True when `arrayExpr` reads one of `names`. */
+function arrayReads(arrayExpr: string, ...names: (string | null)[]): boolean {
+  const reads = extractFreeIdentifiersFromText(arrayExpr)
+  return names.some((name) => name !== null && reads.has(name))
 }
 
 /**
- * True when the array expression reads a name the lookup declares for the row
- * (`box().kids.map(box => …)`). Declaring that name in the block that
- * evaluates the array would put the read in its temporal dead zone, so the
- * caller evaluates the array in an enclosing block.
+ * Whether a keyed lookup can declare the index ahead of the preamble. Its
+ * `findIndex` evaluates the array in the row's block, where the row names and
+ * the preamble's own locals are in their temporal dead zone; an inner row
+ * carrying the index name would be shadowed by it. `precomputed` means the
+ * index was already taken outside that block.
  */
-function arrayReadsRowName(arrayExpr: string, ...rowNames: (string | null)[]): boolean {
-  const reads = extractFreeIdentifiersFromText(arrayExpr)
-  return rowNames.some((name) => name !== null && reads.has(name))
+function keyedIndexCollides(ev: LoopChildEvent, lookup: KeyedItemLookup, precomputed: boolean): boolean {
+  const { arrayExpr, indexParam, mapPreambleDeclaredNames } = lookup
+  if (indexParam && ev.nestedLoops.some((n) => rowNames(n).includes(indexParam))) return true
+  if (precomputed) return false
+  return arrayReads(arrayExpr, indexParam, ...rowNames(lookup), ...mapPreambleDeclaredNames)
 }
 
 /**
  * The handler call of a nested-loop event. A handler that reads an inner
  * loop's index gets it in a block of its own: the replayed preamble belongs to
- * the outer row, whose index may carry the same name.
+ * the outer row, whose index may carry the same name. No binding is added when
+ * a deeper row reuses the name, or when the level's own array reads it.
  */
 function pushNestedHandlerCall(
   ls: string[],
@@ -118,9 +152,13 @@ function pushNestedHandlerCall(
   const free = ev.nestedLoops.some((n) => n.index) ? extractFreeIdentifiersFromText(ev.handler) : null
   // Innermost wins when two levels declare the same index name.
   const bindings = new Map<string, string>()
-  for (const nested of ev.nestedLoops) {
-    if (nested.index && free?.has(nested.index)) bindings.set(nested.index, indexExprFor(nested))
-  }
+  ev.nestedLoops.forEach((nested, level) => {
+    const { index } = nested
+    if (!index || !free?.has(index)) return
+    const shadowedDeeper = ev.nestedLoops.slice(level + 1).some((n) => rowNames(n).includes(index))
+    if (shadowedDeeper || arrayReads(nested.array, index)) return
+    bindings.set(index, indexExprFor(nested))
+  })
   if (bindings.size === 0) {
     ls.push(`${indent};${handlerCall}`)
     return
@@ -314,20 +352,21 @@ function emitKeyedLookup(
   // The key runs as authored, under the authored param (as `loopKeyFn` builds
   // it), so no text is rewritten and no name in it can be captured.
   const matchesRow = `(${param}) => String(${key}) === __bfKey`
-  const shadows = arrayReadsRowName(arrayExpr, param, indexParam)
+  // `box().kids.map(box => …)`: declaring `box` beside the array expression
+  // would be a TDZ read, so the item is looked up first.
+  const shadows = !hasBindings && arrayReads(arrayExpr, param)
   const findIndex = `${arrayExpr}.findIndex(${matchesRow})`
-  const idxLine = indexBindingLine(ev.handler, preambleLine, indexParam, shadows ? '__bfIdx' : findIndex)
+  const index = indexBinding(ev.handler, preambleLine, indexParam, shadows ? '__bfIdx' : findIndex, keyedIndexCollides(ev, lookup, shadows))
   ls.push(`      const __bfLi = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
   ls.push(`      if (__bfLi) {`)
   ls.push(`        const __bfKey = __bfLi.getAttribute('${DATA_KEY}')`)
   if (hasBindings || shadows) {
     // TDZ-safe shape — see #951.
     ls.push(`        const __bfLoopItem = ${arrayExpr}.find(${matchesRow})`)
-    if (shadows && idxLine) ls.push(`        const __bfIdx = ${findIndex}`)
+    if (shadows && index.line) ls.push(`        const __bfIdx = ${findIndex}`)
     ls.push(`        if (__bfLoopItem !== undefined) {`)
     ls.push(`          const ${param} = __bfLoopItem`)
-    if (idxLine) ls.push(`          ${idxLine}`)
-    if (preambleLine) ls.push(`          ${preambleLine}`)
+    pushRowStatements(ls, '          ', index, preambleLine)
     // Leading `;` (not just relying on the preceding line's own
     // semicolon): `handlerCall` always starts with `(` — an ASI hazard
     // pre-existing in this branch even with neither optional line above
@@ -346,8 +385,7 @@ function emitKeyedLookup(
     // truthiness: a row item can be `0`, `''` or `false` (#3433).
     ls.push(`        const ${param} = ${arrayExpr}.find(${matchesRow})`)
     ls.push(`        if (${param} !== undefined) {`)
-    if (idxLine) ls.push(`          ${idxLine}`)
-    if (preambleLine) ls.push(`          ${preambleLine}`)
+    pushRowStatements(ls, '          ', index, preambleLine)
     ls.push(`          ;${handlerCall}`)
     ls.push(`        }`)
   }
@@ -373,13 +411,13 @@ function emitNestedKeyedLookup(
   ls.push(`      const __bfOuterLi = ${evVar}El.closest('[${DATA_KEY}]')`)
   ls.push(`      const __bfOuterKey = __bfOuterLi?.getAttribute('${DATA_KEY}')`)
   const matchesOuterRow = `(${param}) => String(${key}) === __bfOuterKey`
-  const shadows = arrayReadsRowName(arrayExpr, param, indexParam)
+  const shadows = !hasBindings && arrayReads(arrayExpr, param)
   const findIndex = `${arrayExpr}.findIndex(${matchesOuterRow})`
-  const idxLine = indexBindingLine(ev.handler, preambleLine, indexParam, shadows ? '__bfIdx' : findIndex)
+  const index = indexBinding(ev.handler, preambleLine, indexParam, shadows ? '__bfIdx' : findIndex, keyedIndexCollides(ev, lookup, shadows))
   if (hasBindings || shadows) {
     ls.push(`      const __bfLoopItem = ${arrayExpr}.find(${matchesOuterRow})`)
     if (shadows) {
-      if (idxLine) ls.push(`      const __bfIdx = ${findIndex}`)
+      if (index.line) ls.push(`      const __bfIdx = ${findIndex}`)
       ls.push(`      {`)
     }
     ls.push(`      const ${param} = __bfLoopItem${hasBindings ? ' ?? ({})' : ''}`)
@@ -387,10 +425,11 @@ function emitNestedKeyedLookup(
     ls.push(`      const ${param} = ${arrayExpr}.find(${matchesOuterRow})`)
   }
   // `nested.key` may be null for unkeyed loops; coerce to '' so the lookup
-  // silently no-ops (String() never matches a real key). The predicate takes
-  // the declared index too, since the key may read it.
+  // silently no-ops (String() never matches a real key). A key that reads the
+  // declared index needs it as the predicate's second param.
   const nestedPredicate = (nested: LoopChildEvent['nestedLoops'][number]) => {
-    const params = nested.index ? `${nested.param}, ${nested.index}` : nested.param
+    const readsIndex = !!nested.index && extractFreeIdentifiersFromText(nested.key ?? '').has(nested.index)
+    const params = readsIndex ? `${nested.param}, ${nested.index}` : nested.param
     return `(${params}) => String(${nested.key ?? ''}) === __bfInnerKey${nested.depth}`
   }
   for (const nested of ev.nestedLoops) {
@@ -402,8 +441,7 @@ function emitNestedKeyedLookup(
   // Preamble and idx binding run INSIDE the combined item guard (BUG-4) —
   // a nested `.find()` miss must short-circuit before the preamble runs.
   ls.push(`      if (${allParams.map(p => `${p} !== undefined`).join(' && ')}) {`)
-  if (idxLine) ls.push(`        ${idxLine}`)
-  if (preambleLine) ls.push(`        ${preambleLine}`)
+  pushRowStatements(ls, '        ', index, preambleLine)
   pushNestedHandlerCall(ls, ev, handlerCall, '        ', (nested) =>
     `${applyObjectIterationWrap(nested, nested.array)}.findIndex(${nestedPredicate(nested)})`)
   ls.push(`      }`)
@@ -418,16 +456,15 @@ function emitDynamicIndexLookup(
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
-  const idxLine = indexBindingLine(ev.handler, preambleLine, indexParam, '__bfIdx')
+  const index = indexBinding(ev.handler, preambleLine, indexParam, '__bfIdx', false)
   ls.push(`      const __bfLi = ${varSlotId(ev.childSlotId)}El.closest('li, [bf-i]')`)
   ls.push(`      if (__bfLi && __bfLi.parentElement) {`)
   ls.push(`        const __bfIdx = Array.from(__bfLi.parentElement.children).indexOf(__bfLi)`)
-  if (hasBindings || arrayReadsRowName(arrayExpr, param, indexParam)) {
+  if (hasBindings || arrayReads(arrayExpr, param)) {
     ls.push(`        const __bfLoopItem = ${arrayExpr}[__bfIdx]`)
     ls.push(`        if (__bfLoopItem !== undefined) {`)
     ls.push(`          const ${param} = __bfLoopItem`)
-    if (idxLine) ls.push(`          ${idxLine}`)
-    if (preambleLine) ls.push(`          ${preambleLine}`)
+    pushRowStatements(ls, '          ', index, preambleLine)
     ls.push(`          ;${handlerCall}`)
     ls.push(`        }`)
   } else {
@@ -435,8 +472,7 @@ function emitDynamicIndexLookup(
     // out-of-range index (stale-DOM race) must short-circuit first.
     ls.push(`        const ${param} = ${arrayExpr}[__bfIdx]`)
     ls.push(`        if (${param} !== undefined) {`)
-    if (idxLine) ls.push(`          ${idxLine}`)
-    if (preambleLine) ls.push(`          ${preambleLine}`)
+    pushRowStatements(ls, '          ', index, preambleLine)
     ls.push(`          ;${handlerCall}`)
     ls.push(`        }`)
   }
@@ -452,13 +488,15 @@ function emitStaticIndexLookup(
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, offset, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
-  const idxLine = indexBindingLine(ev.handler, preambleLine, indexParam, '__idx')
+  // A nested row shares the block the index is declared in.
+  const collides = indexParam !== null && ev.nestedLoops.some((n) => rowNames(n).includes(indexParam) || arrayReads(n.array, indexParam))
+  const index = indexBinding(ev.handler, preambleLine, indexParam, '__idx', collides)
   ls.push(`      let __el = ${varSlotId(ev.childSlotId)}El`)
   ls.push(`      while (__el.parentElement && __el.parentElement !== ${containerVar}) __el = __el.parentElement`)
   ls.push(`      if (__el.parentElement === ${containerVar}) {`)
   const idxOffset = buildLoopChildIndexSubtraction(offset ?? undefined)
   ls.push(`        const __idx = Array.from(${containerVar}.children).indexOf(__el)${idxOffset}`)
-  const shadows = arrayReadsRowName(arrayExpr, param, indexParam)
+  const shadows = arrayReads(arrayExpr, param)
   const item = shadows ? '__bfLoopItem' : param
   ls.push(`        const ${item} = ${arrayExpr}[__idx]`)
   // Preamble and idx binding run INSIDE the item null guard (BUG-4) — an
@@ -483,8 +521,7 @@ function emitStaticIndexLookup(
   if (guarded) ls.push(`          if (${nestedGuardNames.join(' && ')}) {`)
   const bodyIndent = guarded ? '            ' : '          '
   for (const line of nestedParamLines) ls.push(`${bodyIndent}${line}`)
-  if (idxLine) ls.push(`${bodyIndent}${idxLine}`)
-  if (preambleLine) ls.push(`${bodyIndent}${preambleLine}`)
+  pushRowStatements(ls, bodyIndent, index, preambleLine)
   pushNestedHandlerCall(ls, ev, handlerCall, bodyIndent, (nested) => `__iidx${nested.depth}`)
   if (guarded) ls.push(`          }`)
   ls.push(`        }`)

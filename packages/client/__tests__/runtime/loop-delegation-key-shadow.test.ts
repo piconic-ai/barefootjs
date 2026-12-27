@@ -140,6 +140,13 @@ const indexShapes: [string, string, string, string?][] = [
   ['keyed nested, key and handler read inner index', `<ul>{GROUPS.map((g, i) => { const label = g.id + i; return <li key={g.id}><i ref={moveOut} />{g.kids.map((k, j) => <b key={k + j} onClick={() => pick(label + k + j)}>{k}</b>)}</li> })}</ul>`, 'b1p1', inner],
   ['keyed nested, inner index shadows the outer name', `<ul>{GROUPS.map((g, i) => { const label = g.id + i; return <li key={g.id}><i ref={moveOut} />{g.kids.map((k, i) => <b key={k} onClick={() => pick(label + k + i)}>{k}</b>)}</li> })}</ul>`, 'b1p1', inner],
   ['static nested, inner index shadows the outer name', `<ul>{GROUPS.map((g, i) => { const label = g.id + i; return <li key={g.id}>{g.kids.map((k, i) => <b key={k} onClick={() => pick(label + k + i)}>{k}</b>)}</li> })}</ul>`, 'b1p1', inner],
+  // The preamble does not read the index, or the index cannot be declared
+  // ahead of it: nothing is added, so these keep working.
+  ['static nested, inner param named as the unread outer index', `<ul>{GROUPS.map((g, i) => { const label = g.id; return <li key={g.id}>{g.kids.map(i => <b key={i} onClick={() => pick(label)}>{i}</b>)}</li> })}</ul>`, 'b', inner],
+  ['static nested, inner param named as the outer index the preamble reads', `<ul>{GROUPS.map((g, i) => { const label = g.id; const n = () => i; return <li key={g.id}>{g.kids.map(i => <b key={i} onClick={() => pick(label)}>{i}</b>)}</li> })}</ul>`, 'b', inner],
+  ['static nested, inner pattern binds the outer index name the preamble reads', `<ul>{GROUPS.map((g, i) => { const label = g.id; const n = () => i; return <li key={g.id}>{g.kids.map(k => [k]).map(([i]) => <b key={i} onClick={() => pick(label)}>{i}</b>)}</li> })}</ul>`, 'b', inner],
+  ['keyed, preamble local named as array source', `<ul>{items().map((v, i) => { const items = v + '!'; return <li key={v} onClick={() => pick(items)}>{v}</li> })}</ul>`, 'y!'],
+  ['keyed, destructured alias named as array source', `<ul>{rows().map(({ n: rows }, i) => { const label = rows + '!'; return <li key={rows} onClick={() => pick(label)}>{rows}</li> })}</ul>`, 'y!'],
   ['keyed, param named as array source', `<ul>{box().kids.map(box => <li key={box} onClick={() => pick(box)}>{box}</li>)}</ul>`, 'p'],
   ['keyed, param named as array source, index', `<ul>{box().kids.map((box, i) => { const label = box + i; return <li key={box} onClick={() => pick(label + i)}>{box}</li> })}</ul>`, 'p11'],
   ['index-keyed, param named as array source', `<ul>{box().kids.map((box, i) => <li key={box + i} onClick={() => pick(box + i)}>{box}</li>)}</ul>`, 'p1'],
