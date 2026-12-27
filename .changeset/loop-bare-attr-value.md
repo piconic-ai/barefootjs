@@ -7,7 +7,7 @@
 "@barefootjs/jinja": patch
 "@barefootjs/mojolicious": patch
 "@barefootjs/pebble": patch
-"@barefootjs/minijinja": patch
+"@barefootjs/rust": patch
 "@barefootjs/twig": patch
 "@barefootjs/xslate": patch
 ---
