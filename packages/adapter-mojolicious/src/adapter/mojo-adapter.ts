@@ -172,6 +172,21 @@ const LOOP_REFUSALS: LoopRefusalSpelling = {
  * the emitter to box as the plan names, its left operand printed as JS does.
  * The output is the same; the plan and the template agree.
  */
+/** Whether the emitted Perl `text` reads the variable `$name`. */
+function readsPerlVar(text: string, name: string): boolean {
+  return text.split(`$${name}`).slice(1).some(rest => !/^\w/.test(rest))
+}
+
+/**
+ * Whether an `Object.keys()` row can bind its param as the key. The loop binds
+ * no position, so a row that reads a second param keeps its old emission,
+ * which leaves the key undeclared and fails the render rather than print the
+ * key as the position.
+ */
+function canBindKeysParam(loop: IRLoop, row: string): boolean {
+  return loop.objectIteration === 'keys' && !(loop.index && readsPerlVar(row, loop.index))
+}
+
 function stringifyBranchesKeepingNullish(expr: ParsedExpr): ParsedExpr {
   const rewritten = stringifyBooleanBranches(expr)
   if (expr.kind !== 'logical' || expr.op !== '??') return rewritten
@@ -959,7 +974,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     const indexFromCount = filtered && !!loop.index && !loop.objectIteration && (!loop.iterationShape || loopPlan.pairKey !== null)
     const rowPath = this.rowPathLines(loop, row, filtered, indexFromCount)
     if (indexFromCount || rowPath.counted) lines.push(`% bf->row_count_reset('${loop.markerId}');`)
-    lines.push(...this.perlLoopOpening(loop, loopPlan, array, indexFromCount))
+    const bindKey = canBindKeysParam(loop, preambleLines.join('\n') + children + rowPath.push)
+    lines.push(...this.perlLoopOpening(loop, loopPlan, array, indexFromCount, bindKey))
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
@@ -1036,7 +1052,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
    * iteration the index range with the item (and, for a lowered
    * destructure, one local per binding) read off it.
    */
-  private perlLoopOpening(loop: IRLoop, loopPlan: LoopPlan<unknown>, array: string, indexFromCount = false): string[] {
+  private perlLoopOpening(loop: IRLoop, loopPlan: LoopPlan<unknown>, array: string, indexFromCount = false, bindKey = false): string[] {
     const param = loop.param
     if (loop.objectIteration) {
       // `objectIteration` (#2168 object-entries-map): a Perl hash has no
@@ -1047,9 +1063,12 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       // convention for a deterministic, alphabetically-sorted iteration
       // (not JS insertion order — a documented known limitation for
       // out-of-alphabetical-order data, same as Go/Rust/Xslate).
-      const keyVar = loop.objectIteration === 'values' ? '$__bf_k' : `$${loop.index ?? param}`
+      // A `keys()` param is the key, also beside an unread second param
+      // (`canBindKeysParam`).
+      const keys = loop.objectIteration === 'keys'
+      const keyVar = loop.objectIteration === 'values' ? '$__bf_k' : `$${bindKey ? param : loop.index ?? param}`
       const header = `% for my ${keyVar} (sort keys %{${array}}) {`
-      return loop.objectIteration === 'keys' ? [header] : [header, `% my $${param} = ${array}->{${keyVar}};`]
+      return keys ? [header] : [header, `% my $${param} = ${array}->{${keyVar}};`]
     }
     // `.keys().map(k => ...)` — the callback param is the index.
     // Use it as the for-loop variable and skip the per-item value

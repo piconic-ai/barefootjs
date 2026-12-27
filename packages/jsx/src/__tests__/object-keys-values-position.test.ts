@@ -25,6 +25,30 @@ describe('position param over Object.keys / values', () => {
     })
 
     test.each([
+      ['a child', '<li key={x}>{pos}</li>'],
+      ['an attribute', '<li key={x} title={String(pos)}>{x}</li>'],
+      ['a second local', '<li key={x}>{next}</li>'],
+    ])(`${method} keeps i read through a local by %s`, (_name, row) => {
+      const out = template('Record<string, string>', `Object.${method}(o).map((x, i) => { const pos = i; const next = pos + 1; return ${row} })`)
+      expect(out).toContain(`Object.${method}(o).map((x, i)`)
+    })
+
+    test.each([
+      ['a handler', '<li key={x} onClick={() => console.log(pos)}>{x}</li>'],
+      ['a @client child', '<li key={x}>{/* @client */ pos}</li>'],
+      ['nothing', '<li key={x}>{x}</li>'],
+      ['a shadowing parameter', '<li key={x}>{[x].map(pos => pos)}</li>'],
+    ])(`${method} with a local of i read by %s is stripped as before`, (_name, row) => {
+      const out = template('Record<string, string>', `Object.${method}(o).map((x, i) => { const pos = i; return ${row} })`)
+      expect(out).not.toContain(`Object.${method}(o).map((x, i)`)
+    })
+
+    test(`${method} with a local declaring its own i is stripped as before`, () => {
+      const out = template('Record<string, string>', `Object.${method}(o).map((x, i) => { const label = [x].map(y => { const i = y; return i }); return <li key={x}>{label}</li> })`)
+      expect(out).not.toContain(`Object.${method}(o).map((x, i)`)
+    })
+
+    test.each([
       ['an array', 'string[]', '<li key={x}>{i}</li>'],
       ['any', 'any', '<li key={x}>{i}</li>'],
       ['a handler-only read', 'Record<string, string>', '<li key={x} onClick={() => console.log(i)}>{x}</li>'],

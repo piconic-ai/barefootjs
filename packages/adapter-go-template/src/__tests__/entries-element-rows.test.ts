@@ -22,6 +22,8 @@ describe('element rows over an object, in JS key order', () => {
     ['an entries pair', 'Object.entries(o).map(pair => <li key={pair[0]}>{pair[0]}={pair[1]}</li>)', ['2=y', '10=x', '-1=', 'a=z']],
     ['keys', 'Object.keys(o).map(k => <li key={k}>{k}</li>)', ['2', '10', '-1', 'a']],
     ['values', 'Object.values(o).map(v => <li key={v}>{v}</li>)', ['y', 'x', '', 'z']],
+    ['keys with an unread second param', 'Object.keys(o).map((k, _i) => <li key={k}>{k}</li>)', ['2', '10', '-1', 'a']],
+    ['keys with a position local nothing renders', 'Object.keys(o).map((k, i) => { const pos = i; return <li key={k}>{k}</li> })', ['2', '10', '-1', 'a']],
   ])('%s', async (_name, body, want) => {
     // The non-index keys are given in the order both sides read them.
     expect(await rows(body, { '10': 'x', '2': 'y', '-1': '', a: 'z' })).toEqual(want)
@@ -41,6 +43,14 @@ describe('element rows over an object, in JS key order', () => {
     expect([...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(m => m[1].replace(/<!--.*?-->/g, ''))).toEqual(['2=y', '10=x'])
   })
 
+  test('a rendered position read through a local is refused', () => {
+    const body = 'Object.keys(o).map((k, i) => { const pos = i; return <li key={k}>{pos}</li> })'
+    const source = `export function Rows({ o }: { o: Record<string, string> }) { return <ul>{${body}}</ul> }`
+    const { errors } = compileJSX(source, 'Rows.tsx', { adapter: new GoTemplateAdapter() })
+    expect(errors.map(e => e.code)).toContain('BF101')
+    expect(errors.find(e => e.code === 'BF101')?.suggestion?.message).toContain('@client')
+  })
+
   test('an empty object renders no rows', async () => {
     expect(await rows('Object.keys(o).map(k => <li key={k}>{k}</li>)', {})).toEqual([])
   })
@@ -56,6 +66,7 @@ describe('element rows over a fixed-shape object', () => {
     ['an entries pair', 'Object.entries(o).map(pair => <li key={pair[0]}>{pair[1]}</li>)', ['y', 't', 'x', '']],
     ['keys', 'Object.keys(o).map(k => <li key={k}>{k}</li>)', ['2', '10', 'b', 'a']],
     ['values', 'Object.values(o).map(v => <li key={v}>{v}</li>)', ['y', 't', 'x', '']],
+    ['keys with an unread second param', 'Object.keys(o).map((k, _i) => <li key={k}>{k}</li>)', ['2', '10', 'b', 'a']],
   ])('%s', async (_name, body, want) => {
     expect(await rows(body, o, shape)).toEqual(want)
   })
@@ -108,12 +119,12 @@ describe('element rows over a struct whose JSON keys differ from the authored on
     expect(template).toContain('(bf_js_order .P.O)')
   })
 
-  // A second param binds the key, not the position, and leaves a `keys()` param
-  // on the value: a struct must not render there.
+  // A second param binds the key, not the position: a struct must not render
+  // where the row reads it.
   test.each([
-    'Object.keys(o).map((k, _i) => <li key={k}>{k}</li>)',
-    'Object.values(o).map((v, i) => { const pos = i; return <li key={v}>{pos}={v}</li> })',
-  ])('a second callback param still fails at render: %s', async body => {
+    'Object.keys(o).map((k, i) => { const pos = i; return <li key={k}>{k}</li> })',
+    'Object.values(o).map((v, i) => { const pos = i; return <li key={v}>{v}</li> })',
+  ])('a row that reads the position still fails at render: %s', async body => {
     await expect(rows(body, { a: 'one' }, '{ a: string }')).rejects.toThrow("range can't iterate over")
   })
 

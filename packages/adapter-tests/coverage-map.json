@@ -22029,6 +22029,18 @@
         "text"
       ]
     },
+    "object-keys-second-param": {
+      "kinds": [
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "object-keys-string-type": {
       "kinds": [
         "binary",
