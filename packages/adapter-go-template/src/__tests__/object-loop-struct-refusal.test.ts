@@ -1,14 +1,12 @@
 /**
  * A fixed-shape object is a Go struct, which `{{range}}` can't iterate:
- * `Object.entries/keys/values` over one is refused. Shapes Go holds as a map or
- * `interface{}` render, and so do the workarounds.
+ * element rows of `Object.entries/keys/values` over one are refused. Shapes Go holds as a map or
+ * `interface{}` render, and so do the workarounds. Component rows are not refused.
  */
 import { describe, expect, test } from 'bun:test'
 import { compileJSX } from '@barefootjs/jsx'
 import { GoTemplateAdapter } from '../adapter/go-template-adapter'
 import { renderGoTemplateComponent } from '../test-render'
-
-const row = `export function Row({ label }: { label: string }) { return <li>{label}</li> }`
 
 const methods: [string, string][] = [
   ['entries', 'map(([k, v]) => <li key={k}>{k}</li>)'],
@@ -30,12 +28,13 @@ describe('Object iteration over a fixed-shape object', () => {
     ['an anonymous type', '', '{ a: string; b: string }'],
     ['an interface', 'interface O { a: string; b: string }\n', 'O'],
     ['a type alias', 'type O = { a: string; b: string }\n', 'O'],
-  ])('%s is refused for element and component rows', (_name, decl, type) => {
+  ])('%s is refused for element rows only', (_name, decl, type) => {
     for (const [method, body] of methods) {
       const source = `import { Row } from './row'\n${decl}export function Rows({ o }: { o: ${type} }) {
   return <ul>{Object.${method}(o).${body}}</ul>
 }`
-      expect(refusals(source)).toHaveLength(1)
+      // Component rows can be filled into the rows field by a route handler.
+      expect(refusals(source)).toHaveLength(body.includes('<Row') ? 0 : 1)
     }
   })
 
@@ -61,19 +60,16 @@ describe('Object iteration over a fixed-shape object', () => {
     expect(refusals(source)).toEqual([])
   })
 
-  test.each([
-    ['element rows', '<li key={k}>{k}</li>'],
-    ['component rows', '<Row key={k} label={k} />'],
-  ])('the workarounds render %s', async (_name, rowJsx) => {
+  test('the workarounds render', async () => {
     const run = (source: string) => renderGoTemplateComponent({
-      adapter: new GoTemplateAdapter(), source, componentName: 'Rows', props: { o: { a: 'x' } }, components: { './row.tsx': row },
+      adapter: new GoTemplateAdapter(), source, componentName: 'Rows', props: { o: { a: 'x' } },
     })
-    const record = `import { Row } from './row'\nexport function Rows({ o }: { o: Record<string, string> }) {
-  return <ul>{Object.entries(o).map(([k, v]) => ${rowJsx})}</ul>
+    const record = `export function Rows({ o }: { o: Record<string, string> }) {
+  return <ul>{Object.keys(o).map(k => <li key={k}>{k}</li>)}</ul>
 }`
     expect(await run(record)).toContain('data-key="a"')
-    const client = `"use client"\nimport { Row } from './row'\nexport function Rows({ o }: { o: { a: string } }) {
-  return <ul>{/* @client */ Object.entries(o).map(([k, v]) => ${rowJsx})}</ul>
+    const client = `"use client"\nexport function Rows({ o }: { o: { a: string } }) {
+  return <ul>{/* @client */ Object.keys(o).map(k => <li key={k}>{k}</li>)}</ul>
 }`
     expect(await run(client)).toContain('<!--bf-loop:l0--><!--bf-/loop:l0-->')
   })

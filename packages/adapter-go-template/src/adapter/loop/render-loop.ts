@@ -211,9 +211,13 @@ function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildC
   return jsValued ? `(bf_iter ${goArray})` : goArray
 }
 
-/** BF101 for `Object.entries/keys/values` over an object Go holds as a struct. */
+/**
+ * BF101 for element rows of `Object.entries/keys/values` over an object Go
+ * holds as a struct: `{{range}}` fails on it at render. Component rows are
+ * left alone, since a route handler can fill their rows field.
+ */
 function refuseStructObjectIteration(host: LoopRenderHost, loop: IRLoop): void {
-  if (!loop.objectIteration || !loop.arrayParsed) return
+  if (loop.childComponent || !loop.objectIteration || !loop.arrayParsed) return
   if (!structObjectGoType(host.ctx, loop.arrayParsed, host.scope())) return
   const source = `Object.${loop.objectIteration}(${stringifyParsedExpr(loop.arrayParsed)})`
   host.ctx.state.errors.push({
