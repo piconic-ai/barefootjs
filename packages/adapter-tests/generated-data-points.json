@@ -240,6 +240,22 @@
       }
     }
   ],
+  "array-filter-index-key": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
+  "array-filter-keys-key": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
   "array-find": [
     {
       "name": "gen:items:empty",
