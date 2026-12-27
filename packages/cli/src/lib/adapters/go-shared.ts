@@ -40,23 +40,8 @@ import {
   UNO_CSS_PLACEHOLDER,
   unoConfigTs,
 } from './shared'
-import {
-  bfdevGoSource,
-  bfGoSource,
-  evalGoSource,
-  repropsGoSource,
-  streamingGoSource,
-} from './runtimes.generated'
+import { goRuntimeFiles, goRuntimeGoVersion } from './runtimes.generated'
 import type { AdapterTemplate, AdapterScriptValue } from '../templates'
-
-// We don't ship the upstream `bf-runtime/go.mod` as-is — it pins the
-// Go version to whatever the monorepo developer happens to be on.
-// Override with a permissive `go 1.22` floor so the scaffold runs on
-// any reasonably current Go install.
-const GO_BF_RUNTIME_GO_MOD = `module github.com/barefootjs/runtime/bf
-
-go 1.22
-`
 
 export const GO_VITE_CONFIG_TS = `import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -300,12 +285,7 @@ export function goCommonFiles(): Record<string, string> {
   return {
     'renderer.go': GO_RENDERER_GO,
     'env.go': GO_ENV_GO,
-    'bf-runtime/bf.go': bfGoSource,
-    'bf-runtime/eval.go': evalGoSource,
-    'bf-runtime/reprops.go': repropsGoSource,
-    'bf-runtime/streaming.go': streamingGoSource,
-    'bf-runtime/bfdev/bfdev.go': bfdevGoSource,
-    'bf-runtime/go.mod': GO_BF_RUNTIME_GO_MOD,
+    ...goRuntimeFiles,
     'vite.config.ts': GO_VITE_CONFIG_TS,
     'tsconfig.json': GO_TSCONFIG,
     // Only the source `components/` tree needs scanning: Go has no
@@ -377,7 +357,7 @@ export function goPrereqs(): string[] {
     return []
   } catch {
     return [
-      'Go toolchain not found on PATH. Install Go 1.22+ (https://go.dev/dl/) before starting the dev server.',
+      `Go toolchain not found on PATH. Install Go ${goRuntimeGoVersion}+ (https://go.dev/dl/) before starting the dev server.`,
     ]
   }
 }

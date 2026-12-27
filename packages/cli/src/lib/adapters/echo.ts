@@ -14,7 +14,6 @@
 //   - `bf_render.go` — generated boilerplate (template loader + echo
 //     renderer adapter). Marked DO NOT EDIT; init seeds it once.
 
-import { execSync } from 'node:child_process'
 import type { AdapterTemplate } from '../templates'
 import {
   buildGitignore,
@@ -30,21 +29,8 @@ import {
   UNO_CSS_PLACEHOLDER,
   unoConfigTs,
 } from './shared'
-import {
-  bfGoSource,
-  evalGoSource,
-  repropsGoSource,
-  streamingGoSource,
-} from './runtimes.generated'
-
-// We don't ship the upstream `bf-runtime/go.mod` as-is — it pins the
-// Go version to whatever the monorepo developer happens to be on
-// (currently 1.25). Override with a permissive `go 1.22` floor so the
-// scaffold runs on any reasonably current Go install.
-const ECHO_BF_RUNTIME_GO_MOD = `module github.com/barefootjs/runtime/bf
-
-go 1.22
-`
+import { goRuntimeFiles, goRuntimeGoVersion } from './runtimes.generated'
+import { goPrereqs } from './go-shared'
 
 const ECHO_VITE_CONFIG_TS = `import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -128,7 +114,7 @@ func main() {
 \t\t// components.go by \`vite build\` / \`vite dev\` — they wire up scope IDs,
 \t\t// child-slot props, and signal initial values. Use them
 \t\t// instead of constructing props by hand.
-\t\tprops := NewCounterProps(CounterInput{Initial: 0})
+\t\tprops := NewCounterProps(CounterInput{Initial: bf.Some(0.0)})
 \t\treturn c.Render(http.StatusOK, "Counter", bf.RenderOptions{
 \t\t\tTitle: "BarefootJS app",
 \t\t\tProps: &props,
@@ -486,7 +472,7 @@ func IsDev() bool {
 
 const ECHO_GO_MOD = `module barefoot-app
 
-go 1.22
+go ${goRuntimeGoVersion}
 
 require (
 \tgithub.com/barefootjs/runtime/bf v0.0.0
@@ -551,11 +537,7 @@ export const ECHO_ADAPTER: AdapterTemplate = {
     'bf_render.go': ECHO_BF_RENDER_GO,
     'env.go': ECHO_ENV_GO,
     'go.mod': ECHO_GO_MOD,
-    'bf-runtime/bf.go': bfGoSource,
-    'bf-runtime/eval.go': evalGoSource,
-    'bf-runtime/reprops.go': repropsGoSource,
-    'bf-runtime/streaming.go': streamingGoSource,
-    'bf-runtime/go.mod': ECHO_BF_RUNTIME_GO_MOD,
+    ...goRuntimeFiles,
     'vite.config.ts': ECHO_VITE_CONFIG_TS,
     'tsconfig.json': ECHO_TSCONFIG,
     // Only the source `components/` tree needs scanning: Go has no
@@ -594,15 +576,4 @@ export const ECHO_ADAPTER: AdapterTemplate = {
     typescript: '^5.6.0',
   },
   prereqWarnings: () => goPrereqs(),
-}
-
-function goPrereqs(): string[] {
-  try {
-    execSync('go version', { stdio: 'ignore' })
-    return []
-  } catch {
-    return [
-      'Go toolchain not found on PATH. Install Go 1.22+ (https://go.dev/dl/) before starting the dev server.',
-    ]
-  }
 }

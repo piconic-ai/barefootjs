@@ -1,4 +1,6 @@
 import { describe, test, expect } from 'bun:test'
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { ADAPTERS, DEFAULT_ADAPTER, CSS_LIBRARIES, DEFAULT_CSS_LIBRARY } from '../lib/templates'
 import { CSS_LINKS_BEGIN } from '../lib/adapters/shared'
 
@@ -49,6 +51,27 @@ describe('adapter registry', () => {
       // Client JS and public assets are served from disjoint prefixes
       // (so Gin's router tree doesn't panic on nested catch-alls).
       expect(adapter.files['vite.config.ts']).toContain("base: '/client/'")
+    },
+  )
+
+  // Compared against the directory itself, so a new runtime source can't be
+  // left out of the scaffold, whichever way the file list is built.
+  test.each(['echo', 'gin', 'chi', 'nethttp'])(
+    '%s vendors every Go runtime source and pins its Go version',
+    id => {
+      const runtimeDir = resolve(import.meta.dir, '../../../adapter-go-template/runtime')
+      const sources = (readdirSync(runtimeDir, { recursive: true }) as string[])
+        .map(p => p.replaceAll('\\', '/'))
+        .filter(p => p === 'go.mod' || (p.endsWith('.go') && !p.endsWith('_test.go')))
+      const { files } = ADAPTERS[id]
+      const vendored = Object.keys(files).filter(p => p.startsWith('bf-runtime/'))
+      expect(vendored.sort()).toEqual(sources.map(p => `bf-runtime/${p}`).sort())
+      for (const p of sources) {
+        expect(files[`bf-runtime/${p}`]).toBe(readFileSync(resolve(runtimeDir, p), 'utf-8'))
+      }
+      // Go refuses to build an app whose `go` line is below a dependency's.
+      const goLine = /^go \S+$/m
+      expect(files['go.mod'].match(goLine)?.[0]).toBe(files['bf-runtime/go.mod'].match(goLine)?.[0])
     },
   )
 
