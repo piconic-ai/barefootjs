@@ -656,7 +656,6 @@ export function collectLoopChildEventsWithNesting(
             objectIteration: l.objectIteration,
             iterationShape: l.iterationShape,
             key: l.key,
-            keyReadsIndex: l.keyReadsIndex,
             markerId: l.markerId,
             containerSlotId: scope.lastElementSlotId,
             bindings: emptyLoopChildBindings(),
