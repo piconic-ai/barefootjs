@@ -344,6 +344,27 @@
         "text"
       ]
     },
+    "array-entries-second-param": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "binary:!==",
+        "binary:+",
+        "literal:number",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "array-every": {
       "kinds": [
         "arrow",
