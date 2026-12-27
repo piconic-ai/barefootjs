@@ -205,9 +205,9 @@ function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildC
   // the authored keys, when `bf_struct_order` iterates it.
   if (loop.objectIteration) {
     // A struct is iterated only where the row's params bind what JS binds: a
-    // second param binds the key, not the position, and a `keys()` param that
-    // isn't the range key binds the value.
-    const paramsBound = !loop.index && (loop.objectIteration !== 'keys' || bindsObjectKey(loop))
+    // second `keys()`/`values()` param binds the key, not the position, and then
+    // the `keys()` param binds the value. An `entries()` `index` is its key.
+    const paramsBound = loop.objectIteration === 'keys' ? bindsObjectKey(loop) : loop.objectIteration !== 'values' || !loop.index
     const struct = paramsBound && loop.arrayParsed !== undefined && hasReproducibleStructKeys(host.ctx, loop.arrayParsed, host.scope())
     return `(${struct ? 'bf_struct_order' : 'bf_js_order'} ${wrapIfMultiToken(goArray)})`
   }
