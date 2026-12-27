@@ -74,6 +74,7 @@ import { datePlugin, DATE_METHODS } from './date-lowering.ts'
 import { toLocaleDatePlugin, foldedArgToClientJs } from './to-locale-date-lowering.ts'
 import type { LoweringMatcher } from './lowering-registry.ts'
 import { extractFreeIdentifiersFromNode, initializerShapeContainsJsx, extractMultiReturnJsxBranches, rootIdentifierOf, type MultiReturnJsxBranches } from './analyzer.ts'
+import { isJsxMarkupName } from './free-identifiers.ts'
 import { iterateJsTokens, replaceInExprContexts } from './scanner/js-scanner.ts'
 import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts'
 import { templatePartsToJsExpr } from './template-parts.ts'
@@ -5936,7 +5937,7 @@ function readsRowPosition(callback: ts.Expression | undefined): boolean {
   const position = callback.parameters[1]?.name
   if (!position) return false
   if (!ts.isIdentifier(position)) return true
-  return extractFreeIdentifiersFromNode(callback.body).has(position.text)
+  return extractFreeIdentifiersFromNode(callback.body, undefined, isJsxMarkupName).has(position.text)
 }
 
 /**

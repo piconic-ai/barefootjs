@@ -165,6 +165,31 @@ describe('resolveLoopSource — which array the loop iterates', () => {
     expect(resolveLoopRowParams(arrowOf(node), src, ctx).index).toBeNull()
   })
 
+  test.each([
+    ['([k, v], i) => <li key={k}><i>x</i>{v}</li>'],
+    ['([k, v], i) => <li key={k}><i/>{v}</li>'],
+    ['([k, v], id) => <li key={k} id={k}>{v}</li>'],
+    ['([k, v], xlink) => <li key={k}><use xlink:href={v} /></li>'],
+    ['([k, v], href) => <li key={k}><use xlink:href={v} /></li>'],
+  ])('markup names are not reads of the position: %s', (callback) => {
+    const { node, ctx } = mapCallOf(
+      component(`{Object.entries(dict).map(${callback})}`, '{ dict }: { dict: Record<string, string> }'),
+    )
+    expect(resolveLoopSource(node, ctx, false).objectIteration).toBe('entries')
+  })
+
+  test.each([
+    ['(k, Tag) => <li key={k}><Tag /></li>'],
+    ['(k, icons) => <li key={k}><icons.Star /></li>'],
+    ['(k, id) => <li key={k} id={id}>{k}</li>'],
+    ['(k, i) => <li key={k}><i>{i}</i></li>'],
+  ])('a component tag, member tag or attribute value reads the position: %s', (callback) => {
+    const { node, ctx } = mapCallOf(
+      component(`{Object.keys(dict).map(${callback})}`, '{ dict }: { dict: Record<string, string> }'),
+    )
+    expect(resolveLoopSource(node, ctx, false).array).toBe('Object.keys(dict)')
+  })
+
   test('.values() is a no-op: stripped but not recorded', () => {
     const { node, ctx } = mapCallOf(component('{items.values().map(it => <li key={it.id}>{it.name}</li>)}'))
     const src = resolveLoopSource(node, ctx, false)
