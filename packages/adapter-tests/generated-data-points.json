@@ -216,6 +216,14 @@
       }
     }
   ],
+  "array-entries-second-param": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
   "array-every": [
     {
       "name": "gen:items:empty",
