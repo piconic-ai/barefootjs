@@ -346,19 +346,10 @@
     },
     "array-entries-second-param": {
       "kinds": [
-        "binary",
         "call",
-        "identifier",
-        "literal",
-        "member"
+        "identifier"
       ],
-      "axes": [
-        "binary:!==",
-        "binary:+",
-        "literal:number",
-        "literal:string",
-        "member:computed"
-      ],
+      "axes": [],
       "contexts": [
         "attribute",
         "loop",

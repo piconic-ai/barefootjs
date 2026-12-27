@@ -971,7 +971,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     // bound per kept row from the runtime's count (`indexFromCount`). The row
     // key of the components in the row counts the same way when it has no
     // index to read (`rowPathLines`).
-    const indexFromCount = filtered && !!loop.index && !loop.objectIteration && loop.iterationShape !== 'keys'
+    const indexFromCount = filtered && !!loop.index && !loop.objectIteration && (!loop.iterationShape || loopPlan.pairKey !== null)
     const rowPath = this.rowPathLines(loop, row, filtered, indexFromCount)
     if (indexFromCount || rowPath.counted) lines.push(`% bf->row_count_reset('${loop.markerId}');`)
     const bindKey = canBindKeysParam(loop, preambleLines.join('\n') + children + rowPath.push)
