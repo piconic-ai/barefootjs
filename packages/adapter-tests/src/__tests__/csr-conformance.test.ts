@@ -25,11 +25,14 @@ import { fixture as childMethodCall } from '../../fixtures/child-prop-literal-co
 import { fixture as callbackChildProp } from '../../fixtures/component-const-callback-child-prop'
 import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
+import { fixture as loopIteratorPosition } from '../../fixtures/loop-iterator-position'
+
 // CSR renders these escape twins' client-only loops (and client-only
 // `dangerouslySetInnerHTML`) where the server HTML leaves them empty: the
 // content is what the JS render computes.
 const clientLoopTwinRows: Record<string, string | undefined> = {
   'server-value-filter-predicate-memo-client': filterPredicateMemo.expectedHtml,
+  'loop-iterator-position-client': loopIteratorPosition.expectedHtml,
   'dangerous-inner-html-script-type-non-ascii-client': scriptTypeNonAscii.expectedHtml,
   'data-table-filtering-demo-client':
     '<ul bf-s="test" bf="s1"><li data-key="1"><!--bf:s0-->a@example.com<!--/--></li>' +

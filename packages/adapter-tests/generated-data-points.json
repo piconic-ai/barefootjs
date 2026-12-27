@@ -12713,6 +12713,154 @@
       }
     }
   ],
+  "loop-iterator-position": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [],
+        "i": "outer"
+      }
+    },
+    {
+      "name": "gen:i:absent",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "name": "gen:i:empty",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [
+          "x",
+          "y"
+        ],
+        "i": ""
+      }
+    },
+    {
+      "name": "gen:i:markup",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [
+          "x",
+          "y"
+        ],
+        "i": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:i:multibyte",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [
+          "x",
+          "y"
+        ],
+        "i": "日本語"
+      }
+    }
+  ],
+  "loop-iterator-position-client": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [],
+        "i": "outer"
+      }
+    },
+    {
+      "name": "gen:i:absent",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "name": "gen:i:empty",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [
+          "x",
+          "y"
+        ],
+        "i": ""
+      }
+    },
+    {
+      "name": "gen:i:markup",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [
+          "x",
+          "y"
+        ],
+        "i": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:i:multibyte",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": [
+          "x",
+          "y"
+        ],
+        "i": "日本語"
+      }
+    }
+  ],
+  "loop-iterator-unused-position": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "counts": {
+          "apple": 3,
+          "banana": 5
+        },
+        "items": []
+      }
+    }
+  ],
   "loop-param-named-props": [
     {
       "name": "gen:suffix:empty",

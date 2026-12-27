@@ -5924,6 +5924,22 @@ function stripIteratorWrapper(mapSource: ts.LeftHandSideExpression): {
 }
 
 /**
+ * The second callback param is the row's position. An iterator shape binds
+ * `index` to the key (`entries`) or emits no second param at all (`keys` /
+ * object `values`), so a body that reads the position keeps the authored call
+ * as an ordinary array `.map()` instead: every client and JSX-runtime emitter
+ * binds it natively, and a template adapter refuses the array expression
+ * loudly rather than rendering the name empty.
+ */
+function readsRowPosition(callback: ts.Expression | undefined): boolean {
+  if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return false
+  const position = callback.parameters[1]?.name
+  if (!position) return false
+  if (!ts.isIdentifier(position)) return true
+  return extractFreeIdentifiersFromNode(callback.body).has(position.text)
+}
+
+/**
  * An off-subset comparator / predicate stays in the array string for client
  * / SSR evaluation. The diagnostic is raised only when the target adapter's
  * runtime can't run the callback body verbatim (DSL); a JS-runtime adapter
@@ -6065,7 +6081,12 @@ export function resolveLoopSource(
 ): LoopSourcePlan {
   const propAccess = node.expression as ts.PropertyAccessExpression
   const mapSource = propAccess.expression
-  const iteration = stripIteratorWrapper(mapSource)
+  const stripped = stripIteratorWrapper(mapSource)
+  const keepsCall = (stripped.iterationShape !== undefined || stripped.objectIteration !== undefined)
+    && readsRowPosition(node.arguments[0])
+  const iteration: typeof stripped = keepsCall
+    ? { chainSource: mapSource, iterationShape: undefined, objectIteration: undefined }
+    : stripped
   const plan: LoopSourcePlan = {
     array: '',
     templateArray: undefined,
@@ -6090,6 +6111,11 @@ export function resolveLoopSource(
     resolveFilterOuterChain(filterInfo, mapSource, plan, setArray, ctx, isClientOnly)
   } else {
     setArray(iteration.chainSource)
+  }
+  // `arr.entries()` / `arr.keys()` return an iterator, which has no array methods.
+  if (keepsCall && stripped.iterationShape !== undefined) {
+    plan.array = `[...${plan.array}]`
+    if (plan.templateArray !== undefined) plan.templateArray = `[...${plan.templateArray}]`
   }
   return plan
 }
@@ -6206,7 +6232,11 @@ export function resolveLoopRowParams(
       row.paramBindings = loopParamBindingsOrRefuse(firstParam, ctx)
     }
   }
-  if (callback.parameters.length > 1 && !isEntriesShape) {
+  // A `keys` / object-`values` shape that survived `resolveLoopSource` never
+  // reads its second param, and no emitter binds it for those shapes.
+  const bindsNoPosition = source.iterationShape === 'keys'
+    || source.objectIteration === 'keys' || source.objectIteration === 'values'
+  if (callback.parameters.length > 1 && !isEntriesShape && !bindsNoPosition) {
     const secondParam = callback.parameters[1]
     row.index = secondParam.name.getText(ctx.sourceFile)
     if (secondParam.type) {

@@ -138,6 +138,33 @@ describe('resolveLoopSource — which array the loop iterates', () => {
     expect(src.iterationShape).toBe('entries')
   })
 
+  test.each([
+    ['Object.entries(dict).map(([k, v], i) => <li key={k}>{i}</li>)', 'Object.entries(dict)'],
+    ['Object.entries(dict).map((pair, i) => <li key={pair[0]}>{i}</li>)', 'Object.entries(dict)'],
+    ['Object.keys(dict).map((k, i) => <li key={k}>{i}</li>)', 'Object.keys(dict)'],
+    ['Object.values(dict).map((v, i) => <li key={v}>{i}</li>)', 'Object.values(dict)'],
+    ['list.entries().map(([n, v], i) => <li key={n}>{i}</li>)', '[...list.entries()]'],
+    ['list.keys().map((n, i) => <li key={n}>{i}</li>)', '[...list.keys()]'],
+  ])('a body reading the position keeps the authored call: %s', (body, array) => {
+    const { node, ctx } = mapCallOf(
+      component(`{${body}}`, '{ dict, list }: { dict: Record<string, string>; list: string[] }'),
+    )
+    const src = resolveLoopSource(node, ctx, false)
+    expect(src.array).toBe(array)
+    expect(src.iterationShape).toBeUndefined()
+    expect(src.objectIteration).toBeUndefined()
+    expect(resolveLoopRowParams(arrowOf(node), src, ctx).index).toBe('i')
+  })
+
+  test('an unread position is dropped from a keys() row, which binds no second name', () => {
+    const { node, ctx } = mapCallOf(
+      component('{Object.keys(dict).map((k, i) => <li key={k}>{k}</li>)}', '{ dict }: { dict: Record<string, string> }'),
+    )
+    const src = resolveLoopSource(node, ctx, false)
+    expect(src.objectIteration).toBe('keys')
+    expect(resolveLoopRowParams(arrowOf(node), src, ctx).index).toBeNull()
+  })
+
   test('.values() is a no-op: stripped but not recorded', () => {
     const { node, ctx } = mapCallOf(component('{items.values().map(it => <li key={it.id}>{it.name}</li>)}'))
     const src = resolveLoopSource(node, ctx, false)

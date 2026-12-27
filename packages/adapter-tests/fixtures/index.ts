@@ -930,6 +930,9 @@ import { fixture as loopItemTernaryBareBranch } from './loop-item-ternary-bare-b
 import { fixture as elseIfChain } from './else-if-chain'
 import { fixture as inlineArrayMap } from './inline-array-map'
 import { fixture as objectKeysStringType } from './object-keys-string-type'
+import { fixture as loopIteratorPosition } from './loop-iterator-position'
+import { fixture as loopIteratorPositionClient } from './loop-iterator-position-client'
+import { fixture as loopIteratorUnusedPosition } from './loop-iterator-unused-position'
 import { fixture as objectEntriesMap } from './object-entries-map'
 import { fixture as objectEntriesPair } from './object-entries-pair'
 import { fixture as objectEntriesHole } from './object-entries-hole'
@@ -3215,6 +3218,9 @@ export const jsxFixtures: JSXFixture[] = [
   elseIfChain,
   inlineArrayMap,
   objectKeysStringType,
+  loopIteratorPosition,
+  loopIteratorPositionClient,
+  loopIteratorUnusedPosition,
   objectEntriesMap,
   objectEntriesPair,
   objectEntriesHole,
