@@ -363,7 +363,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     goArray = sortedLoopArray(host, loop.sortComparator, goArray)
   }
 
-  const placed = placePairDecl(loop, pairDecl, rangeIndex)
+  const placed = placePairDecl(loop, pairDecl, rangeIndex, rowPathDecl + preambleAssignments + itemMarker + children)
   const rowValueDecl = scalarWrapperRowValueDecl(host, loop, rangeValue) + placed.rangeDecl
 
   // filter().map(): gate the body on an `{{if}}` condition.
@@ -415,13 +415,15 @@ function bindsEntriesPair(loop: IRLoop): boolean {
 /**
  * Where a row's pair declaration goes. A filtered row builds it inside the
  * filter's `{{if}}`: the index of `items.filter(p).entries()` counts the kept
- * rows, not the range's.
+ * rows, not the range's, so a row that binds the index by name (`rowText`
+ * reads it) takes it from that count too.
  */
-function placePairDecl(loop: IRLoop, pairDecl: string, rangeIndex: string): { counterDecl: string; rangeDecl: string; rowDecl: string } {
+function placePairDecl(loop: IRLoop, pairDecl: string, rangeIndex: string, rowText: string): { counterDecl: string; rangeDecl: string; rowDecl: string } {
   if (!loop.filterPredicate) return { counterDecl: '', rangeDecl: pairDecl, rowDecl: '' }
-  if (!pairDecl || loop.iterationShape !== 'entries') return { counterDecl: '', rangeDecl: '', rowDecl: pairDecl }
+  const readsIndex = !pairDecl && rangeIndex !== '_' && readsTemplateVar(rowText, rangeIndex)
+  if (loop.iterationShape !== 'entries' || !(pairDecl || readsIndex)) return { counterDecl: '', rangeDecl: '', rowDecl: pairDecl }
   const counter = `$__bf_n_${loop.markerId}`
-  const counted = pairDecl.replace(`bf_arr $${rangeIndex} `, `bf_arr ${counter} `)
+  const counted = readsIndex ? `{{$${rangeIndex} := ${counter}}}` : pairDecl.replace(`bf_arr $${rangeIndex} `, `bf_arr ${counter} `)
   return { counterDecl: `{{${counter} := 0}}`, rangeDecl: '', rowDecl: `${counted}{{${counter} = bf_add ${counter} 1}}` }
 }
 

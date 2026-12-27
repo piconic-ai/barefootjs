@@ -224,6 +224,14 @@
       }
     }
   ],
+  "array-filter-entries-key": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
   "array-find": [
     {
       "name": "gen:items:empty",

@@ -863,7 +863,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     // instead of from the source position the for loop reads. The row key of
     // the components in the row counts the same way when it has no index to
     // read (`rowPathLines`).
-    const indexFromCount = loopPlan.filter !== null && !!loopPlan.indexLocal && !loop.objectIteration && (!loop.iterationShape || loopPlan.pairKey !== null)
+    const indexFromCount = loopPlan.filter !== null && loopPlan.indexCountsKeptRows
     const { loopVar, valueVar, rowNames, locals: indexLocalLines } = this.kolonRowBindings(loop, loopPlan, indexFromCount)
     const my = (name: string) => rowNames.get(name) ?? name
 
