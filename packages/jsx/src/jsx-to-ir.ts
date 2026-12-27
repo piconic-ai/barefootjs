@@ -6256,6 +6256,24 @@ function entriesTupleBindings(
 }
 
 /**
+ * Behind a `.filter()`, the keys of `.keys()` are the positions in the filtered
+ * array, so `filter(p).keys().map(k => …)` is `filter(p).map((_, k) => …)` and
+ * is recorded as that: the row is the element the predicate reads, and `k`
+ * counts the kept rows. A callback that also reads a second param keeps the
+ * `keys` shape.
+ */
+function readFilteredKeysAsPosition(callback: ts.ArrowFunction, source: LoopSourcePlan, row: LoopRowParams): void {
+  if (source.iterationShape !== 'keys' || !source.filterPredicate) return
+  if (row.paramBindings || readsRowPosition(callback)) return
+  source.iterationShape = undefined
+  row.index = callback.parameters.length > 0 ? row.param : null
+  row.indexType = row.paramType
+  row.param = '__bf_v'
+  row.paramType = undefined
+  row.itemTypeNode = undefined
+}
+
+/**
  * Destructured param (`([, cfg]) => ...`, `({ x, y }) => ...`): walk the
  * binding pattern into per-binding accessor paths so the client JS emitter
  * can rewrite references to `__bfItem().path` (#951). Rest elements
@@ -7261,6 +7279,7 @@ function transformMapCall(
   }
 
   const row = resolveLoopRowParams(callback, source, ctx)
+  readFilteredKeysAsPosition(callback, source, row)
   const body = withLoopRowScope(ctx, row, (savedScope) =>
     transformLoopCallbackBody(callback, row, savedScope, ctx, isClientOnly, method),
   )

@@ -414,14 +414,15 @@ function bindsEntriesPair(loop: IRLoop): boolean {
 
 /**
  * Where a row's pair declaration goes. A filtered row builds it inside the
- * filter's `{{if}}`: the index of `items.filter(p).entries()` counts the kept
- * rows, not the range's, so a row that binds the index by name (`rowText`
- * reads it) takes it from that count too.
+ * filter's `{{if}}`: the index of `items.filter(p).map((x, i) => …)` or
+ * `items.filter(p).entries()` counts the kept rows, not the range's, so a row
+ * that binds the index by name (`rowText` reads it) takes it from that count
+ * too.
  */
 function placePairDecl(loop: IRLoop, pairDecl: string, rangeIndex: string, rowText: string): { counterDecl: string; rangeDecl: string; rowDecl: string } {
   if (!loop.filterPredicate) return { counterDecl: '', rangeDecl: pairDecl, rowDecl: '' }
   const readsIndex = !pairDecl && rangeIndex !== '_' && readsTemplateVar(rowText, rangeIndex)
-  if (loop.iterationShape !== 'entries' || !(pairDecl || readsIndex)) return { counterDecl: '', rangeDecl: '', rowDecl: pairDecl }
+  if (loop.objectIteration || loop.iterationShape === 'keys' || !(pairDecl || readsIndex)) return { counterDecl: '', rangeDecl: '', rowDecl: pairDecl }
   const counter = `$__bf_n_${loop.markerId}`
   const counted = readsIndex ? `{{$${rangeIndex} := ${counter}}}` : pairDecl.replace(`bf_arr $${rangeIndex} `, `bf_arr ${counter} `)
   return { counterDecl: `{{${counter} := 0}}`, rangeDecl: '', rowDecl: `${counted}{{${counter} = bf_add ${counter} 1}}` }
