@@ -941,6 +941,7 @@ import { fixture as objectEntriesMap } from './object-entries-map'
 import { fixture as objectEntriesPair } from './object-entries-pair'
 import { fixture as objectEntriesHole } from './object-entries-hole'
 import { fixture as arrayEntriesPair } from './array-entries-pair'
+import { fixture as arrayFilterEntriesKey } from './array-filter-entries-key'
 import { fixture as arrayEntriesSecondParam } from './array-entries-second-param'
 import { fixture as mapKeyIndex } from './map-key-index'
 import { fixture as mapIndexHandler } from './map-index-handler'
@@ -3234,6 +3235,7 @@ export const jsxFixtures: JSXFixture[] = [
   objectEntriesPair,
   objectEntriesHole,
   arrayEntriesPair,
+  arrayFilterEntriesKey,
   arrayEntriesSecondParam,
   mapKeyIndex,
   mapIndexHandler,

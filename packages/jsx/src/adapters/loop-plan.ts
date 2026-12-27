@@ -91,6 +91,8 @@ export interface LoopPlan<Spelled> {
    * an object iteration, whose key the header binds.
    */
   indexLocal: string | null
+  /** See {@link indexCountsKeptRows}. */
+  indexCountsKeptRows: boolean
   /** One local per binding of a lowered destructure, in pattern order. */
   destructureLocals: Array<{ name: string; value: DestructureValue }>
 }
@@ -327,6 +329,7 @@ export function planLoop<Spelled>(source: IRLoop, ctx: LoopPlanContext<Spelled>)
     filter: filterPlan(loop, captureAliases, ctx.callbackLowering.adapterName),
     itemVar: loop.iterationShape === 'keys' || destructure === 'lowerable' ? '__bf_item' : loop.param,
     indexLocal: indexLocal(loop),
+    indexCountsKeptRows: indexCountsKeptRows(loop, pairKey),
     destructureLocals: destructure === 'lowerable' ? destructureLocals(loop) : [],
   }
 }
@@ -334,6 +337,19 @@ export function planLoop<Spelled>(source: IRLoop, ctx: LoopPlanContext<Spelled>)
 function bindsEntriesPair(loop: IRLoop): boolean {
   const entries = loop.objectIteration === 'entries' || loop.iterationShape === 'entries'
   return entries && !loop.index && !loop.paramBindings?.length
+}
+
+/**
+ * Whether the row's index is its place in the list the callback runs over, so
+ * behind a `.filter()` it counts the kept rows: a plain `.map()`'s index, and
+ * the key an array's `entries()` yields, whether bound by name or as the whole
+ * pair. A `keys()` param is the loop variable itself, and `__bf_k` stands for
+ * a key the callback leaves out.
+ */
+function indexCountsKeptRows(loop: IRLoop, pairKey: string | null): boolean {
+  if (loop.objectIteration || !loop.index) return false
+  if (!loop.iterationShape || pairKey !== null) return true
+  return loop.iterationShape === 'entries' && loop.index !== '__bf_k'
 }
 
 function indexLocal(loop: IRLoop): string | null {

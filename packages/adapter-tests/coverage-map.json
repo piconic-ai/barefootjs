@@ -382,6 +382,22 @@
         "text"
       ]
     },
+    "array-filter-entries-key": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "binary:!==",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "array-find": {
       "kinds": [
         "arrow",

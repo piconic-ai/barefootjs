@@ -91221,10 +91221,10 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/src/coverage-map.ts#L156"
       },
       "example": {
-        "fixture": "filter-predicate-props-member",
-        "description": ".filter() predicate reading props.x directly on a bare-props-form component (#2879)",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/filter-predicate-props-member.ts",
-        "code": "it.id !== props.hiddenId"
+        "fixture": "array-filter-entries-key",
+        "description": "filter().entries().map reading the destructured key",
+        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-filter-entries-key.ts",
+        "code": "x !== ''"
       }
     },
     "binary:%": {

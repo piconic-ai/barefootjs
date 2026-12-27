@@ -51,6 +51,7 @@ describe('planLoop', () => {
       filter: null,
       itemVar: 'x',
       indexLocal: null,
+      indexCountsKeptRows: false,
       destructureLocals: [],
     })
   })
@@ -199,6 +200,7 @@ describe('planLoop', () => {
     })
     expect(plan(`export function Test(props: { m: Record<string, string> }) { return <ul>{Object.entries(props.m).map(([k, v]) => <li key={k}>{v}</li>)}</ul> }`)).toMatchObject({
       indexLocal: null,
+      indexCountsKeptRows: false,
       destructureLocals: [],
     })
   })
