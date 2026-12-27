@@ -6290,7 +6290,7 @@ function loopParamBindingsOrRefuse(
  */
 export function resolveLoopRowParams(
   callback: ts.ArrowFunction,
-  source: Pick<LoopSourcePlan, 'iterationShape' | 'objectIteration'>,
+  source: Pick<LoopSourcePlan, 'iterationShape' | 'objectIteration' | 'filterPredicate' | 'arrayExpr'>,
   ctx: TransformContext,
 ): LoopRowParams {
   const row: LoopRowParams = {
@@ -6330,6 +6330,16 @@ export function resolveLoopRowParams(
     if (secondParam.type) {
       row.indexType = secondParam.type.getText(ctx.sourceFile)
     }
+  }
+  // `([, v], i)`: the left-out key is the position, so `i` names the row index.
+  // Not behind a `.filter()`, lifted out or left in the array expression.
+  const position = callback.parameters[1]?.name
+  if (
+    source.iterationShape === 'entries' && !source.filterPredicate && !isIteratorShapeCall(source.arrayExpr)
+    && row.index === '__bf_k' && row.param !== '__bf_v'
+    && position && ts.isIdentifier(position) && readsRowPosition(callback)
+  ) {
+    row.index = position.text
   }
   return row
 }
