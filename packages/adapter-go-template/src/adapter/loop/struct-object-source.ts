@@ -1,8 +1,8 @@
 /**
- * `Object.entries/keys/values(o)` over a generated struct: `bf_js_order`
- * iterates the object the struct's JSON holds. For a struct whose JSON does
- * not hold the authored object's keys, the loop must keep failing at render
- * rather than render other keys.
+ * `Object.entries/keys/values(o)` over a generated struct: `bf_struct_order`
+ * iterates the object the struct's JSON holds. It is emitted only where the
+ * source is positively a struct whose JSON holds the authored keys; every
+ * other source keeps `bf_js_order`, which leaves a struct to fail the range.
  */
 
 import type { BindingScope, ParsedExpr, PropertyInfo } from '@barefootjs/jsx'
@@ -17,10 +17,12 @@ import { optFieldElemType, propertyInfoToGo } from '../type/type-codegen.ts'
 /** A name `encoding/json` takes from a struct tag as it is written. */
 const JSON_TAG_NAME = /^[\p{L}\p{N} !#$%&()*+\-./:;<=>?@[\]^_{|}~]+$/u
 
-/** Whether `expr` is a struct whose JSON keys differ from the authored object's. */
-export function hasUnfaithfulStructKeys(ctx: GoEmitContext, expr: ParsedExpr, scope: BindingScope): boolean {
+/** Whether `expr` is a struct whose JSON keys are the authored object's. */
+export function hasReproducibleStructKeys(ctx: GoEmitContext, expr: ParsedExpr, scope: BindingScope): boolean {
   const owner = structObjectGoType(ctx, expr, scope)
-  return owner !== null && structProperties(ctx, owner).some(p => !keepsKey(ctx, p, owner))
+  if (owner === null) return false
+  const properties = structProperties(ctx, owner)
+  return properties.length > 0 && properties.every(p => keepsKey(ctx, p, owner))
 }
 
 /**

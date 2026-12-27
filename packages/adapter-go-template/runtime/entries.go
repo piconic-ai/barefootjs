@@ -48,20 +48,13 @@ func MapEntries[V any](m any) ([]Entry[V], bool) {
 	return entries, true
 }
 
-// jsOrder is what `{{range}}` iterates for the object v. A struct yields its
-// fields as the object the client parses from its JSON (see structEntries). A
-// map is returned as it is, which ranges in string key order, unless a key is
-// an array index; then its entries come in JS order. Nothing is iterated for
-// `null` or `undefined` (see Iter).
+// jsOrder is what `{{range}}` iterates for the object v: v itself, which
+// ranges a map in string key order, unless a key is an array index. Then it
+// yields the entries with those keys first in numeric order, as JS does.
+// Nothing is iterated for `null` or `undefined` (see Iter).
 func jsOrder(v any) any {
 	v = Iter(v)
 	rv := reflect.Indirect(reflect.ValueOf(v))
-	if rv.Kind() == reflect.Struct {
-		if entries, ok := structEntries(rv); ok {
-			return entrySeq(entries)
-		}
-		return v
-	}
 	if rv.Kind() != reflect.Map || rv.Type().Key().Kind() != reflect.String {
 		return v
 	}
@@ -71,21 +64,35 @@ func jsOrder(v any) any {
 		return v
 	}
 	slices.SortFunc(keys, func(a, b reflect.Value) int { return compareObjectKeys(a.String(), b.String()) })
-	entries := make([]Entry[any], len(keys))
-	for i, k := range keys {
-		entries[i] = Entry[any]{Key: k.String(), Value: rv.MapIndex(k).Interface()}
-	}
-	return entrySeq(entries)
+	return iter.Seq2[string, any](func(yield func(string, any) bool) {
+		for _, k := range keys {
+			if !yield(k.String(), rv.MapIndex(k).Interface()) {
+				return
+			}
+		}
+	})
 }
 
-func entrySeq(entries []Entry[any]) iter.Seq2[string, any] {
-	return func(yield func(string, any) bool) {
+// structOrder is jsOrder over a generated struct: it yields the struct's
+// fields as the object the client parses from its JSON (see structEntries).
+// The generated template calls it only where the struct can write the authored
+// keys. Anything it can't read that way is left to jsOrder.
+func structOrder(v any) any {
+	rv := reflect.Indirect(reflect.ValueOf(Iter(v)))
+	if rv.Kind() != reflect.Struct {
+		return jsOrder(v)
+	}
+	entries, ok := structEntries(rv)
+	if !ok {
+		return jsOrder(v)
+	}
+	return iter.Seq2[string, any](func(yield func(string, any) bool) {
 		for _, e := range entries {
 			if !yield(e.Key, e.Value) {
 				return
 			}
 		}
-	}
+	})
 }
 
 // structEntries is `Object.entries` of the object `encoding/json` writes for

@@ -96,7 +96,7 @@ describe('element rows over a struct whose JSON keys differ from the authored on
     ['a key with a comma', '{ "a,b": string }', { 'a,b': '1' }],
     ['an optional member without omitempty', '{ a?: Date; b: string }', { b: '1' }],
   ])('%s fails at render, with no diagnostic', async (_name, type, o) => {
-    expect(range(source(type))).toContain('(bf_iter .O)')
+    expect(range(source(type))).toContain('(bf_js_order .O)')
     await expect(rows(body, o, type)).rejects.toThrow("range can't iterate over")
   })
 
@@ -105,13 +105,26 @@ describe('element rows over a struct whose JSON keys differ from the authored on
     const template = range(`${decl}export function Rows({ p }: { p: { o: O } }) {
   return <ul>{Object.keys(p.o).map(k => <li key={k}>{k}</li>)}</ul>
 }`)
-    expect(template).toContain('(bf_iter .P.O)')
+    expect(template).toContain('(bf_js_order .P.O)')
+  })
+
+  test('a signal-held struct with capitalised keys fails at render', async () => {
+    const signal = `"use client"
+import { createSignal } from '@barefootjs/client'
+type O = { Upper: string }
+export function Rows({ init }: { init: O }) {
+  const [o] = createSignal<O>(init)
+  return <ul>{Object.keys(o()).map(k => <li key={k}>{k}</li>)}</ul>
+}`
+    expect(range(signal)).toContain('(bf_js_order .O)')
+    const run = renderGoTemplateComponent({ adapter: new GoTemplateAdapter(), source: signal, componentName: 'Rows', props: { init: { Upper: '1' } } })
+    await expect(run).rejects.toThrow("range can't iterate over")
   })
 
   test.each([
-    ['a faithful struct', '{ a?: string; b: { C: string } }'],
-    ['a Record', 'Record<string, string>'],
-  ])('%s is ordered by bf_js_order', (_name, type) => {
-    expect(range(source(type))).toContain('(bf_js_order .O)')
+    ['a struct that writes its keys', '{ a?: string; b: { C: string } }', 'bf_struct_order'],
+    ['a Record', 'Record<string, string>', 'bf_js_order'],
+  ])('%s is ordered by %s', (_name, type, helper) => {
+    expect(range(source(type))).toContain(`(${helper} .O)`)
   })
 })

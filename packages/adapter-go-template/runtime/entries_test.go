@@ -63,7 +63,7 @@ func TestJSOrderRange(t *testing.T) {
 	}
 }
 
-func TestJSOrderStruct(t *testing.T) {
+func TestStructOrder(t *testing.T) {
 	type inner struct{ N int }
 	type object struct {
 		B       string      `json:"b"`
@@ -84,22 +84,26 @@ func TestJSOrderStruct(t *testing.T) {
 	}
 	s := "p"
 	o := object{B: "x", Ten: 1, A: 1.5, Undef: Undef[string](), Null: Null[string](), Set: Some("s"), Str: &s}
-	render := func(v any) string {
-		tmpl := template.Must(template.New("t").Funcs(FuncMap()).Parse(`{{range $k, $v := bf_js_order .}}{{$k}}={{bf_json $v}};{{end}}`))
+	render := func(helper string, v any) (string, error) {
+		tmpl := template.Must(template.New("t").Funcs(FuncMap()).Parse(`{{range $k, $v := ` + helper + ` .}}{{$k}}={{bf_json $v}};{{end}}`))
 		var out strings.Builder
-		if err := tmpl.Execute(&out, v); err != nil {
-			t.Fatal(err)
-		}
-		return strings.ReplaceAll(out.String(), "&#34;", `"`)
+		err := tmpl.Execute(&out, v)
+		return strings.ReplaceAll(out.String(), "&#34;", `"`), err
 	}
 	want := `2=false;10=1;b="x";a-b=1.5;null=null;set="s";nilPtr=null;str="p";Untag=0;`
 	for _, v := range []any{o, &o, Some(o)} {
-		if got := render(v); got != want {
-			t.Errorf("got  %s\nwant %s", got, want)
+		if got, err := render("bf_struct_order", v); err != nil || got != want {
+			t.Errorf("got  %s, %v\nwant %s", got, err, want)
 		}
 	}
-	if got := render((*object)(nil)); got != "" {
-		t.Errorf("nil pointer: got %q", got)
+	if got, err := render("bf_struct_order", (*object)(nil)); err != nil || got != "" {
+		t.Errorf("nil pointer: got %q, %v", got, err)
+	}
+	if got, err := render("bf_struct_order", map[string]int{"b": 1, "2": 2}); err != nil || got != "2=2;b=1;" {
+		t.Errorf("a map is ordered as bf_js_order orders it: got %q, %v", got, err)
+	}
+	if _, err := render("bf_js_order", o); err == nil {
+		t.Error("bf_js_order iterates a struct")
 	}
 }
 
