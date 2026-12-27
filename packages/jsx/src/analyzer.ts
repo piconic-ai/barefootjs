@@ -52,7 +52,7 @@ import { isNonReferenceIdentifierPosition } from './value-references.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
-import { disprovenTypeGuess } from './proven-string.ts'
+import { disprovenTypeGuess, isBooleanConversion } from './proven-string.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
@@ -5334,6 +5334,10 @@ function findTypeDeclaration(
  */
 function inferTypeFromValue(value: string): TypeInfo {
   const guess = guessTypeFromText(value)
+  // `Boolean(x.length)` ends in `)`, so the text guess reads nothing off it.
+  if (guess.kind === 'unknown' && isBooleanConversion(value)) {
+    return { kind: 'primitive', raw: 'boolean', primitive: 'boolean' }
+  }
   if (guess.primitive !== 'number' && guess.primitive !== 'boolean') return guess
   const proven = disprovenTypeGuess(value, guess.primitive)
   return proven ? { kind: 'primitive', raw: proven, primitive: proven } : guess

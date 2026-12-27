@@ -48,6 +48,7 @@ describe('a proven boolean replaces a number guess', () => {
     '!tags().length': 'boolean',
     '!!tags().length': 'boolean',
     "Boolean(tags().indexOf('x'))": 'boolean',
+    'Boolean(tags().length)': 'boolean',
     'tags().length === word().length': 'boolean',
     'word().length > tags().length': 'boolean',
     "1 < tags().indexOf('x')": 'boolean',

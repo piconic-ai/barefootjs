@@ -54,6 +54,16 @@ function holdsOptionalChain(node: ts.Node): boolean {
   return ts.isOptionalChain(node) || (ts.forEachChild(node, child => holdsOptionalChain(child) || undefined) ?? false)
 }
 
+/** Whether the expression `js` is a `Boolean(…)` call at its top. */
+export function isBooleanConversion(js: string): boolean {
+  const sourceFile = ts.createSourceFile('__type__.tsx', `(${js})`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const [statement] = sourceFile.statements
+  if (statement === undefined || !ts.isExpressionStatement(statement)) return false
+  let node = statement.expression
+  while (ts.isParenthesizedExpression(node)) node = node.expression
+  return ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Boolean'
+}
+
 /**
  * The type that replaces `guess` for the expression `js` (a signal seed or memo
  * body with its types stripped), or null to keep the guess.
