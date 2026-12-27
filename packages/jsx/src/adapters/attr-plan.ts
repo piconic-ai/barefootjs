@@ -79,7 +79,7 @@ export function planAttrExpression(value: ExpressionAttr, name: string, ctx: Att
   }
   if (booleanAttr) return { kind: 'boolean-attr' }
   if (value.presenceOrUndefined) return { kind: 'presence', boolStr: ctx.boolStr(value.expr, name) }
-  const ternary = parseUndefinedAlternateTernary(value.expr)
+  const ternary = guardedTernary(value.expr, ctx)
   if (ternary) return { kind: 'undefined-alternate', ternary }
   const boolStr = ctx.boolStr(value.expr, name)
   if (attrValueMayBeNullish(value.parsed, ctx.nullishAttrCtx, (n) => ctx.isLoopBound(n))) return { kind: 'omit-nil', boolStr }
@@ -142,6 +142,70 @@ export function undefinedAlternateOf(parsed: ParsedExpr): UndefinedAlternateTern
     testParsed: parsed.test,
     consequentParsed: parsed.consequent,
   }
+}
+
+/** {@link parseUndefinedAlternateTernary}, its condition widened by {@link omittingTernary}. */
+function guardedTernary(expr: string, ctx: AttrPlanContext): UndefinedAlternateTernary | null {
+  const ternary = parseUndefinedAlternateTernary(expr)
+  if (!ternary) return null
+  const omitting = omittingTernary(
+    { kind: 'conditional', test: ternary.testParsed, consequent: ternary.consequentParsed, alternate: UNDEFINED },
+    (value) => attrValueMayBeNullish(value, ctx.nullishAttrCtx, (n) => ctx.isLoopBound(n)),
+  )
+  return omitting ? undefinedAlternateOf(omitting) : ternary
+}
+
+type ConditionalExpr = Extract<ParsedExpr, { kind: 'conditional' }>
+
+const UNDEFINED: ParsedExpr = { kind: 'identifier', name: 'undefined' }
+
+/**
+ * A ternary that omits the attribute, rewritten as `test ? value : undefined`
+ * whose `test` holds exactly when the attribute is present: an omitting
+ * ternary in the taken arm is folded into it (`a ? (b ? v : undefined) :
+ * undefined` tests `a && b`), and a value that can still be nullish adds
+ * `value != null`. A template engine reads the value as text, where nullish
+ * is already `""`, so presence has to be decided by the condition.
+ *
+ * `null` when neither arm is written `undefined` / `null`, or no value is
+ * left once the nullish arms are removed.
+ */
+function omittingTernary(
+  parsed: ConditionalExpr,
+  mayBeNullish: (value: ParsedExpr) => boolean,
+): ConditionalExpr | null {
+  let split = splitOmittingArm(parsed)
+  if (!split) return null
+  let { test, value } = split
+  while (value.kind === 'conditional' && (split = splitOmittingArm(value))) {
+    test = { kind: 'logical', op: '&&', left: test, right: split.test }
+    value = split.value
+  }
+  if (isNullishConstant(value)) return null
+  if (mayBeNullish(value)) {
+    const present: ParsedExpr = {
+      kind: 'binary',
+      op: '!=',
+      left: value,
+      right: { kind: 'literal', value: null, literalType: 'null' },
+    }
+    test = { kind: 'logical', op: '&&', left: test, right: present }
+  }
+  return { kind: 'conditional', test, consequent: value, alternate: UNDEFINED }
+}
+
+/** The condition under which a ternary with a nullish arm takes its other arm, and that arm. */
+function splitOmittingArm(parsed: ConditionalExpr): { test: ParsedExpr; value: ParsedExpr } | null {
+  if (isNullishConstant(parsed.alternate)) return { test: parsed.test, value: parsed.consequent }
+  if (isNullishConstant(parsed.consequent)) {
+    return { test: { kind: 'unary', op: '!', argument: parsed.test }, value: parsed.alternate }
+  }
+  return null
+}
+
+/** `undefined` or `null`, written as such. */
+function isNullishConstant(expr: ParsedExpr): boolean {
+  return (expr.kind === 'identifier' && (expr.name === 'undefined' || expr.name === 'null')) || (expr.kind === 'literal' && expr.value === null)
 }
 
 /**

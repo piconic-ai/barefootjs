@@ -19,6 +19,7 @@ import {
   attrValueMayBeNullish,
   isBooleanAttr,
   nullableSignalAttrGetter,
+  planAttrExpression,
   planStyleObject,
   stringifyParsedExpr,
   type ExpressionAttr,
@@ -248,8 +249,9 @@ function emitConditionalAttr(
   const undef = (e: ParsedExpr): boolean =>
     (e.kind === 'identifier' && (e.name === 'undefined' || e.name === 'null')) ||
     (e.kind === 'literal' && (e.value === null || e.value === undefined))
-  if (undef(parsed.alternate) && !undef(parsed.consequent)) {
-    return emitOmittableTernaryAttr(host, name, parsed)
+  if (undef(parsed.alternate) !== undef(parsed.consequent)) {
+    const omitting = omittingConditional(host, name, parsed)
+    if (omitting !== null) return emitOmittableTernaryAttr(host, name, omitting)
   }
   // #2743 follow-up (pullfrog review on #2841): a `query` guard-list
   // value (queryHref) reachable through EITHER branch of this ternary
@@ -270,6 +272,37 @@ function emitConditionalAttr(
     return `{{if ne ${ternary} nil}}${host.attrNameToken(name)}="{{${ternaryText}}}"{{end}}`
   }
   return `${host.valueAttrNameToken(name)}="{{${ternaryText}}}"`
+}
+
+/**
+ * A ternary with one arm written `undefined` / `null`, as `test ? value :
+ * undefined` whose `test` holds exactly when the attribute is present. The
+ * shared plan (`planAttrExpression`) decides that test; a `null` first arm is
+ * turned around before asking it.
+ */
+function omittingConditional(
+  host: ElementAttrHost,
+  name: string,
+  parsed: Extract<ParsedExpr, { kind: 'conditional' }>,
+): Extract<ParsedExpr, { kind: 'conditional' }> | null {
+  const absent: ParsedExpr = { kind: 'identifier', name: 'undefined' }
+  const turned: ParsedExpr = isNullishConstant(parsed.consequent)
+    ? { kind: 'conditional', test: { kind: 'unary', op: '!', argument: parsed.test }, consequent: parsed.alternate, alternate: absent }
+    : parsed
+  const { state } = host.ctx
+  // Only the bare-read plans read the prop fields; a ternary is never one.
+  const plan = planAttrExpression({ kind: 'expression', expr: stringifyParsedExpr(turned), parsed: turned }, name, {
+    propsObjectName: null,
+    restPropsName: null,
+    nullableOptionalProps: new Set(),
+    nullableSignalGetters: state.nillableSignalGetters,
+    nullishAttrCtx: state.nullishAttrCtx,
+    isLoopBound: n => host.isBound(n),
+    boolStr: () => false,
+  })
+  if (plan.kind !== 'undefined-alternate') return null
+  const { testParsed, consequentParsed } = plan.ternary
+  return { kind: 'conditional', test: testParsed, consequent: consequentParsed, alternate: absent }
 }
 
 /** `name={test ? value : undefined}`: the attribute wrapped in `{{if test}}`. */

@@ -1112,6 +1112,7 @@ import { fixture as bareScriptType } from './bare-script-type'
 import { fixture as styleUrlBranchBeforeValue } from './style-url-branch-before-value'
 import { fixture as dangerousInnerHtmlLiteralComment } from './dangerous-inner-html-literal-comment'
 import { fixture as attrNestedTernaryOmitted } from './attr-nested-ternary-omitted'
+import { fixture as attrOmittingTernaryAbsentProp } from './attr-omitting-ternary-absent-prop'
 import { fixture as attrNullFirstTernaryArm } from './attr-null-first-ternary-arm'
 import { fixture as templateDelimiterContextualEscapeUrlStart } from './template-delimiter-contextual-escape-url-start'
 import { fixture as templateDelimiterContextualEscapeHandler } from './template-delimiter-contextual-escape-handler'
@@ -3363,6 +3364,7 @@ export const jsxFixtures: JSXFixture[] = [
   styleUrlBranchBeforeValue,
   dangerousInnerHtmlLiteralComment,
   attrNestedTernaryOmitted,
+  attrOmittingTernaryAbsentProp,
   attrNullFirstTernaryArm,
   templateDelimiterContextualEscapeUrlStart,
   templateDelimiterContextualEscapeHandler,

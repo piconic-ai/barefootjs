@@ -28023,12 +28023,6 @@
         "blade": {
           "gaps": [
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -28201,12 +28195,6 @@
         "erb": {
           "gaps": [
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -28360,18 +28348,6 @@
         },
         "go-template": {
           "gaps": [
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
-              "fixture": "attr-null-first-ternary-arm",
-              "limitations": [
-                "null-first-ternary-arm-attribute"
-              ]
-            },
             {
               "fixture": "attr-omitted-literal-choice-of-text",
               "limitations": [
@@ -28581,12 +28557,6 @@
         "jinja": {
           "gaps": [
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -28758,12 +28728,6 @@
         },
         "minijinja": {
           "gaps": [
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
             {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
@@ -28937,12 +28901,6 @@
         "mojolicious": {
           "gaps": [
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -29096,12 +29054,6 @@
         },
         "pebble": {
           "gaps": [
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
             {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
@@ -29275,12 +29227,6 @@
         "twig": {
           "gaps": [
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
                 "whole-props-spread-undeclared-prop"
@@ -29452,12 +29398,6 @@
         },
         "xslate": {
           "gaps": [
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
             {
               "fixture": "child-undeclared-prop-whole-props-spread",
               "limitations": [
@@ -29869,12 +29809,6 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -31665,12 +31599,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -33395,18 +33323,6 @@
               "fixture": "array-typed-children-prop",
               "limitations": [
                 "array-typed-children-prop"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
-              "fixture": "attr-null-first-ternary-arm",
-              "limitations": [
-                "null-first-ternary-arm-attribute"
               ]
             },
             {
@@ -35887,12 +35803,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -37680,12 +37590,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -39467,12 +39371,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -41218,12 +41116,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -42954,12 +42846,6 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -44747,12 +44633,6 @@
               "fixture": "array-text-child-untyped",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -47214,12 +47094,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -48611,12 +48485,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -49963,18 +49831,6 @@
               "fixture": "array-text-child-mapped-element",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
-              "fixture": "attr-null-first-ternary-arm",
-              "limitations": [
-                "null-first-ternary-arm-attribute"
               ]
             },
             {
@@ -51879,12 +51735,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -53282,12 +53132,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -54679,12 +54523,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -56058,12 +55896,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -57422,12 +57254,6 @@
               "fixture": "array-text-child-mapped-element",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -58819,12 +58645,6 @@
               "fixture": "array-text-child-mapped-element",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -97366,12 +97186,6 @@
         "go-template": {
           "gaps": [
             {
-              "fixture": "attr-null-first-ternary-arm",
-              "limitations": [
-                "null-first-ternary-arm-attribute"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -102663,12 +102477,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -103724,12 +103532,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -104746,12 +104548,6 @@
               "fixture": "array-text-child-asserted-type",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -106290,12 +106086,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -107357,12 +107147,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -108412,12 +108196,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -109455,12 +109233,6 @@
               ]
             },
             {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
-              ]
-            },
-            {
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
@@ -110489,12 +110261,6 @@
               "fixture": "array-text-child-asserted-type",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
               ]
             },
             {
@@ -111550,12 +111316,6 @@
               "fixture": "array-text-child-asserted-type",
               "limitations": [
                 "array-text-child"
-              ]
-            },
-            {
-              "fixture": "attr-nested-ternary-omitted",
-              "limitations": [
-                "omitting-ternary-nullish-value"
               ]
             },
             {

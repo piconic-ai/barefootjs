@@ -1486,6 +1486,20 @@
         "attribute"
       ]
     },
+    "attr-omitting-ternary-absent-prop": {
+      "kinds": [
+        "conditional",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "attr-spread-key-overlap": {
       "kinds": [
         "call",

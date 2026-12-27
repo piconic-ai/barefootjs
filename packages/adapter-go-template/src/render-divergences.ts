@@ -130,12 +130,8 @@ export const renderDivergences: RenderDivergences = {
   // It reads the literal text of a script or style the same way.
   'raw-text-literal-comment': { limitation: 'literal-raw-text-retokenized' },
   'raw-text-literal-comment-dropped': { limitation: 'literal-raw-text-retokenized' },
-  // The taken arm of an omitting ternary is itself nullish.
-  'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // The `type` of a script decides how html/template reads its body (`emitBareAttr`).
   'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
-  // A `null` first arm is lowered to an empty string.
-  'attr-null-first-ternary-arm': { limitation: 'null-first-ternary-arm-attribute' },
   // html/template writes a number in code with a space on each side.
   'handler-literal-number-argument': { limitation: 'handler-literal-value-spacing' },
   // Those spaces would split the name, so the values of that literal stay strings, which html/template quotes.
@@ -532,6 +528,8 @@ export const dataPointDivergences: Readonly<Record<string, { limitation: string 
   'url-attr-branch-absent-value:gen:d:multibyte': { limitation: 'dynamic-value-contextual-escape' },
   'attr-template-literal-omitted-by-ternary:gen:a:markup': { limitation: 'dynamic-value-contextual-escape' },
   'attr-template-literal-omitted-by-ternary:gen:a:multibyte': { limitation: 'dynamic-value-contextual-escape' },
+  'attr-omitting-ternary-absent-prop:gen:url:markup': { limitation: 'dynamic-value-contextual-escape' },
+  'attr-omitting-ternary-absent-prop:gen:url:multibyte': { limitation: 'dynamic-value-contextual-escape' },
 
   // `signal-array-prop-fallback-seed-default:items-null` used to sit here:
   // the destructure default applied to an explicit `null`. It now applies

@@ -2028,6 +2028,83 @@
       }
     }
   ],
+  "attr-omitting-ternary-absent-prop": [
+    {
+      "name": "gen:on:false",
+      "props": {
+        "on": false,
+        "id": ""
+      }
+    },
+    {
+      "name": "gen:url:empty",
+      "props": {
+        "on": true,
+        "id": "",
+        "url": ""
+      }
+    },
+    {
+      "name": "gen:url:markup",
+      "props": {
+        "on": true,
+        "id": "",
+        "url": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:url:multibyte",
+      "props": {
+        "on": true,
+        "id": "",
+        "url": "日本語"
+      }
+    },
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "on": true,
+        "id": "",
+        "label": ""
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "on": true,
+        "id": "",
+        "label": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "on": true,
+        "id": "",
+        "label": "日本語"
+      }
+    },
+    {
+      "name": "gen:id:absent",
+      "props": {
+        "on": true
+      }
+    },
+    {
+      "name": "gen:id:markup",
+      "props": {
+        "on": true,
+        "id": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:id:multibyte",
+      "props": {
+        "on": true,
+        "id": "日本語"
+      }
+    }
+  ],
   "attr-spread-key-overlap": [
     {
       "name": "gen:label:absent",
