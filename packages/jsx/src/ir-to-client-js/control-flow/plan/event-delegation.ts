@@ -101,6 +101,12 @@ export interface KeyedItemLookup {
   mapPreambleDeclaredNames: readonly string[]
   /** True when `paramBindings` is non-empty — drives TDZ-safe lookup shape. */
   hasBindings: boolean
+  /**
+   * Set when the key reads `indexParam`: the key as authored, to be
+   * evaluated under `param` and `indexParam`. The single-level lookup then
+   * matches by position (`findIndex`).
+   */
+  indexedKey?: string
 }
 
 export interface DynamicIndexItemLookup {

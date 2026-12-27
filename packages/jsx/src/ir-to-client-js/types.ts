@@ -299,6 +299,8 @@ export interface LoopCore {
   param: string
   /** Key expression — e.g. `item.id`. `null` when the loop has no explicit key. */
   key: string | null
+  /** See `IRLoop.keyReadsIndex`. */
+  keyReadsIndex?: boolean
   /**
    * Destructured-binding accessor paths when `param` is an array/object
    * binding pattern (#951). The client-JS emitter rewrites each binding

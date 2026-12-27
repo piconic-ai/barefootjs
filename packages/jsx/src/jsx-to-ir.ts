@@ -7181,6 +7181,7 @@ function transformMapCall(
     param: row.param,
     index: row.index,
     key,
+    keyReadsIndex: (row.index !== null && key !== null && extractFreeIdentifiersFromText(key).has(row.index)) || undefined,
     children,
     // Loops don't generate their own slotId; they inherit from parent element
     // The parent element will assign its slotId to the loop after transformation

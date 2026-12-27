@@ -40,6 +40,7 @@ export function buildDynamicLoopDelegationPlan(
       param: elem.param,
       paramBindings: elem.paramBindings,
       key: elem.key,
+      keyReadsIndex: elem.keyReadsIndex,
       index: elem.index,
       // No loopParams spec here (unlike the row-render context) — in the
       // delegated handler `elem.param` is bound to the plain `.find()`/
@@ -77,6 +78,7 @@ export function buildBranchLoopDelegationPlan(
       param: loop.param,
       paramBindings: loop.paramBindings,
       key: loop.key,
+      keyReadsIndex: loop.keyReadsIndex,
       index: loop.index,
       // See note in `buildDynamicLoopDelegationPlan` above (BUG-3): no
       // loopParams spec — leaf refs must stay in plain-object form here.
@@ -147,6 +149,7 @@ function buildKeyedOrIndexLookup(args: {
   param: string
   paramBindings: TopLevelLoop['paramBindings']
   key: string | null
+  keyReadsIndex?: boolean
   index: string | null
   mapPreamble: string | null
   mapPreambleDeclaredNames: readonly string[]
@@ -168,6 +171,9 @@ function buildKeyedOrIndexLookup(args: {
       mapPreambleDeclaredNames: args.mapPreambleDeclaredNames,
       hasBindings,
       indexParam: args.index,
+      // A key that reads the index is rebuilt as `loopKeyFn` builds it: the
+      // authored expression under the authored names, so no text is rewritten.
+      indexedKey: args.keyReadsIndex ? args.key : undefined,
     }
   }
   return {

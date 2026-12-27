@@ -35,6 +35,7 @@ function asDestructuredRow(loop: IRLoop): IRLoop {
     ...loop,
     param: `[${names.join(', ')}]`,
     index: null,
+    keyReadsIndex: undefined,
     indexType: undefined,
     paramType: undefined,
     paramBindings: names.flatMap((name, i) => (name ? [tupleBinding(name, i)] : [])),
