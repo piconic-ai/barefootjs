@@ -172,6 +172,38 @@ const LOOP_REFUSALS: LoopRefusalSpelling = {
  * the emitter to box as the plan names, its left operand printed as JS does.
  * The output is the same; the plan and the template agree.
  */
+/** Whether the emitted Perl `text` reads the variable `$name`. */
+function readsPerlVar(text: string, name: string): boolean {
+  return text.split(`$${name}`).slice(1).some(rest => !/^\w/.test(rest))
+}
+
+/** `body` without the nested loops that declare their own `$name`. */
+function withoutRebindingLoops(body: string, name: string): string {
+  return body.replace(/comment\("loop:(\w+)"\)[\s\S]*?comment\("\/loop:\1"\)/g, loop =>
+    loop.includes(`my $${name} `) || loop.includes(`my $${name};`) ? '' : loop)
+}
+
+/**
+ * Declares the second param of an `Object.keys()` row, so an outer variable of
+ * that name is never read in its place. The loop binds no position: a row
+ * that renders it, directly or through a preamble local, dies, and one that
+ * only copies it (for a handler) gets an undefined value.
+ */
+function declareKeysPosition(loop: IRLoop, preamble: readonly string[], body: string): string[] {
+  const name = loop.index
+  // `$_` is Perl's topic variable, which `my` cannot redeclare.
+  if (loop.objectIteration !== 'keys' || !name || name === '_') return []
+  const derived = [name]
+  for (const [i, line] of preamble.entries()) {
+    const value = line.slice(line.indexOf('=') + 1)
+    const local = loop.preamble?.declarations?.[i]?.name
+    if (local && derived.some(from => readsPerlVar(value, from))) derived.push(local)
+  }
+  const rendered = withoutRebindingLoops(body, name)
+  if (!derived.some(from => readsPerlVar(rendered, from))) return [`% my $${name};`]
+  return [`% my $${name} = die "the position of an Object.keys row is not available\\n";`]
+}
+
 function stringifyBranchesKeepingNullish(expr: ParsedExpr): ParsedExpr {
   const rewritten = stringifyBooleanBranches(expr)
   if (expr.kind !== 'logical' || expr.op !== '??') return rewritten
@@ -960,6 +992,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     const rowPath = this.rowPathLines(loop, row, filtered, indexFromCount)
     if (indexFromCount || rowPath.counted) lines.push(`% bf->row_count_reset('${loop.markerId}');`)
     lines.push(...this.perlLoopOpening(loop, loopPlan, array, indexFromCount))
+    lines.push(...declareKeysPosition(loop, preambleLines, children + rowPath.push))
 
     // The row, inside the filter's guard for a filter().map() loop. The plan
     // renames the predicate's shadowed captures to their aliases (#3402) and
@@ -1047,14 +1080,12 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       // convention for a deterministic, alphabetically-sorted iteration
       // (not JS insertion order — a documented known limitation for
       // out-of-alphabetical-order data, same as Go/Rust/Xslate).
-      // A `keys()` param is the key whatever params follow. The loop binds no
-      // position: a second name aliases the key, and Phase 1 refuses (BF101)
-      // a record row that renders it.
+      // A `keys()` param is the key whatever params follow
+      // (`declareKeysPosition` handles a second one).
       const keys = loop.objectIteration === 'keys'
       const keyVar = loop.objectIteration === 'values' ? '$__bf_k' : `$${keys ? param : loop.index ?? param}`
       const header = `% for my ${keyVar} (sort keys %{${array}}) {`
-      if (!keys) return [header, `% my $${param} = ${array}->{${keyVar}};`]
-      return loop.index ? [header, `% my $${loop.index} = ${keyVar};`] : [header]
+      return keys ? [header] : [header, `% my $${param} = ${array}->{${keyVar}};`]
     }
     // `.keys().map(k => ...)` — the callback param is the index.
     // Use it as the for-loop variable and skip the per-item value
