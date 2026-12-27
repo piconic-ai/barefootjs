@@ -10,8 +10,7 @@
  */
 
 import type { TopLevelLoop, BranchLoop, LoopChildEvent } from '../../types.ts'
-import { buildChainedArrayExpr, varSlotId, substituteLoopBindings } from '../../utils.ts'
-import { identifierPattern } from '../../../identifier-pattern.ts'
+import { buildChainedArrayExpr, varSlotId } from '../../utils.ts'
 import { renderPreamble, irToHtmlTemplate } from '../../html-template.ts'
 import type {
   EventDelegationPlan,
@@ -156,24 +155,17 @@ function buildKeyedOrIndexLookup(args: {
 }): ItemLookup {
   const hasBindings = (args.paramBindings?.length ?? 0) > 0
   if (args.key !== null) {
-    // For destructured params the regex replace can't reach binding names, so
-    // we substitute bindings with `item.<path>` directly (#951).
-    const keyWithItem = hasBindings
-      ? substituteLoopBindings(args.key, args.paramBindings!, 'item')
-      : args.key.replace(identifierPattern(args.param, 'g'), 'item')
     return {
       kind: 'keyed',
       arrayExpr: args.array,
       param: args.param,
       paramBindings: args.paramBindings,
-      keyWithItem,
+      key: args.key,
       mapPreamble: args.mapPreamble,
       mapPreambleDeclaredNames: args.mapPreambleDeclaredNames,
       hasBindings,
       indexParam: args.index,
-      // A key that reads the index is rebuilt as `loopKeyFn` builds it: the
-      // authored expression under the authored names, so no text is rewritten.
-      indexedKey: args.keyReadsIndex ? args.key : undefined,
+      keyReadsIndex: args.keyReadsIndex,
     }
   }
   return {

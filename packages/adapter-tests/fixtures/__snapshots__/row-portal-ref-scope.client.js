@@ -53,13 +53,13 @@ export function initRowPortalRefScope(__scope, _p = {}) {
 
   if (_s5) {
   const __bfDl = (__bfEvt) => {
-    const target = __bfEvt.target
-    const s4El = target.closest('[bf="s4"]')
+    const __bfTarget = __bfEvt.target
+    const s4El = __bfTarget.closest('[bf="s4"]')
     if (s4El && (_s5.contains(s4El) || isRowPortalOf(s4El, _s5))) {
-      const li = s4El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const r = _p.rows.find(item => String(item.id) === key)
+      const __bfLi = s4El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const r = _p.rows.find((r) => String(r.id) === __bfKey)
         if (r !== undefined) {
           ;(() => setLast(r.label))(__bfEvt)
         }
@@ -86,13 +86,13 @@ export function initRowPortalRefScope(__scope, _p = {}) {
 
   if (_s8) {
   const __bfDl = (__bfEvt) => {
-    const target = __bfEvt.target
-    const s7El = target.closest('[bf="s7"]')
+    const __bfTarget = __bfEvt.target
+    const s7El = __bfTarget.closest('[bf="s7"]')
     if (s7El && (_s8.contains(s7El) || isRowPortalOf(s7El, _s8))) {
-      const li = s7El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const n = _p.nums.find(item => String(item) === key)
+      const __bfLi = s7El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const n = _p.nums.find((n) => String(n) === __bfKey)
         if (n !== undefined) {
           ;(() => setLast(String(n)))(__bfEvt)
         }

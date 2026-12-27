@@ -61,7 +61,7 @@ describe('event delegation must not shadow user loop params (#135)', () => {
     // The synthetic event parameter must use the bf-namespaced name to avoid
     // shadowing user loop params named `e`.
     expect(content).toContain(".addEventListener('pointerdown', (__bfEvt) => {")
-    expect(content).toContain('const target = __bfEvt.target')
+    expect(content).toContain('const __bfTarget = __bfEvt.target')
 
     // The handler must be invoked with the synthetic event, not with `e`
     // (which would resolve to the user's loop item).

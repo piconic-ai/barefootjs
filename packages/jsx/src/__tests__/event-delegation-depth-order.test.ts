@@ -49,7 +49,7 @@ describe('event delegation depth ordering (#774)', () => {
 
     // Should have event delegation with closest checks
     expect(content).toContain(".addEventListener('click', (__bfEvt) => {")
-    expect(content).toContain('target.closest')
+    expect(content).toContain('__bfTarget.closest')
 
     // Child handler (handleDelete / button) must appear before parent handler
     // (handleRowClick / tr) in the delegation handler.

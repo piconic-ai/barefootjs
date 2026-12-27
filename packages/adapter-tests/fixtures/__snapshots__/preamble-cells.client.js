@@ -27,13 +27,13 @@ export function initPreambleCells(__scope, _p = {}) {
   }, 'l0')
 
   if (_s3) _s3.addEventListener('click', (__bfEvt) => {
-    const target = __bfEvt.target
-    const s1El = target.closest('[bf="s1"]')
+    const __bfTarget = __bfEvt.target
+    const s1El = __bfTarget.closest('[bf="s1"]')
     if (s1El && _s3.contains(s1El)) {
-      const li = s1El.closest('[data-key]')
-      if (li) {
-        const key = li.getAttribute('data-key')
-        const t = todos().find(item => String(item.id) === key)
+      const __bfLi = s1El.closest('[data-key]')
+      if (__bfLi) {
+        const __bfKey = __bfLi.getAttribute('data-key')
+        const t = todos().find((t) => String(t.id) === __bfKey)
         if (t !== undefined) {
           ;(() => toggle(t.id))(__bfEvt)
         }

@@ -42,7 +42,7 @@ describe('delegated handler closing over the .map() index (#2189)', () => {
     `)
 
     // The index param `i` must be bound inside the delegation dispatcher.
-    expect(content).toContain('const i = items().findIndex(item => String(item.id) === key)')
+    expect(content).toContain('const i = items().findIndex((item) => String(item.id) === __bfKey)')
     // ...and the handler is still invoked with the synthetic event.
     expect(content).toContain('(() => handle(i))(__bfEvt)')
     // No dangling reference: `i` is declared before the handler call runs.
@@ -124,7 +124,7 @@ describe('delegated handler closing over the .map() index (#2189)', () => {
       }
     `)
 
-    expect(content).toContain('const i = items().findIndex(item => String(item.id) === key)')
+    expect(content).toContain('const i = items().findIndex((item) => String(item.id) === __bfKey)')
     expect(content).toContain('handle(item.id, i))(__bfEvt)')
   })
 })

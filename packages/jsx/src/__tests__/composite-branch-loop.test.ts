@@ -160,7 +160,7 @@ describe('composite loops inside conditional branches (#724)', () => {
 
     // Should have event delegation (addEventListener + closest pattern)
     expect(js).toContain(".addEventListener('click', (__bfEvt) => {")
-    expect(js).toContain('target.closest')
+    expect(js).toContain('__bfTarget.closest')
     expect(js).toContain('handleDelete(item.id)')
 
     // Should NOT use createComponent inside the init body (no child
