@@ -1047,7 +1047,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       // convention for a deterministic, alphabetically-sorted iteration
       // (not JS insertion order — a documented known limitation for
       // out-of-alphabetical-order data, same as Go/Rust/Xslate).
-      const keyVar = loop.objectIteration === 'values' ? '$__bf_k' : `$${loop.index ?? param}`
+      const keyVar = loop.objectIteration === 'values' ? '$__bf_k'
+        : `$${loop.positionUnread ? param : loop.index ?? param}`
       const header = `% for my ${keyVar} (sort keys %{${array}}) {`
       return loop.objectIteration === 'keys' ? [header] : [header, `% my $${param} = ${array}->{${keyVar}};`]
     }
