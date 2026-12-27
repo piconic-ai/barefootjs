@@ -1,6 +1,7 @@
 package bf
 
 import (
+	"encoding/json"
 	"reflect"
 	"strings"
 	"testing"
@@ -58,6 +59,85 @@ func TestJSOrderRange(t *testing.T) {
 		var out strings.Builder
 		if err := tmpl.Execute(&out, c.in); err != nil || out.String() != c.want {
 			t.Errorf("%s: got %q, %v; want %q", name, out.String(), err, c.want)
+		}
+	}
+}
+
+func TestJSOrderStruct(t *testing.T) {
+	type inner struct{ N int }
+	type object struct {
+		B       string      `json:"b"`
+		Ten     int         `json:"10"`
+		A       float64     `json:"a-b"`
+		Two     bool        `json:"2"`
+		Skipped string      `json:"-"`
+		Empty   string      `json:"empty,omitempty"`
+		Absent  Opt[string] `json:"absent,omitzero"`
+		Undef   Opt[string] `json:"undef,omitzero"`
+		Null    Opt[string] `json:"null,omitzero"`
+		Set     Opt[string] `json:"set,omitzero"`
+		NoPtr   *inner      `json:"noPtr,omitzero"`
+		NilPtr  *inner      `json:"nilPtr"`
+		Str     *string     `json:"str"`
+		Untag   int
+		hidden  int
+	}
+	s := "p"
+	o := object{B: "x", Ten: 1, A: 1.5, Undef: Undef[string](), Null: Null[string](), Set: Some("s"), Str: &s}
+	render := func(v any) string {
+		tmpl := template.Must(template.New("t").Funcs(FuncMap()).Parse(`{{range $k, $v := bf_js_order .}}{{$k}}={{bf_json $v}};{{end}}`))
+		var out strings.Builder
+		if err := tmpl.Execute(&out, v); err != nil {
+			t.Fatal(err)
+		}
+		return strings.ReplaceAll(out.String(), "&#34;", `"`)
+	}
+	want := `2=false;10=1;b="x";a-b=1.5;null=null;set="s";nilPtr=null;str="p";Untag=0;`
+	for _, v := range []any{o, &o, Some(o)} {
+		if got := render(v); got != want {
+			t.Errorf("got  %s\nwant %s", got, want)
+		}
+	}
+	if got := render((*object)(nil)); got != "" {
+		t.Errorf("nil pointer: got %q", got)
+	}
+}
+
+// The keys are the ones the client parses from Go's own JSON of the struct.
+func TestStructEntriesMatchJSON(t *testing.T) {
+	type object struct {
+		Z []int          `json:"z,omitempty"`
+		Y map[string]int `json:"y,omitzero"`
+		X [0]int         `json:"x,omitempty"`
+		W any            `json:"w,omitempty"`
+		V struct{}       `json:"v,omitempty"`
+		U int            `json:",omitempty"`
+	}
+	for _, o := range []object{{}, {Z: []int{}, Y: map[string]int{}, W: 0, U: 1}} {
+		data, err := json.Marshal(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := json.NewDecoder(strings.NewReader(string(data)))
+		var want []string
+		if _, err := d.Token(); err != nil {
+			t.Fatal(err)
+		}
+		for d.More() {
+			key, _ := d.Token()
+			var skip any
+			if err := d.Decode(&skip); err != nil {
+				t.Fatal(err)
+			}
+			want = append(want, key.(string))
+		}
+		var got []string
+		entries, ok := structEntries(reflect.ValueOf(o))
+		for _, e := range entries {
+			got = append(got, e.Key)
+		}
+		if !ok || !reflect.DeepEqual(got, want) {
+			t.Errorf("got %v, want %v", got, want)
 		}
 	}
 }

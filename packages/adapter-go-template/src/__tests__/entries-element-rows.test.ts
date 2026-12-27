@@ -44,3 +44,38 @@ describe('element rows over an object, in JS key order', () => {
     expect(await rows('Object.keys(o).map(k => <li key={k}>{k}</li>)', {})).toEqual([])
   })
 })
+
+// A fixed-shape object is a generated struct. The wanted rows are what the
+// Hono reference renders for the same source and props.
+describe('element rows over a fixed-shape object', () => {
+  const o = { b: 'x', '10': 't', a: '', '2': 'y' }
+  const shape = '{ b: string; "10": string; a: string; "2": string }'
+  test.each([
+    ['entries', 'Object.entries(o).map(([k, v]) => <li key={k}>{k}={v}</li>)', ['2=y', '10=t', 'b=x', 'a=']],
+    ['an entries pair', 'Object.entries(o).map(pair => <li key={pair[0]}>{pair[1]}</li>)', ['y', 't', 'x', '']],
+    ['keys', 'Object.keys(o).map(k => <li key={k}>{k}</li>)', ['2', '10', 'b', 'a']],
+    ['values', 'Object.values(o).map(v => <li key={v}>{v}</li>)', ['y', 't', 'x', '']],
+  ])('%s', async (_name, body, want) => {
+    expect(await rows(body, o, shape)).toEqual(want)
+  })
+
+  const entries = 'Object.entries(o).map(([k, v]) => <li key={k}>{k}={v}</li>)'
+
+  test.each([
+    ['omitted optional fields', '{ a?: string; b?: number; c?: boolean; d: string }', { b: 0, d: 'd' }, ['b=0', 'd=d']],
+    ['nullable fields', '{ a: string | null; b: number | null }', { a: null, b: 2 }, ['a=', 'b=2']],
+    ['number and boolean fields', '{ n: number; z: number; t: boolean }', { n: 1.5, z: 0, t: true }, ['n=1.5', 'z=0', 't=']],
+    ['an omitted nested object', '{ a?: { x: string }; b: string }', { b: 'b' }, ['b=b']],
+  ])('%s', async (_name, type, props, want) => {
+    expect(await rows(entries, props, type)).toEqual(want)
+  })
+
+  test('a nested object, by interface name', async () => {
+    const source = `interface O { a: string }
+export function Rows({ p }: { p: { o?: O } }) {
+  return <ul>{Object.entries(p.o).map(([k, v]) => <li key={k}>{k}={v}</li>)}</ul>
+}`
+    const html = await renderGoTemplateComponent({ adapter: new GoTemplateAdapter(), source, componentName: 'Rows', props: { p: { o: { a: '1' } } } })
+    expect([...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(m => m[1].replace(/<!--.*?-->/g, ''))).toEqual(['a=1'])
+  })
+})

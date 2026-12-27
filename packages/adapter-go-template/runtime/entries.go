@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Entry is one `[key, value]` entry of a JS object held as a Go map.
@@ -47,13 +48,20 @@ func MapEntries[V any](m any) ([]Entry[V], bool) {
 	return entries, true
 }
 
-// jsOrder is what `{{range}}` iterates for the object v: v itself, which
-// ranges a map in string key order, unless a key is an array index. Then it
-// yields the entries with those keys first in numeric order, as JS does.
-// Nothing is iterated for `null` or `undefined` (see Iter).
+// jsOrder is what `{{range}}` iterates for the object v. A struct yields its
+// fields as the object the client parses from its JSON (see structEntries). A
+// map is returned as it is, which ranges in string key order, unless a key is
+// an array index; then its entries come in JS order. Nothing is iterated for
+// `null` or `undefined` (see Iter).
 func jsOrder(v any) any {
 	v = Iter(v)
 	rv := reflect.Indirect(reflect.ValueOf(v))
+	if rv.Kind() == reflect.Struct {
+		if entries, ok := structEntries(rv); ok {
+			return entrySeq(entries)
+		}
+		return v
+	}
 	if rv.Kind() != reflect.Map || rv.Type().Key().Kind() != reflect.String {
 		return v
 	}
@@ -63,13 +71,98 @@ func jsOrder(v any) any {
 		return v
 	}
 	slices.SortFunc(keys, func(a, b reflect.Value) int { return compareObjectKeys(a.String(), b.String()) })
-	return iter.Seq2[string, any](func(yield func(string, any) bool) {
-		for _, k := range keys {
-			if !yield(k.String(), rv.MapIndex(k).Interface()) {
+	entries := make([]Entry[any], len(keys))
+	for i, k := range keys {
+		entries[i] = Entry[any]{Key: k.String(), Value: rv.MapIndex(k).Interface()}
+	}
+	return entrySeq(entries)
+}
+
+func entrySeq(entries []Entry[any]) iter.Seq2[string, any] {
+	return func(yield func(string, any) bool) {
+		for _, e := range entries {
+			if !yield(e.Key, e.Value) {
 				return
 			}
 		}
+	}
+}
+
+// structEntries is `Object.entries` of the object `encoding/json` writes for
+// the struct rv: keys are the JSON names, array indices first and the rest in
+// field order, without the members `omitempty` / `omitzero` drop. It answers
+// false for a struct whose JSON does not follow from its own fields: one that
+// marshals itself or embeds another.
+func structEntries(rv reflect.Value) ([]Entry[any], bool) {
+	t := rv.Type()
+	if pt := reflect.PointerTo(t); pt.Implements(jsonMarshalerType) || pt.Implements(textMarshalerType) {
+		return nil, false
+	}
+	entries := make([]Entry[any], 0, t.NumField())
+	for i := 0; i < t.NumField(); i++ {
+		sf := t.Field(i)
+		if sf.Anonymous {
+			return nil, false
+		}
+		if !sf.IsExported() || !jsonWritesField(sf) {
+			continue
+		}
+		name, options, _ := strings.Cut(sf.Tag.Get("json"), ",")
+		if name == "" {
+			name = sf.Name
+		}
+		field := rv.Field(i)
+		if jsonOmits(field, strings.Split(options, ",")) {
+			continue
+		}
+		entries = append(entries, Entry[any]{Key: name, Value: memberValue(field.Interface())})
+	}
+	slices.SortStableFunc(entries, func(a, b Entry[any]) int {
+		_, aIsIndex := arrayIndex(a.Key)
+		_, bIsIndex := arrayIndex(b.Key)
+		if aIsIndex || bIsIndex {
+			return compareObjectKeys(a.Key, b.Key)
+		}
+		return 0
 	})
+	return entries, true
+}
+
+// jsonOmits reports whether `encoding/json` leaves the field out under the
+// tag options.
+func jsonOmits(field reflect.Value, options []string) bool {
+	if slices.Contains(options, "omitzero") {
+		if z, ok := field.Interface().(interface{ IsZero() bool }); ok {
+			return isNilValue(z) || z.IsZero()
+		}
+		if field.IsZero() {
+			return true
+		}
+	}
+	if !slices.Contains(options, "omitempty") {
+		return false
+	}
+	switch field.Kind() {
+	case reflect.Array, reflect.Map, reflect.Slice, reflect.String:
+		return field.Len() == 0
+	case reflect.Struct:
+		return false
+	}
+	return field.IsZero()
+}
+
+// memberValue is a struct field as the value a map would hold for the same
+// JSON: an Opt as its value, `null` as nil, and a pointer to anything but a
+// struct as what it points to.
+func memberValue(v any) any {
+	v = jsValue(v)
+	if isNullish(v) {
+		return nil
+	}
+	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Pointer && rv.Elem().Kind() != reflect.Struct {
+		return memberValue(rv.Elem().Interface())
+	}
+	return v
 }
 
 // compareObjectKeys orders array-index keys first, by number, then the other
