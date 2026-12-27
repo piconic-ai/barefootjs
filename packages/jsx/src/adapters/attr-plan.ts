@@ -67,9 +67,7 @@ export function planAttrExpression(value: ExpressionAttr, name: string, ctx: Att
   // A guarded literal (`ExpressionAttr.literalText`) prints as written: the
   // ternary decides presence, the text is not a boolean value.
   if (value.literalText) {
-    // Phase 1 attached the guard's parsed tree: read the branches from it
-    // rather than parsing `value.expr` again at emission.
-    const ternary = value.parsed ? undefinedAlternateOf(value.parsed) : parseUndefinedAlternateTernary(value.expr)
+    const ternary = undefinedAlternateOfValue(value)
     if (ternary) return { kind: 'undefined-alternate', ternary }
   }
   const booleanAttr = isBooleanAttr(name)
@@ -79,7 +77,7 @@ export function planAttrExpression(value: ExpressionAttr, name: string, ctx: Att
   }
   if (booleanAttr) return { kind: 'boolean-attr' }
   if (value.presenceOrUndefined) return { kind: 'presence', boolStr: ctx.boolStr(value.expr, name) }
-  const ternary = guardedTernary(value.expr, ctx)
+  const ternary = guardedTernary(value, ctx)
   if (ternary) return { kind: 'undefined-alternate', ternary }
   const boolStr = ctx.boolStr(value.expr, name)
   if (attrValueMayBeNullish(value.parsed, ctx.nullishAttrCtx, (n) => ctx.isLoopBound(n))) return { kind: 'omit-nil', boolStr }
@@ -144,9 +142,17 @@ export function undefinedAlternateOf(parsed: ParsedExpr): UndefinedAlternateTern
   }
 }
 
-/** {@link parseUndefinedAlternateTernary}, its condition widened by {@link omittingTernary}. */
-function guardedTernary(expr: string, ctx: AttrPlanContext): UndefinedAlternateTernary | null {
-  const ternary = parseUndefinedAlternateTernary(expr)
+/**
+ * {@link undefinedAlternateOf} on the tree the value carries, so emission does
+ * not parse `value.expr` again; a value without a tree is parsed from its text.
+ */
+function undefinedAlternateOfValue(value: ExpressionAttr): UndefinedAlternateTernary | null {
+  return value.parsed ? undefinedAlternateOf(value.parsed) : parseUndefinedAlternateTernary(value.expr)
+}
+
+/** {@link undefinedAlternateOfValue}, its condition widened by {@link omittingTernary}. */
+function guardedTernary(value: ExpressionAttr, ctx: AttrPlanContext): UndefinedAlternateTernary | null {
+  const ternary = undefinedAlternateOfValue(value)
   if (!ternary) return null
   const omitting = omittingTernary(
     { kind: 'conditional', test: ternary.testParsed, consequent: ternary.consequentParsed, alternate: UNDEFINED },
