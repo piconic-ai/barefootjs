@@ -6297,12 +6297,14 @@ function isIntrinsicTag(tag: ts.JsxTagNameExpression): boolean {
  * array, so `filter(p).keys().map(k => …)` is `filter(p).map((_, k) => …)` and
  * is recorded as that: the row is the element the predicate reads, and `k`
  * counts the kept rows. A callback that also reads a second param keeps the
- * `keys` shape, and so does one whose row is, or may be, a component: a
- * backend builds those rows from the source outside the template.
+ * `keys` shape, and so does one that names its param `_`, which a backend may
+ * not be able to bind, or whose row is, or may be, a component: a backend
+ * builds those rows from the source outside the template. Only `.map()` is
+ * read this way.
  */
 function readFilteredKeysAsPosition(callback: ts.ArrowFunction, source: LoopSourcePlan, row: LoopRowParams): void {
   if (source.iterationShape !== 'keys' || !source.filterPredicate) return
-  if (row.paramBindings || readsRowPosition(callback) || !rendersOnlyElements(callback.body)) return
+  if (row.paramBindings || row.param === '_' || readsRowPosition(callback) || !rendersOnlyElements(callback.body)) return
   source.iterationShape = undefined
   row.index = callback.parameters.length > 0 ? row.param : null
   row.indexType = row.paramType
@@ -7317,7 +7319,7 @@ function transformMapCall(
   }
 
   const row = resolveLoopRowParams(callback, source, ctx)
-  readFilteredKeysAsPosition(callback, source, row)
+  if (method === 'map') readFilteredKeysAsPosition(callback, source, row)
   const body = withLoopRowScope(ctx, row, (savedScope) =>
     transformLoopCallbackBody(callback, row, savedScope, ctx, isClientOnly, method),
   )

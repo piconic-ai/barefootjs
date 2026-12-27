@@ -39,3 +39,9 @@ describe('component rows behind a filter()', () => {
     expect(template('keys().map(k => <li key={k}>{k}</li>)')).toContain('__bf_n_')
   })
 })
+
+test('keys().map with a param named _ keeps the range index', () => {
+  const out = template('keys().map(_ => <li key={_}>{_}</li>)')
+  expect(out).not.toContain('__bf_n_')
+  expect(out).not.toContain('__bf_v')
+})
