@@ -46,6 +46,8 @@ func FuncMap() template.FuncMap {
 		// its value; any other value is itself.
 		"bf_js":   JSValue,
 		"bf_iter": Iter,
+		// The rows of `Object.entries/keys/values(o)`, in JS key order.
+		"bf_js_order": jsOrder,
 		// `o?.k`: Undefined over a nullish receiver, `o[k]` otherwise.
 		"bf_get_opt": GetOpt,
 		// Whether a map holds key: the caller-passed check of a `{...props}`

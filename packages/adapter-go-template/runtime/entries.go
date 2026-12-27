@@ -2,6 +2,7 @@ package bf
 
 import (
 	"cmp"
+	"iter"
 	"reflect"
 	"slices"
 	"strconv"
@@ -44,6 +45,31 @@ func MapEntries[V any](m any) ([]Entry[V], bool) {
 		entries[i] = Entry[V]{Key: key, Value: value}
 	}
 	return entries, true
+}
+
+// jsOrder is what `{{range}}` iterates for the object v: v itself, which
+// ranges a map in string key order, unless a key is an array index. Then it
+// yields the entries with those keys first in numeric order, as JS does.
+// Nothing is iterated for `null` or `undefined` (see Iter).
+func jsOrder(v any) any {
+	v = Iter(v)
+	rv := reflect.Indirect(reflect.ValueOf(v))
+	if rv.Kind() != reflect.Map || rv.Type().Key().Kind() != reflect.String {
+		return v
+	}
+	keys := rv.MapKeys()
+	isIndex := func(k reflect.Value) bool { _, ok := arrayIndex(k.String()); return ok }
+	if !slices.ContainsFunc(keys, isIndex) {
+		return v
+	}
+	slices.SortFunc(keys, func(a, b reflect.Value) int { return compareObjectKeys(a.String(), b.String()) })
+	return iter.Seq2[string, any](func(yield func(string, any) bool) {
+		for _, k := range keys {
+			if !yield(k.String(), rv.MapIndex(k).Interface()) {
+				return
+			}
+		}
+	})
 }
 
 // compareObjectKeys orders array-index keys first, by number, then the other
