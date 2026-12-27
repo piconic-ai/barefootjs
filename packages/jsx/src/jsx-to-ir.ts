@@ -6314,6 +6314,31 @@ function readFilteredKeysAsPosition(callback: ts.ArrowFunction, source: LoopSour
 }
 
 /**
+ * Whether an unfiltered `keys().map(k => …)` is a shape whose client rows can
+ * bind `k` as the position of `__bf_v` in the array. The client loop walks the
+ * array itself, so without this `k` is bound to the element. Only an array,
+ * an expression body of intrinsic elements, text and expressions, keyed by `k`,
+ * outside any other loop.
+ */
+function keysRowIsArrayPosition(
+  callback: ts.ArrowFunction,
+  source: LoopSourcePlan,
+  row: LoopRowParams,
+  key: string | null,
+  children: IRNode[],
+  ctx: TransformContext,
+): boolean {
+  if (source.iterationShape !== 'keys' || source.filterPredicate || source.sortComparator) return false
+  const checker = ctx.analyzer.checker
+  if (callback.parameters.length !== 1 || !ts.isIdentifier(callback.parameters[0].name)) return false
+  if (row.param === '_' || row.param === '__bf_v' || key !== row.param || ts.isBlock(callback.body)) return false
+  const isElementRow = (node: IRNode): boolean =>
+    node.type === 'text' || node.type === 'expression' || (node.type === 'element' && node.children.every(isElementRow))
+  return children.length === 1 && children[0].type === 'element' && isElementRow(children[0])
+    && !!checker && isArrayValued(checker.getTypeAtLocation(source.arrayExpr), checker)
+}
+
+/**
  * Destructured param (`([, cfg]) => ...`, `({ x, y }) => ...`): walk the
  * binding pattern into per-binding accessor paths so the client JS emitter
  * can rewrite references to `__bfItem().path` (#951). Rest elements
@@ -7346,6 +7371,8 @@ function transformMapCall(
   // "am I inside a loop" flag.
   tagLoopItemRootComponents(children)
 
+  const keysRowIsPosition = method === 'map' && !isNested && !isClientOnly
+    && keysRowIsArrayPosition(callback, source, row, key, children, ctx)
   const childComponent = loopChildComponentOf(children)
   const bodyIsMultiRoot = loopBodyIsMultiRoot(children)
   const arrayKind = classifyLoopArray(source, method, ctx)
@@ -7391,6 +7418,7 @@ function transformMapCall(
     sortComparator: source.sortComparator,
     chainOrder: source.chainOrder,
     iterationShape: source.iterationShape,
+    keysRowIsPosition: keysRowIsPosition || undefined,
     objectIteration: source.objectIteration,
     depth,
     clientOnly: isClientOnly || undefined,

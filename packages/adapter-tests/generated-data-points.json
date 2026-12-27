@@ -550,6 +550,14 @@
       }
     }
   ],
+  "array-keys-map": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
   "array-lastIndexOf": [
     {
       "name": "gen:items:empty",

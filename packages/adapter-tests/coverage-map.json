@@ -729,6 +729,17 @@
         "text"
       ]
     },
+    "array-keys-map": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "array-lastIndexOf": {
       "kinds": [
         "array-method",
