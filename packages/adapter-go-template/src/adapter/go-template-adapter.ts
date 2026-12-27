@@ -437,15 +437,15 @@ function inputShadowTypeName(componentName: string): string {
   return `bf${componentName}In`
 }
 
+/** A loop value's primitive → the Go type `bf.MapEntries` reads it as. */
+const ENTRY_VALUE_GO_TYPES: Partial<Record<string, string>> = { string: 'string', number: 'float64', boolean: 'bool' }
+
 /**
  * The `GoTemplateAdapter` template adapter. Pass an instance as the `adapter` option of `@barefootjs/vite`.
  *
  * @since 0.1.0
  * @stability alpha
  */
-/** A loop value's primitive → the Go type `bf.MapEntries` reads it as. */
-const ENTRY_VALUE_GO_TYPES: Partial<Record<string, string>> = { string: 'string', number: 'float64', boolean: 'bool' }
-
 export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter, IRNodeEmitter<GoRenderCtx> {
   name = 'go-template'
   extension = '.tmpl'
