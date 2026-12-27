@@ -201,7 +201,7 @@ function rangeSource(host: LoopRenderHost, loop: IRLoop, rowsChild: IRLoopChildC
   // `Object.entries/keys/values(o)`: `{{range}}` orders a map's keys as
   // strings, `bf_js_order` as JS does. It also iterates nothing for an omitted
   // `bf.Opt[T]`, as `bf_iter` does.
-  if (loop.objectIteration) return `(bf_js_order ${goArray})`
+  if (loop.objectIteration) return `(bf_js_order ${wrapIfMultiToken(goArray)})`
   // A prop field holding the JS value (`resolvePropGoType`), or a row's
   // `bf.Opt[T]` field, is `bf.Undefined` when omitted, which `{{range}}`
   // can't iterate (`items?.map(...)`): `bf_iter` iterates nothing for it.

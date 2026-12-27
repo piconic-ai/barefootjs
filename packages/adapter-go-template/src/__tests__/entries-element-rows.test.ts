@@ -31,6 +31,15 @@ describe('element rows over an object, in JS key order', () => {
     expect(await rows(body, { '10': 0, '2': 1 }, 'Record<string, number>')).toEqual(['2=1', '10=0'])
   })
 
+  test('a computed source is passed as one argument', async () => {
+    const source = `export function Rows({ o, name }: { o: Record<string, Record<string, string>>; name: string }) {
+  return <ul>{Object.entries(o[name]).map(([k, v]) => <li key={k}>{k}={v}</li>)}</ul>
+}`
+    const props = { o: { g: { '10': 'x', '2': 'y' } }, name: 'g' }
+    const html = await renderGoTemplateComponent({ adapter: new GoTemplateAdapter(), source, componentName: 'Rows', props })
+    expect([...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(m => m[1].replace(/<!--.*?-->/g, ''))).toEqual(['2=y', '10=x'])
+  })
+
   test('an empty object renders no rows', async () => {
     expect(await rows('Object.keys(o).map(k => <li key={k}>{k}</li>)', {})).toEqual([])
   })
