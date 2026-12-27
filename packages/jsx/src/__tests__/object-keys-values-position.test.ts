@@ -28,6 +28,14 @@ describe('position param over Object.keys / values', () => {
       ['an array', 'string[]', '<li key={x}>{i}</li>'],
       ['any', 'any', '<li key={x}>{i}</li>'],
       ['a handler-only read', 'Record<string, string>', '<li key={x} onClick={() => console.log(i)}>{x}</li>'],
+      ['a conditional handler', 'Record<string, string>', '<li key={x} onClick={x ? () => console.log(i) : undefined}>{x}</li>'],
+      ['a call-built handler', 'Record<string, string>', '<li key={x} onClick={String(i) ? undefined : undefined}>{x}</li>'],
+      ['a block-body handler const', 'Record<string, string>', '<li key={x} onClick={() => { const n = i; console.log(n) }}>{x}</li>'],
+      ['a @client child', 'Record<string, string>', '<li key={x}>{/* @client */ i}</li>'],
+      ['a @client attribute', 'Record<string, string>', '<li key={x} title={/* @client */ String(i)}>{x}</li>'],
+      ['a component row', 'Record<string, string>', '<Row key={x}>{i}</Row>'],
+      ['a component prop', 'Record<string, string>', '<li key={x}><Row at={i} /></li>'],
+      ['an optional source', 'Record<string, string> | undefined', '<li key={x}>{i}</li>'],
     ])(`${method} with %s is stripped as before`, (_name, type, row) => {
       const out = template(type, `Object.${method}(o).map((x, i) => ${row})`)
       expect(out).not.toContain(`Object.${method}(o).map((x, i)`)

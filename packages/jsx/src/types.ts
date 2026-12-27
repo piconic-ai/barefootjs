@@ -990,13 +990,6 @@ export interface IRLoop {
   objectIteration?: 'entries' | 'keys' | 'values'
 
   /**
-   * Set on `Object.keys(record).map((k, i) => …)` that reads `k` and never
-   * `i`. An adapter whose loop header binds a second name must give the first
-   * param the key, as for a callback with one param.
-   */
-  positionUnread?: boolean
-
-  /**
    * Count of enclosing `.map()` loops (0 = outermost, 1 = nested one
    * level deep, ...). Adapters use this to derive the loop body's
    * `key`/`data-key` attribute suffix — `depth > 0 ? 'data-key-' +

@@ -366,11 +366,10 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
 
 /**
  * An `Object.keys(o).map(k => …)` row: `k` is the map key `{{range}}` binds
- * first, never the value. A second callback param (a position) is covered only
- * when the row does not read it.
+ * first, never the value. A second callback param (a position) is not covered.
  */
 function bindsObjectKey(loop: IRLoop): boolean {
-  return loop.objectIteration === 'keys' && (!loop.index || !!loop.positionUnread) && !loop.paramBindings?.length
+  return loop.objectIteration === 'keys' && !loop.index && !loop.paramBindings?.length
 }
 
 /** Whether the callback param is the first `{{range}}` variable: an index, or a map key. */

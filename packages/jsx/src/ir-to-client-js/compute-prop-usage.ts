@@ -50,7 +50,13 @@ export function computePropUsage(
     const accessKinds = accesses.get(prop.name) ?? new Set()
     let usedAsLoopArray = false
     for (const loop of ctx.loopElements) {
-      if (loop.array.trim() === prop.name) {
+      // `Object.keys/values(prop)` as the whole source is a kept call
+      // (`keepsObjectCall`): the prop takes the same omitted-value guard.
+      const array = loop.array.trim()
+      // A filtered or sorted loop holds the same text as its source, unguarded.
+      const keptCall = !loop.filterPredicate && !loop.sortComparator
+        && (array === `Object.keys(${prop.name})` || array === `Object.values(${prop.name})`)
+      if (array === prop.name || keptCall) {
         usedAsLoopArray = true
         break
       }
