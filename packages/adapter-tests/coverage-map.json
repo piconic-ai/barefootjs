@@ -12743,13 +12743,13 @@
     },
     "loop-iterator-position": {
       "kinds": [
-        "array-literal",
         "call",
         "identifier",
-        "member",
-        "unsupported"
+        "member"
       ],
-      "axes": [],
+      "axes": [
+        "member:computed"
+      ],
       "contexts": [
         "attribute",
         "loop",
@@ -12758,13 +12758,13 @@
     },
     "loop-iterator-position-client": {
       "kinds": [
-        "array-literal",
         "call",
         "identifier",
-        "member",
-        "unsupported"
+        "member"
       ],
-      "axes": [],
+      "axes": [
+        "member:computed"
+      ],
       "contexts": [
         "attribute",
         "loop",

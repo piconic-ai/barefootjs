@@ -37523,7 +37523,7 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-text.ts"
       },
       "loop-iterator-position": {
-        "description": "The position param of a map over an entries/keys/values call is the row position",
+        "description": "The position param of a map over Object.entries is the row position",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-iterator-position.ts"
       },
       "loop-key-to-string-number-component-row": {
@@ -38915,7 +38915,7 @@
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/literal-const-method-shorthand-text-client.ts"
       },
       "loop-iterator-position-client": {
-        "description": "A map reading its position over entries/keys/values calls, deferred to the client via /* @client */",
+        "description": "A map reading its position over Object.entries, deferred to the client via /* @client */",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/loop-iterator-position-client.ts"
       },
       "loop-key-to-string-number-component-row-client": {
@@ -41330,9 +41330,9 @@
       ]
     },
     "loop-iterator-position": {
-      "title": "The position param of a map over an entries/keys/values call",
+      "title": "The position param of a map over Object.entries",
       "kind": "refusal",
-      "given": "a `.map()` over `arr.entries()`, `arr.keys()`, `Object.entries(o)`, `Object.keys(o)` or `Object.values(o)` whose callback reads its second param (`Object.entries(o).map(([k, v], i) => …)`)",
+      "given": "a `.map()` directly over `Object.entries(x)`, `x` a name or property path, whose callback reads its second param (`Object.entries(o).map(([k, v], i) => …)`)",
       "expected": "the second param is the row position (`0`, `1`, …)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [

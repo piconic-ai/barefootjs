@@ -454,12 +454,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -1001,12 +995,6 @@
               "fixture": "literal-const-method-shorthand-text",
               "limitations": [
                 "literal-const-method-shorthand-read"
-              ]
-            },
-            {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
               ]
             },
             {
@@ -1569,12 +1557,6 @@
               "fixture": "literal-const-method-shorthand-text",
               "limitations": [
                 "literal-const-method-shorthand-read"
-              ]
-            },
-            {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
               ]
             },
             {
@@ -2278,12 +2260,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -2864,12 +2840,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -3411,12 +3381,6 @@
               "fixture": "literal-const-method-shorthand-text",
               "limitations": [
                 "literal-const-method-shorthand-read"
-              ]
-            },
-            {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
               ]
             },
             {
@@ -4000,12 +3964,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -4580,12 +4538,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "map-opaque-projection",
               "limitations": [
                 "callback-outside-evaluator"
@@ -5133,12 +5085,6 @@
               "fixture": "literal-const-method-shorthand-text",
               "limitations": [
                 "literal-const-method-shorthand-read"
-              ]
-            },
-            {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
               ]
             },
             {
@@ -83856,12 +83802,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
@@ -84233,12 +84173,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
@@ -84607,12 +84541,6 @@
               "fixture": "literal-const-method-shorthand-text",
               "limitations": [
                 "literal-const-method-shorthand-read"
-              ]
-            },
-            {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
               ]
             },
             {
@@ -85005,12 +84933,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
@@ -85400,12 +85322,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
@@ -85780,12 +85696,6 @@
               "fixture": "literal-const-method-shorthand-text",
               "limitations": [
                 "literal-const-method-shorthand-read"
-              ]
-            },
-            {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
               ]
             },
             {
@@ -86178,12 +86088,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
@@ -86573,12 +86477,6 @@
               ]
             },
             {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
-              ]
-            },
-            {
               "fixture": "memo-array-const-nullish-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
@@ -86947,12 +86845,6 @@
               "fixture": "literal-const-method-shorthand-text",
               "limitations": [
                 "literal-const-method-shorthand-read"
-              ]
-            },
-            {
-              "fixture": "loop-iterator-position",
-              "limitations": [
-                "loop-iterator-position"
               ]
             },
             {
@@ -116082,6 +115974,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -116167,6 +116065,12 @@
               "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
               ]
             },
             {
@@ -116285,6 +116189,12 @@
               "fixture": "intersection-member-index-signature-destructured",
               "limitations": [
                 "go-declined-intersection-destructured-member"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
               ]
             },
             {
@@ -116514,6 +116424,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -116626,6 +116542,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -116711,6 +116633,12 @@
               "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
               ]
             },
             {
@@ -116817,6 +116745,12 @@
               "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
               ]
             },
             {
@@ -116932,6 +116866,12 @@
               ]
             },
             {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
+              ]
+            },
+            {
               "fixture": "module-const-iife-nested-call",
               "limitations": [
                 "const-iife-unlowered"
@@ -117017,6 +116957,12 @@
               "fixture": "destructure-default-param-shared-module-const",
               "limitations": [
                 "array-self-equality"
+              ]
+            },
+            {
+              "fixture": "loop-iterator-position",
+              "limitations": [
+                "loop-iterator-position"
               ]
             },
             {

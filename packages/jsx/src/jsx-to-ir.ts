@@ -75,6 +75,7 @@ import { toLocaleDatePlugin, foldedArgToClientJs } from './to-locale-date-loweri
 import type { LoweringMatcher } from './lowering-registry.ts'
 import { extractFreeIdentifiersFromNode, initializerShapeContainsJsx, extractMultiReturnJsxBranches, rootIdentifierOf, type MultiReturnJsxBranches } from './analyzer.ts'
 import { isJsxMarkupName } from './free-identifiers.ts'
+import { hasLexicalBinding } from './applied-arrow.ts'
 import { iterateJsTokens, replaceInExprContexts } from './scanner/js-scanner.ts'
 import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts'
 import { templatePartsToJsExpr } from './template-parts.ts'
@@ -5924,20 +5925,38 @@ function stripIteratorWrapper(mapSource: ts.LeftHandSideExpression): {
   return { chainSource: mapSource, iterationShape: undefined, objectIteration: undefined }
 }
 
+/** `x`, `a.b`, `props.a.b`: a read that runs nothing and copies nothing. */
+function isPlainPath(expr: ts.Expression): boolean {
+  if (ts.isPropertyAccessExpression(expr)) return isPlainPath(expr.expression)
+  return ts.isIdentifier(expr)
+}
+
 /**
- * The second callback param is the row's position. An iterator shape binds
- * `index` to the key (`entries`) or emits no second param at all (`keys` /
- * object `values`), so a body that reads the position keeps the authored call
- * as an ordinary array `.map()` instead: every client and JSX-runtime emitter
- * binds it natively, and a template adapter refuses the array expression
- * loudly rather than rendering the name empty.
+ * Whether the callback's body reads its second param, the row's position: not
+ * a same-named declaration of a nested scope, a key or markup.
  */
 function readsRowPosition(callback: ts.Expression | undefined): boolean {
   if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return false
   const position = callback.parameters[1]?.name
-  if (!position) return false
-  if (!ts.isIdentifier(position)) return true
-  return extractFreeIdentifiersFromNode(callback.body, undefined, isJsxMarkupName).has(position.text)
+  if (!position || !ts.isIdentifier(position)) return false
+  return extractFreeIdentifiersFromNode(
+    callback.body,
+    undefined,
+    (id) => isJsxMarkupName(id) || hasLexicalBinding(id, callback),
+  ).has(position.text)
+}
+
+/**
+ * `Object.entries(x).map(([k, v], i) => …)` with `i` read: stripping the call
+ * binds `index` to the key and drops `i`, so this shape keeps the authored
+ * call as an ordinary array `.map()`. Only for a plain `x` with nothing
+ * chained before the `.map()`; every other source is stripped as usual.
+ */
+function keepsEntriesCall(node: ts.CallExpression, stripped: ReturnType<typeof stripIteratorWrapper>): boolean {
+  return stripped.objectIteration === 'entries'
+    && isPlainPath(stripped.chainSource)
+    && (node.expression as ts.PropertyAccessExpression).name.text === 'map'
+    && readsRowPosition(node.arguments[0])
 }
 
 /**
@@ -6083,9 +6102,7 @@ export function resolveLoopSource(
   const propAccess = node.expression as ts.PropertyAccessExpression
   const mapSource = propAccess.expression
   const stripped = stripIteratorWrapper(mapSource)
-  const keepsCall = (stripped.iterationShape !== undefined || stripped.objectIteration !== undefined)
-    && readsRowPosition(node.arguments[0])
-  const iteration: typeof stripped = keepsCall
+  const iteration: typeof stripped = keepsEntriesCall(node, stripped)
     ? { chainSource: mapSource, iterationShape: undefined, objectIteration: undefined }
     : stripped
   const plan: LoopSourcePlan = {
@@ -6112,11 +6129,6 @@ export function resolveLoopSource(
     resolveFilterOuterChain(filterInfo, mapSource, plan, setArray, ctx, isClientOnly)
   } else {
     setArray(iteration.chainSource)
-  }
-  // `arr.entries()` / `arr.keys()` return an iterator, which has no array methods.
-  if (keepsCall && stripped.iterationShape !== undefined) {
-    plan.array = `[...${plan.array}]`
-    if (plan.templateArray !== undefined) plan.templateArray = `[...${plan.templateArray}]`
   }
   return plan
 }
@@ -6233,11 +6245,7 @@ export function resolveLoopRowParams(
       row.paramBindings = loopParamBindingsOrRefuse(firstParam, ctx)
     }
   }
-  // A `keys` / object-`values` shape that survived `resolveLoopSource` never
-  // reads its second param, and no emitter binds it for those shapes.
-  const bindsNoPosition = source.iterationShape === 'keys'
-    || source.objectIteration === 'keys' || source.objectIteration === 'values'
-  if (callback.parameters.length > 1 && !isEntriesShape && !bindsNoPosition) {
+  if (callback.parameters.length > 1 && !isEntriesShape) {
     const secondParam = callback.parameters[1]
     row.index = secondParam.name.getText(ctx.sourceFile)
     if (secondParam.type) {

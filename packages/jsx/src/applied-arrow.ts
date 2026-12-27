@@ -250,9 +250,12 @@ function scopeDeclarations(scope: ts.Node): ReadonlyMap<string, Mutability> | nu
   return out
 }
 
-/** Whether an identifier in a parsed expression has a declaration in its own AST. */
-export function hasLexicalBinding(id: ts.Identifier): boolean {
-  for (let node: ts.Node | undefined = id.parent; node; node = node.parent) {
+/**
+ * Whether an identifier in a parsed expression has a declaration in its own
+ * AST. `below` limits the search to the scopes inside that node.
+ */
+export function hasLexicalBinding(id: ts.Identifier, below?: ts.Node): boolean {
+  for (let node: ts.Node | undefined = id.parent; node && node !== below; node = node.parent) {
     if (scopeDeclarations(node)?.has(id.text)) return true
   }
   return false
