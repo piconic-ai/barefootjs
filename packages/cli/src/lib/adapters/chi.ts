@@ -6,6 +6,7 @@
 // require block are Chi-specific.
 
 import { makeGoAdapter, GO_RENDER_SHARED_FNS } from './go-shared'
+import { goRuntimeGoVersion } from './runtimes.generated'
 import type { AdapterTemplate } from '../templates'
 
 const CHI_MAIN_GO = `package main
@@ -45,7 +46,7 @@ func main() {
 		// components.go by \`vite build\` / \`vite dev\` — they wire up scope IDs,
 		// child-slot props, and signal initial values. Use them instead
 		// of constructing props by hand.
-		props := NewCounterProps(CounterInput{Initial: 0})
+		props := NewCounterProps(CounterInput{Initial: bf.Some(0.0)})
 		render(w, renderer, http.StatusOK, "Counter", bf.RenderOptions{
 			Title: "BarefootJS app",
 			Props: &props,
@@ -110,7 +111,7 @@ func MountDevReload(r chi.Router) {
 
 const CHI_GO_MOD = `module barefoot-app
 
-go 1.22
+go ${goRuntimeGoVersion}
 
 require (
 	github.com/barefootjs/runtime/bf v0.0.0
