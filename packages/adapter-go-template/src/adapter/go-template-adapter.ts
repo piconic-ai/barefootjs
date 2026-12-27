@@ -33,6 +33,7 @@ import type {
   IRMetadata,
   TemplatePrimitiveRegistry,
   LoopBindingPathSegment,
+  LoopParamBinding,
   ConstantInfo,
   JsSourceText,
 } from '@barefootjs/jsx'
@@ -442,6 +443,9 @@ function inputShadowTypeName(componentName: string): string {
  * @since 0.1.0
  * @stability alpha
  */
+/** A loop value's primitive → the Go type `bf.MapEntries` reads it as. */
+const ENTRY_VALUE_GO_TYPES: Partial<Record<string, string>> = { string: 'string', number: 'float64', boolean: 'bool' }
+
 export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter, IRNodeEmitter<GoRenderCtx> {
   name = 'go-template'
   extension = '.tmpl'
@@ -2734,6 +2738,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     for (const nested of staticWithoutBody) {
       const source = this.propArrayLoopRowSource(ir, nested)
       if (source) this.emitPropArrayChildRows(lines, ir, nested, source, propFallbackVars)
+      else this.emitMapEntryChildRows(lines, ir, nested, propFallbackVars)
     }
     this.emitStaticBodyWrappers(lines, ir, componentName, staticWithBody, propFallbackVars, emittedWrapperVars)
     this.emitDynamicBodyWrappers(lines, ir, componentName, dynamicWithBody, propFallbackVars, emittedWrapperVars)
@@ -3861,6 +3866,85 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     for (const f of fields) lines.push(`\t\t\t${this.childInputField(nested.name, f.goField, f.goValue, f.coerce)},`)
     lines.push(`\t\t})`)
     this.emitRowDataKey(lines, nested, varName, source.shape, keyExpr)
+    lines.push('\t}')
+    lines.push('')
+  }
+
+  /**
+   * The constructor-side row source of a bodyless child-component loop over
+   * `Object.entries(o).map(([k, v]) => …)`, where `o` is a prop read directly
+   * and its values are strings, numbers or booleans; else null. The row is a
+   * `bf.Entry`, so `k` and `v` are read off `item.Key` and `item.Value` the
+   * way a destructured array row's bindings are read off its fields.
+   */
+  private mapEntryRowSource(
+    ir: ComponentIR,
+    nested: NestedComponentInfo,
+  ): { mapExpr: string; valueGoType: string; row: NestedComponentInfo; shape: LoopRowShape } | null {
+    const { loopEntries, loopIndex, loopParam, clientOnly, bodyChildren } = nested
+    if (!loopEntries || !loopIndex || !loopParam || clientOnly || bodyChildren?.length || !nested.isPropDerived) return null
+    const param = loopDrivingProp(nested.loopArrayParsed, ir.metadata.propsParams, ir.metadata.propsObjectName)
+    // A default would have to stand in for an omitted map.
+    if (!param || param.defaultValue !== undefined) return null
+    const primitive = nested.loopItemType?.kind === 'primitive' ? nested.loopItemType.primitive : undefined
+    const valueGoType = primitive === undefined ? undefined : ENTRY_VALUE_GO_TYPES[primitive]
+    if (!valueGoType) return null
+    const binding = (name: string, key: string): LoopParamBinding =>
+      ({ name, path: `.${key}`, segments: [{ kind: 'field', key, isIdent: true }] })
+    const fieldGoType = (segments: readonly LoopBindingPathSegment[]): string | null => {
+      const [field, ...rest] = segments
+      if (rest.length > 0 || field?.kind !== 'field') return null
+      return field.key === 'Key' ? 'string' : field.key === 'Value' ? valueGoType : null
+    }
+    return {
+      mapExpr: `in.${capitalizeFieldName(param.sourceName ?? param.name)}`,
+      valueGoType,
+      row: { ...nested, loopIndex: null, loopParamBindings: [binding(loopIndex, 'Key'), binding(loopParam, 'Value')] },
+      shape: { hasFieldPath: segments => fieldGoType(segments) !== null, readGoType: fieldGoType },
+    }
+  }
+
+  /**
+   * Build a `mapEntryRowSource` loop's rows from the map, unless the caller
+   * supplied the rows field itself. A row prop or key that can't be read off
+   * the entry leaves the loop on the caller-supplied rows alone, adding no
+   * diagnostic.
+   */
+  private emitMapEntryChildRows(
+    lines: string[],
+    ir: ComponentIR,
+    nested: NestedComponentInfo,
+    propFallbackVars: ReadonlyMap<string, PropFallbackVar>,
+  ): void {
+    const source = this.mapEntryRowSource(ir, nested)
+    if (!source) return
+    const { row, shape } = source
+    const keyExpr = loopKeyToGoRowExpr(row.loopKey, this.nestedRowBinding(row), shape)
+    if (row.loopKey && !keyExpr) return
+    const state = this.state
+    const errorCount = state.errors.length
+    const { usesFmt, usesHtmlTemplate } = state
+    const fields = sourceRowChildInputFields(this.childInputHost, ir, row, shape, propFallbackVars, true)
+    if (!fields || state.errors.length > errorCount) {
+      state.errors.length = errorCount
+      state.usesFmt = usesFmt
+      state.usesHtmlTemplate = usesHtmlTemplate
+      return
+    }
+    const varName = this.nestedRowsVar(nested)
+    const declaredName = this.resolveChildName(nested.name)
+    const usesItem = !!keyExpr?.readsRow || fields.some(f => f.readsRow)
+    lines.push(`\tif in.${this.nestedRowsField(nested)} == nil {`)
+    lines.push(`\t\tif entries, ok := bf.MapEntries[${source.valueGoType}](${source.mapExpr}); ok {`)
+    lines.push(`\t\t\t${varName} = make([]${declaredName}Props, len(entries))`)
+    lines.push(`\t\t\tfor i, ${usesItem ? 'item' : '_'} := range entries {`)
+    lines.push(`\t\t\t\t${varName}[i] = New${declaredName}Props(${declaredName}Input{`)
+    lines.push(`\t\t\t\t\tBfMount: "${nested.slotId}",`)
+    for (const f of fields) lines.push(`\t\t\t\t\t${this.childInputField(nested.name, f.goField, f.goValue, f.coerce)},`)
+    lines.push('\t\t\t\t})')
+    if (keyExpr) lines.push(`\t\t\t\t${varName}[i].BfDataKey = bf.RowKey(${keyExpr.go})`)
+    lines.push('\t\t\t}')
+    lines.push('\t\t}')
     lines.push('\t}')
     lines.push('')
   }

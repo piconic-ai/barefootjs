@@ -77,6 +77,8 @@ export interface NestedComponentInfo extends IRLoopChildComponent {
   /** The loop item's TS type (`Payment` from `sortedData().map(payment => …)`),
    *  resolved to Go struct fields for the wrapper struct's datum fields. */
   loopItemType?: TypeInfo | null
+  /** Whether the loop is a plain `Object.entries(o).map(([k, v]) => …)`. */
+  loopEntries?: boolean
   /**
    * The row scope of the loop whose body IS this component, entered via
    * `BindingScope.enterLoopRow` (`findNestedComponents`). No other loop's

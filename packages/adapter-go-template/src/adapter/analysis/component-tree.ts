@@ -149,6 +149,11 @@ function nestedComponentSite(
     loopArrayParsed: loop.arrayParsed,
     loopMarkerId: loop.markerId,
     loopItemType: loop.itemType,
+    // A plain `Object.entries(o).map(([k, v]) => …)`: nothing filters,
+    // reorders or runs ahead of the row (`mapEntryRowSource`).
+    loopEntries:
+      loop.objectIteration === 'entries' && !loop.filterPredicate && !loop.sortComparator
+      && !loop.preamble && !loop.paramBindings?.length,
     rowScope,
     // `childComponent` is set only when the body is exactly this one
     // component, so `loop.children[0]` is its full IR node.

@@ -841,6 +841,16 @@ function goOuterSignalExprForLoopProp(parsed: ParsedExpr, signalGetters: Readonl
 }
 
 /**
+ * Whether the harness stands in for a route handler on this rows field: the
+ * template ranges over it, and it isn't a prop's `Object.entries(…)` loop,
+ * whose rows the constructor builds from the map (an `interface{}` field this
+ * harness couldn't range over).
+ */
+function seedsRowsField(nested: NestedComponentInfo, template: string, rowsField: string): boolean {
+  return template.includes(`:= .${rowsField}}}`) && !(nested.loopEntries && nested.isPropDerived)
+}
+
+/**
  * (#2209 part 2, extended by #2630 and #3044) Play the ROUTE HANDLER's part
  * of the child-component-loop contract in the generated `main.go` — and
  * only that part. What a caller supplies differs by loop shape, and so does
@@ -939,7 +949,7 @@ function buildDynamicChildLoopSeeding(
     if (!nested.loopParam) continue
     const row: LoopRowBinding = { param: nested.loopParam, paramBindings: nested.loopParamBindings }
     const rowsField = rowsFields.get(rowsFieldSiteKey(nested))!.field
-    if (!template.includes(`:= .${rowsField}}}`)) continue
+    if (!seedsRowsField(nested, template, rowsField)) continue
 
     if (nested.isPropDerived) {
       // The constructor builds these rows from the array prop itself
