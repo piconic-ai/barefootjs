@@ -15823,6 +15823,14 @@
       }
     }
   ],
+  "memo-type-negated-length": [
+    {
+      "name": "gen:items:empty",
+      "props": {
+        "items": []
+      }
+    }
+  ],
   "memo-type-nullish-boolean-fallback": [
     {
       "name": "gen:cfg:object:minimal",
