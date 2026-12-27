@@ -549,9 +549,6 @@ export const CSR_RENDER_DIVERGENCES: Readonly<Record<string, { limitation: strin
   // Markup held in state and bound into an attribute: `init` removes the
   // attribute, for the same reason. Mounted too.
   'received-markup-in-attribute': { limitation: 'received-markup-in-attribute' },
-  // An attribute written without a value: the CSR template prints its name alone.
-  'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
-  'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
 }
 /** CSR-only diagnostic pins for cases the reference renderer can execute. */
 export const CSR_REFERENCE_REFUSALS: Readonly<Record<string, string>> = {

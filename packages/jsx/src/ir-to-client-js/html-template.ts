@@ -3,7 +3,7 @@
  */
 
 import type { AttrValue, FlatMapCallback, IRAttribute, IRElement, IRExpression, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
-import { isBooleanAttr } from '../html-constants.ts'
+import { bareAttrMarkup, isBooleanAttr } from '../html-constants.ts'
 import { clientPropsAlias } from '../generated-name-spellings.ts'
 import { codeSafeStringLiteral, toHtmlAttrName, attrValueToString, quotePropName, PROPS_PARAM, keyRelayParam, componentPlaceholderMarkup, keyAttrName, loopStartMarker, loopEndMarker, loopItemMarker, freeIdsFromRefs, setIntersects, wrapExprWithLoopParams, specsInsideRow } from './utils.ts'
 import type { LoopParamSpec } from './utils.ts'
@@ -475,7 +475,7 @@ function renderTemplateAttrPart(
   const v = attr.value
   switch (v.kind) {
     case 'boolean-attr':
-      return attrName
+      return bareAttrMarkup(attrName)
     case 'literal':
       return `${attrName}="${escapeStaticTemplateHtml(v.value)}"`
     case 'expression': {
@@ -1249,7 +1249,7 @@ export function buildLoopSkeletonTemplate(node: IRNode, safe: LoopSkeletonSafeSl
             attrParts.push(`${toHtmlAttrName(a.name)}="${escapeStaticTemplateHtml(v.value)}"`)
             break
           case 'boolean-attr':
-            attrParts.push(toHtmlAttrName(a.name))
+            attrParts.push(bareAttrMarkup(toHtmlAttrName(a.name)))
             break
           case 'boolean-shorthand':
           case 'jsx-children':
@@ -2178,7 +2178,7 @@ function irToComponentTemplateWithOpts(node: IRNode, opts: TemplateOptions): str
           const attrName = toHtmlAttrName(a.name)
           switch (v.kind) {
             case 'boolean-attr':
-              return attrName
+              return bareAttrMarkup(attrName)
             case 'literal':
               return `${attrName}="${escapeStaticTemplateHtml(v.value)}"`
             case 'expression':
@@ -2860,7 +2860,7 @@ function generateCsrTemplateWithOpts(node: IRNode, opts: TemplateOptions): strin
           const attrName = toHtmlAttrName(a.name)
           switch (v.kind) {
             case 'boolean-attr':
-              return attrName
+              return bareAttrMarkup(attrName)
             case 'literal':
               return `${attrName}="${escapeStaticTemplateHtml(v.value)}"`
             case 'expression':

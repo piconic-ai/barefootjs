@@ -5090,106 +5090,8 @@
           ]
         }
       },
-      "bare-attribute-value": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        }
-      },
       "bare-script-type": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "bare-attribute-value-omitted"
@@ -37113,10 +37015,6 @@
         "description": "a key written by an open spread and by an expression, template or later attribute renders once,…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-spread-key-overlap.ts"
       },
-      "bare-attribute-value": {
-        "description": "An attribute written without a value renders the value `true`, unless it is a boolean attribute",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-attribute-value.ts"
-      },
       "bare-script-type": {
         "description": "The `type` of a <script> written without a value renders the value `true`, and the body as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-script-type.ts"
@@ -39800,26 +39698,16 @@
       ]
     },
     "bare-attribute-value-omitted": {
-      "title": "An attribute written without a value whose name is not a boolean attribute",
+      "title": "The bare `type` of a `<script>`",
       "kind": "silent",
-      "given": "an attribute written without a value on an HTML element, with a name outside the reference's boolean attribute set (`<script type>`, `<p title data-x>`)",
-      "expected": "the value `true` as text (`type=\"true\"`, `data-x=\"true\"`)",
-      "actual": "renders the name alone (`type`, `data-x`), an empty value",
+      "given": "a `type` written without a value on a `<script>` (`<script type>`)",
+      "expected": "the value `true` as text (`type=\"true\"`)",
+      "actual": "renders the name alone (`type`), an empty value, so the browser still runs the body",
       "fixtures": [
-        "bare-attribute-value",
         "bare-script-type"
       ],
       "adapters": [
-        "hono",
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
+        "go-template"
       ]
     },
     "block-memo-local-mutation": {

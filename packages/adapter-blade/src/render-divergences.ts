@@ -46,9 +46,6 @@ export const renderDivergences: RenderDivergences = {
   'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
   // `length` destructured off a character of a string row.
   'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
-  // An attribute written without a value prints its name alone.
-  'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
-  'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
   // The taken arm of an omitting ternary is itself nullish.
   'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // Children passed to a component that places them in a region: the host
