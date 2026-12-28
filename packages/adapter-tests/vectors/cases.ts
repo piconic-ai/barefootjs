@@ -415,6 +415,9 @@ export const cases: HelperCase[] = [
   { fn: 'to_fixed', args: [-1.25, 1], note: 'negative midpoint at one digit rounds away from zero' },
   { fn: 'to_fixed', args: [-0.001, 2], note: 'a negative value rounding to zero keeps its sign' },
   { fn: 'to_fixed', args: [0.0000152587890625, 15], note: 'exact midpoint at many digits' },
+  { fn: 'to_fixed', args: [0.5000000000000001, 0], note: 'just above a half rounds up with no decimals' },
+  { fn: 'to_fixed', args: [-0.5000000000000001, 0], note: 'just below minus a half rounds away from zero' },
+  { fn: 'to_fixed', args: [1000000000000000100, 2], note: 'a large integer prints the double it is' },
   // Optional-argument twins (spec/js-undefined-value.md, §4 "Runtime helper
   // code to audit"): the argument omitted (as the compiler lowers it), an
   // explicit `undefined` and an explicit `null`. JS applies the default only

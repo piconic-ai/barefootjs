@@ -897,6 +897,33 @@
     {
       "fn": "to_fixed",
       "args": [
+        0.5000000000000001,
+        0
+      ],
+      "expect": "1",
+      "note": "just above a half rounds up with no decimals"
+    },
+    {
+      "fn": "to_fixed",
+      "args": [
+        -0.5000000000000001,
+        0
+      ],
+      "expect": "-1",
+      "note": "just below minus a half rounds away from zero"
+    },
+    {
+      "fn": "to_fixed",
+      "args": [
+        1000000000000000100,
+        2
+      ],
+      "expect": "1000000000000000128.00",
+      "note": "a large integer prints the double it is"
+    },
+    {
+      "fn": "to_fixed",
+      "args": [
         1.5,
         0
       ],

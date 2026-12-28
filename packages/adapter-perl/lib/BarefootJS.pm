@@ -2328,6 +2328,12 @@ sub to_fixed ($self, $value, $digits = $OMITTED) {
         my $last = substr($cut, -1);
         $out = substr($cut, 0, -1) . ($last + 1) if $last % 2 == 0;
     }
+    # With no decimals some perls print "0" for the double just above 0.5,
+    # so compare the fraction itself; the subtraction is exact.
+    if ($digits == 0) {
+        my $int = POSIX::floor($abs);
+        $out = sprintf('%.0f', $abs - $int >= 0.5 ? $int + 1 : $int);
+    }
     return $x < 0 ? "-$out" : $out;
 }
 
