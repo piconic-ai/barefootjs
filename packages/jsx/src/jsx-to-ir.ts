@@ -7,6 +7,7 @@
 import ts from 'typescript'
 import { CLIENT_DIRECTIVE_INTERIOR_RE } from './directives.ts'
 import {
+  mayAwaitLoad,
   type IRNode,
   type IRElement,
   type IRText,
@@ -2740,6 +2741,24 @@ function isMultiSelection(attrs: IRAttribute[]): boolean {
   return sizeAttr?.value.kind === 'literal' && Number(sizeAttr.value.value) > 1
 }
 
+// Assigning these loads the resource again even when the value is unchanged.
+// The client runtime keeps its own copy of both lists (`apply-rest-attrs.ts`).
+const RELOADING_ATTRS = new Set(['src', 'srcdoc', 'data'])
+const NAVIGATING_TAGS = new Set(['iframe', 'object', 'embed'])
+
+/**
+ * Set `skipSameValueWrite` on an element's reloading attributes (#4209), only
+ * where nothing on it can be waiting for the reload: a load/error handler or a
+ * `ref` may have missed the first load, and a spread may carry either.
+ */
+function markSameValueSkips(tagName: string, attrs: IRAttribute[], events: IREvent[], ref: unknown): void {
+  if (!NAVIGATING_TAGS.has(tagName) || mayAwaitLoad(events, ref)) return
+  if (attrs.some(a => a.value.kind === 'spread')) return
+  for (const attr of attrs) {
+    if (RELOADING_ATTRS.has(attr.name.toLowerCase())) attr.skipSameValueWrite = true
+  }
+}
+
 function transformHtmlElement(
   node: ts.JsxElement,
   ctx: TransformContext,
@@ -2749,6 +2768,7 @@ function transformHtmlElement(
     node.openingElement.attributes,
     ctx
   )
+  markSameValueSkips(tagName, attrs, events, ref)
 
   // Save isRoot BEFORE processing children (children will set it to false)
   const needsScope = ctx.isRoot
@@ -2812,6 +2832,7 @@ function transformSelfClosingElement(
   }
 
   const { attrs, events, ref, ssrPortalOwnerScope } = processAttributes(node.attributes, ctx)
+  markSameValueSkips(tagName, attrs, events, ref)
   const selfClosingChildren: IRNode[] = []
   lowerFormControlValueSsr(tagName, attrs, selfClosingChildren)
 

@@ -206,14 +206,25 @@ export function emitAttrUpdate(
       `else ${target}.removeAttribute('${htmlName}')`,
     ]
   }
+  const write = emitStringAttrWrite(target, htmlName, expression, meta.skipSameValueWrite === true)
   if (mirrorSeed) {
-    return [
-      `if (${mirrorSeedGate(mirrorSeed, target, htmlName)}) { const __v = ${expression}; if (__v != null) ${target}.setAttribute('${htmlName}', String(__v)); else ${target}.removeAttribute('${htmlName}') }`,
-    ]
+    return [`if (${mirrorSeedGate(mirrorSeed, target, htmlName)}) ${write}`]
   }
-  return [
-    `{ const __v = ${expression}; if (__v != null) ${target}.setAttribute('${htmlName}', String(__v)); else ${target}.removeAttribute('${htmlName}') }`,
-  ]
+  return [write]
+}
+
+/**
+ * The plain string-attribute write. With `skipSame` (see
+ * `AttrMeta.skipSameValueWrite`) the value the element already holds is not
+ * assigned again: SSR markup and branch templates carry it, and the effect's
+ * first run would otherwise navigate an `<iframe>` a second time (#4209).
+ */
+function emitStringAttrWrite(target: string, htmlName: string, expression: string, skipSame: boolean): string {
+  const set = `${target}.setAttribute('${htmlName}', String(__v));`
+  const write = skipSame
+    ? `{ if (${target}.getAttribute('${htmlName}') !== String(__v)) ${set} }`
+    : set
+  return `{ const __v = ${expression}; if (__v != null) ${write} else ${target}.removeAttribute('${htmlName}') }`
 }
 
 /**

@@ -20,6 +20,28 @@ function toEventName(jsxPropName: string): string {
   return jsxToDomEventMap[raw] ?? raw
 }
 
+// Assigning these loads the resource again even when the value is unchanged.
+// The compiler keeps its own copy of both lists (`jsx-to-ir.ts`).
+const RELOADING_ATTRS = new Set(['src', 'srcdoc', 'data'])
+const NAVIGATING_TAGS = new Set(['IFRAME', 'OBJECT', 'EMBED'])
+
+/**
+ * An `<iframe>` / `<object>` / `<embed>` with nothing listening for the load is
+ * not assigned the value it already holds (#4209). A load/error handler or a
+ * `ref` may be waiting for the reload, so those elements are always written.
+ * `excludeKeys` names what the element's own JSX wires up.
+ */
+function keepsSameValue(el: Element, source: Record<string, unknown>, excludeKeys: string[], alwaysWrite?: boolean): boolean {
+  return !alwaysWrite
+    && NAVIGATING_TAGS.has(el.tagName)
+    && ![...excludeKeys, ...Object.keys(source)].some(key => /^(on(load|error)(capture)?|ref)$/i.test(key))
+}
+
+function setStringAttr(el: Element, name: string, value: string, keepSame: boolean): void {
+  if (keepSame && RELOADING_ATTRS.has(name) && el.getAttribute(name) === value) return
+  el.setAttribute(name, value)
+}
+
 /**
  * Reactively apply rest attributes from a props source onto an HTML element.
  * Runs inside a createEffect so attribute values update when props change.
@@ -33,12 +55,15 @@ function toEventName(jsxPropName: string): string {
  *   `endTurn()`, exactly like an explicit JSX `on*` handler, so the work a
  *   rest-forwarded callback triggers is attributed to an interaction turn.
  *   Production builds never pass it, so their listeners are the bare handlers.
+ * @param alwaysWrite - The element's own JSX has a load/error handler or a
+ *   `ref`, so a same-value `src` is assigned too (#4209).
  */
 export function applyRestAttrs(
   el: Element,
   source: Record<string, unknown>,
   excludeKeys: string[],
   turnSite?: string,
+  alwaysWrite?: boolean,
 ): void {
   const exclude = new Set(excludeKeys)
 
@@ -106,7 +131,7 @@ export function applyRestAttrs(
           if (css == null) el.removeAttribute('style')
           else el.setAttribute('style', css)
         } else {
-          el.setAttribute(c.attrName, String(value))
+          setStringAttr(el, c.attrName, String(value), keepsSameValue(el, source, excludeKeys, alwaysWrite))
         }
       } else {
         if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {

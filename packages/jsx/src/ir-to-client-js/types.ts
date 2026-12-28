@@ -870,4 +870,6 @@ export interface RestAttrElement {
    * props under their raw key. See collect-elements.ts for the rationale.
    */
   excludeKeys: string[]
+  /** `mayAwaitLoad` of the element: its own handlers are not among the spread keys. */
+  alwaysWrite?: boolean
 }
