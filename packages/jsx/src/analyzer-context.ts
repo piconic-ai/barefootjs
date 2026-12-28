@@ -26,6 +26,7 @@ import type {
   DeclinedReactiveFactory,
   SourceFacts,
   ModuleWriteStatement,
+  IRMetadata,
 } from './types.ts'
 import { type ExcludeRange, collectAllTypeRanges, reconstructWithoutTypes } from './strip-types.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
@@ -260,6 +261,12 @@ export interface AnalyzerContext {
    * a body it could run. See `spec/callback-fidelity.md`.
    */
   acceptsCallbackBody?: CallbackBodyAcceptor
+  /**
+   * The component's IR metadata, for a Phase-1 site that must know which calls
+   * the lowering plugins claim. Set by the compiler; undefined for direct
+   * analyzer callers.
+   */
+  loweringMetadata?: () => IRMetadata
   /**
    * The spread bag keys the target adapter's spread helper renames as the
    * reference does (`TemplateAdapter.spreadKeyRenames`); undefined for the

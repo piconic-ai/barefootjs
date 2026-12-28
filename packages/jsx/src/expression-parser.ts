@@ -530,24 +530,7 @@ const UNSUPPORTED_METHODS = new Set([
   // `bf->pad_start` / `bf->pad_end` (Mojo). See #1448 Tier B.
   'charAt', 'charCodeAt', 'codePointAt', 'normalize',
   'substring', 'substr', 'match', 'matchAll', 'search',
-  // The `toLocale*` family formats with the running engine's locale data,
-  // which no template backend has. Unlisted, a zero-argument call lowered as a
-  // field read (`{{.Price.ToLocaleString}}`) that built and then failed or
-  // rendered empty. The catalogued `Date#toLocaleDateString(locale, options)`
-  // is claimed by its lowering plugin before this gate.
-  'toLocaleString', 'toLocaleDateString', 'toLocaleTimeString',
-  'toLocaleLowerCase', 'toLocaleUpperCase',
 ])
-
-const localeFormatReason = (method: string): string =>
-  `'${method}()' can't render on the server: its output depends on the JavaScript engine's locale data, ` +
-  `which a server template does not have. Format the string in the backend and pass it in as a prop, ` +
-  `or add /* @client */ for client-only (no SSR).`
-
-const localeCaseReason = (method: 'toLocaleLowerCase' | 'toLocaleUpperCase'): string =>
-  `'${method}()' can't render on the server: its casing rules depend on the runtime locale. ` +
-  `Use '.${method.replace('Locale', '')}()' if locale-specific casing is not needed, ` +
-  `or add /* @client */ for client-only (no SSR).`
 
 // Per-method override reasons for the BF101 refusal. A method here is still
 // refused via `UNSUPPORTED_METHODS` above; this only swaps the generic hint
@@ -561,11 +544,6 @@ const UNSUPPORTED_METHOD_REASONS: Record<string, string> = {
     `'.forEach()' returns undefined and has no template-position meaning. ` +
     `Use it for side effects inside an event handler or createEffect callback ` +
     `(client JS), or use '.map(...)' if you meant to render each item.`,
-  toLocaleString: localeFormatReason('toLocaleString'),
-  toLocaleDateString: localeFormatReason('toLocaleDateString'),
-  toLocaleTimeString: localeFormatReason('toLocaleTimeString'),
-  toLocaleLowerCase: localeCaseReason('toLocaleLowerCase'),
-  toLocaleUpperCase: localeCaseReason('toLocaleUpperCase'),
 }
 
 // Methods that lower at their single-argument form but whose EXTRA
