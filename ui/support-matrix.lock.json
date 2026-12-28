@@ -478,12 +478,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -1019,12 +1013,6 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -1629,12 +1617,6 @@
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -2284,12 +2266,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -2864,12 +2840,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -3405,12 +3375,6 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -3988,12 +3952,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -4562,12 +4520,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -5109,12 +5061,6 @@
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -12490,12 +12436,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -12893,12 +12833,6 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -13398,12 +13332,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -13900,12 +13828,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -14336,12 +14258,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -14727,12 +14643,6 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -15160,12 +15070,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -15584,12 +15488,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -15999,12 +15897,6 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -16862,12 +16754,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -18097,12 +17983,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -19476,12 +19356,6 @@
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -20954,12 +20828,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -22225,12 +22093,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -23451,12 +23313,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -24719,12 +24575,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -25972,12 +25822,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -27216,12 +27060,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -30484,12 +30322,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -32226,12 +32058,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -34265,12 +34091,6 @@
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -36481,12 +36301,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -38262,12 +38076,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -40004,12 +39812,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -41776,12 +41578,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -43518,12 +43314,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -45275,12 +45065,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -47100,12 +46884,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -47601,12 +47379,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -48491,12 +48263,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -48956,12 +48722,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -50500,12 +50260,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -51741,12 +51495,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -52248,12 +51996,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -53138,12 +52880,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -53639,12 +53375,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -54529,12 +54259,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -55000,12 +54724,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -55902,12 +55620,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -56397,12 +56109,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -57263,12 +56969,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -57764,12 +57464,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -58654,12 +58348,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -59125,12 +58813,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -63874,12 +63556,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -65226,12 +64902,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -66803,12 +66473,6 @@
               "fixture": "memo-ternary-over-array-literal-of-seed",
               "limitations": [
                 "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -68473,12 +68137,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -69864,12 +69522,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -71210,12 +70862,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -72598,12 +72244,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -73971,12 +73611,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -75338,12 +74972,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-filter-some-join",
               "limitations": [
                 "nested-callback-in-filter-predicate"
@@ -76166,12 +75794,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -76863,12 +76485,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -78350,12 +77966,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -79047,12 +78657,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -79750,12 +79354,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -80444,12 +80042,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -81129,12 +80721,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -81829,12 +81415,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -95588,12 +95168,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
@@ -95649,12 +95223,6 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -95719,12 +95287,6 @@
               "fixture": "memo-filtered-module-array-row-fields",
               "limitations": [
                 "filtered-module-array-memo-row-fields"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -95804,12 +95366,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
@@ -95886,12 +95442,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
@@ -95947,12 +95497,6 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -96032,12 +95576,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
@@ -96114,12 +95652,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
@@ -96175,12 +95707,6 @@
               "fixture": "keyed-row-branch-call",
               "limitations": [
                 "module-scope-helper-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -97868,12 +97394,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -98349,12 +97869,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -98875,12 +98389,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -99446,12 +98954,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -99954,12 +99456,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -100447,12 +99943,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -100970,12 +100460,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -101472,12 +100956,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "module-const-arrow-helper",
               "limitations": [
                 "module-scope-helper-call"
@@ -101959,12 +101437,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -102483,12 +101955,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -102918,12 +102384,6 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -103538,12 +102998,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -103943,12 +103397,6 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -105133,12 +104581,6 @@
               ]
             },
             {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -106092,12 +105534,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -106533,12 +105969,6 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -107153,12 +106583,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -107588,12 +107012,6 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -108202,12 +107620,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -108607,12 +108019,6 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -109239,12 +108645,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -109668,12 +109068,6 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -110270,12 +109664,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -110705,12 +110093,6 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {
@@ -111325,12 +110707,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -111730,12 +111106,6 @@
               "fixture": "memo-method-call-prop",
               "limitations": [
                 "unlowered-method-call"
-              ]
-            },
-            {
-              "fixture": "memo-type-comparison-length",
-              "limitations": [
-                "type-guessed-from-inner-operand"
               ]
             },
             {

@@ -2694,7 +2694,7 @@ export function initPaginationEllipsis(__scope, _p = {}) {
   initChild('EllipsisIcon', _s0, { size: "sm" })
 }
 
-hydrate('PaginationEllipsis', { init: initPaginationEllipsis, template: (_p) => `<span aria-hidden data-slot="pagination-ellipsis" ${(`flex size-9 items-center justify-center ${(_p.className === undefined ? '' : _p.className)}`) != null ? 'class="' + escapeAttr(`flex size-9 items-center justify-center ${(_p.className === undefined ? '' : _p.className)}`) + '"' : ''} bf="s1">${renderChild('EllipsisIcon', {size: "sm"}, undefined, 's0')}<span class="sr-only">More pages</span></span>` })
+hydrate('PaginationEllipsis', { init: initPaginationEllipsis, template: (_p) => `<span aria-hidden="true" data-slot="pagination-ellipsis" ${(`flex size-9 items-center justify-center ${(_p.className === undefined ? '' : _p.className)}`) != null ? 'class="' + escapeAttr(`flex size-9 items-center justify-center ${(_p.className === undefined ? '' : _p.className)}`) + '"' : ''} bf="s1">${renderChild('EllipsisIcon', {size: "sm"}, undefined, 's0')}<span class="sr-only">More pages</span></span>` })
 export function PaginationEllipsis(_p, __bfKey) { return createComponent('PaginationEllipsis', _p, __bfKey) }
 export function initPaginationBasicDemo(__scope, _p = {}) {
   if (!__scope) return

@@ -52,6 +52,7 @@ export {
   SPREAD_KEYS_RENAMED_EVERYWHERE,
   SPREAD_KEY_ATTR_NAMES,
   isBooleanAttr,
+  bareAttrMarkup,
   isEventProp,
   BOOLEAN_ATTRS,
 } from './dom-prop.ts'

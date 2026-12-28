@@ -5026,106 +5026,8 @@
           ]
         }
       },
-      "bare-attribute-value": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        }
-      },
       "bare-script-type": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
         "go-template": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "bare-attribute-value-omitted"
-          ]
-        },
-        "xslate": {
           "kind": "render",
           "limitations": [
             "bare-attribute-value-omitted"
@@ -17012,62 +16914,6 @@
           "kind": "render",
           "limitations": [
             "memo-array-literal-length-arithmetic"
-          ]
-        }
-      },
-      "memo-type-comparison-length": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "type-guessed-from-inner-operand"
           ]
         }
       },
@@ -37041,10 +36887,6 @@
         "description": "a key written by an open spread and by an expression, template or later attribute renders once,…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-spread-key-overlap.ts"
       },
-      "bare-attribute-value": {
-        "description": "An attribute written without a value renders the value `true`, unless it is a boolean attribute",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-attribute-value.ts"
-      },
       "bare-script-type": {
         "description": "The `type` of a <script> written without a value renders the value `true`, and the body as written",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/bare-script-type.ts"
@@ -37716,10 +37558,6 @@
       "memo-ternary-over-array-literal-of-seed": {
         "description": "A memo ternary testing an array literal renders the chosen string",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-ternary-over-array-literal-of-seed.ts"
-      },
-      "memo-type-comparison-length": {
-        "description": "A memo comparing with `.length` is a boolean and renders nothing",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-type-comparison-length.ts"
       },
       "memo-type-concat-includes": {
         "description": "A memo concatenating a string with an `.includes()` result renders the text",
@@ -39728,26 +39566,16 @@
       ]
     },
     "bare-attribute-value-omitted": {
-      "title": "An attribute written without a value whose name is not a boolean attribute",
+      "title": "The bare `type` of a `<script>`",
       "kind": "silent",
-      "given": "an attribute written without a value on an HTML element, with a name outside the reference's boolean attribute set (`<script type>`, `<p title data-x>`)",
-      "expected": "the value `true` as text (`type=\"true\"`, `data-x=\"true\"`)",
-      "actual": "renders the name alone (`type`, `data-x`), an empty value",
+      "given": "a `type` written without a value on a `<script>` (`<script type>`)",
+      "expected": "the value `true` as text (`type=\"true\"`)",
+      "actual": "renders the name alone (`type`), an empty value, so the browser still runs the body",
       "fixtures": [
-        "bare-attribute-value",
         "bare-script-type"
       ],
       "adapters": [
-        "hono",
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
+        "go-template"
       ]
     },
     "block-memo-local-mutation": {
@@ -42852,11 +42680,10 @@
     "type-guessed-from-inner-operand": {
       "title": "A value typed by a `.length` or `.includes()` inside it",
       "kind": "silent",
-      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a comparison, a choice with one string arm, `Number()` or `String()` of it, a concatenation ending in it, a `.filter()` or `.join()` argument using it",
+      "given": "an untyped signal, memo or const that only holds a `.length` or `.includes()`, without being one or a string: a choice with one string arm, `Number()` or `String()` of it, a concatenation ending in it, a `.filter()` or `.join()` argument using it",
       "expected": "the value renders by what it is",
       "actual": "renders it as the guessed type: a boolean as text, a number as nothing, a string as `NaN`, or Go that does not compile",
       "fixtures": [
-        "memo-type-comparison-length",
         "memo-type-concat-includes",
         "memo-type-filter-rows-in-components",
         "memo-type-join-separator-includes",

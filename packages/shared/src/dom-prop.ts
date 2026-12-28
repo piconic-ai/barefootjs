@@ -32,6 +32,26 @@ export const BOOLEAN_ATTRS: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * The attributes Hono's JSX runtime writes with an empty value for `true`
+ * (`booleanAttributes`, `hono/jsx/base.js`). Any other name prints the value.
+ * Wider than {@link BOOLEAN_ATTRS}, which classifies dynamic bindings.
+ */
+const EMPTY_VALUED_ATTRS: ReadonlySet<string> = new Set([
+  'allowfullscreen', 'async', 'autofocus', 'autoplay', 'checked', 'controls', 'default', 'defer', 'disabled',
+  'download', 'formnovalidate', 'hidden', 'inert', 'ismap', 'itemscope', 'loop', 'multiple', 'muted', 'nomodule',
+  'novalidate', 'open', 'playsinline', 'readonly', 'required', 'reversed', 'selected', 'shadowrootclonable',
+  'shadowrootdelegatesfocus', 'shadowrootserializable',
+])
+
+/**
+ * Static markup for an intrinsic attribute written without a value
+ * (`<input disabled>`, `<p title>`), which JSX reads as `true`.
+ */
+export function bareAttrMarkup(name: string): string {
+  return EMPTY_VALUED_ATTRS.has(name) ? name : `${name}="true"`
+}
+
+/**
  * An alias table keyed by user-written names: a null-prototype object, so
  * only its own entries are aliases. On an ordinary object `table.toString`,
  * `table.constructor` or `table.__proto__` would return an inherited member

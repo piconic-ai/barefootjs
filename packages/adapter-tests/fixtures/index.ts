@@ -2379,6 +2379,7 @@ import { fixture as memoTypeFilteredBooleansJoin } from './memo-type-filtered-bo
 import { fixture as memoTypeStringOfFilterJoin } from './memo-type-string-of-filter-join'
 import { fixture as memoTypeBooleanSpelledThroughMemo } from './memo-type-boolean-spelled-through-memo'
 import { fixture as memoTypeJoinedBooleans } from './memo-type-joined-booleans'
+import { fixture as memoTypeNegatedLength } from './memo-type-negated-length'
 import { fixture as memoTypeOptionalJoin } from './memo-type-optional-join'
 import { fixture as memoTypeNullishOverElement } from './memo-type-nullish-over-element'
 import { fixture as moduleCallMarkupStringPositions } from './module-call-markup-string-positions'
@@ -4415,6 +4416,7 @@ export const jsxFixtures: JSXFixture[] = [
   memoTypeStringOfFilterJoin,
   memoTypeBooleanSpelledThroughMemo,
   memoTypeJoinedBooleans,
+  memoTypeNegatedLength,
   memoTypeOptionalJoin,
   memoTypeNullishOverElement,
   moduleCallMarkupStringPositions,

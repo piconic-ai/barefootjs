@@ -260,6 +260,7 @@ import type {
   TemplatePrimitiveRegistry,
 } from '@barefootjs/jsx'
 import {
+  bareAttrMarkup,
   DslTemplateAdapter,
   type IRNodeEmitter,
   type EmitIRNode,
@@ -1381,7 +1382,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
           return attr(this.convertExpressionToBlade(value.expr, value.parsed), plan.boolStr)
       }
     },
-    emitBooleanAttr: (_value, name) => name,
+    emitBooleanAttr: (_value, name) => bareAttrMarkup(name),
     emitTemplate: (value, name) =>
       `${name}="{!! e($bf->attr_value(${this.convertTemplateLiteralPartsToBlade(value.parts)})) !!}"`,
     // Spread attributes (`<div {...attrs()} />`) lower through the

@@ -159,6 +159,7 @@ import type {
   TemplatePrimitiveRegistry,
 } from '@barefootjs/jsx'
 import {
+  bareAttrMarkup,
   DslTemplateAdapter,
   type IRNodeEmitter,
   type EmitIRNode,
@@ -1247,7 +1248,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
           return attr(this.convertExpressionToTwig(value.expr, value.parsed), plan.boolStr)
       }
     },
-    emitBooleanAttr: (_value, name) => name,
+    emitBooleanAttr: (_value, name) => bareAttrMarkup(name),
     // Routed through `bf.string(...)` so the engine's autoescaper always
     // escapes it: Twig leaves a constant expression unescaped (a bare string
     // literal, or a ternary whose branches are literals), so `'a"b'` would

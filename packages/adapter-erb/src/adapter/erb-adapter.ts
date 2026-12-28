@@ -56,6 +56,7 @@ import type {
   TemplatePrimitiveRegistry,
 } from '@barefootjs/jsx'
 import {
+  bareAttrMarkup,
   DslTemplateAdapter,
   type IRNodeEmitter,
   type EmitIRNode,
@@ -1418,7 +1419,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
           return attr(this.convertExpressionToRuby(value.expr, value.parsed), plan.boolStr)
       }
     },
-    emitBooleanAttr: (_value, name) => name,
+    emitBooleanAttr: (_value, name) => bareAttrMarkup(name),
     emitTemplate: (value, name) =>
       `${name}="<%= bf.h_attr(${this.convertTemplateLiteralPartsToRuby(value.parts)}) %>"`,
     // Spread attributes (`<div {...attrs()} />`) lower through the

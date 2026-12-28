@@ -457,8 +457,6 @@ export const renderDivergences: RenderDivergences = {
   // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
   'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
   'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
-  // The comparison is typed a number, so it renders as text.
-  'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
   // `Number()` is typed a boolean, so it renders nothing.
   'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
   // The choice is typed a number, so the string prints `NaN`.

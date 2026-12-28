@@ -510,7 +510,7 @@ export type {
 } from './debug-profile.ts'
 
 // HTML constants
-export { BOOLEAN_ATTRS, isBooleanAttr } from './html-constants.ts'
+export { BOOLEAN_ATTRS, isBooleanAttr, bareAttrMarkup } from './html-constants.ts'
 
 // The compiler's source-level directives (single definition of their spelling)
 export { USE_CLIENT_DIRECTIVE, CLIENT_EXPRESSION_DIRECTIVE } from './directives.ts'

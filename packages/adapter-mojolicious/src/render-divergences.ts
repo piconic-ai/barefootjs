@@ -32,9 +32,6 @@ export const renderDivergences: RenderDivergences = {
   'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
   // `length` destructured off a character of a string row.
   'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
-  // An attribute written without a value prints its name alone.
-  'bare-attribute-value': { limitation: 'bare-attribute-value-omitted' },
-  'bare-script-type': { limitation: 'bare-attribute-value-omitted' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },
@@ -207,8 +204,6 @@ export const renderDivergences: RenderDivergences = {
   'component-const-callback-child-prop': { limitation: 'unbound-const-read-handed-on' },
   'literal-const-method-shorthand-child-prop': { limitation: 'unbound-const-read-handed-on' },
   'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
-  // The comparison is typed a number, so it renders as text.
-  'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
   // `Number()` is typed a boolean, so it renders nothing.
   'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
   // `.concat()` of a string argument drops the element.
