@@ -477,10 +477,10 @@ pub fn js_mod(a: f64, b: f64) -> f64 {
 }
 
 /// JS `Number.prototype.toFixed(digits)`. Mirrors `runtime.py.to_fixed` /
-/// `bf.go`'s `ToFixed`: JS rounds the scaled value half toward +Infinity
-/// (`(2.5).toFixed(0) === "3"`), not Rust's `format!`'s round-half-to-even,
-/// so the value is pre-rounded via [`js_round`]-equivalent scaling before
-/// formatting.
+/// `bf.go`'s `ToFixed`: the EXACT binary value is rounded, an exact midpoint
+/// goes away from zero (`(2.5).toFixed(0) === "3"`, `(-2.5)` is `"-3"`,
+/// `(0.015).toFixed(2)` is `"0.01"`), and a negative value keeps its sign even
+/// when it rounds to zero. Scaling by 10^digits first is not exact.
 pub fn to_fixed(n: f64, digits: i32) -> String {
     if n.is_nan() {
         return "NaN".to_string();
@@ -489,9 +489,27 @@ pub fn to_fixed(n: f64, digits: i32) -> String {
         return if n < 0.0 { "-Infinity".to_string() } else { "Infinity".to_string() };
     }
     let digits = digits.max(0);
-    let factor = 10f64.powi(digits);
-    let rounded = (n * factor + 0.5).floor();
-    format!("{:.*}", digits as usize, rounded / factor)
+    let a = n.abs();
+    let mut out = format!("{:.*}", digits as usize, a);
+    // `format!` rounds the exact value, but sends a midpoint to the even digit:
+    // `a * 2^(digits + 1)` is an odd integer exactly then, and one more decimal
+    // spells it, ending in the 5 to drop.
+    if (a * 2f64.powi(digits + 1)) % 2.0 == 1.0 {
+        let mut cut = format!("{:.*}", digits as usize + 1, a);
+        cut.pop();
+        if cut.ends_with('.') {
+            cut.pop();
+        }
+        match cut.pop().and_then(|c| c.to_digit(10)) {
+            Some(last) if last % 2 == 0 => out = format!("{}{}", cut, last + 1),
+            _ => {}
+        }
+    }
+    if n < 0.0 {
+        format!("-{}", out)
+    } else {
+        out
+    }
 }
 
 // ---------------------------------------------------------------------------
