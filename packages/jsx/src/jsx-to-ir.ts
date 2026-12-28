@@ -6104,12 +6104,12 @@ function wrappedRead(source: ts.Expression): ts.Expression | null {
   return isPlainPath(source) ? source : null
 }
 
-/** Whether an array can be passed as `type`: numeric keys, or an index of `any`. */
+/** Whether an array can be passed as `type`: numeric keys (a template-literal key may be one), or an index of `any`. */
 function admitsArray(type: ts.Type, checker: ts.TypeChecker): boolean {
   if (type.isUnion()) return type.types.some(member => admitsArray(member, checker))
   return type.getProperties().some(property => String(Number(property.name)) === property.name)
     || checker.getIndexInfosOfType(type).some(info =>
-      (info.keyType.flags & ts.TypeFlags.Number) !== 0 || (info.type.flags & ts.TypeFlags.Any) !== 0)
+      (info.keyType.flags & (ts.TypeFlags.Number | ts.TypeFlags.TemplateLiteral)) !== 0 || (info.type.flags & ts.TypeFlags.Any) !== 0)
 }
 
 /** {@link isKeyedObjectType} of `read` past `undefined`, and no array passes for it. */

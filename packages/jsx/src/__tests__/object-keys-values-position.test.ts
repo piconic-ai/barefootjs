@@ -107,6 +107,7 @@ describe('position param over Object.keys / values', () => {
       ['a `satisfies`', 'Record<string, string>', 'o satisfies object', '<li key={x}>{i}</li>'],
       ['a call with an argument', '(n: number) => Record<string, string>', 'o(1)', '<li key={x}>{i}</li>'],
       ['a `Record<number, _>` past `!`', 'Record<number, string> | undefined', 'o!', '<li key={x}>{i}</li>'],
+      ['a `Record<`${number}`, _>` past `!`', 'Record<`${number}`, string> | undefined', 'o!', '<li key={x}>{i}</li>'],
       ['a numeric index signature with `?? {}`', '{ [k: number]: string } | undefined', 'o ?? {}', '<li key={x}>{i}</li>'],
       ['a `Record<number, _>` tested', 'Record<number, string>', 'o', 'i === 0 ? <li key={x}>a</li> : <li key={x}>b</li>'],
       ['numeric property names tested', 'Record<0 | 1, string>', 'o', 'i === 0 ? <li key={x}>a</li> : <li key={x}>b</li>'],
