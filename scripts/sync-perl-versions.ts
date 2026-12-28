@@ -5,7 +5,7 @@
 // `release:version` runs it after `changeset version`, so that the "Version
 // Packages" PR carries the Perl versions too and the Perl dists stay in
 // lockstep with the npm packages that share the same package directory. The
-// release job only checks that nothing is left to sync.
+// release job only checks the result (scripts/lib/__tests__/perl-versions.test.ts).
 //
 // For each entry in PACKAGES:
 //   1. Read the bumped version from package.json.

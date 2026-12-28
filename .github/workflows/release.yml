@@ -276,12 +276,7 @@ jobs:
       # pushed from here: main can move while the release runs, which would
       # reject the push and stop the CPAN release (0.47.0).
       - name: Check that the Perl versions are synced
-        run: |
-          bun scripts/sync-perl-versions.ts
-          if ! git diff --exit-code -- packages; then
-            echo "::error::Run scripts/sync-perl-versions.ts and commit the result before releasing."
-            exit 1
-          fi
+        run: bun test scripts/lib/__tests__/perl-versions.test.ts
 
       - name: Setup Perl
         uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1
