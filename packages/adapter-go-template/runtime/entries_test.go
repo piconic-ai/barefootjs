@@ -145,3 +145,10 @@ func TestStructEntriesMatchJSON(t *testing.T) {
 		}
 	}
 }
+
+func TestMapEntriesKeepsNilAsAnyValue(t *testing.T) {
+	entries, ok := MapEntries[any](map[string]any{"b": nil, "a": 1.0})
+	if !ok || len(entries) != 2 || entries[0].Value != 1.0 || entries[1].Key != "b" || entries[1].Value != nil {
+		t.Fatalf("got %#v, %v", entries, ok)
+	}
+}

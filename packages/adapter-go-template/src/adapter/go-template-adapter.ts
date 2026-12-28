@@ -3872,22 +3872,27 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
   /**
    * The constructor-side row source of a bodyless child-component loop over
-   * `Object.entries(o).map(([k, v]) => …)`, where `o` is a prop read directly
-   * and its values are strings, numbers or booleans; else null. The row is a
-   * `bf.Entry`, so `k` and `v` are read off `item.Key` and `item.Value` the
-   * way a destructured array row's bindings are read off its fields.
+   * `Object.entries(o).map(([k, v]) => …)`, `Object.keys(o).map(k => …)` or
+   * `Object.values(o).map(v => …)`, where `o` is a prop read directly; else
+   * null. Values the row reads must be strings, numbers or booleans. The row
+   * is a `bf.Entry`, so `k` and `v` are read off `item.Key` and `item.Value`
+   * the way a destructured array row's bindings are read off its fields. A
+   * second `keys` / `values` param is not handled.
    */
   private mapEntryRowSource(
     ir: ComponentIR,
     nested: NestedComponentInfo,
   ): { mapExpr: string; valueGoType: string; row: NestedComponentInfo; shape: LoopRowShape } | null {
-    const { loopEntries, loopIndex, loopParam, clientOnly, bodyChildren } = nested
-    if (!loopEntries || !loopIndex || !loopParam || clientOnly || bodyChildren?.length || !nested.isPropDerived) return null
+    const { loopObjectIteration: iteration, loopIndex, loopParam, clientOnly, bodyChildren } = nested
+    if (!iteration || !loopParam || clientOnly || bodyChildren?.length || !nested.isPropDerived) return null
+    // `entries` binds a key and a value; `keys` / `values` bind one of them.
+    if ((iteration === 'entries') !== !!loopIndex) return null
     const param = loopDrivingProp(nested.loopArrayParsed, ir.metadata.propsParams, ir.metadata.propsObjectName)
     // A default would have to stand in for an omitted map.
     if (!param || param.defaultValue !== undefined) return null
     const primitive = nested.loopItemType?.kind === 'primitive' ? nested.loopItemType.primitive : undefined
-    const valueGoType = primitive === undefined ? undefined : ENTRY_VALUE_GO_TYPES[primitive]
+    // A `keys` row reads no value, so any value will do.
+    const valueGoType = iteration === 'keys' ? 'any' : primitive === undefined ? undefined : ENTRY_VALUE_GO_TYPES[primitive]
     if (!valueGoType) return null
     const binding = (name: string, key: string): LoopParamBinding =>
       ({ name, path: `.${key}`, segments: [{ kind: 'field', key, isIdent: true }] })
@@ -3896,10 +3901,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       if (rest.length > 0 || field?.kind !== 'field') return null
       return field.key === 'Key' ? 'string' : field.key === 'Value' ? valueGoType : null
     }
+    const bindings = loopIndex
+      ? [binding(loopIndex, 'Key'), binding(loopParam, 'Value')]
+      : [binding(loopParam, iteration === 'keys' ? 'Key' : 'Value')]
     return {
       mapExpr: `in.${capitalizeFieldName(param.sourceName ?? param.name)}`,
       valueGoType,
-      row: { ...nested, loopIndex: null, loopParamBindings: [binding(loopIndex, 'Key'), binding(loopParam, 'Value')] },
+      row: { ...nested, loopIndex: null, loopParamBindings: bindings },
       shape: { hasFieldPath: segments => fieldGoType(segments) !== null, readGoType: fieldGoType },
     }
   }

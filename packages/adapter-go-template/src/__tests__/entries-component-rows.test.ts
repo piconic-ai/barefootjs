@@ -92,3 +92,54 @@ export function Rows({ counts, flags }: { counts: Record<string, number>; flags:
     expect(types(source)).not.toContain('bf.MapEntries')
   })
 })
+
+describe('component rows over Object.values / Object.keys', () => {
+  const values = 'Object.values(o).map(v => <Item key={v} label={v} value={v} />)'
+  const keys = 'Object.keys(o).map(k => <Item key={k} label={k} value={k} />)'
+  const signature = '{ o }: { o: Record<string, string> }'
+
+  test.each([
+    ['values of a destructured prop', signature, values, ['1/1/1', '2/2/2']],
+    ['values of a props object member', 'props: { o: Record<string, string> }', values.replace('values(o)', 'values(props.o)'), ['1/1/1', '2/2/2']],
+    ['keys of a destructured prop', signature, keys, ['a/a/a', 'b/b/b']],
+    ['keys of a props object member', 'props: { o: Record<string, string> }', keys.replace('keys(o)', 'keys(props.o)'), ['a/a/a', 'b/b/b']],
+  ])('renders one row per %s', async (_name, sig, body, expected) => {
+    expect(await render(parent(sig, body), { o: { a: '1', b: '2' } })).toEqual(expected)
+  })
+
+  test.each([
+    ['values', values, ['y/y/y', 'x/x/x', 'z/z/z']],
+    ['keys', keys, ['2/2/2', '10/10/10', 'a/a/a']],
+  ])('orders the %s of array-index keys first, by number, as JS does', async (_name, body, expected) => {
+    expect(await render(parent(signature, body), { o: { '10': 'x', '2': 'y', a: 'z' } })).toEqual(expected)
+  })
+
+  test('renders keys whatever the values are, including null', async () => {
+    const source = parent('{ o }: { o: Record<string, { n: string } | null> }', keys)
+    expect(await render(source, { o: { a: null, b: { n: 'x' } } })).toEqual(['a/a/a', 'b/b/b'])
+  })
+
+  test('passes number values to a number field', async () => {
+    const source = `export function Item({ n }: { n: number }) {
+  return <li>{n}</li>
+}
+export function Rows({ o }: { o: Record<string, number> }) {
+  return <ul>{Object.values(o).map(v => <Item key={v} n={v} />)}</ul>
+}`
+    const html = await renderGoTemplateComponent({
+      adapter: new GoTemplateAdapter(), source, componentName: 'Rows', props: { o: { a: 3, b: 4 } },
+    })
+    const text = html.replace(/<!--[^>]*-->/g, '')
+    expect([...text.matchAll(/data-key="(\d)"[^>]*>(\d)</g)].map(m => `${m[1]}=${m[2]}`)).toEqual(['3=3', '4=4'])
+  })
+
+  test.each([
+    ['a second callback param over values', 'Object.values(o).map((v, i) => <Item key={v} label={v} value={v} />)'],
+    ['a second callback param over keys', 'Object.keys(o).map((k, i) => <Item key={k} label={k} value={k} />)'],
+    ['a computed prop', 'Object.keys(o).map(k => <Item key={k} label={k.toUpperCase()} value={k} />)'],
+    ['a filtered loop', 'Object.values(o).filter(v => v !== "a").map(v => <Item key={v} label={v} value={v} />)'],
+  ])('leaves %s on the caller-supplied rows', (_name, body) => {
+    const result = compileJSX(parent(signature, body), 'Rows.tsx', { adapter: new GoTemplateAdapter() })
+    expect(result.files.map(f => f.content).join('\n')).not.toContain('bf.MapEntries')
+  })
+})
