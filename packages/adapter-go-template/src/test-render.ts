@@ -842,12 +842,15 @@ function goOuterSignalExprForLoopProp(parsed: ParsedExpr, signalGetters: Readonl
 
 /**
  * Whether the harness stands in for a route handler on this rows field: the
- * template ranges over it, and it isn't a prop's `Object.entries(…)` loop,
- * whose rows the constructor builds from the map (an `interface{}` field this
- * harness couldn't range over).
+ * template ranges over it, and it isn't a loop over a prop's
+ * `Object.entries/keys/values(…)`, whose rows the constructor builds from the
+ * map (an `interface{}` field this harness couldn't range over). A deeper
+ * `keys` / `values` path is still seeded.
  */
 function seedsRowsField(nested: NestedComponentInfo, template: string, rowsField: string): boolean {
-  return template.includes(`:= .${rowsField}}}`) && !(nested.loopEntries && nested.isPropDerived)
+  const fromMap = nested.isPropDerived && !!nested.loopObjectIteration
+    && (nested.loopObjectIteration === 'entries' || findLoopPropField(nested.loopArrayParsed) !== null)
+  return template.includes(`:= .${rowsField}}}`) && !fromMap
 }
 
 /**

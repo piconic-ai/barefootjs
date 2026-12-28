@@ -21,6 +21,7 @@ type Entry[V any] struct {
 // constructor builds a loop's child rows from it. It answers false, building
 // nothing, when m is not such a map or a value is not a V: a different
 // numeric type or a named type of V's kind converts, anything else does not.
+// As `any`, V holds every value, nil included.
 func MapEntries[V any](m any) ([]Entry[V], bool) {
 	object := AsMap(jsValue(m))
 	if object == nil {
@@ -38,10 +39,14 @@ func MapEntries[V any](m any) ([]Entry[V], bool) {
 		value, ok := raw.(V)
 		if !ok {
 			rv := reflect.ValueOf(raw)
-			if !rv.IsValid() || !convertible(rv, target) {
+			switch {
+			case !rv.IsValid() && target.Kind() == reflect.Interface:
+				// nil stays V's zero value.
+			case !rv.IsValid() || !convertible(rv, target):
 				return nil, false
+			default:
+				value = rv.Convert(target).Interface().(V)
 			}
-			value = rv.Convert(target).Interface().(V)
 		}
 		entries[i] = Entry[V]{Key: key, Value: value}
 	}
