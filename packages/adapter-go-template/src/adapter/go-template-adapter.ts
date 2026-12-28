@@ -5982,11 +5982,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   /**
    * `find(…).field` as an operand. Its text form is a `{{with}}…{{end}}`
    * block, which no pipeline can hold, so an operand reads the field through
-   * `bf_get`, as a condition does. Null for any other expression, and for a
-   * `find` that only lowers to a template block.
+   * `bf_get`, as a condition does. Null for any other expression, for
+   * `.length`, and for a `find` that only lowers to a template block.
    */
   private findFieldOperand(n: ParsedExpr, go: string, emit: (e: ParsedExpr) => string): string | null {
     if (n.kind !== 'member' || !go.startsWith('{{with ')) return null
+    // `bf_get` cannot read `length` (a string's or array's is not a field), so
+    // it would take the `??` fallback for a found value: it stays a parse error.
+    if (n.property === 'length') return null
     const shape = this.higherOrderShapeOf(n.object)
     if (!shape || (shape.method !== 'find' && shape.method !== 'findLast')) return null
     const found = this.renderHigherOrderExpr(shape, emit)
