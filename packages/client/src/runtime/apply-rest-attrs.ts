@@ -8,6 +8,7 @@
 import { beginTurn, createEffect, endTurn } from '@barefootjs/client/reactive'
 import { classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
 import { styleToCss } from './style.ts'
+import { SAFE_ATTR_NAME } from './spread-attrs.ts'
 
 /**
  * Convert a JSX event prop name to a DOM event name for addEventListener.
@@ -47,7 +48,8 @@ function setStringAttr(el: Element, name: string, value: string, keepSame: boole
  * Runs inside a createEffect so attribute values update when props change.
  *
  * @param el - The target DOM element
- * @param source - The props/rest object to read attributes from
+ * @param source - The props/rest object to read attributes from, or a thunk
+ *   returning the bag of an element's own `{...expr}` (`applyLiveSpread`)
  * @param excludeKeys - Keys already handled statically (don't apply twice)
  * @param turnSite - Profile mode only (#3376): the compiler passes this spread
  *   site's handler id prefix (`<Component>#handler:<slotId>`), and every event
@@ -60,11 +62,16 @@ function setStringAttr(el: Element, name: string, value: string, keepSame: boole
  */
 export function applyRestAttrs(
   el: Element,
-  source: Record<string, unknown>,
+  source: Record<string, unknown> | (() => unknown),
   excludeKeys: string[],
   turnSite?: string,
   alwaysWrite?: boolean,
 ): void {
+  if (typeof source === 'function') {
+    applyLiveSpread(el, source, excludeKeys, alwaysWrite)
+    return
+  }
+
   const exclude = new Set(excludeKeys)
 
   // Precompute classifications once — keys are stable for rest props.
@@ -145,5 +152,61 @@ export function applyRestAttrs(
         }
       }
     }
+  })
+}
+
+/**
+ * Keep an element in step with a spread expression (`{...attrs()}`) whose keys
+ * and values may both change. The template already rendered the first bag, so
+ * only attributes are synced, under the same key rules as `spreadAttrs`:
+ * handlers, `ref`, `children` and `dangerouslySetInnerHTML` stay unapplied.
+ * A key that leaves the bag (or turns nullish / `false`) is removed, and an
+ * unchanged value is not written again. `excludeKeys` are the element's
+ * explicit attributes, which the bag never touches.
+ */
+function applyLiveSpread(el: Element, source: () => unknown, excludeKeys: string[], alwaysWrite?: boolean): void {
+  const nameOf = (key: string) => classifyDOMProp(key).attrName.toLowerCase()
+  const excluded = new Set(excludeKeys.map(nameOf))
+  // Attribute name -> the value last written and how to take it away.
+  let written = new Map<string, { value: string; c: DOMPropClassification }>()
+  let first = true
+
+  const remove = (c: DOMPropClassification) => {
+    if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) (el as HTMLInputElement).value = ''
+    if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) (el as HTMLInputElement).checked = false
+    el.removeAttribute(c.attrName)
+  }
+
+  createEffect(() => {
+    const bag = source()
+    const next: typeof written = new Map()
+    if (bag && typeof bag === 'object') {
+      for (const [key, raw] of Object.entries(bag)) {
+        const c = classifyDOMProp(key)
+        if (c.kind === 'event' || c.kind === 'ref' || c.kind === 'skip' || c.kind === 'innerHTML') continue
+        if (!SAFE_ATTR_NAME.test(c.attrName) || excluded.has(nameOf(key))) continue
+        const css = raw == null || raw === false ? null : c.kind === 'style' ? styleToCss(raw) : String(raw)
+        if (css == null) {
+          // The first run may follow a write made during init.
+          if (first) el.removeAttribute(c.attrName)
+          continue
+        }
+        next.set(c.attrName, { value: css, c })
+        if (written.get(c.attrName)?.value === css) continue
+        if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
+          if ((el as HTMLInputElement).value !== css) (el as HTMLInputElement).value = css
+        } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
+          (el as HTMLInputElement).checked = !!raw
+        } else if (c.kind === 'boolean') {
+          el.setAttribute(c.attrName, '')
+        } else if (!(first && el.getAttribute(c.attrName) === css)) {
+          // Hydration never reassigns what the server rendered (a `src` would reload).
+          setStringAttr(el, c.attrName, css, keepsSameValue(el, bag as Record<string, unknown>, excludeKeys, alwaysWrite))
+        }
+      }
+    }
+    for (const [name, entry] of written) if (!next.has(name)) remove(entry.c)
+    written = next
+    first = false
   })
 }

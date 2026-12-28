@@ -443,7 +443,7 @@ function exprReferencesModuleClientSignal(expr: ts.Expression, ctx: TransformCon
  * Catches all call patterns: identifier(), obj.method(), fn?.(), IIFEs, etc.
  * Recorded on the IR as `hasFunctionCalls`.
  */
-function exprHasFunctionCalls(expr: ts.Expression): boolean {
+export function exprHasFunctionCalls(expr: ts.Expression): boolean {
   let found = false
   function visit(n: ts.Node) {
     if (found) return
