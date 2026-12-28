@@ -6,7 +6,7 @@
  */
 
 import { beginTurn, createEffect, endTurn } from '@barefootjs/client/reactive'
-import { classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
+import { RELOADING_ATTRS, classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
 import { styleToCss } from './style.ts'
 
 /**
@@ -18,6 +18,11 @@ const jsxToDomEventMap: Record<string, string> = { doubleclick: 'dblclick' }
 function toEventName(jsxPropName: string): string {
   const raw = (jsxPropName[2].toLowerCase() + jsxPropName.slice(3)).toLowerCase()
   return jsxToDomEventMap[raw] ?? raw
+}
+
+/** An attribute that loads a resource is not assigned the value it already holds (#4209). */
+function setStringAttr(el: Element, name: string, value: string): void {
+  if (!RELOADING_ATTRS.has(name) || el.getAttribute(name) !== value) el.setAttribute(name, value)
 }
 
 /**
@@ -106,7 +111,7 @@ export function applyRestAttrs(
           if (css == null) el.removeAttribute('style')
           else el.setAttribute('style', css)
         } else {
-          el.setAttribute(c.attrName, String(value))
+          setStringAttr(el, c.attrName, String(value))
         }
       } else {
         if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {

@@ -55,6 +55,7 @@ export {
   bareAttrMarkup,
   isEventProp,
   BOOLEAN_ATTRS,
+  RELOADING_ATTRS,
 } from './dom-prop.ts'
 export type { DOMPropKind, DOMPropClassification } from './dom-prop.ts'
 export { decodeEntities, escapeHtml } from './html-entities.ts'

@@ -2256,7 +2256,7 @@ export function initProductPage(__scope, _p = {}) {
     if (_s4) {
       { const __x = _p.product.image
       if (!(0 in __l) || !Object.is(__l[0], __x)) {
-        { const __v = __x; if (__v != null) _s4.setAttribute('src', String(__v)); else _s4.removeAttribute('src') }
+        { const __v = __x; if (__v != null) { if (_s4.getAttribute('src') !== String(__v)) _s4.setAttribute('src', String(__v)); } else _s4.removeAttribute('src') }
       }
       __l[0] = __x }
     }
