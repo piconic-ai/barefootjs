@@ -73,7 +73,8 @@ import { createTemplateAwareStringProtector } from './ir-to-client-js/html-templ
 import { extractFreeIdentifiersFromText } from './ir-to-client-js/csr-substitute.ts'
 import { datePlugin, DATE_METHODS } from './date-lowering.ts'
 import { toLocaleDatePlugin, foldedArgToClientJs } from './to-locale-date-lowering.ts'
-import type { LoweringMatcher } from './lowering-registry.ts'
+import { prepareLoweringMatchers, type LoweringMatcher } from './lowering-registry.ts'
+import { unclaimedLocaleCallReason } from './adapters/callback-method.ts'
 import { extractFreeIdentifiersFromNode, initializerShapeContainsJsx, extractMultiReturnJsxBranches, rootIdentifierOf, type MultiReturnJsxBranches } from './analyzer.ts'
 import { isJsxMarkupName } from './free-identifiers.ts'
 import { hasLexicalBinding } from './applied-arrow.ts'
@@ -4826,6 +4827,21 @@ function resolveCallbackMethodFunctionReferences(
 }
 
 /**
+ * {@link isSupported} for a `.filter()` predicate, plus the unclaimed
+ * `toLocale*` refusal no adapter emitter reaches from here. The addition is off
+ * on a runtime that runs the predicate verbatim (an unsupported predicate is not
+ * hoisted, so refusing there would change its output).
+ */
+function filterPredicateSupport(predicate: ParsedExpr, ctx: TransformContext): { supported: boolean; reason?: string } {
+  const support = isSupported(predicate)
+  if (!support.supported || ctx.analyzer.acceptsCallbackBody?.('filter')) return support
+  const metadata = ctx.analyzer.loweringMetadata?.()
+  if (!metadata) return support
+  const reason = unclaimedLocaleCallReason(predicate, prepareLoweringMatchers(metadata))
+  return reason === null ? support : { supported: false, reason }
+}
+
+/**
  * Result type for extractFilterPredicate. The predicate is always an expression:
  * a block body is normalized to one via `foldBlockToExpr` +
  * `predicateTernaryToLogical` (#2040).
@@ -4896,7 +4912,7 @@ function extractFilterPredicate(
       return { result: null, unsupportedReason: parsed.reason }
     }
     if (parsed.kind === 'arrow') {
-      const support = isSupported(parsed.body)
+      const support = filterPredicateSupport(parsed.body, ctx)
       if (!support.supported) {
         return { result: null, unsupportedReason: support.reason }
       }
@@ -4924,7 +4940,7 @@ function extractFilterPredicate(
       return { result: null, unsupportedReason: folded.reason }
     }
     const predicate = predicateTernaryToLogical(folded.expr)
-    const support = isSupported(predicate)
+    const support = filterPredicateSupport(predicate, ctx)
     if (!support.supported) {
       return { result: null, unsupportedReason: support.reason }
     }
@@ -4938,7 +4954,7 @@ function extractFilterPredicate(
   const predicate = parseExpression(raw)
 
   // Check if predicate is supported for SSR
-  const support = isSupported(predicate)
+  const support = filterPredicateSupport(predicate, ctx)
   if (!support.supported) {
     return { result: null, unsupportedReason: support.reason }
   }

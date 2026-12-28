@@ -23,6 +23,8 @@ import {
   type SourceLocation,
   staticIndexKey,
   stringifyParsedExpr,
+  isUnloweredCall,
+  unloweredCallRefusal,
 } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
@@ -32,7 +34,7 @@ import { capitalizeFieldName } from '../lib/go-naming.ts'
 import type { HigherOrderShape } from '../lib/types.ts'
 import { seedShapeAt, seedMemberGetter, type SeedShape } from '../value/static-constructor-value.ts'
 import { restBagMemberRead } from './member-and-methods.ts'
-import { lowerTemplateLiteralValue, lowerTernary } from './url-builder.ts'
+import { lowerTemplateLiteralValue, lowerTernary, matchRegisteredCall } from './url-builder.ts'
 
 
 /**
@@ -427,6 +429,21 @@ function renderFilterCall(
   paramPrefix: string,
   paramHasFields: boolean,
 ): string | null {
+  // A zero-arg `toLocale*` call is no field read (`.Price.ToLocaleString`).
+  // `.some()` / `.every()` / `.find()` render their predicate here, past the
+  // adapter's `call` arm, so ask the shared refusal directly. A call a
+  // lowering plugin claims keeps the read this arm has always given it.
+  if (expr.args.length === 0 && isUnloweredCall(expr.callee, expr.args, null, () => false) && !matchRegisteredCall(host.ctx, expr.callee, expr.args)) {
+    const refusal = unloweredCallRefusal(expr.callee, expr.args, 'Go')
+    host.ctx.state.errors.push({
+      code: 'BF101',
+      severity: 'error',
+      message: refusal.message,
+      loc: host.makeLoc(),
+      suggestion: { message: refusal.suggestion },
+    })
+    return null
+  }
   // `t.isDone()` -> `.IsDone` (or `.Todo.IsDone` under a wrapper, #2228)
   if (paramHasFields && expr.callee.kind === 'member' && expr.callee.object.kind === 'identifier' && expr.callee.object.name === param) {
     return `${paramPrefix}.${capitalizeFieldName(expr.callee.property)}`

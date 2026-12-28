@@ -45,6 +45,7 @@ import {
   type ExpressionAttr,
   isSupported,
   isSupportedValue,
+  lowerProviderMember,
   providerObjectMembers,
   emitParsedExpr,
   emitParsedValue,
@@ -614,7 +615,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
   private providerObjectLiteralPerl(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
     const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
-    const entries = members.map(m => {
+    const entries = members.map(m => lowerProviderMember(m.kind, () => {
       // String-literal JS keys can carry `'` / `\` — escape for the
       // single-quoted Perl key string.
       const key = perlStringLiteral(m.name)
@@ -630,7 +631,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
       // trip Perl strict mode on an undeclared var. Lower to undef.
       if ((!m.parsedValue || m.parsedValue.kind === 'identifier') && this.isClientOnlyContextIdentifier(src)) return `${key} => undef`
       return `${key} => ${object ?? this.convertExpressionToPerl(src)}`
-    })
+    }))
     return `{ ${entries.join(', ')} }`
   }
 

@@ -267,6 +267,7 @@ import {
   type AttrValueEmitter,
   parseExpression,
   stringifyParsedExpr,
+  lowerProviderMember,
   providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
@@ -660,7 +661,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
   private providerObjectLiteralBlade(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
     const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
-    const entries = members.map(m => {
+    const entries = members.map(m => lowerProviderMember(m.kind, () => {
       const key = bladeHashKey(m.name)
       if (m.kind === 'function') return `${key} => null`
       const src = m.kind === 'getter' ? m.body : m.expr
@@ -668,7 +669,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
         ? objectLiteralExprToBladeDict(this.spreadCtx, m.parsedValue)
         : null
       return `${key} => ${object ?? this.convertExpressionToBlade(src)}`
-    })
+    }))
     return `[${entries.join(', ')}]`
   }
 

@@ -16,6 +16,7 @@
  * runtime binds those.
  */
 
+import type { LoweringMatcher } from '../lowering-registry.ts'
 import { rewriteNilReadingsDeep } from './nil-reading.ts'
 import type { ScopedOperandTyping } from './operand-typing.ts'
 import {
@@ -27,6 +28,7 @@ import {
   stringifyParsedExpr,
   type ParsedExpr,
   type SortComparator,
+  type ProviderObjectMember,
 } from '../expression-parser.ts'
 
 type Arrow = Extract<ParsedExpr, { kind: 'arrow' }>
@@ -463,10 +465,74 @@ export function isUnloweredCall(
   isGlobal: (name: string) => boolean,
 ): boolean {
   if (args.length === 0) {
+    if (providerGetterDepth === 0 && localeFormatMethod(callee, propsObjectName) !== null) return true
     const root = memberRoot(callee)
     return root !== null && isGlobal(root)
   }
   return !(callee.kind === 'member' && callee.object.kind === 'identifier' && callee.object.name === propsObjectName)
+}
+
+/**
+ * The `toLocale*` family formats with the running engine's locale data, which no
+ * template backend has, so a zero-arg call no plugin claimed is not a getter
+ * read: as one it lowers to a field (`.Price.ToLocaleString`) that builds and
+ * then fails or renders empty.
+ */
+const LOCALE_METHODS: ReadonlySet<string> = new Set([
+  'toLocaleString', 'toLocaleDateString', 'toLocaleTimeString',
+  'toLocaleLowerCase', 'toLocaleUpperCase',
+])
+
+/** The `toLocale*` method `callee` calls, unless it names a prop of the props object. */
+function localeFormatMethod(callee: ParsedExpr, propsObjectName: string | null): string | null {
+  if (callee.kind !== 'member' || !LOCALE_METHODS.has(callee.property)) return null
+  if (callee.object.kind === 'identifier' && callee.object.name === propsObjectName) return null
+  return callee.property
+}
+
+let providerGetterDepth = 0
+
+/**
+ * Lower one member of a context provider's object value. A getter member
+ * (`{ f: () => price.toLocaleString() }`) is lowered as its body though the
+ * server never calls it, so the `toLocale*` refusal is off while it lowers: the
+ * read it gives is one nothing renders unless a consumer calls the getter.
+ *
+ * @internal
+ */
+export function lowerProviderMember(kind: ProviderObjectMember['kind'], lower: () => string): string {
+  if (kind !== 'getter') return lower()
+  providerGetterDepth++
+  try {
+    return lower()
+  } finally {
+    providerGetterDepth--
+  }
+}
+
+/**
+ * The first zero-arg `toLocale*` call under `node` that no matcher claims, for a
+ * site whose emitter does not reach {@link isUnloweredCall}: a loop's
+ * `.filter()` predicate, which every template adapter renders through its own
+ * filter emitter. Returns the refusal reason, or `null`.
+ */
+export function unclaimedLocaleCallReason(node: unknown, matchers: readonly LoweringMatcher[]): string | null {
+  if (!node || typeof node !== 'object') return null
+  const expr = node as ParsedExpr
+  if (expr.kind === 'call' && expr.args.length === 0) {
+    const method = localeFormatMethod(expr.callee, null)
+    if (method !== null && !matchers.some(matcher => matcher(expr.callee, expr.args))) {
+      return (
+        `'${method}()' formats with the JavaScript engine's locale data, which a server template does not have. ` +
+        `Format the string in the backend and pass it in as a prop, or add /* @client */ for client-only (no SSR).`
+      )
+    }
+  }
+  for (const child of Object.values(node)) {
+    const reason = unclaimedLocaleCallReason(child, matchers)
+    if (reason !== null) return reason
+  }
+  return null
 }
 
 /**
@@ -494,6 +560,13 @@ export function unloweredCallRefusal(
   adapterName: string,
 ): { message: string; suggestion: string } {
   const name = stringifyParsedExpr(callee)
+  if (args.length === 0 && callee.kind === 'member' && LOCALE_METHODS.has(callee.property)) {
+    return {
+      message: `Call '${name}()' formats with the JavaScript engine's locale data, which a ${adapterName} template does not have`,
+      suggestion:
+        'Format the string in the backend and pass it in as a prop, or wrap the position in /* @client */ for client-only (no SSR).',
+    }
+  }
   return {
     message: args.length === 0
       ? `Call '${name}()' reads a JavaScript global, which has no ${adapterName} template binding; read as a value it would drop the call`

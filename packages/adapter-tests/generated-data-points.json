@@ -20280,6 +20280,46 @@
       }
     }
   ],
+  "number-tolocale-string": [
+    {
+      "name": "gen:price:zero",
+      "props": {
+        "price": 0
+      }
+    },
+    {
+      "name": "gen:price:negative",
+      "props": {
+        "price": -7
+      }
+    },
+    {
+      "name": "gen:price:large",
+      "props": {
+        "price": 1234567890
+      }
+    }
+  ],
+  "number-tolocale-string-client": [
+    {
+      "name": "gen:price:zero",
+      "props": {
+        "price": 0
+      }
+    },
+    {
+      "name": "gen:price:negative",
+      "props": {
+        "price": -7
+      }
+    },
+    {
+      "name": "gen:price:large",
+      "props": {
+        "price": 1234567890
+      }
+    }
+  ],
   "object-catalogued": [
     {
       "name": "gen:cfg:object:minimal",

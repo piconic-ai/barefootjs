@@ -202,6 +202,7 @@ export {
   filterPredicateShapeRefusal,
   missingFilterPredicateRefusal,
   isUnloweredCall,
+  lowerProviderMember,
   unloweredCallRefusal,
   sortEvalPlan,
   sortRefusal,

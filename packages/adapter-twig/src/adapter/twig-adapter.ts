@@ -167,6 +167,7 @@ import {
   parseExpression,
   stringifyParsedExpr,
   exprToString,
+  lowerProviderMember,
   providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
@@ -556,7 +557,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
   private providerObjectLiteralTwig(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
     const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
-    const entries = members.map(m => {
+    const entries = members.map(m => lowerProviderMember(m.kind, () => {
       const key = twigHashKey(m.name)
       if (m.kind === 'function') return `${key}: null`
       const src = m.kind === 'getter' ? m.body : m.expr
@@ -564,7 +565,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
         ? objectLiteralExprToTwigDict(this.spreadCtx, m.parsedValue)
         : null
       return `${key}: ${object ?? this.convertExpressionToTwig(src)}`
-    })
+    }))
     return `{${entries.join(', ')}}`
   }
 

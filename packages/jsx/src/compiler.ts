@@ -252,6 +252,7 @@ function compileMultipleComponents(
 
     ctx.spreadKeyRenames = adapter.spreadKeyRenames
     ctx.spreadKeysVerbatim = adapter.spreadKeysVerbatim
+    ctx.loweringMetadata = () => buildMetadata(ctx, !skipTemplateAssembly)
     const ir = jsxToIR(ctx, regions)
     errors.push(...ctx.errors)
     if (!ir) continue
@@ -894,6 +895,7 @@ export function compileJSX(
 
   ctx.spreadKeyRenames = options.adapter.spreadKeyRenames
   ctx.spreadKeysVerbatim = options.adapter.spreadKeysVerbatim
+  ctx.loweringMetadata = () => buildMetadata(ctx, options.adapter.emitsTemplates !== false)
   const ir = jsxToIR(ctx, createRegionIdState(computeFileScope(filePath, options.projectRoot)))
   errors.push(...ctx.errors)  // All errors: analyzer + IR phase
 
