@@ -4955,70 +4955,6 @@
           ]
         }
       },
-      "attr-nested-ternary-omitted": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        },
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        },
-        "mojolicious": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "omitting-ternary-nullish-value"
-          ]
-        }
-      },
-      "attr-null-first-ternary-arm": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "null-first-ternary-arm-attribute"
-          ]
-        }
-      },
       "attr-omitted-literal-choice-of-text": {
         "go-template": {
           "kind": "refusal",
@@ -36943,14 +36879,6 @@
         "description": "Children nested in a component that types them as a string array render in place",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/array-typed-children-prop.ts"
       },
-      "attr-nested-ternary-omitted": {
-        "description": "An attribute is omitted when the taken arm of an omitting ternary is itself undefined",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-nested-ternary-omitted.ts"
-      },
-      "attr-null-first-ternary-arm": {
-        "description": "An attribute is omitted when the first arm of its ternary is null and is taken",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-null-first-ternary-arm.ts"
-      },
       "attr-omitted-literal-choice-of-text": {
         "description": "A URL or style template literal in an omitting ternary renders the text its own ternary, lookup or…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/attr-omitted-literal-choice-of-text.ts"
@@ -40797,6 +40725,7 @@
       "expected": "the value HTML-escaped only (`href=\"/p/é {x}\"`)",
       "actual": "renders those characters percent-encoded (`href=\"/p/%c3%a9%20%7bx%7d\"`) (by design)",
       "fixtures": [
+        "attr-omitting-ternary-absent-prop",
         "attr-template-literal-omitted-by-ternary",
         "contextual-escape-dynamic-value",
         "template-delimiter-contextual-escape",
@@ -41736,19 +41665,6 @@
         "BF101"
       ]
     },
-    "null-first-ternary-arm-attribute": {
-      "title": "An attribute whose ternary omits it on the first arm, written `null`",
-      "kind": "silent",
-      "given": "an attribute whose value is a ternary with `null` as its first arm (`href={on ? null : url}`), when that arm is taken; `undefined` there, or `null` as the second arm, is not affected",
-      "expected": "no attribute",
-      "actual": "renders the attribute with an empty value (`href=\"\"`)",
-      "fixtures": [
-        "attr-null-first-ternary-arm"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "object-array-literal-child-prop": {
       "title": "An array of object literals passed as a child component prop",
       "kind": "refusal",
@@ -41933,27 +41849,6 @@
       ],
       "diagnostics": [
         "BF101"
-      ]
-    },
-    "omitting-ternary-nullish-value": {
-      "title": "A nullish value in the taken arm of a ternary that omits the attribute on its other arm",
-      "kind": "silent",
-      "given": "an attribute whose value is a ternary with `undefined` or `null` as its second arm and, as its first, a value that is itself nullish: a nested ternary (`href={on ? (deep ? '/x' : undefined) : undefined}`)",
-      "expected": "no attribute",
-      "actual": "renders the attribute with an empty value (`href=\"\"`)",
-      "fixtures": [
-        "attr-nested-ternary-omitted"
-      ],
-      "adapters": [
-        "blade",
-        "erb",
-        "go-template",
-        "jinja",
-        "minijinja",
-        "mojolicious",
-        "pebble",
-        "twig",
-        "xslate"
       ]
     },
     "opaque-local-accessor-call": {

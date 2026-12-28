@@ -15,5 +15,6 @@ export default defineLimitation({
     'url-attr-branch-before-value',
     'attr-template-literal-omitted-by-ternary',
     'url-attr-branch-absent-value',
+    'attr-omitting-ternary-absent-prop',
   ],
 })

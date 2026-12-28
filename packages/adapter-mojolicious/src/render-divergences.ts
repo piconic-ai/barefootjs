@@ -32,8 +32,6 @@ export const renderDivergences: RenderDivergences = {
   'destructure-length-untyped-row': { limitation: 'destructured-length-untyped-row' },
   // `length` destructured off a character of a string row.
   'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
-  // The taken arm of an omitting ternary is itself nullish.
-  'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // Children passed to a component that places them in a region: the host
   // renders them before it knows the unit, so the child stays a slot of its host.
   'scope-id-children-through-region-layout': { limitation: 'children-placed-in-callee-unit' },

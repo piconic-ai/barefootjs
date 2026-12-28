@@ -29,8 +29,6 @@ import type { RenderDivergences } from '@barefootjs/jsx'
 export const renderDivergences: RenderDivergences = {
   // `length` destructured off a character of a string row.
   'destructure-length-string-character': { limitation: 'destructured-length-of-string-character' },
-  // The taken arm of an omitting ternary is itself nullish.
-  'attr-nested-ternary-omitted': { limitation: 'omitting-ternary-nullish-value' },
   // An object-valued `style` in an intrinsic spread: the Java runtime stringifies
   // the map, so the attribute reads `[object Object]` where Hono renders the CSS.
   'server-value-extra-static-object-spread-style': { limitation: 'pebble-spread-object-style' },
