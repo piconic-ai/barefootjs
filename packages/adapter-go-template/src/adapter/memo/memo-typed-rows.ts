@@ -64,10 +64,16 @@ function rowsOnlyReadByField(ir: ComponentIR, memo: string, fields: ReadonlySet<
   const isRowRead = (expr: ParsedExpr, row: string | null): boolean =>
     row !== null && expr.kind === 'member' && expr.object.kind === 'identifier' && expr.object.name === row
 
-  const safeAttr = ({ value }: IRElement['attrs'][number], row: string | null): boolean =>
-    value.kind === 'expression'
-      ? value.parsed !== undefined && safeExpr(value.parsed, row)
-      : value.kind === 'literal' || value.kind === 'boolean-attr' || value.kind === 'boolean-shorthand'
+  // The caller's own bag holds no row of this component.
+  const isCallerBag = (expr: ParsedExpr | undefined, row: string | null): boolean =>
+    expr?.kind === 'identifier' && expr.name !== row &&
+    (expr.name === ir.metadata.propsObjectName || expr.name === ir.metadata.restPropsName)
+
+  const safeAttr = ({ value }: IRElement['attrs'][number], row: string | null): boolean => {
+    if (value.kind === 'spread') return isCallerBag(value.parsed, row)
+    if (value.kind === 'expression') return value.parsed !== undefined && safeExpr(value.parsed, row)
+    return value.kind === 'literal' || value.kind === 'boolean-attr' || value.kind === 'boolean-shorthand'
+  }
 
   const safeNode = (node: IRNode, row: string | null): boolean => {
     switch (node.type) {
@@ -133,8 +139,8 @@ function literalRowType(ctx: GoEmitContext, body: ParsedExpr | undefined): { typ
 
 /**
  * The array literal behind a module const, or behind a signal seeded with one
- * or with such a const, and its declared type: the signal's when it names a
- * row type, else the const's. Null for any other source, a prop above all.
+ * or with such a const, and its row type: the one synthesized for the signal,
+ * else the signal's declared type when it names one, else the const's. Null for any other source, a prop above all.
  */
 function literalRows(ctx: GoEmitContext, source: ParsedExpr): { type: TypeInfo | null; elements: readonly ParsedExpr[] } | null {
   const getter = getterCallName(source)
@@ -149,8 +155,10 @@ function literalRows(ctx: GoEmitContext, source: ParsedExpr): { type: TypeInfo |
   const constant = moduleConst(ctx, signal.parsed)
   const seed = constant?.parsed ?? signal.parsed
   if (seed.kind !== 'array-literal') return null
+  // An untyped object-array signal has a struct synthesized for its rows.
+  const synthesized = ctx.state.synthStructTypes.get(getter)
   const named = /^\[\]\w+$/.test(typeInfoToGo(ctx, signal.type))
-  return { type: named ? signal.type : constant?.type ?? null, elements: seed.elements }
+  return { type: synthesized ?? (named ? signal.type : constant?.type ?? null), elements: seed.elements }
 }
 
 /** The module const `expr` names, unless a prop or another const shares the name. */

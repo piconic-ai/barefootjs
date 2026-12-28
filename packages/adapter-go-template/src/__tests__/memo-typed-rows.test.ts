@@ -140,6 +140,41 @@ describe.skipIf(!hasGo)('rows of a filtered memo, from the emitted types file', 
     expect(await render(compile({ cell }))).toContain('<li')
   }, 120_000)
 
+  // No type names the rows of an inline untyped signal: its struct is synthesized.
+  const inline = (rows: string, method: string): Parts => ({
+    setup: `const [list] = createSignal(${rows})`,
+    memo: `list().${method}`,
+  })
+  test.each(['filter(o => o.amount > 0)', 'slice(0)'])('an inline untyped signal keeps its fields through .%s', async method => {
+    const parts = inline("[{ id: 'o1', amount: 3 }]", method)
+    expect(rowsOf(await render(compile(parts)))).toEqual([['o1', '3']])
+  }, 120_000)
+
+  test.each([
+    "[{ id: 'o1', amount: 3 }, { amount: 4, id: 'o2' }]",
+    "[{ id: 'o1', amount: 3 }, { id: 'o2' }]",
+    "[{ id: 'o1', amount: 3 }, { id: 'o2', amount: 'x' }]",
+  ])('an inline untyped signal with mixed rows (%s) stays as maps', rows => {
+    for (const method of ['filter(o => !!o)', 'slice(0)']) {
+      const result = compileJSX(`
+'use client'
+import { createMemo, createSignal } from '@barefootjs/client'
+export function C() {
+  const [list] = createSignal(${rows})
+  const shown = createMemo(() => list().${method})
+  return <ul>{shown().map(r => <li key={r.id}>{r.amount}</li>)}</ul>
+}
+`, 'C.tsx', { adapter: new GoTemplateAdapter() })
+      expect(result.files.find(f => f.type === 'types')!.content).not.toContain('bf.ToSlice(bf.Coerce(')
+    }
+  })
+
+  test("a spread of the caller's props still converts", async () => {
+    const built = compile({ cell: '{r.amount}<b {...props}>x</b>' })
+    expect(built.types).toContain('bf.Coerce([]Row{}')
+    expect(await render(built)).toContain('data-key="o1"')
+  }, 120_000)
+
   test('field reads in attributes and conditions, and a count, still convert', async () => {
     const parts = { cell: '{r.amount > 0 ? r.id : null}<b title={`n${r.amount}/${shown().length}`}>{r.amount}</b>' }
     expect(await render(compile(parts))).toContain('data-key="o1"')
