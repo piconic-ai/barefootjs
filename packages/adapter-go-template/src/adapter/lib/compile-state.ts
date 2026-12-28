@@ -184,6 +184,10 @@ export class CompileState {
    *  Full `MemoInfo` so consumers can read the analyzer-attached `parsed` tree. */
   currentMemos: MemoInfo[] = []
 
+  /** The memos as written, before module arrays are inlined into their bodies:
+   *  the one place a memo's source const, and so its row type, is still named. */
+  declaredMemos: MemoInfo[] = []
+
   /** Signal metadata for the shared numeric-memo decision at text emission. */
   currentSignals: IRMetadata['signals'] = []
 

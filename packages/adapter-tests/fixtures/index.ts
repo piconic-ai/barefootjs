@@ -2361,6 +2361,7 @@ import { fixture as memoTypeBooleanReadsRenderNothing } from './memo-type-boolea
 import { fixture as arrayConcatStringArgument } from './array-concat-string-argument'
 import { fixture as memoObjectLiteralLengthMember } from './memo-object-literal-length-member'
 import { fixture as memoFilteredModuleArrayRowFields } from './memo-filtered-module-array-row-fields'
+import { fixture as memoFilteredSignalRowsFields } from './memo-filtered-signal-rows-fields'
 import { fixture as signalSeedStringPropNamedSize } from './signal-seed-string-prop-named-size'
 import { fixture as memoTypeJoinSeparatorIncludes } from './memo-type-join-separator-includes'
 import { fixture as constTypeFilterJoinRead } from './const-type-filter-join-read'
@@ -4398,6 +4399,7 @@ export const jsxFixtures: JSXFixture[] = [
   arrayConcatStringArgument,
   memoObjectLiteralLengthMember,
   memoFilteredModuleArrayRowFields,
+  memoFilteredSignalRowsFields,
   signalSeedStringPropNamedSize,
   memoTypeJoinSeparatorIncludes,
   constTypeFilterJoinRead,

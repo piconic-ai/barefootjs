@@ -469,8 +469,6 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-nullish-over-element': { limitation: 'memo-nullish-fallback-type' },
   // The constructor leaves the object memo nil, so the member read is empty.
   'memo-object-literal-length-member': { limitation: 'object-memo-spread-call-unseeded' },
-  // The filtered array's rows lose their fields in the constructor.
-  'memo-filtered-module-array-row-fields': { limitation: 'filtered-module-array-memo-row-fields' },
   // `props.size` types the signal a number, so the passed string does not compile.
   'signal-seed-string-prop-named-size': { limitation: 'size-named-prop-typed-number' },
   // `.concat()` of a string argument drops the element.

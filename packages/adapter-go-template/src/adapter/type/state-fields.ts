@@ -19,10 +19,11 @@
  */
 
 import type { ComponentIR, ParsedExpr, ParsedStatement, TypeInfo, JsSourceText } from '@barefootjs/jsx'
-import { freeIdentifiers, hasComputedDefault, isElidedFactoryGetter, isStringConcatBinary, staticIndexKey } from '@barefootjs/jsx'
+import { asCallbackMethodCall, freeIdentifiers, hasComputedDefault, isElidedFactoryGetter, isStringConcatBinary, staticIndexKey } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
 import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
+import { structFieldsFor } from './struct-decls.ts'
 import { GO_KEYWORDS, capitalizeFieldName } from '../lib/go-naming.ts'
 import { SCALAR_ROW_GO_TYPES } from '../lib/constants.ts'
 import type { PropFallbackVar } from '../lib/types.ts'
@@ -439,10 +440,10 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
     goType: aggregate?.goType ?? goType,
     shape: aggregate?.shape,
     aggregate,
-    seed: (fallbacks, record = false) => step && aggregate !== undefined
+    seed: (fallbacks, record = false) => asTypedRows(ctx, memo, step && aggregate !== undefined
       ? aggregateSeed(ctx, step, goType, aggregate, record)
       : constructorSeed(ctx, 'memo', memo.name, destination, onDrop =>
-        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
+        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined })),
     forward: (fallbacks, target) => aggregate !== undefined
       ? forwardAggregate(ctx, step, destination, aggregate, target)
       : ctx.state.hoistedMemoLocals.get(memo.name) ??
@@ -450,6 +451,48 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
           computeMemoInitialValueOrNull(ctx, memo, signals, props, fallbacks, new Set([memo.name]), target),
         { record: false, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
   }
+}
+
+/** Field types a row holds with nothing lost between a JS object and its Go struct. */
+const LOSSLESS_ROW_FIELD_TYPES: ReadonlySet<string> = new Set(['string', 'bool', 'int', 'float64'])
+
+/**
+ * The value of a `.filter()` / `.slice()` memo over a typed signal or module
+ * const, with its rows as that type's Go struct. The evaluator builds such
+ * rows as maps keyed by the source spelling (`id`), which the template's
+ * field reads (`.ID`) miss. The memo is computed over the maps, so only the
+ * result is converted. A row type with an optional or nested field keeps the
+ * maps: its struct would not tell an absent member from a zero one.
+ */
+function asTypedRows(ctx: GoEmitContext, memo: ComponentIR['metadata']['memos'][number], value: string | null): string | null {
+  if (value === null || value === 'nil') return value
+  const rowType = memoSourceRowType(ctx, ctx.state.declaredMemos.find(m => m.name === memo.name)?.parsed)
+  return rowType ? `bf.ToSlice(bf.Coerce([]${rowType}{}, ${value}))` : value
+}
+
+function memoSourceRowType(ctx: GoEmitContext, body: ParsedExpr | undefined): string | null {
+  if (!body) return null
+  const source = asCallbackMethodCall(body)?.method === 'filter'
+    ? asCallbackMethodCall(body)!.object
+    : body.kind === 'array-method' && body.method === 'slice' ? body.object : null
+  if (!source) return null
+  const rowType = sourceGoType(ctx, source)?.match(/^\[\](\w+)$/)?.[1]
+  const definition = ctx.state.currentTypeDefinitions.find(td => td.name === rowType)
+  if (!rowType || !definition) return null
+  const fields = structFieldsFor(ctx, rowType, definition)
+  return fields?.length && fields.every(field => LOSSLESS_ROW_FIELD_TYPES.has(field.goType)) ? rowType : null
+}
+
+/** The Go type of a signal read or module const; a prop's rows are structs already. */
+function sourceGoType(ctx: GoEmitContext, source: ParsedExpr): string | null {
+  const getter = getterCallName(source)
+  if (getter) {
+    const signal = ctx.state.currentSignals.find(s => s.getter === getter)
+    return signal ? signalFieldGoType(ctx, signal, stateProps(ctx)) : null
+  }
+  if (source.kind !== 'identifier') return null
+  const constant = ctx.state.localConstants.find(c => c.name === source.name && c.isModule)
+  return constant?.type ? typeInfoToGo(ctx, constant.type) : null
 }
 
 /** Re-encode a represented aggregate for the child's distinct Input storage. */

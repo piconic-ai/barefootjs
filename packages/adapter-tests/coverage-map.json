@@ -15797,6 +15797,33 @@
         "text"
       ]
     },
+    "memo-filtered-signal-rows-fields": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "array-method:slice",
+        "literal:boolean",
+        "literal:number",
+        "literal:string",
+        "logical:||",
+        "unary:!"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "memo-function-expression": {
       "kinds": [
         "binary",
