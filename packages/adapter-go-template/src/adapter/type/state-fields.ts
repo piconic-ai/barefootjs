@@ -24,7 +24,7 @@ import { asCallbackMethodCall, freeIdentifiers, hasComputedDefault, isElidedFact
 import type { GoEmitContext } from '../emit-context.ts'
 import { resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
 import { structFieldsFor } from './struct-decls.ts'
-import { GO_KEYWORDS, capitalizeFieldName } from '../lib/go-naming.ts'
+import { GO_KEYWORDS, capitalizeFieldName, toJsonTag } from '../lib/go-naming.ts'
 import { SCALAR_ROW_GO_TYPES } from '../lib/constants.ts'
 import type { PropFallbackVar } from '../lib/types.ts'
 import { propsFieldName } from '../lib/props-field-names.ts'
@@ -453,16 +453,22 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
   }
 }
 
-/** Field types a row holds with nothing lost between a JS object and its Go struct. */
-const LOSSLESS_ROW_FIELD_TYPES: ReadonlySet<string> = new Set(['string', 'bool', 'int', 'float64'])
+/** The JS literal type each row field type holds with nothing lost. */
+const LOSSLESS_ROW_FIELD_TYPES: ReadonlyMap<string, string> = new Map([
+  ['string', 'string'], ['bool', 'boolean'], ['int', 'number'], ['float64', 'number'],
+])
 
 /**
- * The value of a `.filter()` / `.slice()` memo over a typed signal or module
- * const, with its rows as that type's Go struct. The evaluator builds such
- * rows as maps keyed by the source spelling (`id`), which the template's
- * field reads (`.ID`) miss. The memo is computed over the maps, so only the
- * result is converted. A row type with an optional or nested field keeps the
- * maps: its struct would not tell an absent member from a zero one.
+ * The value of a `.filter()` / `.slice()` memo over rows written as literals,
+ * with those rows as their Go struct. The evaluator builds them as maps keyed
+ * by the source spelling (`id`), which the template's field reads (`.ID`)
+ * miss. The memo is computed over the maps, so only the result is converted.
+ *
+ * `bf.Coerce` converts through JSON, so this is limited to rows the compiler
+ * can read in full: a Go caller's rows may hold a `NaN`, which JSON cannot,
+ * and are structs already. Each row's keys must also be the struct's JSON
+ * tags in the struct's order, or `JSON.stringify` and a spread of a row would
+ * change.
  */
 function asTypedRows(ctx: GoEmitContext, memo: ComponentIR['metadata']['memos'][number], value: string | null): string | null {
   if (value === null || value === 'nil') return value
@@ -475,24 +481,54 @@ function memoSourceRowType(ctx: GoEmitContext, body: ParsedExpr | undefined): st
   const source = asCallbackMethodCall(body)?.method === 'filter'
     ? asCallbackMethodCall(body)!.object
     : body.kind === 'array-method' && body.method === 'slice' ? body.object : null
-  if (!source) return null
-  const rowType = sourceGoType(ctx, source)?.match(/^\[\](\w+)$/)?.[1]
+  const rows = source && literalRows(ctx, source)
+  if (!rows) return null
+  const rowType = rows.goType.match(/^\[\](\w+)$/)?.[1]
   const definition = ctx.state.currentTypeDefinitions.find(td => td.name === rowType)
   if (!rowType || !definition) return null
   const fields = structFieldsFor(ctx, rowType, definition)
-  return fields?.length && fields.every(field => LOSSLESS_ROW_FIELD_TYPES.has(field.goType)) ? rowType : null
+  return fields?.length && rows.elements.every(row => isStructShapedRow(row, fields)) ? rowType : null
 }
 
-/** The Go type of a signal read or module const; a prop's rows are structs already. */
-function sourceGoType(ctx: GoEmitContext, source: ParsedExpr): string | null {
+/** Whether `row` is an object literal that `fields`' struct reproduces key for key. */
+function isStructShapedRow(row: ParsedExpr, fields: NonNullable<ReturnType<typeof structFieldsFor>>): boolean {
+  return row.kind === 'object-literal' && row.properties.length === fields.length &&
+    fields.every((field, i) => {
+      const prop = row.properties[i]
+      return prop.kind !== 'spread' && prop.key === field.tsName && toJsonTag(prop.key) === prop.key &&
+        prop.value.kind === 'literal' && typeof prop.value.value === LOSSLESS_ROW_FIELD_TYPES.get(field.goType) &&
+        (typeof prop.value.value !== 'number' || Number.isFinite(prop.value.value))
+    })
+}
+
+/**
+ * The array literal behind a module const, or behind a signal seeded with one
+ * or with such a const, with the Go type the source declares. Null for any
+ * other source, a prop above all.
+ */
+function literalRows(ctx: GoEmitContext, source: ParsedExpr): { goType: string; elements: readonly ParsedExpr[] } | null {
   const getter = getterCallName(source)
-  if (getter) {
-    const signal = ctx.state.currentSignals.find(s => s.getter === getter)
-    return signal ? signalFieldGoType(ctx, signal, stateProps(ctx)) : null
+  if (!getter) {
+    const constant = moduleConst(ctx, source)
+    return constant?.type && constant.parsed?.kind === 'array-literal'
+      ? { goType: typeInfoToGo(ctx, constant.type), elements: constant.parsed.elements }
+      : null
   }
-  if (source.kind !== 'identifier') return null
-  const constant = ctx.state.localConstants.find(c => c.name === source.name && c.isModule)
-  return constant?.type ? typeInfoToGo(ctx, constant.type) : null
+  const signal = ctx.state.currentSignals.find(s => s.getter === getter)
+  if (!signal?.parsed) return null
+  const seed = moduleConst(ctx, signal.parsed)?.parsed ?? signal.parsed
+  return seed.kind === 'array-literal'
+    ? { goType: signalFieldGoType(ctx, signal, stateProps(ctx)), elements: seed.elements }
+    : null
+}
+
+/** The module const `expr` names, unless a prop or a local const shares the name. */
+function moduleConst(ctx: GoEmitContext, expr: ParsedExpr) {
+  if (expr.kind !== 'identifier') return undefined
+  // A destructured prop binds its own name; `props.x` leaves `x` to the module.
+  if (!ctx.state.propsObjectName && ctx.state.currentPropsParams.some(p => p.name === expr.name)) return undefined
+  const named = ctx.state.localConstants.filter(c => c.name === expr.name)
+  return named.length === 1 && named[0].isModule ? named[0] : undefined
 }
 
 /** Re-encode a represented aggregate for the child's distinct Input storage. */
