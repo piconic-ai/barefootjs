@@ -14,7 +14,7 @@
  * that stack itself, only described where it lived.
  */
 
-import type {
+import type { ComponentIR,
   IRProp,
   CompilerError,
   ComputedConstContext,
@@ -183,6 +183,9 @@ export class CompileState {
    *  resolution can recurse without threading the list through every signature.
    *  Full `MemoInfo` so consumers can read the analyzer-attached `parsed` tree. */
   currentMemos: MemoInfo[] = []
+
+  /** The component being compiled, for decisions over every use of a value. */
+  ir: ComponentIR | null = null
 
   /** Signal metadata for the shared numeric-memo decision at text emission. */
   currentSignals: IRMetadata['signals'] = []

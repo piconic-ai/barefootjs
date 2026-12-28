@@ -210,6 +210,7 @@ import { collectPropFallbackVars, getterFieldRepresentation, isNillableSeedSigna
 import { CHILDREN_FIELD, planDefaultedPropFields, propKeyFields, propsFieldName, propsFieldNames } from './lib/props-field-names.ts'
 import { propMemberSeedGoType } from "./value/prop-member-seed.ts"
 import { lowerCtorExpr } from "./memo/ctor-lowering.ts"
+import type { AuthoredMemo } from './memo/memo-typed-rows.ts'
 import { evalExprGo } from './memo/memo-compute.ts'
 import { getterCallName } from "./memo/memo-seed-shape.ts"
 import { collectPropsReadByCtorInit, isBoxedNumericMemoBody, evaluatedAsGoType, computedPropSeedGo, resolvedConstantSeedGo } from "./memo/memo-compute.ts"
@@ -381,10 +382,11 @@ function withInlinedMemoBodies(ir: ComponentIR, isAdapterBound: (name: string) =
   const memoConsts = computedConstContext(ir.metadata, () => false, name => moduleConsts.has(name) || isAdapterBound(name), {
     inlineLiteralArrays: true,
   })
-  const memos = (ir.metadata.memos ?? []).map(m =>
-    m.parsed ? { ...m, parsed: inlineComputedConsts(m.parsed, memoConsts) } : m,
-  )
-  if (!memos.some((m, i) => m.parsed !== ir.metadata.memos[i].parsed)) return ir
+  const memos = (ir.metadata.memos ?? []).map((m: AuthoredMemo) => {
+    const parsed = m.parsed && inlineComputedConsts(m.parsed, memoConsts)
+    return parsed === m.parsed ? m : { ...m, parsed, authoredParsed: m.authoredParsed ?? m.parsed }
+  })
+  if (!memos.some((m, i) => m !== ir.metadata.memos[i])) return ir
   return { ...ir, metadata: { ...ir.metadata, memos } }
 }
 
@@ -963,6 +965,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       this.state.localConstants.filter(c => !c.isModule && c.containsArrow).map(c => c.name),
     )
     this.state.currentMemos = ir.metadata.memos ?? []
+    this.state.ir = ir
     this.state.currentSignals = ir.metadata.signals ?? []
     this.state.currentTypeDefinitions = ir.metadata.typeDefinitions ?? []
     this.state.currentPropsParams = ir.metadata.propsParams ?? []

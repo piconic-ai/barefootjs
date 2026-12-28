@@ -16183,14 +16183,6 @@
           }
         }
       },
-      "memo-filtered-module-array-row-fields": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "filtered-module-array-memo-row-fields"
-          ]
-        }
-      },
       "memo-literal-const-method-length": {
         "blade": {
           "kind": "refusal",
@@ -37511,10 +37503,6 @@
         "description": "A memo applying ** and ~ to a prop renders the computed numbers (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-exponent-operator.ts"
       },
-      "memo-filtered-module-array-row-fields": {
-        "description": "Rows of a memo filtering a module array render their fields",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-filtered-module-array-row-fields.ts"
-      },
       "memo-literal-const-method-length": {
         "description": "A memo calling a literal const method that reads a defaulted destructured array prop renders its…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-literal-const-method-length.ts"
@@ -40736,19 +40724,6 @@
         "go-template"
       ],
       "reason": "The engine percent-encodes every value it prints in a URL, one marked as a trusted URL included: that mark only skips the check of its scheme. Printing the bytes as written takes marking the whole attribute as trusted markup, which removes the filter against `javascript:` URLs with it, so matching the reference would mean trusting user data."
-    },
-    "filtered-module-array-memo-row-fields": {
-      "title": "Plain-element rows of a memo that filters an array of objects",
-      "kind": "silent",
-      "given": "a memo returning `.filter()` of a typed array of objects, rendered with `.map()` to plain elements (`const rows = createMemo(() => orders.filter(o => o.amount > 0))`)",
-      "expected": "each row renders its fields",
-      "actual": "renders every row with its fields and key empty",
-      "fixtures": [
-        "memo-filtered-module-array-row-fields"
-      ],
-      "adapters": [
-        "go-template"
-      ]
     },
     "foreign-rcdata-dynamic-child": {
       "title": "A reactive or non-text child of a `<title>` or `<textarea>` in SVG or MathML content, on the Go template adapter",

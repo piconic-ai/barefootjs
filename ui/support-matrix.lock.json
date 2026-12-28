@@ -1596,12 +1596,6 @@
               ]
             },
             {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
-              ]
-            },
-            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -8531,12 +8525,6 @@
               ]
             },
             {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
-              ]
-            },
-            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -13323,12 +13311,6 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
               ]
             },
             {
@@ -19290,12 +19272,6 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
               ]
             },
             {
@@ -34025,12 +34001,6 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
               ]
             },
             {
@@ -50209,12 +50179,6 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
               ]
             },
             {
@@ -66410,12 +66374,6 @@
               ]
             },
             {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
-              ]
-            },
-            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -77317,12 +77275,6 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
               ]
             },
             {
@@ -95284,12 +95236,6 @@
               ]
             },
             {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
-              ]
-            },
-            {
               "fixture": "module-helper-reads-module-const-values",
               "limitations": [
                 "module-scope-helper-call"
@@ -98371,12 +98317,6 @@
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
               ]
             },
             {
@@ -104542,12 +104482,6 @@
               "fixture": "memo-block-shadowing-local-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "memo-filtered-module-array-row-fields",
-              "limitations": [
-                "filtered-module-array-memo-row-fields"
               ]
             },
             {
