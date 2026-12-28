@@ -10393,6 +10393,40 @@
         "text"
       ]
     },
+    "find-field-operand": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "array-method:join",
+        "array-method:toUpperCase",
+        "binary:+",
+        "binary:===",
+        "literal:boolean",
+        "literal:null",
+        "literal:number",
+        "literal:string",
+        "logical:??",
+        "logical:||",
+        "member:optional",
+        "unary:!"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "find-typeof-predicate": {
       "kinds": [
         "array-literal",

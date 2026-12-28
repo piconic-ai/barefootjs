@@ -37,6 +37,12 @@ export interface GoEmitContext {
   ): string
 
   /**
+   * `find(…).field` in a pipeline argument position, where its lowered form
+   * `go` (a `{{with}}` block) cannot go. Null for any other expression.
+   */
+  findFieldOperand(n: ParsedExpr, go: string): string | null
+
+  /**
    * Lower a JS condition to a Go-template bool + any hoisted preamble.
    * `preParsed` reuses an already-built tree instead of re-parsing `jsCondition`.
    */

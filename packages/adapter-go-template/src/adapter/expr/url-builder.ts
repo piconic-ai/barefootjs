@@ -182,7 +182,8 @@ export function lowerValueOperand(ctx: GoEmitContext, n: ParsedExpr): string {
   if (n.kind === 'template-literal') {
     return wrapIfMultiToken(lowerTemplateLiteralValue(ctx, n.parts))
   }
-  return wrapIfMultiToken(ctx.convertExpressionToGo(stringifyParsedExpr(n), undefined, n))
+  const go = ctx.convertExpressionToGo(stringifyParsedExpr(n), undefined, n)
+  return wrapIfMultiToken(ctx.findFieldOperand(n, go) ?? go)
 }
 
 /**
