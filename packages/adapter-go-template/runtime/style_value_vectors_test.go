@@ -5,8 +5,10 @@ import (
 	"math"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // styleValueVectorsPath is the golden file the shared reference
@@ -57,6 +59,38 @@ func TestStyleValueVectors(t *testing.T) {
 			if want := `style="` + spreadName + ":" + c.Expect + `"`; got != want {
 				t.Errorf("%s: spread style %q: %#v = %q, want %q", c.Note, c.Key, value, got, want)
 			}
+		}
+	}
+}
+
+type cssSize int
+
+func (s cssSize) String() string { return strconv.Itoa(int(s)) + "em" }
+
+type cssError float64
+
+func (cssError) Error() string { return "auto" }
+
+// A numeric kind that writes its own text is that text, and a boolean is not a
+// number: neither gets a unit.
+func TestStyleValueKeepsOwnText(t *testing.T) {
+	size := cssSize(3)
+	for _, c := range []struct {
+		value any
+		want  string
+	}{
+		{time.Second, "1s"},
+		{size, "3em"},
+		{&size, "3em"},
+		{cssError(1), "auto"},
+		{false, "false"},
+		{true, "true"},
+	} {
+		if got, want := string(StyleObjectToCSS("width", c.value)), "width:"+c.want; got != want {
+			t.Errorf("style_object(%#v) = %q, want %q", c.value, got, want)
+		}
+		if got, _ := StyleToCss(map[string]any{"width": c.value}); got != "width:"+c.want {
+			t.Errorf("StyleToCss(%#v) = %q, want %q", c.value, got, "width:"+c.want)
 		}
 	}
 }

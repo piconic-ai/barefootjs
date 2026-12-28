@@ -929,9 +929,14 @@ func isUnitlessStyleProperty(name string) bool {
 }
 
 // styleValueText is the CSS text of the style value v on the property name.
-// Only a number gets a unit; a string is never changed.
+// Only a number gets a unit; a string is never changed, nor is the text a value
+// writes for itself (a `time.Duration`, a numeric type with `String` or `Error`).
 func styleValueText(name string, v any) string {
 	text := String(v)
+	switch v.(type) {
+	case fmt.Stringer, fmt.Formatter, error:
+		return text
+	}
 	rv := reflect.ValueOf(v)
 	for rv.Kind() == reflect.Pointer && !rv.IsNil() {
 		rv = rv.Elem()

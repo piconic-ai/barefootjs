@@ -2964,15 +2964,14 @@ my %REACT_UNITLESS_STYLE = map { $_ => 1 } qw(
     stroke-opacity stroke-width
 );
 
-# The CSS text of the style value `$value` on the property `$name`. Only a
-# number gets a unit; a string is never changed. A number is spelled as JS
-# spells it; `$text` is the caller's spelling of any other value.
-sub _style_value_text ($name, $value, $text) {
-    return $text unless BarefootJS::Evaluator::_is_number($value);
-    $text = BarefootJS::Evaluator::_format_number($value + 0);
-    return $text if $name =~ /\A--/ || $name =~ $HONO_UNITLESS_STYLE;
+# The unit a style value takes on the property `$name`: 'px' or ''. Only a
+# value that is a number takes one. A string that was read as a number keeps
+# its string flag, as a native boolean has one, so neither counts.
+sub _style_unit ($name, $value) {
+    return '' unless _json_is_number($value);
+    return '' if $name =~ /\A--/ || $name =~ $HONO_UNITLESS_STYLE;
     my $unprefixed = $name =~ s/\A-?(?:webkit|web-kit|moz|ms|o)-//r;
-    return $REACT_UNITLESS_STYLE{$unprefixed} ? $text : "${text}px";
+    return $REACT_UNITLESS_STYLE{$unprefixed} ? '' : 'px';
 }
 
 sub _style_to_css ($value) {
@@ -2989,7 +2988,10 @@ sub _style_to_css ($value) {
         next if _nullish($v);
         my $prop = $key;
         $prop =~ s/([A-Z])/-\L$1/g;
-        push @parts, "$prop:" . _style_value_text($prop, $v, "$v");
+        # A number that gets a unit is spelled as JS spells it.
+        my $unit = _style_unit($prop, $v);
+        my $text = $unit ? BarefootJS::Evaluator::_format_number($v + 0) . $unit : "$v";
+        push @parts, "$prop:$text";
     }
     return @parts ? CORE::join(';', @parts) : undef;
 }
@@ -3071,7 +3073,7 @@ sub style_object ($self, @pairs) {
     my @parts;
     for (my $i = 0; $i + 1 < @pairs; $i += 2) {
         my $key = $self->string($pairs[$i]);
-        my $value = _style_value_text($key, $pairs[$i + 1], $self->string($pairs[$i + 1]));
+        my $value = $self->string($pairs[$i + 1]) . _style_unit($key, $pairs[$i + 1]);
         next if _has_unsafe_style_value($value);
         push @parts, _html_escape($key) . ":" . _html_escape($value);
     }

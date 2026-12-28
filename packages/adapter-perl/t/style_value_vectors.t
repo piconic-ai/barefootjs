@@ -46,4 +46,26 @@ for my $case (@{ JSON::PP->new->utf8->decode($text)->{cases} }) {
         qq{style="$spread_name:$case->{expect}"}, "spread: $case->{note}";
 }
 
+# A string that was read as a number is still a string: nothing respells it.
+for my $name (qw(width opacity --gap)) {
+    my $text = '007';
+    my $sum  = $text + 0;
+    is "" . $bf->spread_attrs({ style => { $name => $text } }),
+        qq{style="$name:007"}, "spread: a numerically used string on $name";
+}
+my $half = '1.50';
+my $sum  = $half + 0;
+is "" . $bf->spread_attrs({ style => { width => $half } }), 'style="width:1.50"',
+    'spread: a numerically used decimal string';
+
+# A boolean is no number: it gets no unit and keeps its own spelling.
+for my $case ([ 'native false', !!0, '', '0' ], [ 'native true', !!1, '1', '1' ],
+    [ 'JSON false', JSON::PP::false, '0', 'false' ], [ 'JSON true', JSON::PP::true, '1', 'true' ])
+{
+    my ($note, $value, $spread, $object) = @$case;
+    is "" . $bf->spread_attrs({ style => { width => $value } }), qq{style="width:$spread"},
+        "spread: $note";
+    is "" . $bf->style_object('width', $value), "width:$object", "style_object: $note";
+}
+
 done_testing;

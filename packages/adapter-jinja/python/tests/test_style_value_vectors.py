@@ -49,3 +49,10 @@ class StyleValueVectorsTest(unittest.TestCase):
                     str(bf.spread_attrs({"style": {case["key"]: value}})),
                     f'style="{spread_name}:{expect}"',
                 )
+
+    def test_boolean_gets_no_unit(self):
+        # `bool` is an `int` subclass here.
+        bf = BarefootJS(None, {"backend": _PureBackend()})
+        for value, text in ((True, "true"), (False, "false")):
+            self.assertEqual(str(bf.style_object("width", value)), f"width:{text}")
+            self.assertEqual(str(bf.spread_attrs({"style": {"width": value}})), f'style="width:{text}"')
