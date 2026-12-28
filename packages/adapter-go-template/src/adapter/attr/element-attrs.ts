@@ -34,7 +34,7 @@ import {
 
 import { escapeHtml } from '@barefootjs/shared'
 import type { GoEmitContext } from '../emit-context.ts'
-import { lowerRegisteredAttrCall } from '../expr/url-builder.ts'
+import { lowerExpressionOperand, lowerRegisteredAttrCall } from '../expr/url-builder.ts'
 import {
   escapeGoStaticText,
   escapeGoString,
@@ -597,7 +597,7 @@ function tryLowerStyleObject(host: ElementAttrHost, value: ExpressionAttr): stri
   // call returning a trusted `template.CSS`, not a plain `string`).
   const args = entries.flatMap(e => [
     JSON.stringify(e.cssKey),
-    e.kind === 'literal' ? JSON.stringify(e.value) : wrapIfMultiToken(host.ctx.convertExpressionToGo(e.expr, undefined, e.parsed)),
+    e.kind === 'literal' ? JSON.stringify(e.value) : wrapIfMultiToken(lowerExpressionOperand(host.ctx, e.expr, e.parsed)),
   ])
   return `{{bf_style_object ${args.join(' ')}}}`
 }
@@ -696,7 +696,7 @@ function templatePiece(host: ElementAttrHost, part: IRTemplatePart, converts: bo
       // shouldn't rely on a default fallback here (the JSX-side
       // `variant = 'default'` default already shows up via the per-prop
       // fallback in `NewXxxProps`).
-      const rawKeyExpr = host.ctx.convertExpressionToGo(part.key)
+      const rawKeyExpr = lowerExpressionOperand(host.ctx, part.key)
       // A compound key (`props.placement ?? 'top'` → `or .Placement "top"`)
       // must be parenthesized inside `eq` — unwrapped, Go's template parser
       // reads `eq or .Placement "top" "left"` as four arguments with a zero-arg

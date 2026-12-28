@@ -5807,7 +5807,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     return typeof value === 'number' ? goNumberLiteral(value, plan) : String(value)
   }
 
-  call(callee: ParsedExpr, args: ParsedExpr[], emit: (e: ParsedExpr) => string): string {
+  call(callee: ParsedExpr, args: ParsedExpr[], textEmit: (e: ParsedExpr) => string): string {
+    const emit = this.operandEmit(textEmit)
     // #2842: a registered lowering (the built-in `queryHref`, or any userland
     // plugin) must win in EVERY position this shared dispatcher reaches — a
     // ternary branch, a template-literal interpolation, a binary operand —
@@ -5927,14 +5928,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     emit: (e: ParsedExpr) => string,
     _plan: PrimitivePlan | null,
   ): string {
-    return renderMember(this.memberAndMethodsHost, object, property, computed, optional, emit)
+    return renderMember(this.memberAndMethodsHost, object, property, computed, optional, this.operandEmit(emit))
   }
 
   indexAccess(object: ParsedExpr, index: ParsedExpr, emit: (e: ParsedExpr) => string, _plan: PrimitivePlan | null): string {
     // A literal key of a literal const (`QS[-1]`) is a compile-time read (#3813).
     const key = staticIndexKey(index)
     const element = key === null ? null : this.staticConstMember(object, key)
-    if (element !== null) return emit(element)
+    if (element !== null) return this.emitOperand(element, emit)
     // Go's builtin `index` is exact-case only, and the shared analyzer
     // types a dynamic index (e.g. a destructured .map() param used as a
     // key, `tone[k]`) as `{kind:'unknown'}` — there is no compile-time
@@ -5974,6 +5975,16 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       return wrapIfMultiToken(lowerTemplateLiteralValue(this.emitCtx, n.parts))
     }
     return emit(n)
+  }
+
+  /**
+   * The `emit` callback for children that are arguments of a prefix call:
+   * every {@link ParsedExprEmitter} method but `templateLiteral` (whose parts
+   * are text) reads its children through this, so a template literal child
+   * is one value ({@link emitOperand}).
+   */
+  private operandEmit(emit: (e: ParsedExpr) => string): (e: ParsedExpr) => string {
+    return e => this.emitOperand(e, emit)
   }
 
   /**
@@ -6582,7 +6593,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (properties.length > 0) {
       const wrap = (rendered: string) => (rendered.includes(' ') ? `(${rendered})` : rendered)
       const literalOf = (run: readonly Extract<ObjectLiteralProperty, { kind: 'prop' }>[]) =>
-        `bf_map ${run.map(p => `"${escapeGoString(p.key)}" ${wrap(emit(p.value))}`).join(' ')}`
+        `bf_map ${run.map(p => `"${escapeGoString(p.key)}" ${wrap(this.emitOperand(p.value, emit))}`).join(' ')}`
       if (!properties.some(p => p.kind === 'spread')) {
         return literalOf(properties as Extract<ObjectLiteralProperty, { kind: 'prop' }>[])
       }
@@ -6592,7 +6603,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       // panicking, matching JS's null/undefined-spread no-op — folding
       // every segment (a `bf_map` run, or a spread's own emitted value) in
       // ONE call, later segments winning, exactly JS spread's semantics.
-      const segments = groupObjectLiteralSegments(properties, literalOf, e => wrap(emit(e)))
+      const segments = groupObjectLiteralSegments(properties, literalOf, e => wrap(this.emitOperand(e, emit)))
       return `bf_merge ${segments.join(' ')}`
     }
     // The EMPTY object literal (`?? {}`) reaches here as `??`'s right
@@ -6646,7 +6657,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     restArgs: ParsedExpr[],
     emit: (e: ParsedExpr) => string,
   ): string {
-    return renderCallbackMethod(this.memberAndMethodsHost, method, object, arrow, restArgs, emit)
+    return renderCallbackMethod(this.memberAndMethodsHost, method, object, arrow, restArgs, this.operandEmit(emit))
   }
 
   /** Lower a non-callback array / string method (`expr/member-and-methods.ts`). */
@@ -6674,13 +6685,13 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       // invert that case, so the dynamic form routes through `FlatDynamicDepth`
       // (`bf.go`), which performs full `ToIntegerOrInfinity` coercion from
       // scratch on whatever value the rendered expression evaluates to.
-      return `bf_flat_dynamic ${wrapIfMultiToken(emit(object))} ${wrapIfMultiToken(emit(depth.expr))}`
+      return `bf_flat_dynamic ${wrapIfMultiToken(this.emitOperand(object, emit))} ${wrapIfMultiToken(this.emitOperand(depth.expr, emit))}`
     }
     // `.flat(depth?)` → `bf_flat <recv> <depth>`. `Infinity` lowers to the `-1`
     // sentinel (flatten fully); a finite depth flattens that many levels
     // (`0` = shallow copy).
     const d = depth === 'infinity' ? -1 : depth
-    return `bf_flat ${wrapIfMultiToken(emit(object))} ${d}`
+    return `bf_flat ${wrapIfMultiToken(this.emitOperand(object, emit))} ${d}`
   }
 
   unsupported(raw: string, reason: string): string {
@@ -6842,7 +6853,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
 
     if (expr.method === 'find' || expr.method === 'findIndex' || expr.method === 'findLast' || expr.method === 'findLastIndex') {
       const eqPred = this.extractEqualityPredicate(
-        expr.predicate, expr.param, e => this.renderParsedExpr(e)
+        expr.predicate, expr.param, e => this.emitOperand(e, v => this.renderParsedExpr(v))
       )
       if (!eqPred) return null
       const funcMap: Record<string, string> = {
