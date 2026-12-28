@@ -6,7 +6,7 @@
  * over the maps, so only its result is converted.
  */
 
-import type { ComponentIR, MemoInfo, ParsedExpr, TypeInfo } from '@barefootjs/jsx'
+import type { ComponentIR, IRElement, IRNode, MemoInfo, ParsedExpr, TypeInfo } from '@barefootjs/jsx'
 import { asCallbackMethodCall } from '@barefootjs/jsx'
 
 import type { GoEmitContext } from '../emit-context.ts'
@@ -24,28 +24,80 @@ export type AuthoredMemo = MemoInfo & { authoredParsed?: ParsedExpr }
 
 type Fields = NonNullable<ReturnType<typeof structFieldsFor>>
 
+/** A loop that only maps each row to markup: nothing filters, sorts, destructures or passes rows on. */
+const PLAIN_LOOP_PROPERTIES: ReadonlySet<string> = new Set([
+  'type', 'array', 'arrayParsed', 'templateArray', 'arrayType', 'itemType', 'param', 'index', 'key',
+  'keyReadsIndex', 'children', 'slotId', 'markerId', 'loc', 'isStaticArray', 'isPropDerivedArray',
+  'callsReactiveGetters', 'hasFunctionCalls', 'nestedComponents', 'depth', 'arrayFreeIdentifiers',
+])
+
 /**
- * Whether the component reads any value by a key only known at run time. Such
- * a read of a struct row matches the key case-insensitively, where the map row
- * matches it exactly, so no rows are converted then. A lookup into a module
- * object const (`styles[row.kind]`) reads the const, not a row.
+ * Whether the component does nothing with `memo`'s rows but read their declared
+ * fields in a plain loop (and count them). A struct differs from a map to any
+ * other read: `Object.entries` or an undeclared field (which a cast hides from
+ * the types) fails the render, and another spelling or a run-time key matches
+ * it case-insensitively. So this allows the shapes it knows and refuses all
+ * others, a child component or a spread included.
  */
-export function readsByDynamicKey(ir: ComponentIR): boolean {
-  const lookupTables = new Set(
-    (ir.metadata.localConstants ?? [])
-      .filter(c => c.isModule && c.parsed?.kind === 'object-literal')
-      .map(c => c.name),
-  )
-  const seen = new Set<object>()
-  const visit = (node: unknown): boolean => {
-    if (typeof node !== 'object' || node === null || seen.has(node)) return false
-    seen.add(node)
+function rowsOnlyReadByField(ir: ComponentIR, memo: string, fields: ReadonlySet<string>): boolean {
+  const { memos, signals, localConstants, localFunctions } = ir.metadata
+  if (localFunctions?.some(f => !f.isModule)) return false
+
+  /** `row` is the loop param in scope, whose only use may be `row.<field>`. */
+  const safeExpr = (node: unknown, row: string | null): boolean => {
+    if (typeof node !== 'object' || node === null) return true
+    if (Array.isArray(node)) return node.every(child => safeExpr(child, row))
     const expr = node as ParsedExpr
-    if (expr.kind === 'index-access' && expr.index.kind !== 'literal' &&
-        !(expr.object.kind === 'identifier' && lookupTables.has(expr.object.name))) return true
-    return Object.values(node).some(visit)
+    if (expr.kind === 'unsupported') return false
+    if (expr.kind === 'identifier') return expr.name !== memo && expr.name !== row
+    if (expr.kind === 'member') {
+      if (expr.property === 'length' && getterCallName(expr.object) === memo) return true
+      if (isRowRead(expr.object, row)) return false
+      if (isRowRead(expr, row)) return fields.has(expr.property) && !expr.computed
+    }
+    // A further read off a field (`row.id.x`) fails on a string where it was
+    // `undefined` on the map row's missing field.
+    if (expr.kind === 'index-access' && isRowRead(expr.object, row)) return false
+    if (expr.kind === 'array-method' && isRowRead(expr.object, row)) return false
+    return Object.values(node).every(child => safeExpr(child, row))
   }
-  return visit(ir.root) || visit(ir.metadata)
+  const isRowRead = (expr: ParsedExpr, row: string | null): boolean =>
+    row !== null && expr.kind === 'member' && expr.object.kind === 'identifier' && expr.object.name === row
+
+  const safeAttr = ({ value }: IRElement['attrs'][number], row: string | null): boolean =>
+    value.kind === 'expression'
+      ? value.parsed !== undefined && safeExpr(value.parsed, row)
+      : value.kind === 'literal' || value.kind === 'boolean-attr' || value.kind === 'boolean-shorthand'
+
+  const safeNode = (node: IRNode, row: string | null): boolean => {
+    switch (node.type) {
+      case 'text':
+        return true
+      case 'expression':
+        return node.parsed !== undefined && safeExpr(node.parsed, row)
+      case 'conditional':
+        return node.parsedCondition !== undefined && safeExpr(node.parsedCondition, row) &&
+          safeNode(node.whenTrue, row) && safeNode(node.whenFalse, row)
+      case 'element':
+        return node.attrs.every(attr => safeAttr(attr, row)) && node.children.every(child => safeNode(child, row))
+      case 'fragment':
+        return node.children.every(child => safeNode(child, row))
+      case 'loop': {
+        const overMemo = node.arrayParsed !== undefined && getterCallName(node.arrayParsed) === memo
+        // One row name at a time: a loop inside a row is refused.
+        return row === null && node.arrayParsed !== undefined && !node.nestedComponents?.length &&
+          Object.entries(node).every(([name, v]) => v === undefined || PLAIN_LOOP_PROPERTIES.has(name)) &&
+          (overMemo || safeExpr(node.arrayParsed, null)) &&
+          node.children.every(child => safeNode(child, overMemo ? node.param : null))
+      }
+      default:
+        return false
+    }
+  }
+
+  return safeNode(ir.root, null) &&
+    memos.every(m => (m.parsed || m.parsedBlock) && safeExpr([m.parsed, m.parsedBlock], null)) &&
+    safeExpr([signals.map(s => s.parsed), (localConstants ?? []).map(c => c.parsed)], null)
 }
 
 /**
@@ -55,13 +107,15 @@ export function readsByDynamicKey(ir: ComponentIR): boolean {
  * for key; anything else is returned as is.
  */
 export function asTypedRows(ctx: GoEmitContext, memo: AuthoredMemo, fieldGoType: string, value: string | null): string | null {
-  if (value === null || value === 'nil' || ctx.state.readsByDynamicKey) return value
+  if (value === null || value === 'nil') return value
   if (fieldGoType !== '[]any' && fieldGoType !== 'interface{}') return value
-  const rowType = literalRowType(ctx, memo.authoredParsed ?? memo.parsed)
-  return rowType ? `bf.ToSlice(bf.Coerce([]${rowType}{}, ${value}))` : value
+  const rows = literalRowType(ctx, memo.authoredParsed ?? memo.parsed)
+  const { ir } = ctx.state
+  if (!rows || !ir || !rowsOnlyReadByField(ir, memo.name, rows.fields)) return value
+  return `bf.ToSlice(bf.Coerce([]${rows.type}{}, ${value}))`
 }
 
-function literalRowType(ctx: GoEmitContext, body: ParsedExpr | undefined): string | null {
+function literalRowType(ctx: GoEmitContext, body: ParsedExpr | undefined): { type: string; fields: Set<string> } | null {
   if (!body) return null
   const filter = asCallbackMethodCall(body)
   const source = filter?.method === 'filter'
@@ -73,7 +127,8 @@ function literalRowType(ctx: GoEmitContext, body: ParsedExpr | undefined): strin
   const definition = ctx.state.currentTypeDefinitions.find(td => td.name === rowType)
   if (!rowType || !definition) return null
   const fields = structFieldsFor(ctx, rowType, definition)
-  return fields?.length && rows.elements.every(row => isStructShapedRow(row, fields)) ? rowType : null
+  if (!fields?.length || !rows.elements.every(row => isStructShapedRow(row, fields))) return null
+  return { type: rowType, fields: new Set(fields.map(f => f.tsName)) }
 }
 
 /**

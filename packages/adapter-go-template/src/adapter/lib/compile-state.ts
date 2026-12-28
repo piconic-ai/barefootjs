@@ -14,7 +14,7 @@
  * that stack itself, only described where it lived.
  */
 
-import type {
+import type { ComponentIR,
   IRProp,
   CompilerError,
   ComputedConstContext,
@@ -184,8 +184,8 @@ export class CompileState {
    *  Full `MemoInfo` so consumers can read the analyzer-attached `parsed` tree. */
   currentMemos: MemoInfo[] = []
 
-  /** Whether any read is by a run-time key; see `readsByDynamicKey`. */
-  readsByDynamicKey = false
+  /** The component being compiled, for decisions over every use of a value. */
+  ir: ComponentIR | null = null
 
   /** Signal metadata for the shared numeric-memo decision at text emission. */
   currentSignals: IRMetadata['signals'] = []

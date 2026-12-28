@@ -128,6 +128,22 @@ describe.skipIf(!hasGo)('rows of a filtered memo, from the emitted types file', 
     const parts = { cell: '{r[props.name as keyof Row] ?? "none"}' }
     expect(rowsOf(await render(compile(parts), 'Name: bf.OptOf[string]("ID")'))).toEqual([['', 'none']])
   }, 120_000)
+
+  // On a struct row these failed the render or read another field.
+  test.each([
+    '{Object.entries(r).map(([k, v]) => <b key={k}>{v}</b>)}',
+    '{Object.keys(r).map(k => <b key={k}>{k}</b>)}',
+    '{Object.values(shown()[0]).map((v, i) => <b key={i}>{v}</b>)}',
+    '{(r as any).nope}',
+    '{(r as any).Amount}',
+  ])('%s renders as it did over map rows', async cell => {
+    expect(await render(compile({ cell }))).toContain('<li')
+  }, 120_000)
+
+  test('field reads in attributes and conditions, and a count, still convert', async () => {
+    const parts = { cell: '{r.amount > 0 ? r.id : null}<b title={`n${r.amount}/${shown().length}`}>{r.amount}</b>' }
+    expect(await render(compile(parts))).toContain('data-key="o1"')
+  }, 120_000)
 })
 
 describe('rows of a filtered memo left as they are', () => {
@@ -144,7 +160,15 @@ describe('rows of a filtered memo left as they are', () => {
     ['keys out of the type order', { row: "{ amount: 3, id: 'o1' }" }],
     ['a value that is not a literal', { row: "{ id: 'o1', amount: -3 }" }],
     ["a caller's rows", signal('props.rows ?? []')],
-    ['a run-time key anywhere in the component', { memo: 'data.filter(o => !!o[props.name as keyof Row])' }],
+    ['Object.entries of a row', { cell: '{Object.entries(r).map(([k, v]) => <b key={k}>{v}</b>)}' }],
+    ['Object.keys of a row', { cell: '{Object.keys(r).map(k => <b key={k}>{k}</b>)}' }],
+    ['Object.values of a row by index', { cell: '{Object.values(shown()[0]).map((v, i) => <b key={i}>{v}</b>)}' }],
+    ['an undeclared field read through a cast', { cell: '{(r as any).nope}' }],
+    ['another spelling read through a cast', { cell: '{(r as any).Amount}' }],
+    ['a read off a field through a cast', { cell: '{(r.id as any).nope}' }],
+    ['a row passed whole to a function', { cell: '{String(r)}' }],
+    ['a spread of a row', { cell: '<b {...r}>x</b>' }],
+    ['another memo over the rows', { setup: 'const other = createMemo(() => data.length)', cell: '{JSON.stringify(shown())}' }],
   ])('%s', (_, parts) => {
     expect(converted(parts)).toBe(false)
   })
