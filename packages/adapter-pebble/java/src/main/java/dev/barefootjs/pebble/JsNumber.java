@@ -251,8 +251,10 @@ public final class JsNumber {
     if (Double.isInfinite(v)) {
       return v > 0 ? "Infinity" : "-Infinity";
     }
-    BigDecimal bd = new BigDecimal(v).setScale(digits, RoundingMode.HALF_UP);
-    return bd.toPlainString();
+    // Sign apart: a BigDecimal has no negative zero, and JS keeps the sign of
+    // a negative value that rounds to it.
+    BigDecimal bd = new BigDecimal(Math.abs(v)).setScale(digits, RoundingMode.HALF_UP);
+    return (v < 0 ? "-" : "") + bd.toPlainString();
   }
 
   /**

@@ -403,6 +403,18 @@ export const cases: HelperCase[] = [
   { fn: 'to_fixed', args: [2.5, 0], note: 'zero digits rounds to integer string' },
   { fn: 'to_fixed', args: [1.005, 2], note: 'IEEE-754 double: 1.005 formats as 1.00 on all backends' },
   { fn: 'to_fixed', args: ['7.1', 3], note: 'numeric-string operand routes through number coercion' },
+  // JS rounds the exact binary value, not a scaled one: `x * 10 ** d` can
+  // land on a `.5` the value itself never reaches.
+  { fn: 'to_fixed', args: [0.015, 2], note: 'just below the midpoint rounds down' },
+  { fn: 'to_fixed', args: [1.45, 1], note: 'just below the midpoint rounds down at one digit' },
+  { fn: 'to_fixed', args: [0.35, 1], note: 'just below the midpoint rounds down below 1' },
+  { fn: 'to_fixed', args: [0.125, 2], note: 'exact midpoint after an even digit rounds up' },
+  { fn: 'to_fixed', args: [0.375, 2], note: 'exact midpoint after an odd digit rounds up' },
+  { fn: 'to_fixed', args: [4.5, 0], note: 'exact midpoint at zero digits rounds up' },
+  { fn: 'to_fixed', args: [-2.5, 0], note: 'negative midpoint rounds away from zero' },
+  { fn: 'to_fixed', args: [-1.25, 1], note: 'negative midpoint at one digit rounds away from zero' },
+  { fn: 'to_fixed', args: [-0.001, 2], note: 'a negative value rounding to zero keeps its sign' },
+  { fn: 'to_fixed', args: [0.0000152587890625, 15], note: 'exact midpoint at many digits' },
   // Optional-argument twins (spec/js-undefined-value.md, §4 "Runtime helper
   // code to audit"): the argument omitted (as the compiler lowers it), an
   // explicit `undefined` and an explicit `null`. JS applies the default only

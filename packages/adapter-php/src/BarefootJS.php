@@ -2850,9 +2850,21 @@ final class BarefootJS
         if ($digits < 0) {
             $digits = 0;
         }
-        $factor = 10 ** $digits;
-        $rounded = floor($n * $factor + 0.5);
-        return sprintf('%.' . $digits . 'f', $rounded / $factor);
+        // JS rounds the exact binary value, so scaling by 10^digits first is
+        // wrong. `sprintf` does round it exactly, but sends a midpoint to the
+        // even digit: `$a * 2^(digits + 1)` is an odd integer exactly then, and
+        // one more decimal spells it, ending in the 5 to drop. `%F`, as `%f`
+        // takes its decimal point from the locale.
+        $a = abs((float) $n);
+        $out = sprintf('%.' . $digits . 'F', $a);
+        if (fmod($a * 2.0 ** ($digits + 1), 2.0) === 1.0) {
+            $cut = rtrim(substr(sprintf('%.' . ($digits + 1) . 'F', $a), 0, -1), '.');
+            $last = (int) substr($cut, -1);
+            if ($last % 2 === 0) {
+                $out = substr($cut, 0, -1) . ($last + 1);
+            }
+        }
+        return $n < 0 ? '-' . $out : $out;
     }
 
     /** `String.prototype.split(sep)`. An empty separator splits into

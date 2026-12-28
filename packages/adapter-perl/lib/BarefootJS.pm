@@ -2298,13 +2298,11 @@ sub trim_end ($self, $recv) {
 }
 
 # `Number.prototype.toFixed(digits)` (#1897) — fixed-decimal string with
-# zero-padding. JS rounds the scaled integer half toward +Infinity (the
-# spec's "pick the larger n" tie-break), so `(2.5).toFixed(0)` is "3";
-# bare `sprintf("%.*f")` would round half-to-even ("2"), diverging. Scale
-# by 10**digits, round with `floor(x + 0.5)` (the same tie-break the
-# `round` helper uses), then format the exact multiple. A negative
-# `digits` clamps to 0, mirroring how the adapters default an omitted
-# argument.
+# zero-padding. JS rounds the EXACT binary value, an exact midpoint going away
+# from zero (`(2.5).toFixed(0)` is "3", `(-2.5)` is "-3", `(0.015).toFixed(2)`
+# is "0.01"), and a negative value keeps its sign even when it rounds to zero.
+# Scaling by 10**digits first is not exact. A negative `digits` clamps to 0,
+# mirroring how the adapters default an omitted argument.
 sub to_fixed ($self, $value, $digits = $OMITTED) {
     my $n = $self->number($value);
     # JS toFixed returns the STRINGS "NaN" / "Infinity" / "-Infinity" for
@@ -2316,11 +2314,21 @@ sub to_fixed ($self, $value, $digits = $OMITTED) {
     # makes `null` too.
     $digits = _omitted($digits) ? 0 : $self->_to_integer_or_infinity($digits);
     $digits = 0 if $digits < 0;
-    my $factor  = 10 ** $digits;
-    # Scaled as doubles, so `(1.005).toFixed(2)` sees JS's 100.49999… on a
-    # perl whose NV is wider than a double (#3454).
-    my $rounded = POSIX::floor(_as_double(_as_double($n) * $factor) + 0.5);
-    return sprintf('%.*f', $digits, $rounded / $factor);
+    # The double JS would hold, on a perl whose NV is wider (#3454).
+    my $x   = _as_double($n);
+    my $abs = CORE::abs($x);
+    # `sprintf` rounds the exact value, but sends a midpoint to the even digit:
+    # `$abs * 2**($digits + 1)` is an odd integer exactly then, and one more
+    # decimal spells it, ending in the 5 to drop.
+    my $out = sprintf('%.*f', $digits, $abs);
+    if (POSIX::fmod($abs * 2 ** ($digits + 1), 2) == 1) {
+        my $cut = sprintf('%.*f', $digits + 1, $abs);
+        chop $cut;
+        $cut =~ s/\.\z//;
+        my $last = substr($cut, -1);
+        $out = substr($cut, 0, -1) . ($last + 1) if $last % 2 == 0;
+    }
+    return $x < 0 ? "-$out" : $out;
 }
 
 # `String.prototype.split(sep)` (#1448 Tier B) — string → ARRAY ref.
