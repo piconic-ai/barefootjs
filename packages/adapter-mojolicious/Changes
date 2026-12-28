@@ -2,6 +2,50 @@ Revision history for Perl extension Mojolicious-Plugin-BarefootJS
 
 {{$NEXT}}
 
+0.47.0 - 2026-12-28
+    [Minor Changes]
+    - The template adapters now render an array child as its items one after another, as Hono and the client do: `<p>{tags}</p>` with `tags: string[]` prints `ab`, not `a,b`.
+
+      Before, the server printed the array itself: `a,b` on Blade, ERB, Jinja, MiniJinja, Pebble and Twig, `[a b]` on Go, `ARRAY(0x…)` on Mojolicious and Xslate. Now each item prints as a child of its own: `null`, `undefined` and booleans print nothing, nested arrays flatten, strings are escaped. This covers props, members of an object prop, signals, memos, loop rows, component children, `??` / ternary operands and array method results.
+
+      It also covers a const holding an array literal (`const TAGS = ['a', 'b']` read as `{TAGS}`), which rendered empty, or failed the render on Go and Mojolicious.
+
+      The compiler has to know that the value is or may be an array, from its declared type or from the expression. A value typed `any` prints as before; declare its type, or write `{tags.join('')}`. To keep the commas, write `{tags.join(',')}`.
+
+      Templates compiled with this version call a new runtime helper (`child_text`, `bf_child_text` on Go), so update the runtime package together with the compiler.
+    [Patch Changes]
+    - Attribute values are now escaped consistently, including JSX a component receives as a prop or as `children` and then uses in an attribute.
+
+      Rebuild your templates and update the runtime in the same step: compiled templates call a new runtime helper, `attr_value`. JSX rendered as element content is unchanged. On Twig, Blade and Pebble, a template literal or `+` over received JSX now reads its HTML, where it printed `[object Object]` or stopped the render.
+    - A value in a template-literal attribute that also holds a ternary between string literals or a `Record` lookup now prints as it does in the same literal without it, and as Hono prints it. An absent optional value prints `undefined` instead of nothing (`/x/` is now `/x/undefined`). On Mojolicious and Xslate, a prop typed `boolean` prints `true` / `false` instead of `1` / `0`, and a required prop typed as an array of strings, numbers or booleans prints its items instead of a memory address; other arrays, untyped values, and props read through a props object not named `props` print there as before when present. Give the prop a default (`{ d = '' }`) to print nothing. Recompile the templates to get the new output.
+    - A `.map()` callback that destructures `length` off a string or array row (`words.map(({ length }) => <li key={length}>{length}</li>)`) now renders each row's own length on the server, as Hono and the client do: a string's UTF-16 code-unit count, an array's element count.
+
+      Before, it rendered empty on Blade, ERB, Jinja, MiniJinja, Mojolicious, Twig and Xslate, and failed the render on Go. Renamed (`{ length: n }`) and nested (`{ name: { length } }`) bindings are covered, and an object row with a `length` field of its own still reads that field. Recompile the templates to get the new output.
+
+      The compiler has to know that the value is a string or an array, from its type. An `any` or nullable row, a character of a string (`([{ length }]) => …`), and an `Object.keys()`, `Object.entries()` or `.entries()` row print what they did before.
+
+      On every template adapter but Go, a callback that destructures the row of `Object.values()`, `Object.entries()` (other than `([k, v]) => …`) or `.keys()` is now refused with BF104. The template it generated did not parse, or printed the value itself on Mojolicious. Name the row instead: `Object.values(o).map(v => <li>{v.name}</li>)`.
+
+      Jinja: a destructured field named like a method of a Python dict (`({ items }) => …`) reads the field. It printed the method.
+
+      Go, not covered: a component as the loop row itself (`words.map(({ length }) => <Count key={length} n={length} />)`, or with `n={w.length}`) still does not render. The generated constructor builds no rows for it, so the host has to supply them. When that component also has children, `key={length}` is refused with BF101. A component inside the row's element (`<li><Count n={length} /></li>`) renders.
+
+      **Breaking.** `DestructureSpelling`, which a template adapter passes to `spellDestructureLocals`, has a new required member:
+
+      - Upgrade `@barefootjs/jsx` and the adapter packages together. An older adapter with this compiler throws `spelling.length is not a function` on a loop that destructures `length`.
+      - An adapter maintained outside this repository adds `length(parent)`: the spelling it already uses for a `.length` member read.
+    - An `entries()` row bound to one name (`pair => pair[0]`) now renders the `[key, value]` pair. Template adapters rendered only the value under that name, and `items.entries().map(pair => …)` dropped `.entries()` in the Hono and client output. In client rendering, such a row inside another loop or over a static array still binds the element, as before.
+    - Fix `Object.keys(o).map((k, i) => …)` rows rendering the value as `k` on Go, and leaving `k` unbound on Mojolicious. The first param is the key whatever params follow it. Mojolicious binds no position for the second one: a row whose template reads it keeps failing at render, as before.
+
+      A position read through a row-body `const` (`const pos = i; return <li>{pos}</li>`) over a record's `Object.keys` / `Object.values` is now refused with `BF101` on template adapters instead of rendering the key, or nothing, as the position. Iterate without the position, or add `/* @client */`. Hono now renders it.
+    - The template adapters now render nothing for a boolean member of an object-typed prop, as Hono and the client do: `<p>{props.cfg.on}</p>` printed `true` (`1` on Mojolicious and Xslate).
+
+      This covers a member read directly, behind `??` or `||`, in a ternary, through a const, signal or memo, and off a loop row. Two reads still print the boolean: an alias of a signal or memo getter (`const read = shown`), and, on Go, a memo such as `createMemo(() => props.cfg.off ?? 'none')` read through a const (`const via = shown()`) or behind another `??`.
+
+      On Mojolicious and Xslate, a number member holding an infinity now prints `Infinity` / `-Infinity`, not `Inf` / `-Inf`.
+
+      The compiler has to resolve the member's type. A value of a `Record<string, boolean>` or of an `any` prints as before, and so does a member of a utility type (`Readonly<Cfg>`, `Pick<Cfg, 'on'>`), an indexed access type (`Root['cfg']`) or a generic type (`Box<boolean>`).
+
 0.46.0 - 2026-12-25
     [Minor Changes]
     - The template adapters now report BF101 when a `"use client"` component's own markup reads a const that no template can compute: one built by an array method with a callback, or a method or getter of an object literal.
