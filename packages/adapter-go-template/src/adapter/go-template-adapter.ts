@@ -529,6 +529,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     operandTyping: () => this.state.operandTyping.at(this.scope),
     convertExpressionToGo: (jsExpr, out, preParsed) =>
       this.convertExpressionToGo(jsExpr, out, preParsed),
+    findFieldOperand: (n, go) => this.findFieldOperand(n, go, e => this.renderParsedExpr(e)),
     convertConditionToGo: (jsCondition, preParsed) =>
       this.convertConditionToGo(jsCondition, preParsed),
     computedSignalSeed: (signal, propsParams, propFallbackVars, concreteDest) =>
@@ -5974,7 +5975,25 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (n.kind === 'template-literal') {
       return wrapIfMultiToken(lowerTemplateLiteralValue(this.emitCtx, n.parts))
     }
-    return emit(n)
+    const go = emit(n)
+    return this.findFieldOperand(n, go, emit) ?? go
+  }
+
+  /**
+   * `find(…).field` as an operand. Its text form is a `{{with}}…{{end}}`
+   * block, which no pipeline can hold, so an operand reads the field through
+   * `bf_get`, as a condition does. Null for any other expression, for
+   * `.length`, and for a `find` that only lowers to a template block.
+   */
+  private findFieldOperand(n: ParsedExpr, go: string, emit: (e: ParsedExpr) => string): string | null {
+    if (n.kind !== 'member' || !go.startsWith('{{with ')) return null
+    // `bf_get` cannot read `length` (a string's or array's is not a field), so
+    // it would take the `??` fallback for a found value: it stays a parse error.
+    if (n.property === 'length') return null
+    const shape = this.higherOrderShapeOf(n.object)
+    if (!shape || (shape.method !== 'find' && shape.method !== 'findLast')) return null
+    const found = this.renderHigherOrderExpr(shape, emit)
+    return found === null ? null : `bf_get (${found}) ${JSON.stringify(n.property)}`
   }
 
   /**
@@ -6573,7 +6592,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     if (elements.length === 0) return 'bf_arr'
     const parts = elements.map(el => {
       if (el.kind === 'template-literal') return this.emitOperand(el, emit)
-      const rendered = emit(el)
+      const rendered = this.emitOperand(el, emit)
       // Wrap multi-token results (calls, dotted paths with args) in parens;
       // simple identifiers / literals stay bare.
       return rendered.includes(' ') ? `(${rendered})` : rendered

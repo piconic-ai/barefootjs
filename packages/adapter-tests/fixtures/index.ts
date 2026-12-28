@@ -945,6 +945,7 @@ import { fixture as arrayFilterEntriesKey } from './array-filter-entries-key'
 import { fixture as arrayFilterKeysKey } from './array-filter-keys-key'
 import { fixture as arrayKeysMap } from './array-keys-map'
 import { fixture as callbackLiteralIndex } from './callback-literal-index'
+import { fixture as findFieldOperand } from './find-field-operand'
 import { fixture as arrayFilterIndexKey } from './array-filter-index-key'
 import { fixture as arrayEntriesSecondParam } from './array-entries-second-param'
 import { fixture as mapKeyIndex } from './map-key-index'
@@ -3245,6 +3246,7 @@ export const jsxFixtures: JSXFixture[] = [
   arrayFilterKeysKey,
   arrayKeysMap,
   callbackLiteralIndex,
+  findFieldOperand,
   arrayFilterIndexKey,
   arrayEntriesSecondParam,
   mapKeyIndex,

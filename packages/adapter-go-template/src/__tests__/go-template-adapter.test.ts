@@ -8747,3 +8747,20 @@ test.each([
   `, 'test.tsx', { adapter: new GoTemplateAdapter() })
   expect(errors.filter(e => e.severity === 'error').map(e => e.code)).toEqual(['BF101'])
 })
+
+// `bf_get` reads fields, not `.length`: routing it there would render the `??`
+// fallback for a found string, silently. The template keeps failing to parse.
+describe('find().length as an operand', () => {
+  test('is not read through bf_get', () => {
+    const { template } = compileAndGenerate(`
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function C() {
+  const [items] = createSignal(['a', 'bye'])
+  return <p>{items().find(t => t.length > 2)?.length ?? 7}</p>
+}
+`)
+    expect(template).not.toContain('bf_get')
+    expect(template).toContain('{{.Length}}')
+  })
+})
