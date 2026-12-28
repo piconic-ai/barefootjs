@@ -56,6 +56,7 @@ import {
   planTest,
   planTestOfSource,
   stringifyParsedExpr,
+  lowerProviderMember,
   providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
@@ -563,7 +564,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
   private providerObjectLiteralKolon(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
     const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
-    const entries = members.map(m => {
+    const entries = members.map(m => lowerProviderMember(m.kind, () => {
       // String-literal JS keys can carry `'` / `\` — escape for the
       // single-quoted Kolon key string.
       const key = kolonStringLiteral(m.name)
@@ -573,7 +574,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
         ? objectLiteralExprToKolonHashref(this.spreadCtx, m.parsedValue)
         : null
       return `${key} => ${object ?? this.convertExpressionToKolon(src)}`
-    })
+    }))
     return `{ ${entries.join(', ')} }`
   }
 

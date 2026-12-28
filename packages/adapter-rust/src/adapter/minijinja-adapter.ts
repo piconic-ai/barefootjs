@@ -143,6 +143,7 @@ import {
   parseExpression,
   stringifyParsedExpr,
   exprToString,
+  lowerProviderMember,
   providerObjectMembers,
   planStyleObject,
   type ExpressionAttr,
@@ -579,7 +580,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
   private providerObjectLiteralJinja(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
     const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
-    const entries = members.map(m => {
+    const entries = members.map(m => lowerProviderMember(m.kind, () => {
       const key = minijinjaHashKey(m.name)
       if (m.kind === 'function') return `${key}: none`
       const src = m.kind === 'getter' ? m.body : m.expr
@@ -587,7 +588,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
         ? objectLiteralExprToJinjaDict(this.spreadCtx, m.parsedValue)
         : null
       return `${key}: ${object ?? this.convertExpressionToJinja(src)}`
-    })
+    }))
     return `{${entries.join(', ')}}`
   }
 

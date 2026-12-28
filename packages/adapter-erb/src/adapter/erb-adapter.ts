@@ -70,6 +70,7 @@ import {
   type ExpressionAttr,
   isSupported,
   isSupportedValue,
+  lowerProviderMember,
   providerObjectMembers,
   emitParsedExpr,
   emitIRNode,
@@ -547,7 +548,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
   private providerObjectLiteralRuby(value: ExpressionAttr, callbackKeys?: readonly string[]): string | null {
     const members = providerObjectMembers(value, callbackKeys)
     if (members === null) return null
-    const entries = members.map(m => {
+    const entries = members.map(m => lowerProviderMember(m.kind, () => {
       const key = rubySymbolKey(m.name)
       if (m.kind === 'function') return `${key} nil`
       const src = m.kind === 'getter' ? m.body : m.expr
@@ -561,7 +562,7 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
       // would read an un-seeded vars-Hash key. Lower to nil.
       if ((!m.parsedValue || m.parsedValue.kind === 'identifier') && this.isClientOnlyContextIdentifier(src)) return `${key} nil`
       return `${key} ${object ?? this.convertExpressionToRuby(src)}`
-    })
+    }))
     return `{ ${entries.join(', ')} }`
   }
 

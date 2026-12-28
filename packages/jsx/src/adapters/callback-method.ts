@@ -28,6 +28,7 @@ import {
   stringifyParsedExpr,
   type ParsedExpr,
   type SortComparator,
+  type ProviderObjectMember,
 } from '../expression-parser.ts'
 
 type Arrow = Extract<ParsedExpr, { kind: 'arrow' }>
@@ -464,7 +465,7 @@ export function isUnloweredCall(
   isGlobal: (name: string) => boolean,
 ): boolean {
   if (args.length === 0) {
-    if (localeFormatMethod(callee, propsObjectName) !== null) return true
+    if (providerGetterDepth === 0 && localeFormatMethod(callee, propsObjectName) !== null) return true
     const root = memberRoot(callee)
     return root !== null && isGlobal(root)
   }
@@ -487,6 +488,26 @@ function localeFormatMethod(callee: ParsedExpr, propsObjectName: string | null):
   if (callee.kind !== 'member' || !LOCALE_METHODS.has(callee.property)) return null
   if (callee.object.kind === 'identifier' && callee.object.name === propsObjectName) return null
   return callee.property
+}
+
+let providerGetterDepth = 0
+
+/**
+ * Lower one member of a context provider's object value. A getter member
+ * (`{ f: () => price.toLocaleString() }`) is lowered as its body though the
+ * server never calls it, so the `toLocale*` refusal is off while it lowers: the
+ * read it gives is one nothing renders unless a consumer calls the getter.
+ *
+ * @internal
+ */
+export function lowerProviderMember(kind: ProviderObjectMember['kind'], lower: () => string): string {
+  if (kind !== 'getter') return lower()
+  providerGetterDepth++
+  try {
+    return lower()
+  } finally {
+    providerGetterDepth--
+  }
 }
 
 /**
