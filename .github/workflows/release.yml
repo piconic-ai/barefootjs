@@ -145,10 +145,9 @@ jobs:
       # merge would otherwise version changesets that main has already
       # consumed and reopen a Version Packages PR for a release that is
       # already out (#3664). A newer push that changed .changeset/ has its
-      # own run (bot pushes such as the Perl version sync never touch it),
-      # so this run can stand down and leave the work to that one. Checked
-      # right before Changesets, not after checkout: in that incident the
-      # Version Packages PR merged while this job was still installing.
+      # own run, so this run can stand down and leave the work to that one.
+      # Checked right before Changesets, not after checkout: in that incident
+      # the Version Packages PR merged while this job was still installing.
       - name: Skip if a newer push changed the changesets
         id: fresh
         if: github.event_name == 'push'
@@ -260,11 +259,10 @@ jobs:
       built: ${{ steps.cpan-build.outputs.built }}
       # The files input of cpan-upload, in upload order
       files: ${{ steps.cpan-build.outputs.files }}
-    # contents: the Perl version sync below pushes to main.
     # id-token/attestations/artifact-metadata: build provenance of the dists,
     # so a tarball from CPAN can be checked with `gh attestation verify`.
     permissions:
-      contents: write
+      contents: read
       id-token: write
       attestations: write
       artifact-metadata: write
@@ -274,18 +272,15 @@ jobs:
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
 
-      # A release tag points at the commit before the sync, so a recovery
-      # dispatched on a tag syncs the working tree for the build, and has no
-      # branch to push to.
-      - name: Sync Perl versions and commit
+      # The "Version Packages" PR has synced them (`release:version`). Not
+      # pushed from here: main can move while the release runs, which would
+      # reject the push and stop the CPAN release (0.47.0).
+      - name: Check that the Perl versions are synced
         run: |
           bun scripts/sync-perl-versions.ts
-          if [ "$GITHUB_REF_TYPE" = branch ] && ! git diff --quiet; then
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git config user.name "github-actions[bot]"
-            git add packages/adapter-perl packages/adapter-mojolicious packages/adapter-xslate
-            git commit -m "chore: sync Perl \$VERSION and Changes [skip ci]"
-            git push
+          if ! git diff --exit-code -- packages; then
+            echo "::error::Run scripts/sync-perl-versions.ts and commit the result before releasing."
+            exit 1
           fi
 
       - name: Setup Perl
@@ -533,10 +528,9 @@ jobs:
         # Cargo.toml carries a placeholder version (crates.io shipped 0.1.0 on
         # the initial release because nothing stamped it). The crate must ship
         # at the @barefootjs/rust version resolved by changesets, so write it
-        # in before publishing. Not committed back: unlike the Perl sync (which
-        # pushes to main from the cpan-release job), a second job pushing to
-        # main would race it; `--allow-dirty` below tolerates the working-tree
-        # edit instead.
+        # in before publishing. Not committed back: main can move while the
+        # release runs, which would reject the push; `--allow-dirty` below
+        # tolerates the working-tree edit instead.
         run: |
           version=$(jq -r '.version' ../package.json)
           test -n "$version"
