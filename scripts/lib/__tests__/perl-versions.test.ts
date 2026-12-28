@@ -23,14 +23,15 @@ test('finds the Perl dists', () => {
 describe.each(dists)('%s', (dist) => {
   const { version } = JSON.parse(read(dist, 'package.json')) as { version: string }
 
+  // The whole line: the sync only rewrites this exact form
   test('every $VERSION is the version of package.json', () => {
     const found = readdirSync(join(PACKAGES, dist, 'lib'), { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.pm'))
       .flatMap((file) =>
-        [...read(dist, join('lib', file)).matchAll(/^our \$VERSION = ["'](.+?)["'];/gm)].map((m) => `${file} ${m[1]}`),
+        [...read(dist, join('lib', file)).matchAll(/^\s*our\s+\$VERSION\b.*$/gm)].map((m) => `${file}: ${m[0].trim()}`),
       )
     expect(found).not.toEqual([])
-    expect(found.filter((line) => !line.endsWith(` ${version}`))).toEqual([])
+    expect(found.filter((line) => !line.endsWith(`: our $VERSION = "${version}";`))).toEqual([])
   })
 
   test('Changes has an entry for the version', () => {
