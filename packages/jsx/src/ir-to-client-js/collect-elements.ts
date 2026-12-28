@@ -2,8 +2,6 @@
  * IR tree traversal → collect elements into ClientJsContext.
  */
 
-import ts from 'typescript'
-import { exprHasFunctionCalls } from '../jsx-to-ir.ts'
 import { type AttrValue, type IRNode, type IRAttribute, type IRElement, type IRComponent, type IRConditional, type IRLoop, type IRProp, pickAttrMetaFromIR, mayAwaitLoad } from '../types.ts'
 import type { ClientJsContext, ConditionalBranchChildComponent, ConditionalBranchReactiveAttr, BranchLoop, ConditionalBranchTextEffect, ConditionalElement, LoopChildBindings, LoopChildBranchSummary, LoopChildConditional, LoopOffset, NestedLoop } from './types.ts'
 import { attrValueToString, freeIdsFromRefs, PROPS_PARAM, toHtmlAttrName, rowBoundNames, withRowAccessor, asClientRowLoop, type LoopParamSpec } from './utils.ts'
@@ -1121,30 +1119,23 @@ function restLoadFlag(element: IRElement): { alwaysWrite?: true } {
   return mayAwaitLoad(element.events, element.ref) ? { alwaysWrite: true } : {}
 }
 
-function textHasFunctionCalls(expr: string): boolean {
-  const statement = ts.createSourceFile('spread.ts', `(${expr})`, ts.ScriptTarget.Latest, true).statements[0]
-  return statement !== undefined && ts.isExpressionStatement(statement) && exprHasFunctionCalls(statement.expression)
-}
-
 /**
- * A spread of the author's own expression (`{...attrs()}`): the template
- * renders it once, so a reactive one needs an effect too. An element with a
- * second spread gets none: the two would have to be merged in source order.
- * Explicit attributes keep their own bindings, so their names are excluded.
+ * `{...s()}`, a direct call of a signal or memo getter: the template renders
+ * the bag once, so the element needs an effect to follow it. Only that shape,
+ * whose re-read is free of side effects. Anything else (a local, a factory
+ * result, another call) would be re-run or snapshotted, and is left to the
+ * template. So is an element with a second spread: the two would have to be
+ * merged in source order. Explicit attributes keep their own bindings, so
+ * their names are excluded.
  */
-function collectLiveSpread(element: IRElement, attr: IRAttribute, ctx: ClientJsContext): void {
-  if (!element.slotId || attr.value.kind !== 'spread') return
-  if (element.attrs.filter(a => a.value.kind === 'spread').length !== 1) return
-  const valueStr = attrValueToString(attr.value)
-  if (!valueStr) return
-  const expanded = expandConstantForReactivity(valueStr, ctx, attr.freeIdentifiers)
-  // A spread attr carries no AST reactivity flags, so read the call off the
-  // expression: `{...field.props()}` wraps like `class={field.cls()}` does.
-  if (!decideWrapForAttr(expanded.expr, ctx, { hasFunctionCalls: textHasFunctionCalls(expanded.expr) }).wrap) return
+function collectGetterSpread(element: IRElement, attr: IRAttribute, ctx: ClientJsContext): void {
+  if (!element.slotId || element.attrs.filter(a => a.value.kind === 'spread').length !== 1) return
+  const expr = attrValueToString(attr.value)
+  const getters = [...ctx.signals.map(s => s.getter), ...ctx.memos.map(m => m.name)]
+  if (!getters.some(name => expr === `${name}()`)) return
   ctx.restAttrElements.push({
     slotId: element.slotId,
-    source: expanded.expr,
-    live: { freeIdentifiers: expanded.freeIds ?? attr.freeIdentifiers },
+    source: `() => ${expr}`,
     excludeKeys: element.attrs.filter(a => a !== attr).map(a => a.name),
     ...restLoadFlag(element),
   })
@@ -1222,7 +1213,7 @@ function collectFromElement(element: IRElement, ctx: ClientJsContext, insideCond
             ...restLoadFlag(element),
           })
         } else if (!insideConditional) {
-          collectLiveSpread(element, attr, ctx)
+          collectGetterSpread(element, attr, ctx)
         }
         continue
       }

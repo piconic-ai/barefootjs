@@ -265,9 +265,6 @@ export function buildReferencesGraph(ctx: ClientJsContext, irRoot: IRNode): Refe
   for (const attr of ctx.reactiveAttrs) {
     addExprEdges(ROOT_SOURCE, attr.expression, 'template-closure')
   }
-  for (const elem of ctx.restAttrElements) {
-    if (elem.live) addExprEdges(ROOT_SOURCE, elem.source, 'template-closure')
-  }
 
   // identifiers.ts L191-194
   for (const provider of ctx.providerSetups) {

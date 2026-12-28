@@ -561,7 +561,7 @@ function lowerDateCallsInReactiveExpr(expr: string, matcher: LoweringMatcher | n
  * sites used to skip this; `emitDynamicTextUpdates` below is the original,
  * always-correct site this generalizes).
  */
-export function makeCataloguedCallLowerer(ctx: ClientJsContext): (expr: string) => string {
+function makeCataloguedCallLowerer(ctx: ClientJsContext): (expr: string) => string {
   const dateMatcher = getReactiveDateLoweringMatcher(ctx)
   const toLocaleMatcher = getReactiveToLocaleMatcher(ctx)
   if (!dateMatcher && !toLocaleMatcher) return (expr) => expr

@@ -11,15 +11,11 @@
 
 import type { ClientJsContext } from '../types.ts'
 import { varSlotId } from '../utils.ts'
-import { makeCataloguedCallLowerer, rewriteDestructuredPropsInExpr } from '../emit-reactive.ts'
 import { codeSafeStringLiteral, codeSafeStringArray } from '../../js-string-literal.ts'
 
 export function emitRestAttrApplications(lines: string[], ctx: ClientJsContext): void {
   if (ctx.restAttrElements.length === 0) return
-  const lower = makeCataloguedCallLowerer(ctx)
   for (const elem of ctx.restAttrElements) {
-    // Lower before the bare-prop rewrite, as `emitReactiveAttributeUpdates` does.
-    const source = elem.live ? `() => (${rewriteDestructuredPropsInExpr(lower(elem.source), ctx)})` : elem.source
     const v = varSlotId(elem.slotId)
     const excludeKeys = codeSafeStringArray(elem.excludeKeys)
     // Profile mode (#3376): hand the runtime this site's handler id prefix so
@@ -27,7 +23,7 @@ export function emitRestAttrApplications(lines: string[], ctx: ClientJsContext):
     // an explicit `on*` handler gets in `event-handlers.ts`.
     const turnSite = ctx.profile ? codeSafeStringLiteral(`${ctx.componentName}#handler:${elem.slotId}`) : undefined
     const trailing = elem.alwaysWrite ? [turnSite ?? 'undefined', 'true'] : turnSite ? [turnSite] : []
-    lines.push(`  if (_${v}) applyRestAttrs(_${v}, ${[source, excludeKeys, ...trailing].join(', ')})`)
+    lines.push(`  if (_${v}) applyRestAttrs(_${v}, ${[elem.source, excludeKeys, ...trailing].join(', ')})`)
   }
   lines.push('')
 }

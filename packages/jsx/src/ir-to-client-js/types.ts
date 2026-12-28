@@ -862,12 +862,6 @@ export interface RestAttrElement {
   /** The spread source expression (e.g., 'rest', 'props') */
   source: string
   /**
-   * `source` is the author's own expression (`{...attrs()}`), not a caller
-   * bag: the runtime gets it as a thunk and re-reads it when it changes.
-   * `freeIdentifiers` are the expression's, for init-declaration inclusion.
-   */
-  live?: { freeIdentifiers?: ReadonlySet<string> }
-  /**
    * Prop SOURCE KEYS already consumed by the component (exclude from
    * applyRestAttrs). For the destructured `...rest` form this is the
    * destructured param names (the JS rest-exclusion set) unioned with any

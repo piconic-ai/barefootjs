@@ -61,18 +61,33 @@ export function LiveSpread() {
     expect(el.getAttribute('data-fixed')).toBe('yes')
   })
 
-  test('a const object reading a signal, on the root element', async () => {
-    const root = await mount('LiveSpreadConst', `'use client'
-import { createSignal } from '@barefootjs/client'
-export function LiveSpreadConst() {
+  test('a memo bag keeps a name another key provides', async () => {
+    const root = await mount('LiveSpreadMemo', `'use client'
+import { createSignal, createMemo } from '@barefootjs/client'
+export function LiveSpreadMemo() {
   const [n, setN] = createSignal(1)
-  const attrs = { 'data-n': n(), value: n() }
-  return <input {...attrs} onClick={() => setN(2)} />
+  const attrs = createMemo(() => ({ class: 'a' + n(), className: undefined }))
+  return <div {...attrs()} onClick={() => setN(2)} />
 }`)
-    const input = root as HTMLInputElement
-    expect(input.getAttribute('data-n')).toBe('1')
-    input.click()
-    expect(input.getAttribute('data-n')).toBe('2')
-    expect(input.value).toBe('2')
+    expect(root.getAttribute('class')).toBe('a1')
+    root.click()
+    expect(root.getAttribute('class')).toBe('a2')
+  })
+
+  test.each([
+    ['a factory result', `const field = createField('a')`, 'field'],
+    ['a const object', `const field = { 'data-n': n() }`, 'field'],
+    ['another call', `const build = () => ({ 'data-n': n() })`, 'build()'],
+  ])('%s is left to the template', (_, declaration, spread) => {
+    const result = compileJSX(`'use client'
+import { createSignal } from '@barefootjs/client'
+import { createField } from './field'
+export function Left() {
+  const [n] = createSignal(1)
+  ${declaration}
+  return <input {...${spread}} />
+}`, 'Left.tsx', { adapter: new TestAdapter() })
+    const clientJs = result.files.find(f => f.type === 'clientJs')!.content
+    expect(clientJs).not.toContain('applyRestAttrs')
   })
 })

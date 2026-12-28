@@ -179,32 +179,36 @@ function applyLiveSpread(el: Element, source: () => unknown, excludeKeys: string
 
   createEffect(() => {
     const bag = source()
+    // Attribute name -> its value in this bag. The first key wins, as the
+    // parser keeps the first of two attributes the template rendered.
     const next: typeof written = new Map()
+    const absent = new Set<string>()
     if (bag && typeof bag === 'object') {
       for (const [key, raw] of Object.entries(bag)) {
         const c = classifyDOMProp(key)
         if (c.kind === 'event' || c.kind === 'ref' || c.kind === 'skip' || c.kind === 'innerHTML') continue
         if (!SAFE_ATTR_NAME.test(c.attrName) || excluded.has(nameOf(key))) continue
         const css = raw == null || raw === false ? null : c.kind === 'style' ? styleToCss(raw) : String(raw)
-        if (css == null) {
-          // The first run may follow a write made during init.
-          if (first) el.removeAttribute(c.attrName)
-          continue
-        }
-        next.set(c.attrName, { value: css, c })
-        if (written.get(c.attrName)?.value === css) continue
-        if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
-          if ((el as HTMLInputElement).value !== css) (el as HTMLInputElement).value = css
-        } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
-          (el as HTMLInputElement).checked = !!raw
-        } else if (c.kind === 'boolean') {
-          el.setAttribute(c.attrName, '')
-        } else if (!(first && el.getAttribute(c.attrName) === css)) {
-          // Hydration never reassigns what the server rendered (a `src` would reload).
-          setStringAttr(el, c.attrName, css, keepsSameValue(el, bag as Record<string, unknown>, excludeKeys, alwaysWrite))
-        }
+        if (css == null) absent.add(c.attrName)
+        else if (!next.has(c.attrName)) next.set(c.attrName, { value: css, c })
       }
     }
+    for (const [name, { value, c }] of next) {
+      if (written.get(name)?.value === value) continue
+      if (c.kind === 'property' && name === 'value' && 'value' in el) {
+        if ((el as HTMLInputElement).value !== value) (el as HTMLInputElement).value = value
+      } else if (c.kind === 'property' && name === 'checked' && 'checked' in el) {
+        (el as HTMLInputElement).checked = true
+      } else if (c.kind === 'boolean') {
+        el.setAttribute(name, '')
+      } else if (!(first && el.getAttribute(name) === value)) {
+        // Hydration never reassigns what the server rendered (a `src` would reload).
+        setStringAttr(el, name, value, keepsSameValue(el, bag as Record<string, unknown>, excludeKeys, alwaysWrite))
+      }
+    }
+    // The first run may follow a write made during init, so a nullish key is
+    // cleared there too, unless another key of the bag provides the name.
+    if (first) for (const name of absent) if (!next.has(name)) el.removeAttribute(name)
     for (const [name, entry] of written) if (!next.has(name)) remove(entry.c)
     written = next
     first = false
