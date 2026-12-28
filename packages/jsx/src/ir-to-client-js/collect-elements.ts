@@ -1141,6 +1141,52 @@ function collectGetterSpread(element: IRElement, attr: IRAttribute, ctx: ClientJ
   })
 }
 
+/** The binding an element's spread attribute needs, if any: a caller bag's, or a getter call's. */
+function collectSpreadAttr(element: IRElement, attr: IRAttribute, ctx: ClientJsContext, insideConditional: boolean): void {
+  if (!element.slotId) return
+  if (callerBagSpreadOrigin(attr.value, ctx) === null) {
+    if (!insideConditional) collectGetterSpread(element, attr, ctx)
+    return
+  }
+  // `applyRestAttrs(_el, _p, exclude)` is handed the FULL props
+  // object (`PROPS_PARAM`), not a computed JS rest binding, and the
+  // runtime filters by SOURCE KEY (`source[key]`). So `exclude` must
+  // list every prop the component already consumed, keyed the way it
+  // arrives on `_p`. For the destructured `...rest` form that set is
+  // exactly the destructured param names (the JS rest-exclusion set):
+  // it covers every statically/reactively bound attr AND the
+  // separately-wired event/ref handlers. Without it, applyRestAttrs
+  // re-binds those events (double-fire) and re-emits consumed-but-
+  // unbound props under their raw key (e.g. `error` → `error="…"`,
+  // `describedBy` → `describedBy="…"`). The element-attr-name list
+  // alone was wrong on both counts — it keys on HTML attr names
+  // (`aria-invalid` ≠ source key `error`) and omits event handlers.
+  // (#1467)
+  // `applyRestAttrs` filters `Object.keys(_p)` — which is always
+  // caller-keyed (#2524 CSR half) — so the exclude list must use
+  // the caller-facing key too, not the local binding name.
+  // Phase 1 lists them on the spread (`SpreadAttr.restOmittedKeys`).
+  const consumedKeys = (attr.value.kind === 'spread' && attr.value.restOmittedKeys) || []
+  const staticAttrKeys = element.attrs
+    .filter(a => a.name !== '...')
+    .map(a => a.name)
+  // An attribute written AFTER this spread also takes the bag keys it
+  // shadows (`htmlFor` beside a later `for`,
+  // `IRAttribute.spreadAliasShadows`), so hydration keeps the later
+  // write the server rendered. One written before it does not: this
+  // spread's key is the later write there.
+  const shadowedKeys = element.attrs
+    .slice(element.attrs.indexOf(attr) + 1)
+    .flatMap(a => (a.name === '...' ? [] : a.spreadAliasShadows ?? []))
+  const excludeKeys = [...new Set([...consumedKeys, ...staticAttrKeys, ...shadowedKeys])]
+  ctx.restAttrElements.push({
+    slotId: element.slotId,
+    source: PROPS_PARAM,
+    excludeKeys,
+    ...restLoadFlag(element),
+  })
+}
+
 /**
  * Extract events, refs, and reactive attributes from a single IR element into ctx.
  *
@@ -1173,48 +1219,7 @@ function collectFromElement(element: IRElement, ctx: ClientJsContext, insideCond
       // Other identifiers or complex expressions may not exist in the compiled init scope.
       // Always use PROPS_PARAM as the source since the init function parameter is PROPS_PARAM.
       if (attr.name === '...' && attr.value) {
-        const spreadOrigin = callerBagSpreadOrigin(attr.value, ctx)
-        if (spreadOrigin !== null) {
-          // `applyRestAttrs(_el, _p, exclude)` is handed the FULL props
-          // object (`PROPS_PARAM`), not a computed JS rest binding, and the
-          // runtime filters by SOURCE KEY (`source[key]`). So `exclude` must
-          // list every prop the component already consumed, keyed the way it
-          // arrives on `_p`. For the destructured `...rest` form that set is
-          // exactly the destructured param names (the JS rest-exclusion set):
-          // it covers every statically/reactively bound attr AND the
-          // separately-wired event/ref handlers. Without it, applyRestAttrs
-          // re-binds those events (double-fire) and re-emits consumed-but-
-          // unbound props under their raw key (e.g. `error` → `error="…"`,
-          // `describedBy` → `describedBy="…"`). The element-attr-name list
-          // alone was wrong on both counts — it keys on HTML attr names
-          // (`aria-invalid` ≠ source key `error`) and omits event handlers.
-          // (#1467)
-          // `applyRestAttrs` filters `Object.keys(_p)` — which is always
-          // caller-keyed (#2524 CSR half) — so the exclude list must use
-          // the caller-facing key too, not the local binding name.
-          // Phase 1 lists them on the spread (`SpreadAttr.restOmittedKeys`).
-          const consumedKeys = (attr.value.kind === 'spread' && attr.value.restOmittedKeys) || []
-          const staticAttrKeys = element.attrs
-            .filter(a => a.name !== '...')
-            .map(a => a.name)
-          // An attribute written AFTER this spread also takes the bag keys it
-          // shadows (`htmlFor` beside a later `for`,
-          // `IRAttribute.spreadAliasShadows`), so hydration keeps the later
-          // write the server rendered. One written before it does not: this
-          // spread's key is the later write there.
-          const shadowedKeys = element.attrs
-            .slice(element.attrs.indexOf(attr) + 1)
-            .flatMap(a => (a.name === '...' ? [] : a.spreadAliasShadows ?? []))
-          const excludeKeys = [...new Set([...consumedKeys, ...staticAttrKeys, ...shadowedKeys])]
-          ctx.restAttrElements.push({
-            slotId: element.slotId,
-            source: PROPS_PARAM,
-            excludeKeys,
-            ...restLoadFlag(element),
-          })
-        } else if (!insideConditional) {
-          collectGetterSpread(element, attr, ctx)
-        }
+        collectSpreadAttr(element, attr, ctx, insideConditional)
         continue
       }
 

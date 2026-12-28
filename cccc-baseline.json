@@ -521,7 +521,7 @@
         62
       ],
       "collectFromElement": [
-        47
+        41
       ]
     },
     "packages/jsx/src/ir-to-client-js/compute-inlinability.ts": {

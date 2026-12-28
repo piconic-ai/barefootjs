@@ -155,6 +155,37 @@ export function applyRestAttrs(
   })
 }
 
+/** A live spread's attributes: name -> its value in the bag and how to take it away. */
+type LiveAttrs = Map<string, { value: string; c: DOMPropClassification }>
+
+const liveNameOf = (key: string) => classifyDOMProp(key).attrName.toLowerCase()
+
+/**
+ * The attributes a bag asks for, and the names it holds only as nullish /
+ * `false`. The first key wins a name, as the parser keeps the first of two
+ * attributes the template rendered.
+ */
+function readLiveBag(bag: unknown, excluded: Set<string>): { next: LiveAttrs; absent: Set<string> } {
+  const next: LiveAttrs = new Map()
+  const absent = new Set<string>()
+  if (!bag || typeof bag !== 'object') return { next, absent }
+  for (const [key, raw] of Object.entries(bag)) {
+    const c = classifyDOMProp(key)
+    if (c.kind === 'event' || c.kind === 'ref' || c.kind === 'skip' || c.kind === 'innerHTML') continue
+    if (!SAFE_ATTR_NAME.test(c.attrName) || excluded.has(liveNameOf(key))) continue
+    const css = raw == null || raw === false ? null : c.kind === 'style' ? styleToCss(raw) : String(raw)
+    if (css == null) absent.add(c.attrName)
+    else if (!next.has(c.attrName)) next.set(c.attrName, { value: css, c })
+  }
+  return { next, absent }
+}
+
+function removeLiveAttr(el: Element, c: DOMPropClassification): void {
+  if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) (el as HTMLInputElement).value = ''
+  if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) (el as HTMLInputElement).checked = false
+  el.removeAttribute(c.attrName)
+}
+
 /**
  * Keep an element in step with a spread expression (`{...attrs()}`) whose keys
  * and values may both change. The template already rendered the first bag, so
@@ -165,34 +196,13 @@ export function applyRestAttrs(
  * explicit attributes, which the bag never touches.
  */
 function applyLiveSpread(el: Element, source: () => unknown, excludeKeys: string[], alwaysWrite?: boolean): void {
-  const nameOf = (key: string) => classifyDOMProp(key).attrName.toLowerCase()
-  const excluded = new Set(excludeKeys.map(nameOf))
-  // Attribute name -> the value last written and how to take it away.
-  let written = new Map<string, { value: string; c: DOMPropClassification }>()
+  const excluded = new Set(excludeKeys.map(liveNameOf))
+  let written: LiveAttrs = new Map()
   let first = true
-
-  const remove = (c: DOMPropClassification) => {
-    if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) (el as HTMLInputElement).value = ''
-    if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) (el as HTMLInputElement).checked = false
-    el.removeAttribute(c.attrName)
-  }
 
   createEffect(() => {
     const bag = source()
-    // Attribute name -> its value in this bag. The first key wins, as the
-    // parser keeps the first of two attributes the template rendered.
-    const next: typeof written = new Map()
-    const absent = new Set<string>()
-    if (bag && typeof bag === 'object') {
-      for (const [key, raw] of Object.entries(bag)) {
-        const c = classifyDOMProp(key)
-        if (c.kind === 'event' || c.kind === 'ref' || c.kind === 'skip' || c.kind === 'innerHTML') continue
-        if (!SAFE_ATTR_NAME.test(c.attrName) || excluded.has(nameOf(key))) continue
-        const css = raw == null || raw === false ? null : c.kind === 'style' ? styleToCss(raw) : String(raw)
-        if (css == null) absent.add(c.attrName)
-        else if (!next.has(c.attrName)) next.set(c.attrName, { value: css, c })
-      }
-    }
+    const { next, absent } = readLiveBag(bag, excluded)
     for (const [name, { value, c }] of next) {
       if (written.get(name)?.value === value) continue
       if (c.kind === 'property' && name === 'value' && 'value' in el) {
@@ -209,7 +219,7 @@ function applyLiveSpread(el: Element, source: () => unknown, excludeKeys: string
     // The first run may follow a write made during init, so a nullish key is
     // cleared there too, unless another key of the bag provides the name.
     if (first) for (const name of absent) if (!next.has(name)) el.removeAttribute(name)
-    for (const [name, entry] of written) if (!next.has(name)) remove(entry.c)
+    for (const [name, entry] of written) if (!next.has(name)) removeLiveAttr(el, entry.c)
     written = next
     first = false
   })
