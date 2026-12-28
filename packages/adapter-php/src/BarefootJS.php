@@ -2857,7 +2857,8 @@ final class BarefootJS
         // takes its decimal point from the locale.
         $a = abs((float) $n);
         $out = sprintf('%.' . $digits . 'F', $a);
-        if (fmod($a * 2.0 ** ($digits + 1), 2.0) === 1.0) {
+        // `sprintf` caps precision at 53, so there is no extra decimal past 52.
+        if ($digits < 53 && fmod($a * 2.0 ** ($digits + 1), 2.0) === 1.0) {
             $cut = rtrim(substr(sprintf('%.' . ($digits + 1) . 'F', $a), 0, -1), '.');
             $last = (int) substr($cut, -1);
             if ($last % 2 === 0) {
