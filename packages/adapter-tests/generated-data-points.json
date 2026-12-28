@@ -3255,6 +3255,63 @@
       }
     }
   ],
+  "callback-literal-index": [
+    {
+      "name": "gen:name:empty",
+      "props": {
+        "name": "",
+        "pairs": [
+          [
+            "x",
+            2
+          ],
+          [
+            "y",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "gen:name:markup",
+      "props": {
+        "name": "<b>&\"'</b>",
+        "pairs": [
+          [
+            "x",
+            2
+          ],
+          [
+            "y",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "gen:name:multibyte",
+      "props": {
+        "name": "日本語",
+        "pairs": [
+          [
+            "x",
+            2
+          ],
+          [
+            "y",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "gen:pairs:empty",
+      "props": {
+        "name": "ada lovelace",
+        "pairs": []
+      }
+    }
+  ],
   "callback-param-shadows-prop": [
     {
       "name": "gen:title:empty",
