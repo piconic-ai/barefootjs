@@ -1272,6 +1272,8 @@ import { fixture as computedConstLoopSourceParenthesizedPrecomputed } from './co
 import { fixture as computedConstLoopSourceParenthesizedClient } from './computed-const-loop-source-parenthesized-client'
 import { fixture as dateMethodUncatalogued } from './date-method-uncatalogued'
 import { fixture as dateClientRevival } from './date-client-revival'
+import { fixture as numberTolocaleString } from './number-tolocale-string'
+import { fixture as numberTolocaleStringClient } from './number-tolocale-string-client'
 import { fixture as dateLoopRowMember } from './date-loop-row-member'
 import { fixture as dateLoopRowMemberPrecomputed } from './date-loop-row-member-precomputed'
 import { fixture as dateLoopRowMemberClient } from './date-loop-row-member-client'
@@ -3486,6 +3488,8 @@ export const jsxFixtures: JSXFixture[] = [
   computedConstLoopSourceParenthesizedClient,
   dateMethodUncatalogued,
   dateClientRevival,
+  numberTolocaleString,
+  numberTolocaleStringClient,
   dateLoopRowMember,
   dateLoopRowMemberPrecomputed,
   dateLoopRowMemberClient,

@@ -226,6 +226,7 @@ export const conformancePins: ConformancePins = {
   // pinned — unlike mojo (which refuses them), Xslate lowers them via the
   // same Kolon-lambda mechanism as `.filter`/`.some`. Only the nested form
   // above is refused.
+  'number-tolocale-string': [{ code: 'BF101', severity: 'error', limitation: 'ambient-locale-number-formatting' }],
   'date-method-uncatalogued': [{ code: 'BF021', severity: 'error', limitation: 'ambient-locale-date-formatting' }],
   'date-loop-row-member': [{ code: 'BF021', severity: 'error', limitation: 'date-loop-row-receiver' }],
   'rich-prop-client-read': [{ code: 'BF049', severity: 'error', limitation: 'rich-typed-prop-hydration' }],

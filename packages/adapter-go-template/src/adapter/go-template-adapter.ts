@@ -7127,7 +7127,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private lowerParsedExprToGo(parsedExpr: ParsedExpr, trimmed: string, out?: { parsed?: ParsedExpr }): string {
     // A computed const reads as its initializer (#3494).
     const parsed = inlineComputedConsts(parsedExpr, this.state.computedConsts)
-    const support = isSupported(parsed)
+    const support = isSupported(parsed, { loweringMatchers: this.state.loweringMatchers })
 
     if (!support.supported) {
       this.state.errors.push({
@@ -7385,7 +7385,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   private lowerCondition(parsed: ParsedExpr, trimmed: string): { condition: string; preamble: string } {
-    const support = isSupported(parsed)
+    const support = isSupported(parsed, { loweringMatchers: this.state.loweringMatchers })
 
     if (!support.supported) {
       this.state.errors.push({

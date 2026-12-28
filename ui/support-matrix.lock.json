@@ -17142,6 +17142,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -18362,6 +18368,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -19765,6 +19777,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -21207,6 +21225,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -22466,6 +22490,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -23692,6 +23722,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -24948,6 +24984,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -26201,6 +26243,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -27445,6 +27493,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -30845,6 +30899,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -32575,6 +32635,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -34644,6 +34710,12 @@
               "fixture": "nested-loop-child-component-rest-own-child",
               "limitations": [
                 "nested-loop-row-child-own-child-no-rebuild"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -36818,6 +36890,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -38587,6 +38665,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -40329,6 +40413,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -42089,6 +42179,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -43831,6 +43927,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -45588,6 +45690,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -63929,6 +64037,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -65269,6 +65383,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -66876,6 +66996,12 @@
               "fixture": "nested-loop-child-component-rest-own-child",
               "limitations": [
                 "nested-loop-row-child-own-child-no-rebuild"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -68504,6 +68630,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -69883,6 +70015,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -71229,6 +71367,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {
@@ -72605,6 +72749,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -73978,6 +74128,12 @@
               ]
             },
             {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
+              ]
+            },
+            {
               "fixture": "object-prop-member-getter-alias-text-child",
               "limitations": [
                 "object-prop-member-through-getter-alias"
@@ -75342,6 +75498,12 @@
               "fixture": "nested-arrow-destructured-capture",
               "limitations": [
                 "callback-outside-evaluator"
+              ]
+            },
+            {
+              "fixture": "number-tolocale-string",
+              "limitations": [
+                "ambient-locale-number-formatting"
               ]
             },
             {

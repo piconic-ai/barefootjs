@@ -22116,6 +22116,28 @@
         "text"
       ]
     },
+    "number-tolocale-string": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
+    "number-tolocale-string-client": {
+      "kinds": [
+        "call",
+        "identifier",
+        "member"
+      ],
+      "axes": [],
+      "contexts": [
+        "text"
+      ]
+    },
     "object-catalogued": {
       "kinds": [
         "identifier",
