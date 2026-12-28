@@ -106,4 +106,47 @@ export function Frames() {
     expect(iframe.getAttribute('title')).toBe('u')
     expect(writes).toEqual([])
   })
+
+  test('an element that may be waiting for the load is written as before', async () => {
+    await hydrateRecording('Listening', `
+'use client'
+import { createSignal } from '@barefootjs/client'
+export function Listening() {
+  const [url] = createSignal('/a')
+  const done = () => {}
+  return (
+    <div>
+      <img src={url()} />
+      <img src={url()} onError={done} />
+      <iframe src={url()} onLoad={done} />
+      <iframe src={url()} ref={done} />
+    </div>
+  )
+}
+`)
+    expect(writes).toEqual(['src=/a', 'src=/a', 'src=/a', 'src=/a'])
+  })
+
+  test('a rest spread on an element that may be waiting is written as before', () => {
+    const written = (tag: string, bag: Record<string, unknown>, exclude: string[] = []) => {
+      const el = document.createElement(tag)
+      el.setAttribute('src', '/a')
+      let count = 0
+      const original = el.setAttribute
+      el.setAttribute = (attr: string, value: string) => {
+        if (attr === 'src') count++
+        original.call(el, attr, value)
+      }
+      applyRestAttrs(el, { src: '/a', ...bag }, exclude)
+      return count
+    }
+
+    expect(written('iframe', {})).toBe(0)
+    expect(written('img', {})).toBe(1)
+    expect(written('video', {})).toBe(1)
+    expect(written('iframe', { onLoad: () => {} })).toBe(1)
+    expect(written('object', { onError: () => {} })).toBe(1)
+    expect(written('iframe', {}, ['onLoad'])).toBe(1)
+    expect(written('iframe', { ref: () => {} })).toBe(1)
+  })
 })

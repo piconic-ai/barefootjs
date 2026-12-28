@@ -13,13 +13,6 @@
 // Static tables
 // ---------------------------------------------------------------------------
 
-/**
- * Attributes whose assignment loads a resource even when the value is the one
- * the element already holds: an `<iframe>` navigates again, a `<video>`
- * restarts. A client write of these compares with the current value first.
- */
-export const RELOADING_ATTRS: ReadonlySet<string> = new Set(['src', 'srcdoc', 'data'])
-
 export const BOOLEAN_ATTRS: ReadonlySet<string> = new Set([
   'checked',
   'disabled',

@@ -6,7 +6,7 @@
  */
 
 import { beginTurn, createEffect, endTurn } from '@barefootjs/client/reactive'
-import { RELOADING_ATTRS, classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
+import { classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
 import { styleToCss } from './style.ts'
 
 /**
@@ -20,9 +20,25 @@ function toEventName(jsxPropName: string): string {
   return jsxToDomEventMap[raw] ?? raw
 }
 
-/** An attribute that loads a resource is not assigned the value it already holds (#4209). */
-function setStringAttr(el: Element, name: string, value: string): void {
-  if (!RELOADING_ATTRS.has(name) || el.getAttribute(name) !== value) el.setAttribute(name, value)
+// Assigning these loads the resource again even when the value is unchanged.
+// The compiler keeps its own copy of both lists (`jsx-to-ir.ts`).
+const RELOADING_ATTRS = new Set(['src', 'srcdoc', 'data'])
+const NAVIGATING_TAGS = new Set(['IFRAME', 'OBJECT', 'EMBED'])
+
+/**
+ * An `<iframe>` / `<object>` / `<embed>` with nothing listening for the load is
+ * not assigned the value it already holds (#4209). A load/error handler or a
+ * `ref` may be waiting for the reload, so those elements are always written.
+ * `excludeKeys` names what the element's own JSX wires up.
+ */
+function keepsSameValue(el: Element, source: Record<string, unknown>, excludeKeys: string[]): boolean {
+  return NAVIGATING_TAGS.has(el.tagName)
+    && ![...excludeKeys, ...Object.keys(source)].some(key => /^(on(load|error)(capture)?|ref)$/i.test(key))
+}
+
+function setStringAttr(el: Element, name: string, value: string, source: Record<string, unknown>, excludeKeys: string[]): void {
+  if (RELOADING_ATTRS.has(name) && el.getAttribute(name) === value && keepsSameValue(el, source, excludeKeys)) return
+  el.setAttribute(name, value)
 }
 
 /**
@@ -111,7 +127,7 @@ export function applyRestAttrs(
           if (css == null) el.removeAttribute('style')
           else el.setAttribute('style', css)
         } else {
-          setStringAttr(el, c.attrName, String(value))
+          setStringAttr(el, c.attrName, String(value), source, excludeKeys)
         }
       } else {
         if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {

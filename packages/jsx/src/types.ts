@@ -1974,6 +1974,13 @@ export interface AttrMeta {
    * Optional so downstream IR consumers (adapters) remain compatible.
    */
   freeIdentifiers?: ReadonlySet<string>
+  /**
+   * A client write of this attribute is skipped when the element already holds
+   * the value, because assigning it loads the resource again (#4209). Set in
+   * Phase 1 only where the element is shown to have no load/error listener that
+   * would depend on the reload.
+   */
+  skipSameValueWrite?: boolean
 }
 
 /**
@@ -1984,6 +1991,7 @@ export function pickAttrMeta(src: AttrMeta): AttrMeta {
   return {
     ...(src.presenceOrUndefined !== undefined && { presenceOrUndefined: src.presenceOrUndefined }),
     ...(src.freeIdentifiers !== undefined && { freeIdentifiers: src.freeIdentifiers }),
+    ...(src.skipSameValueWrite !== undefined && { skipSameValueWrite: src.skipSameValueWrite }),
   }
 }
 
@@ -1993,11 +2001,14 @@ export function pickAttrMeta(src: AttrMeta): AttrMeta {
  * helper resolves `presenceOrUndefined` from the underlying `AttrValue`
  * variant (only `ExpressionAttr` carries it).
  */
-export function pickAttrMetaFromIR(src: { value: AttrValue; freeIdentifiers?: ReadonlySet<string> }): AttrMeta {
+export function pickAttrMetaFromIR(
+  src: { value: AttrValue } & Pick<AttrMeta, 'freeIdentifiers' | 'skipSameValueWrite'>,
+): AttrMeta {
   const presenceOrUndefined = src.value.kind === 'expression' ? src.value.presenceOrUndefined : undefined
   return {
     ...(presenceOrUndefined !== undefined && { presenceOrUndefined }),
     ...(src.freeIdentifiers !== undefined && { freeIdentifiers: src.freeIdentifiers }),
+    ...(src.skipSameValueWrite !== undefined && { skipSameValueWrite: src.skipSameValueWrite }),
   }
 }
 
