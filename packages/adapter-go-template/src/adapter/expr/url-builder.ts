@@ -149,6 +149,20 @@ export function lowerTemplateLiteralValue(ctx: GoEmitContext, parts: readonly Te
 }
 
 /**
+ * {@link GoEmitContext.convertExpressionToGo} for a source expression that
+ * sits in Go pipeline ARGUMENT position (a style value, a comment key, a
+ * `Record` lookup key). A template literal folds to one value here; every
+ * other expression lowers as `convertExpressionToGo` spells it, unwrapped.
+ * The kind is read off the lowered tree, so a const that inlines to a
+ * template literal folds too.
+ */
+export function lowerExpressionOperand(ctx: GoEmitContext, expr: string, preParsed?: ParsedExpr): string {
+  const out: { parsed?: ParsedExpr } = {}
+  const go = ctx.convertExpressionToGo(expr, out, preParsed)
+  return out.parsed?.kind === 'template-literal' ? lowerTemplateLiteralValue(ctx, out.parsed.parts) : go
+}
+
+/**
  * The single door for "this ParsedExpr sits in Go pipeline ARGUMENT
  * position" — a `bf_ternary` branch, a ternary/guard test's value form, a
  * helper-call arg, a `bf_query` base/guard/value. A nested ternary recurses

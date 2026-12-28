@@ -39,7 +39,7 @@ import { analyzeBakeableStaticElementLoop } from '../analysis/static-element-loo
 import type { BakedStaticChildLoop } from '../analysis/static-child-loop-bake.ts'
 import type { GoEmitContext } from '../emit-context.ts'
 import { renderFilterExpr, type ConditionExprHost } from '../expr/condition-expr.ts'
-import { lowerTemplateLiteralValue, lowerValueOperand } from '../expr/url-builder.ts'
+import { lowerExpressionOperand, lowerTemplateLiteralValue, lowerValueOperand } from '../expr/url-builder.ts'
 import { propsObjectKeyRead } from '../lib/compile-state.ts'
 import { SCALAR_ROW_ITEM_FIELD } from '../lib/constants.ts'
 import { emitBfSort, emitSortEval, renderGoGet, wrapIfMultiToken } from '../lib/go-emit.ts'
@@ -456,14 +456,11 @@ interface LoopRowRender {
 
 /**
  * The Go value of a loop's key, written where an action takes an operand (the
- * row path's `bf_row` argument). A template-literal key lowers to its text
+ * row path's `bf_row` argument, the loop-item comment's key). A template-literal key lowers to its text
  * form elsewhere (`data-key="{{a}}-{{b}}"`); here it is one concatenation.
  */
 function rowPathKeyValue(host: LoopRenderHost, key: string): string {
-  const out: { parsed?: ParsedExpr } = {}
-  const go = host.ctx.convertExpressionToGo(key, out)
-  if (out.parsed?.kind === 'template-literal') return wrapIfMultiToken(lowerTemplateLiteralValue(host.ctx, out.parsed.parts))
-  return wrapIfMultiToken(go)
+  return wrapIfMultiToken(lowerExpressionOperand(host.ctx, key))
 }
 
 /** The variable that holds the row path of one row of `loop`. */
@@ -929,7 +926,7 @@ function loopItemMarker(host: LoopRenderHost, loop: { bodyIsMultiRoot?: boolean;
     // range item (`.` context), matching `data-key`'s emission.
     // `bfEscapeCommentKey` (#2795 follow-up) neutralizes `-` so a key can't
     // spell `-->` and close the comment early — see its doc in `bf.go`.
-    return `{{bfComment (printf "loop-i:%v" (bfEscapeCommentKey ${host.ctx.convertExpressionToGo(loop.key)}))}}`
+    return `{{bfComment (printf "loop-i:%v" (bfEscapeCommentKey ${rowPathKeyValue(host, loop.key)}))}}`
   }
   return ''
 }
