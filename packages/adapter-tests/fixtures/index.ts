@@ -488,6 +488,8 @@ import { fixture as classVsClassname } from './class-vs-classname'
 import { fixture as styleAttribute } from './style-attribute'
 import { fixture as styleObjectStatic } from './style-object-static'
 import { fixture as styleObjectDynamic } from './style-object-dynamic'
+import { fixture as styleObjectNumeric } from './style-object-numeric'
+import { fixture as styleObjectNumericSpread } from './style-object-numeric-spread'
 // Priority 6: Advanced patterns
 import { fixture as fragment } from './fragment'
 import { fixture as fragmentConditional } from './fragment-conditional'
@@ -2857,6 +2859,8 @@ export const jsxFixtures: JSXFixture[] = [
   styleAttribute,
   styleObjectStatic,
   styleObjectDynamic,
+  styleObjectNumeric,
+  styleObjectNumericSpread,
   // Priority 6: Advanced patterns
   fragment,
   fragmentConditional,

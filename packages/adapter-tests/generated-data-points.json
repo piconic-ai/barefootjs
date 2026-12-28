@@ -30717,6 +30717,98 @@
       }
     }
   ],
+  "style-object-numeric": [
+    {
+      "name": "gen:width:zero",
+      "props": {
+        "width": 0,
+        "ratio": 0.25,
+        "label": "7",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:width:negative",
+      "props": {
+        "width": -7,
+        "ratio": 0.25,
+        "label": "7",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:width:large",
+      "props": {
+        "width": 1234567890,
+        "ratio": 0.25,
+        "label": "7",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:ratio:zero",
+      "props": {
+        "width": 12,
+        "ratio": 0,
+        "label": "7",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:ratio:negative",
+      "props": {
+        "width": 12,
+        "ratio": -7,
+        "label": "7",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:ratio:large",
+      "props": {
+        "width": 12,
+        "ratio": 1234567890,
+        "label": "7",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:label:empty",
+      "props": {
+        "width": 12,
+        "ratio": 0.25,
+        "label": "",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:label:markup",
+      "props": {
+        "width": 12,
+        "ratio": 0.25,
+        "label": "<b>&\"'</b>",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:label:multibyte",
+      "props": {
+        "width": 12,
+        "ratio": 0.25,
+        "label": "日本語",
+        "tall": true
+      }
+    },
+    {
+      "name": "gen:tall:false",
+      "props": {
+        "width": 12,
+        "ratio": 0.25,
+        "label": "7",
+        "tall": false
+      }
+    }
+  ],
   "style-object-shorthand": [
     {
       "name": "gen:color:empty",

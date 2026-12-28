@@ -30,6 +30,7 @@ $testFiles = [
     'test_query.php',
     'test_search_params.php',
     'test_spread_attrs.php',
+    'test_style_value_vectors.php',
     'test_omit.php',
     'test_props_attr.php',
     'test_render_child.php',

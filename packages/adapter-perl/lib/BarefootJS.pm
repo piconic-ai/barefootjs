@@ -2949,6 +2949,32 @@ sub attr_value ($self, $value = undef) {
     return $self->backend->mark_raw(_escape_markup_attr("$value"));
 }
 
+# The style-value rule, a port of packages/shared/src/style-value.ts, held to
+# it by adapter-tests/vectors/style-values.json: a number gets `px` as Hono
+# writes it, unless the property is a custom property, matches Hono's unitless
+# pattern, or is one React treats as unitless (vendor-prefixed included).
+my $HONO_UNITLESS_STYLE = qr{\A(?:a|border-im|column(?:-c|s)|flex(?:\z|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty\z};
+my %REACT_UNITLESS_STYLE = map { $_ => 1 } qw(
+    animation-iteration-count aspect-ratio border-image-outset border-image-slice
+    border-image-width box-flex box-flex-group box-ordinal-group column-count columns flex
+    flex-grow flex-positive flex-shrink flex-negative flex-order grid-area grid-row grid-row-end
+    grid-row-span grid-row-start grid-column grid-column-end grid-column-span grid-column-start
+    font-weight line-clamp line-height opacity order orphans scale tab-size widows z-index zoom
+    fill-opacity flood-opacity stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit
+    stroke-opacity stroke-width
+);
+
+# The CSS text of the style value `$value` on the property `$name`. Only a
+# number gets a unit; a string is never changed. A number is spelled as JS
+# spells it; `$text` is the caller's spelling of any other value.
+sub _style_value_text ($name, $value, $text) {
+    return $text unless BarefootJS::Evaluator::_is_number($value);
+    $text = BarefootJS::Evaluator::_format_number($value + 0);
+    return $text if $name =~ /\A--/ || $name =~ $HONO_UNITLESS_STYLE;
+    my $unprefixed = $name =~ s/\A-?(?:webkit|web-kit|moz|ms|o)-//r;
+    return $REACT_UNITLESS_STYLE{$unprefixed} ? $text : "${text}px";
+}
+
 sub _style_to_css ($value) {
     return undef if _nullish($value);
     # Non-hashref values pass through stringified — matches the JS
@@ -2963,7 +2989,7 @@ sub _style_to_css ($value) {
         next if _nullish($v);
         my $prop = $key;
         $prop =~ s/([A-Z])/-\L$1/g;
-        push @parts, "$prop:$v";
+        push @parts, "$prop:" . _style_value_text($prop, $v, "$v");
     }
     return @parts ? CORE::join(';', @parts) : undef;
 }
@@ -3045,7 +3071,7 @@ sub style_object ($self, @pairs) {
     my @parts;
     for (my $i = 0; $i + 1 < @pairs; $i += 2) {
         my $key = $self->string($pairs[$i]);
-        my $value = $self->string($pairs[$i + 1]);
+        my $value = _style_value_text($key, $pairs[$i + 1], $self->string($pairs[$i + 1]));
         next if _has_unsafe_style_value($value);
         push @parts, _html_escape($key) . ":" . _html_escape($value);
     }

@@ -891,6 +891,57 @@ func hasUnsafeStyleValue(value string) bool {
 	return quote != 0 || len(blockStack) != 0
 }
 
+// The style-value rule, a port of packages/shared/src/style-value.ts, held to
+// it by adapter-tests/vectors/style-values.json: a number gets `px` as Hono
+// writes it, unless the property is a custom property, matches Hono's
+// unitless pattern, or is one React treats as unitless (vendor-prefixed
+// spellings included).
+var (
+	// Hono's pattern without its `grid-(?!.*gap)` branch, which RE2 can't
+	// express (see isUnitlessStyleProperty).
+	honoUnitlessStyle = regexp.MustCompile(`^(?:a|border-im|column(?:-c|s)|flex(?:$|-[^b])|font-w|li|or|sca|st|ta|wido|z)|ty$`)
+	styleVendorPrefix = regexp.MustCompile(`^-?(?:webkit|web-kit|moz|ms|o)-`)
+)
+
+var reactUnitlessStyle = map[string]struct{}{
+	"animation-iteration-count": {}, "aspect-ratio": {}, "border-image-outset": {},
+	"border-image-slice": {}, "border-image-width": {}, "box-flex": {}, "box-flex-group": {},
+	"box-ordinal-group": {}, "column-count": {}, "columns": {}, "flex": {}, "flex-grow": {},
+	"flex-positive": {}, "flex-shrink": {}, "flex-negative": {}, "flex-order": {}, "grid-area": {},
+	"grid-row": {}, "grid-row-end": {}, "grid-row-span": {}, "grid-row-start": {},
+	"grid-column": {}, "grid-column-end": {}, "grid-column-span": {}, "grid-column-start": {},
+	"font-weight": {}, "line-clamp": {}, "line-height": {}, "opacity": {}, "order": {},
+	"orphans": {}, "scale": {}, "tab-size": {}, "widows": {}, "z-index": {}, "zoom": {},
+	"fill-opacity": {}, "flood-opacity": {}, "stop-opacity": {}, "stroke-dasharray": {},
+	"stroke-dashoffset": {}, "stroke-miterlimit": {}, "stroke-opacity": {}, "stroke-width": {},
+}
+
+func isUnitlessStyleProperty(name string) bool {
+	if strings.HasPrefix(name, "--") || honoUnitlessStyle.MatchString(name) {
+		return true
+	}
+	if rest, ok := strings.CutPrefix(name, "grid-"); ok && !strings.Contains(rest, "gap") &&
+		rest != "" && (rest[0] != 'a' || strings.HasPrefix(rest, "ar")) {
+		return true
+	}
+	_, ok := reactUnitlessStyle[styleVendorPrefix.ReplaceAllString(name, "")]
+	return ok
+}
+
+// styleValueText is the CSS text of the style value v on the property name.
+// Only a number gets a unit; a string is never changed.
+func styleValueText(name string, v any) string {
+	text := String(v)
+	rv := reflect.ValueOf(v)
+	for rv.Kind() == reflect.Pointer && !rv.IsNil() {
+		rv = rv.Elem()
+	}
+	if (rv.CanInt() || rv.CanUint() || rv.CanFloat()) && !isUnitlessStyleProperty(name) {
+		return text + "px"
+	}
+	return text
+}
+
 // StyleObjectToCSS builds the CSS string for a `style={{...}}` JSX
 // object-literal attribute (#2261) — `pairs` alternates CSS key (always a
 // compile-time-known literal), then value (`any`, possibly a runtime
@@ -912,7 +963,7 @@ func StyleObjectToCSS(pairs ...any) template.CSS {
 	parts := make([]string, 0, len(pairs)/2)
 	for i := 0; i+1 < len(pairs); i += 2 {
 		key := fmt.Sprint(pairs[i])
-		value := String(pairs[i+1])
+		value := styleValueText(key, pairs[i+1])
 		if hasUnsafeStyleValue(value) {
 			continue
 		}
@@ -969,7 +1020,7 @@ func StyleToCss(v any) (string, bool) {
 			val = val.Elem()
 		}
 		prop := toAttrName(k)
-		parts = append(parts, prop+":"+String(val.Interface()))
+		parts = append(parts, prop+":"+styleValueText(prop, val.Interface()))
 	}
 	if len(parts) == 0 {
 		return "", false

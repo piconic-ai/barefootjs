@@ -88,3 +88,5 @@ export type {
 
 export { invalidate, onInvalidate, __listenerCountForTests as __invalidationBusListenerCountForTests } from './invalidation-bus.ts'
 export type { InvalidationListener } from './invalidation-bus.ts'
+
+export { isUnitlessStyleProperty, styleValueText, REACT_UNITLESS_STYLE_PROPERTIES } from './style-value.ts'

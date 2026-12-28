@@ -3308,6 +3308,41 @@ final class BarefootJS
         return $s;
     }
 
+    // The style-value rule, a port of packages/shared/src/style-value.ts,
+    // held to it by adapter-tests/vectors/style-values.json: a number gets
+    // `px` as Hono writes it, unless the property is a custom property,
+    // matches Hono's unitless pattern, or is one React treats as unitless
+    // (vendor-prefixed spellings included).
+    private const HONO_UNITLESS_STYLE = '/^(?:a|border-im|column(?:-c|s)|flex(?:\z|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty\z/';
+    private const STYLE_VENDOR_PREFIX = '/^-?(?:webkit|web-kit|moz|ms|o)-/';
+    private const REACT_UNITLESS_STYLE = [
+        'animation-iteration-count', 'aspect-ratio', 'border-image-outset',
+        'border-image-slice', 'border-image-width', 'box-flex', 'box-flex-group',
+        'box-ordinal-group', 'column-count', 'columns', 'flex', 'flex-grow', 'flex-positive',
+        'flex-shrink', 'flex-negative', 'flex-order', 'grid-area', 'grid-row', 'grid-row-end',
+        'grid-row-span', 'grid-row-start', 'grid-column', 'grid-column-end', 'grid-column-span',
+        'grid-column-start', 'font-weight', 'line-clamp', 'line-height', 'opacity', 'order',
+        'orphans', 'scale', 'tab-size', 'widows', 'z-index', 'zoom', 'fill-opacity',
+        'flood-opacity', 'stop-opacity', 'stroke-dasharray', 'stroke-dashoffset',
+        'stroke-miterlimit', 'stroke-opacity', 'stroke-width',
+    ];
+
+    /** The CSS text of the style value `$value` on the property `$name`. Only
+     * a number gets a unit; a string is never changed. */
+    private function styleValueText(string $name, $value): string
+    {
+        $text = (string) $this->string($value);
+        if (
+            !(is_int($value) || is_float($value))
+            || str_starts_with($name, '--')
+            || preg_match(self::HONO_UNITLESS_STYLE, $name) === 1
+            || in_array(preg_replace(self::STYLE_VENDOR_PREFIX, '', $name), self::REACT_UNITLESS_STYLE, true)
+        ) {
+            return $text;
+        }
+        return $text . 'px';
+    }
+
     private function styleToCss($value): ?string
     {
         if (Undefined::isNullish($value)) {
@@ -3326,7 +3361,7 @@ final class BarefootJS
                 continue;
             }
             $prop = preg_replace_callback('/([A-Z])/', fn ($m) => '-' . strtolower($m[1]), (string) $key);
-            $parts[] = $prop . ':' . $this->string($v);
+            $parts[] = $prop . ':' . $this->styleValueText($prop, $v);
         }
         return $parts ? implode(';', $parts) : null;
     }
@@ -3455,7 +3490,7 @@ final class BarefootJS
         $parts = [];
         for ($i = 0; $i + 1 < count($pairs); $i += 2) {
             $key = (string) $this->string($pairs[$i]);
-            $value = (string) $this->string($pairs[$i + 1]);
+            $value = $this->styleValueText($key, $pairs[$i + 1]);
             if ($this->hasUnsafeStyleValue($value)) {
                 continue;
             }

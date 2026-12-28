@@ -31481,12 +31481,6 @@
           "escape": {
             "state": "debt"
           }
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "pebble-spread-object-style"
-          ]
         }
       },
       "server-value-filter-predicate-memo": {
@@ -42121,19 +42115,6 @@
         "pebble",
         "twig",
         "xslate"
-      ]
-    },
-    "pebble-spread-object-style": {
-      "title": "An object-valued style in an intrinsic spread on Pebble",
-      "kind": "silent",
-      "given": "an intrinsic element that spreads a bag whose `style` member is an object (`<p {...attrs()} />` with `attrs = { id: 'ok', style: { color: 'red' } }`)",
-      "expected": "the CSS declarations (`style=\"color:red\"`)",
-      "actual": "renders `style=\"[object Object]\"`, since the Java runtime stringifies the map instead of converting it to CSS",
-      "fixtures": [
-        "server-value-extra-static-object-spread-style"
-      ],
-      "adapters": [
-        "pebble"
       ]
     },
     "plus-beyond-safe-integer": {

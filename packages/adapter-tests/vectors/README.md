@@ -20,6 +20,13 @@ like the JS reference. Four corpora live here:
   occurrence rule every runtime that mints `bf-s` ids follows. Normative spec:
   `spec/scope-ids.md`.
 
+- **`style-values.json`** — how a value of a `style` object is written as CSS
+  text (a number gets `px` unless the property takes a plain number; a string
+  is never changed). Reference: `packages/shared/src/style-value.ts`. Every
+  runtime with a `style_object` / spread style helper runs every case through
+  both (`style_value_vectors` test beside its other vector runners; Rust's is a
+  unit test in `runtime.rs`), with no divergence declarations.
+
 All of these are **generated and committed, never hand-edited**. A
 freshness test in `packages/adapter-tests/src/__tests__/` fails CI
 when a committed file drifts from its case definitions.
@@ -33,6 +40,7 @@ when a committed file drifts from its case definitions.
 | `primitives/<op>.ts` (listed in `primitives/index.ts`) | `primitives/generate.ts` | `primitives/<op>.json` |
 | the adapters' `NATIVE_SAFE` tables | `primitives/native-safe.ts` | `primitives-native-safe.json` (see "Primitive vectors" below) |
 | `scope-ids-generate.ts` (reference: `@barefootjs/shared`) | `scope-ids-generate.ts` | `scope-ids.json` |
+| `style-values-generate.ts` (reference: `@barefootjs/shared`) | `style-values-generate.ts` | `style-values.json` |
 | — (hand-maintained) | — | `<backend package>/vector-divergences.json` (see "Divergence declarations" below) |
 
 Regenerate:
@@ -43,6 +51,7 @@ bun run generate:helper-vectors
 bun run generate:eval-vectors
 bun run generate:primitive-vectors
 bun run generate:scope-id-vectors
+bun run generate:style-value-vectors
 ```
 
 ## Encoding rules
