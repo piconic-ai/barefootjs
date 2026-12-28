@@ -5952,15 +5952,26 @@ function isPlainPath(expr: ts.Expression): boolean {
   return ts.isIdentifier(expr)
 }
 
+/** Whether `node` is the test of a branch that picks which element the row renders. */
+function picksElement(node: ts.Node): boolean {
+  const { parent } = node
+  const isTest = ts.isIfStatement(parent) ? parent.expression === node
+    : ts.isConditionalExpression(parent) ? parent.condition === node
+    : ts.isBinaryExpression(parent) && parent.left === node
+      && parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+  return isTest && containsJsx(parent) && rendersOnlyElements(parent)
+}
+
 /**
  * Whether the server render evaluates the read at `id` directly: in a JSX child
  * or a non-`on*`, non-`ref` attribute, of intrinsic elements all the way up to
- * `callback`, outside any function and any `/* @client *\/` expression.
+ * `callback`, or with `tests` in a test that picks the row's element, outside any function and any `/* @client *\/` expression.
  */
-function isServerRenderedRead(id: ts.Identifier, callback: ts.Node, sourceFile: ts.SourceFile): boolean {
+function isServerRenderedRead(id: ts.Identifier, callback: ts.Node, sourceFile: ts.SourceFile, tests: boolean): boolean {
   let inJsx = false
   for (let node: ts.Node = id; node !== callback && node.parent; node = node.parent) {
     if (ts.isFunctionLike(node)) return false
+    inJsx ||= tests && picksElement(node)
     if (ts.isJsxExpression(node)) {
       if (node.expression && hasLeadingClientDirective(node.expression, sourceFile)) return false
       inJsx = true
@@ -5974,6 +5985,43 @@ function isServerRenderedRead(id: ts.Identifier, callback: ts.Node, sourceFile: 
   return inJsx
 }
 
+/** Whether `node` returns from the function it is written in. */
+function containsReturn(node: ts.Node): boolean {
+  if (ts.isReturnStatement(node)) return true
+  return !ts.isFunctionLike(node) && (ts.forEachChild(node, child => containsReturn(child) || undefined) ?? false)
+}
+
+/** Whether evaluating `parent` always evaluates its child `node`. An unlisted parent answers false. */
+function alwaysEvaluates(parent: ts.Node, node: ts.Node): boolean {
+  if (ts.isConditionalExpression(parent)) return parent.condition === node
+  if (ts.isIfStatement(parent)) return parent.expression === node
+  if (ts.isBinaryExpression(parent)) {
+    const op = parent.operatorToken.kind
+    return parent.left === node || (op !== ts.SyntaxKind.AmpersandAmpersandToken
+      && op !== ts.SyntaxKind.BarBarToken && op !== ts.SyntaxKind.QuestionQuestionToken)
+  }
+  if (ts.isBlock(parent)) {
+    return !parent.statements.slice(0, parent.statements.indexOf(node as ts.Statement)).some(containsReturn)
+  }
+  if (ts.isCallExpression(parent) || ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) {
+    return !ts.isOptionalChain(parent)
+  }
+  return ts.isJsxExpression(parent) || ts.isJsxElement(parent) || ts.isJsxSelfClosingElement(parent)
+    || ts.isJsxOpeningElement(parent) || ts.isJsxFragment(parent) || ts.isJsxAttributes(parent)
+    || ts.isJsxAttribute(parent) || ts.isParenthesizedExpression(parent) || ts.isNonNullExpression(parent)
+    || ts.isTemplateExpression(parent) || ts.isTemplateSpan(parent) || ts.isPrefixUnaryExpression(parent)
+    || ts.isVariableDeclaration(parent) || ts.isVariableDeclarationList(parent)
+    || ts.isVariableStatement(parent) || ts.isReturnStatement(parent)
+}
+
+/** Whether every row that runs `callback` evaluates the read at `id`. */
+function isAlwaysEvaluated(id: ts.Node, callback: ts.Node): boolean {
+  for (let node = id; node !== callback && node.parent; node = node.parent) {
+    if (node.parent !== callback && !alwaysEvaluates(node.parent, node)) return false
+  }
+  return true
+}
+
 /** Every name a declaration's binding pattern declares. */
 function declaredNames(name: ts.BindingName): string[] {
   if (ts.isIdentifier(name)) return [name.text]
@@ -5984,14 +6032,16 @@ function declaredNames(name: ts.BindingName): string[] {
  * The locals a block callback declares from `position`, directly or through an
  * earlier such local (`const pos = i; const next = pos + 1`).
  */
-function localsReadingPosition(body: ts.ConciseBody, position: string): Set<string> {
+function localsReadingPosition(
+  body: ts.ConciseBody, position: string, ignored: (id: ts.Identifier) => boolean,
+): Set<string> {
   const derived = new Set<string>()
   if (!ts.isBlock(body)) return derived
   for (const statement of body.statements) {
     if (!ts.isVariableStatement(statement)) continue
     for (const { name, initializer } of statement.declarationList.declarations) {
       if (!initializer) continue
-      const reads = extractFreeIdentifiersFromNode(initializer, undefined, id => hasLexicalBinding(id, statement))
+      const reads = extractFreeIdentifiersFromNode(initializer, undefined, id => hasLexicalBinding(id, statement) || ignored(id))
       if (!reads.has(position) && ![...derived].some(local => reads.has(local))) continue
       for (const local of declaredNames(name)) derived.add(local)
     }
@@ -6003,18 +6053,20 @@ function localsReadingPosition(body: ts.ConciseBody, position: string): Set<stri
  * Whether the callback's body reads its second param, the row's position: not
  * a same-named declaration of a nested scope, a key or markup. With
  * `renderedIn`, only a read {@link isServerRenderedRead} accepts counts, of
- * the param or of a local declared from it.
+ * the param or of a local declared from it. `widened` also counts a test that
+ * picks the row's element, and drops a read some rows never evaluate.
  */
-function readsRowPosition(callback: ts.Expression | undefined, renderedIn?: ts.SourceFile): boolean {
+function readsRowPosition(callback: ts.Expression | undefined, renderedIn?: ts.SourceFile, widened = false): boolean {
   if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return false
   const position = callback.parameters[1]?.name
   if (!position || !ts.isIdentifier(position)) return false
   const { body } = callback
+  const unevaluated = (id: ts.Identifier) => widened && !isAlwaysEvaluated(id, callback)
   const skipped = (id: ts.Identifier, below: ts.Node) => isJsxMarkupName(id) || hasLexicalBinding(id, below)
-    || (renderedIn !== undefined && !isServerRenderedRead(id, callback, renderedIn))
+    || unevaluated(id) || (renderedIn !== undefined && !isServerRenderedRead(id, callback, renderedIn, widened))
   if (extractFreeIdentifiersFromNode(body, undefined, id => skipped(id, callback)).has(position.text)) return true
   if (renderedIn === undefined) return false
-  const locals = localsReadingPosition(body, position.text)
+  const locals = localsReadingPosition(body, position.text, unevaluated)
   if (locals.size === 0) return false
   // The body declares these names itself, so only a scope below it shadows one.
   const reads = extractFreeIdentifiersFromNode(body, undefined, id => skipped(id, body))
@@ -6032,31 +6084,74 @@ function isKeyedObjectType(type: ts.Type, checker: ts.TypeChecker): boolean {
   return type.getProperties().length > 0 || checker.getIndexInfosOfType(type).length > 0
 }
 
-/** A `.map()` directly over `Object.<method>(x)`, `x` a name or property path. */
-function isDirectObjectMap(node: ts.CallExpression, stripped: ReturnType<typeof stripIteratorWrapper>): boolean {
-  return stripped.objectIteration !== undefined
-    && isPlainPath(stripped.chainSource)
-    && (node.expression as ts.PropertyAccessExpression).name.text === 'map'
+/**
+ * The read under `source`'s `()`, `!` and `?? {}` / `|| {}` wrappers, when it
+ * is a name or property path, or a call of a name with no arguments. Null for any
+ * other spelling, `as` and `satisfies` included.
+ */
+function wrappedRead(source: ts.Expression): ts.Expression | null {
+  if (ts.isParenthesizedExpression(source) || ts.isNonNullExpression(source)) return wrappedRead(source.expression)
+  if (ts.isBinaryExpression(source)) {
+    const op = source.operatorToken.kind
+    const fallback = op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.BarBarToken
+    return fallback && ts.isObjectLiteralExpression(source.right) && source.right.properties.length === 0
+      ? wrappedRead(source.left)
+      : null
+  }
+  if (ts.isCallExpression(source)) {
+    return source.arguments.length === 0 && ts.isIdentifier(source.expression) ? source : null
+  }
+  return isPlainPath(source) ? source : null
+}
+
+/** Whether an array can be passed as `type`: numeric keys (a template-literal key may be one), or an index of `any`. */
+function admitsArray(type: ts.Type, checker: ts.TypeChecker): boolean {
+  if (type.isUnion()) return type.types.some(member => admitsArray(member, checker))
+  return type.getProperties().some(property => String(Number(property.name)) === property.name)
+    || checker.getIndexInfosOfType(type).some(info =>
+      (info.keyType.flags & (ts.TypeFlags.Number | ts.TypeFlags.TemplateLiteral)) !== 0 || (info.type.flags & ts.TypeFlags.Any) !== 0)
+}
+
+/** {@link isKeyedObjectType} of `read` past `undefined`, and no array passes for it. */
+function readsOnlyKeyedObject(read: ts.Expression, checker: ts.TypeChecker): boolean {
+  const type = checker.getNonNullableType(checker.getTypeAtLocation(read))
+  return isKeyedObjectType(type, checker) && !admitsArray(type, checker)
 }
 
 /**
- * `Object.entries(x).map(([k, v], i) => …)` with `i` read: stripping the call
- * binds `index` to the key and drops `i`, so this shape keeps the authored
- * call as an ordinary array `.map()`. `keys` / `values` do the same only for
- * an `x` typed as a keyed object and an `i` the server renders
- * ({@link isServerRenderedRead}). Every other source is stripped as usual.
+ * Whether a `.map()` directly over `Object.<method>(x)` keeps the authored call
+ * as an ordinary array `.map()`, because stripping it loses the second param:
+ * `index` binds the entry's key, or no row position at all. `entries` over a
+ * name or property path keeps it for any read of that param, and `keys` /
+ * `values` over one typed as a keyed object for a read the server renders
+ * ({@link isServerRenderedRead}; over an array the key is the position).
+ *
+ * Beyond those, a template adapter may render the stripped loop correctly, so
+ * the call is kept only where it cannot: rows that are all elements, a read
+ * every row evaluates (a test that picks the element counts), a source spelled
+ * as {@link wrappedRead} accepts and, for `keys` / `values`, a type no array
+ * passes for.
  */
 function keepsObjectCall(
   node: ts.CallExpression,
   stripped: ReturnType<typeof stripIteratorWrapper>,
   ctx: TransformContext,
 ): boolean {
-  if (!isDirectObjectMap(node, stripped)) return false
-  if (stripped.objectIteration === 'entries') return readsRowPosition(node.arguments[0])
+  const { objectIteration, chainSource } = stripped
+  if (!objectIteration || (node.expression as ts.PropertyAccessExpression).name.text !== 'map') return false
+  const callback = node.arguments[0]
   const checker = ctx.analyzer.checker
-  return !!checker
-    && isKeyedObjectType(checker.getTypeAtLocation(stripped.chainSource), checker)
-    && readsRowPosition(node.arguments[0], ctx.sourceFile)
+  if (isPlainPath(chainSource)) {
+    if (objectIteration === 'entries') return readsRowPosition(callback)
+    if (!checker) return false
+    if (isKeyedObjectType(checker.getTypeAtLocation(chainSource), checker)
+      && readsRowPosition(callback, ctx.sourceFile)) return true
+  }
+  const read = wrappedRead(chainSource)
+  if (!read || !readsRowPosition(callback, ctx.sourceFile, true)) return false
+  if (objectIteration !== 'entries' && !(checker && readsOnlyKeyedObject(read, checker))) return false
+  // `readsRowPosition` accepted the callback, so it is a function with a body.
+  return rendersOnlyElements((callback as ts.ArrowFunction).body)
 }
 
 /**

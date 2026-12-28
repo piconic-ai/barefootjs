@@ -41216,7 +41216,7 @@
     "loop-iterator-position": {
       "title": "The position param of a map over Object.entries, keys or values",
       "kind": "refusal",
-      "given": "a `.map()` directly over `Object.entries(x)`, or over `Object.keys(x)` / `Object.values(x)` with `x` typed as a record, `x` a name or property path, whose callback reads its second param (`Object.entries(o).map(([k, v], i) => …)`)",
+      "given": "a `.map()` directly over `Object.entries(x)`, or over `Object.keys(x)` / `Object.values(x)` with `x` typed as a record, whose callback reads its second param (`Object.entries(o).map(([k, v], i) => …)`)",
       "expected": "the second param is the row position (`0`, `1`, …)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
