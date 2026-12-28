@@ -180,11 +180,21 @@ describe('resolveLoopSource — which array the loop iterates', () => {
   test.each([
     ['list.entries().map(([n, v], i) => <li key={n}>{i}</li>)', 'list'],
     ['list.keys().map((n, i) => <li key={n}>{i}</li>)', 'list'],
-    ['Object.entries(dict ?? {}).map(([k, v], i) => <li key={k}>{i}</li>)', 'dict ?? {}'],
-    ['Object.entries(list.sort()).map(([k, v], i) => <li key={k}>{i}</li>)', 'list.sort()'],
+    ['Object.entries(dict ?? {}).map(([k, v], i) => <li key={k} onClick={() => console.log(i)}>{v}</li>)', 'dict ?? {}'],
+    ['Object.entries(list.sort()).map(([k, v], i) => <Row key={k} at={i} />)', 'list.sort()'],
   ])('every other source is stripped as usual: %s', (body, array) => {
     const { node, ctx } = mapCallOf(component(`{${body}}`, dictProps))
     expect(resolveLoopSource(node, ctx, false).array).toBe(array)
+  })
+
+  test.each([
+    'Object.entries(dict ?? {}).map(([k, v], i) => <li key={k}>{i}</li>)',
+    'Object.entries(list.sort()).map(([k, v], i) => <li key={k}>{i}</li>)',
+  ])('a rendered position keeps the call over any source: %s', (body) => {
+    const { node, ctx } = mapCallOf(component(`{${body}}`, dictProps))
+    const src = resolveLoopSource(node, ctx, false)
+    expect(src.array).toStartWith('Object.entries(')
+    expect(src.objectIteration).toBeUndefined()
   })
 
   test('.values() is a no-op: stripped but not recorded', () => {

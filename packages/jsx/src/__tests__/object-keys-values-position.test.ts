@@ -59,10 +59,45 @@ describe('position param over Object.keys / values', () => {
       ['a @client attribute', 'Record<string, string>', '<li key={x} title={/* @client */ String(i)}>{x}</li>'],
       ['a component row', 'Record<string, string>', '<Row key={x}>{i}</Row>'],
       ['a component prop', 'Record<string, string>', '<li key={x}><Row at={i} /></li>'],
-      ['an optional source', 'Record<string, string> | undefined', '<li key={x}>{i}</li>'],
     ])(`${method} with %s is stripped as before`, (_name, type, row) => {
       const out = template(type, `Object.${method}(o).map((x, i) => ${row})`)
       expect(out).not.toContain(`Object.${method}(o).map((x, i)`)
+    })
+
+    // Stripped, `i` was the entry's key or unbound: a source that is not a
+    // bare path, a source that is a record only past `undefined` or `?? {}`,
+    // and a test of `i` that picks the row's element.
+    test.each([
+      ['an optional source', 'Record<string, string> | undefined', 'o'],
+      ['a `?? {}` fallback', 'Record<string, string> | undefined', 'o ?? {}'],
+      ['a non-null assertion', 'Record<string, string> | undefined', 'o!'],
+      ['a cast', 'unknown', 'o as Record<string, string>'],
+      ['parentheses', 'Record<string, string>', '(o)'],
+      ['a call', '() => Record<string, string>', 'o()'],
+    ])(`${method} keeps i over %s`, (_name, type, source) => {
+      const out = template(type, `Object.${method}(${source}).map((x, i) => <li key={x}>{i}</li>)`)
+      expect(out).toContain('.map((x, i)')
+      expect(out).toContain(`Object.${method}(`)
+    })
+
+    test.each([
+      ['a ternary', 'i === 0 ? <li key={x}>first</li> : <li key={x}>{x}</li>'],
+      ['`&&`', 'i > 0 && <li key={x}>{x}</li>'],
+      ['an `if`', '{ if (i % 2) { return <li key={x}>odd</li> } return <li key={x}>even</li> }'],
+      ['an `if` on a local', '{ const odd = i % 2; if (odd) { return <li key={x}>odd</li> } return <li key={x}>even</li> }'],
+    ])(`${method} keeps i tested by %s`, (_name, body) => {
+      const out = template('Record<string, string>', `Object.${method}(o).map((x, i) => ${body})`)
+      expect(out).toContain(`Object.${method}(o).map((x, i)`)
+    })
+
+    // A kept call is not read by the Go adapter's component rows, which would
+    // render none, so component rows stay as they were.
+    test.each([
+      ['a component picked by i', 'o', 'i ? <Row key={x} /> : <Row key={x} />'],
+      ['a component row over a non-path source', 'o!', '<Row key={x}><b>{i}</b></Row>'],
+    ])(`${method} with %s is stripped as before`, (_name, source, row) => {
+      const out = template('Record<string, string>', `Object.${method}(${source}).map((x, i) => ${row})`)
+      expect(out).not.toContain('.map((x, i)')
     })
   }
 })

@@ -5952,15 +5952,26 @@ function isPlainPath(expr: ts.Expression): boolean {
   return ts.isIdentifier(expr)
 }
 
+/** Whether `node` is the test of a branch that picks which element the row renders. */
+function picksElement(node: ts.Node): boolean {
+  const { parent } = node
+  const isTest = ts.isIfStatement(parent) ? parent.expression === node
+    : ts.isConditionalExpression(parent) ? parent.condition === node
+    : ts.isBinaryExpression(parent) && parent.left === node
+      && parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+  return isTest && containsJsx(parent) && rendersOnlyElements(parent)
+}
+
 /**
  * Whether the server render evaluates the read at `id` directly: in a JSX child
  * or a non-`on*`, non-`ref` attribute, of intrinsic elements all the way up to
- * `callback`, outside any function and any `/* @client *\/` expression.
+ * `callback`, or in a test that picks the row's element, outside any function and any `/* @client *\/` expression.
  */
 function isServerRenderedRead(id: ts.Identifier, callback: ts.Node, sourceFile: ts.SourceFile): boolean {
   let inJsx = false
   for (let node: ts.Node = id; node !== callback && node.parent; node = node.parent) {
     if (ts.isFunctionLike(node)) return false
+    if (picksElement(node)) inJsx = true
     if (ts.isJsxExpression(node)) {
       if (node.expression && hasLeadingClientDirective(node.expression, sourceFile)) return false
       inJsx = true
@@ -6032,31 +6043,44 @@ function isKeyedObjectType(type: ts.Type, checker: ts.TypeChecker): boolean {
   return type.getProperties().length > 0 || checker.getIndexInfosOfType(type).length > 0
 }
 
-/** A `.map()` directly over `Object.<method>(x)`, `x` a name or property path. */
-function isDirectObjectMap(node: ts.CallExpression, stripped: ReturnType<typeof stripIteratorWrapper>): boolean {
-  return stripped.objectIteration !== undefined
-    && isPlainPath(stripped.chainSource)
-    && (node.expression as ts.PropertyAccessExpression).name.text === 'map'
+/** {@link isKeyedObjectType} of what `source` reads, past `undefined` and a `?? {}` / `|| {}` fallback. */
+function readsKeyedObject(source: ts.Expression, checker: ts.TypeChecker): boolean {
+  if (ts.isParenthesizedExpression(source)) return readsKeyedObject(source.expression, checker)
+  if (ts.isBinaryExpression(source) && ts.isObjectLiteralExpression(source.right) && source.right.properties.length === 0) {
+    return readsKeyedObject(source.left, checker)
+  }
+  return isKeyedObjectType(checker.getNonNullableType(checker.getTypeAtLocation(source)), checker)
 }
 
 /**
- * `Object.entries(x).map(([k, v], i) => …)` with `i` read: stripping the call
- * binds `index` to the key and drops `i`, so this shape keeps the authored
- * call as an ordinary array `.map()`. `keys` / `values` do the same only for
- * an `x` typed as a keyed object and an `i` the server renders
- * ({@link isServerRenderedRead}). Every other source is stripped as usual.
+ * Whether a `.map()` directly over `Object.<method>(x)` keeps the authored call
+ * as an ordinary array `.map()`, because stripping it loses the second param:
+ * `index` binds the entry's key, or no row position at all. `entries` over a
+ * name or property path keeps it for any read of that param, and `keys` /
+ * `values` for a read the server renders ({@link isServerRenderedRead}) when
+ * `x` is typed as a keyed object (over an array the key is the position). Any
+ * other `x`, or one that is such an object only past `undefined` or a `?? {}`,
+ * keeps it only for a server-rendered read in rows that render elements.
  */
 function keepsObjectCall(
   node: ts.CallExpression,
   stripped: ReturnType<typeof stripIteratorWrapper>,
   ctx: TransformContext,
 ): boolean {
-  if (!isDirectObjectMap(node, stripped)) return false
-  if (stripped.objectIteration === 'entries') return readsRowPosition(node.arguments[0])
+  const { objectIteration, chainSource } = stripped
+  if (!objectIteration || (node.expression as ts.PropertyAccessExpression).name.text !== 'map') return false
+  const callback = node.arguments[0]
+  const plain = isPlainPath(chainSource)
+  if (objectIteration === 'entries' && plain) return readsRowPosition(callback)
+  if (!readsRowPosition(callback, ctx.sourceFile)) return false
   const checker = ctx.analyzer.checker
-  return !!checker
-    && isKeyedObjectType(checker.getTypeAtLocation(stripped.chainSource), checker)
-    && readsRowPosition(node.arguments[0], ctx.sourceFile)
+  if (objectIteration !== 'entries') {
+    if (!checker) return false
+    if (plain && isKeyedObjectType(checker.getTypeAtLocation(chainSource), checker)) return true
+    if (!readsKeyedObject(chainSource, checker)) return false
+  }
+  // `readsRowPosition` accepted the callback, so it is a function with a body.
+  return rendersOnlyElements((callback as ts.ArrowFunction).body)
 }
 
 /**
