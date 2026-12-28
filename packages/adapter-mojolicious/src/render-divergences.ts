@@ -206,8 +206,6 @@ export const renderDivergences: RenderDivergences = {
   'component-const-callback-child-prop': { limitation: 'unbound-const-read-handed-on' },
   'literal-const-method-shorthand-child-prop': { limitation: 'unbound-const-read-handed-on' },
   'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
-  // The comparison is typed a number, so it renders as text.
-  'memo-type-comparison-length': { limitation: 'type-guessed-from-inner-operand' },
   // `Number()` is typed a boolean, so it renders nothing.
   'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
   // `.concat()` of a string argument drops the element.

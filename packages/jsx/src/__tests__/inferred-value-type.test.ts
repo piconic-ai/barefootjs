@@ -1,8 +1,8 @@
 /**
  * The type of an untyped signal seed or memo body (#4159): guessed from the
- * ends of its text, and overridden with `string` only where the parsed tree
- * proves a `number` guess wrong, or a `boolean` guess for a
- * `.filter(…).join(…)` call. A local const keeps the guess.
+ * ends of its text, and overridden only where the parsed tree proves it
+ * wrong: a `number` guess over a string or a boolean, or a `boolean` guess for
+ * a `.filter(…).join(…)` call. A local const keeps the guess.
  */
 
 import { describe, expect, test } from 'bun:test'
@@ -40,6 +40,20 @@ describe('a proven string replaces a number guess', () => {
     "tags().join(tags().indexOf('x') > 0 ? '+' : '-') + tags().length": 'string',
     "flag() ? '' : 'n=' + tags().length": 'string',
     "'i=' + tags().indexOf('x')": 'string',
+  })
+})
+
+describe('a proven boolean replaces a number guess', () => {
+  typesOf({
+    '!tags().length': 'boolean',
+    '!!tags().length': 'boolean',
+    "Boolean(tags().indexOf('x'))": 'boolean',
+    'Boolean(tags().length)': 'boolean',
+    'tags().length === word().length': 'boolean',
+    'word().length > tags().length': 'boolean',
+    "1 < tags().indexOf('x')": 'boolean',
+    'flag() ? !tags().length : 0 === tags().length': 'boolean',
+    'props.m !== props.items?.length': 'boolean',
   })
 })
 
