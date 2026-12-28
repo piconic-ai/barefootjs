@@ -3419,6 +3419,28 @@ export function materializeGetterCalls(expr: ParsedExpr, names: ReadonlySet<stri
   }
 }
 
+/** A property key that reads an array element or a string's code unit. */
+const CANONICAL_ARRAY_INDEX = /^(?:0|[1-9][0-9]*)$/
+
+/**
+ * A literal array index (`w[0]`, `pair['1']`) is an index read, not a property
+ * read: `.` reads of a string or an array have only `length`, so the runtimes
+ * render `w[0]` empty or fail on it as a `member`.
+ *
+ * Any other member carries `computed` only when set (absent reads as `false`):
+ * the evaluator reads it to reject a computed builtin (`Math['max']`), so
+ * preserving it keeps a computed member distinguishable from a plain `.prop`
+ * access. (A computed builtin *call* is already refused by the callee gate.)
+ */
+function toEvalMemberNode(e: Extract<ParsedExpr, { kind: 'member' }>, object: Record<string, unknown>): Record<string, unknown> {
+  if (e.computed && CANONICAL_ARRAY_INDEX.test(e.property)) {
+    return { kind: 'index-access', object, index: { kind: 'literal', value: e.property } }
+  }
+  const node: Record<string, unknown> = { kind: 'member', object, property: e.property }
+  if (e.computed) node.computed = true
+  return node
+}
+
 /**
  * Serialize a pure-expression `ParsedExpr` (a higher-order callback body) into
  * the minimal JSON the runtime evaluator consumes — the format pinned by the
@@ -3827,13 +3849,7 @@ function toEvalNode(e: ParsedExpr, supportsMethod?: EvalMethodSupport): Record<s
     case 'member': {
       const object = encode(e.object)
       if (!object) return null
-      // Carry `computed` only when set (absent reads as `false`): the evaluator
-      // reads it to reject a computed builtin (`Math['max']`), so preserving it
-      // keeps a computed member distinguishable from a plain `.prop` access. (A
-      // computed builtin *call* is already refused by the callee gate above.)
-      const node: Record<string, unknown> = { kind: 'member', object, property: e.property }
-      if (e.computed) node.computed = true
-      return node
+      return toEvalMemberNode(e, object)
     }
     case 'index-access': {
       const object = encode(e.object)

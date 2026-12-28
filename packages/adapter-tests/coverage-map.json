@@ -2511,6 +2511,31 @@
         "text"
       ]
     },
+    "callback-literal-index": {
+      "kinds": [
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "array-method:split",
+        "array-method:toUpperCase",
+        "binary:+",
+        "binary:===",
+        "literal:number",
+        "literal:string",
+        "member:computed"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "callback-nested-index-param": {
       "kinds": [
         "array-literal",
