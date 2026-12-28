@@ -30,6 +30,7 @@ import { propsFieldName } from '../lib/props-field-names.ts'
 import { findNestedComponents } from '../analysis/component-tree.ts'
 import { isBooleanMemo, isListFilterMemo, isStringTernaryMemo } from '../memo/memo-type.ts'
 import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
+import { asTypedRows } from '../memo/memo-typed-rows.ts'
 import { computeMemoInitialValue, computeMemoInitialValueOrNull, evaluatedAsGoType, isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
 import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, defaultedBindingGo, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
@@ -439,10 +440,10 @@ function memoFieldRepresentation(ctx: GoEmitContext, memo: ComponentIR['metadata
     goType: aggregate?.goType ?? goType,
     shape: aggregate?.shape,
     aggregate,
-    seed: (fallbacks, record = false) => step && aggregate !== undefined
+    seed: (fallbacks, record = false) => asTypedRows(ctx, memo, aggregate?.goType ?? goType, step && aggregate !== undefined
       ? aggregateSeed(ctx, step, goType, aggregate, record)
       : constructorSeed(ctx, 'memo', memo.name, destination, onDrop =>
-        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined }),
+        computeMemoInitialValue(ctx, memo, signals, props, fallbacks, goType, onDrop), { record, fallbacks, preferStatic: memo.parsedBlock !== undefined })),
     forward: (fallbacks, target) => aggregate !== undefined
       ? forwardAggregate(ctx, step, destination, aggregate, target)
       : ctx.state.hoistedMemoLocals.get(memo.name) ??

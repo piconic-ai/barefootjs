@@ -184,6 +184,9 @@ export class CompileState {
    *  Full `MemoInfo` so consumers can read the analyzer-attached `parsed` tree. */
   currentMemos: MemoInfo[] = []
 
+  /** Whether any read is by a run-time key; see `readsByDynamicKey`. */
+  readsByDynamicKey = false
+
   /** Signal metadata for the shared numeric-memo decision at text emission. */
   currentSignals: IRMetadata['signals'] = []
 
