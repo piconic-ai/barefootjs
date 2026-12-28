@@ -30,6 +30,7 @@ import type {
   AdapterGenerateOptions,
 } from '@barefootjs/jsx'
 import {
+  bareAttrMarkup,
   collectBooleanValueNames,
   withProvenStoredTypes,
   DslTemplateAdapter,
@@ -1401,7 +1402,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
         }
       }
     },
-    emitBooleanAttr: (_value, name) => name,
+    emitBooleanAttr: (_value, name) => bareAttrMarkup(name),
     emitTemplate: (value, name) =>
       `${name}="<%= bf->attr_value(scalar(${this.convertTemplateLiteralPartsToPerl(value.parts)})) %>"`,
     // Spread attributes (`<div {...attrs()} />`) lower through the

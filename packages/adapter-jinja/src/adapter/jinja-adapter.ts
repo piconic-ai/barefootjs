@@ -113,6 +113,7 @@ import type {
   AdapterGenerateOptions,
 } from '@barefootjs/jsx'
 import {
+  bareAttrMarkup,
   DslTemplateAdapter,
   type IRNodeEmitter,
   type EmitIRNode,
@@ -1212,7 +1213,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
           return attr(this.convertExpressionToJinja(value.expr, value.parsed), plan.boolStr)
       }
     },
-    emitBooleanAttr: (_value, name) => name,
+    emitBooleanAttr: (_value, name) => bareAttrMarkup(name),
     emitTemplate: (value, name) =>
       `${name}="{{ bf.attr_value(${this.convertTemplateLiteralPartsToJinja(value.parts)}) }}"`,
     // Spread attributes (`<div {...attrs()} />`) lower through the

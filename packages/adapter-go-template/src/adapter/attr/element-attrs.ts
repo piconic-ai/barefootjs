@@ -18,6 +18,7 @@
 import {
   attrValueMayBeNullish,
   isBooleanAttr,
+  bareAttrMarkup,
   nullableSignalAttrGetter,
   planStyleObject,
   stringifyParsedExpr,
@@ -501,17 +502,6 @@ export function emitLiteralAttr(name: string, value: string): string {
 }
 
 /**
- * The attributes Hono's JSX runtime writes with an empty value for `true`
- * (`booleanAttributes`, `hono/jsx/base.js`). Any other name prints the value.
- */
-const EMPTY_VALUED_ATTRS: ReadonlySet<string> = new Set([
-  'allowfullscreen', 'async', 'autofocus', 'autoplay', 'checked', 'controls', 'default', 'defer', 'disabled',
-  'download', 'formnovalidate', 'hidden', 'inert', 'ismap', 'itemscope', 'loop', 'multiple', 'muted', 'nomodule',
-  'novalidate', 'open', 'playsinline', 'readonly', 'required', 'reversed', 'selected', 'shadowrootclonable',
-  'shadowrootdelegatesfocus', 'shadowrootserializable',
-])
-
-/**
  * An attribute written without a value (`<input disabled>`, `<p title>`),
  * which JSX reads as `true`. A bare `type` of a `<script>` (`onScript`) keeps
  * its name alone: from `type="true"` html/template would read the body as
@@ -520,7 +510,7 @@ const EMPTY_VALUED_ATTRS: ReadonlySet<string> = new Set([
  */
 export function emitBareAttr(name: string, onScript: boolean): string {
   const scriptType = onScript && name.toLowerCase() === 'type'
-  return scriptType || EMPTY_VALUED_ATTRS.has(name) ? name : `${name}="true"`
+  return scriptType ? name : bareAttrMarkup(name)
 }
 
 /** A template-literal attribute value (`class={`a ${b}`}`). */

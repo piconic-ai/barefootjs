@@ -47226,12 +47226,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -48620,12 +48614,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -51891,12 +51879,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -53294,12 +53276,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -54691,12 +54667,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -56070,12 +56040,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -57434,12 +57398,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -58831,12 +58789,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -76346,12 +76298,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -77043,12 +76989,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -78530,12 +78470,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -79227,12 +79161,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -79930,12 +79858,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -80624,12 +80546,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-non-literal-default",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -81309,12 +81225,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -82009,12 +81919,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -102675,12 +102579,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -103733,12 +103631,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -106302,12 +106194,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -107369,12 +107255,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -108424,12 +108304,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -109467,12 +109341,6 @@
               ]
             },
             {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
-              ]
-            },
-            {
               "fixture": "body-destructure-rest-non-props-source",
               "limitations": [
                 "body-destructure-without-const-form"
@@ -110501,12 +110369,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
@@ -111562,12 +111424,6 @@
               "fixture": "attr-spread-key-overlap",
               "limitations": [
                 "attr-spread-key-overlap"
-              ]
-            },
-            {
-              "fixture": "bare-script-type",
-              "limitations": [
-                "bare-attribute-value-omitted"
               ]
             },
             {
