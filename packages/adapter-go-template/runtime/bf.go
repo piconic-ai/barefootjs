@@ -3791,8 +3791,9 @@ func lookupMapKey(v reflect.Value, key string) (any, bool) {
 	return nil, false
 }
 
-// mapValue tries the exact key and its Go field spelling. With retryAllCases
-// it also tries decapitalized and lowercase keys for legacy projections.
+// mapValue tries the exact key and its Go field spelling (`name` → `Name`,
+// and, last, an initialism's `id` → `ID`). With retryAllCases it also tries
+// decapitalized and lowercase keys for legacy projections.
 func mapValue(v reflect.Value, fieldStr string, retry mapKeyRetry) any {
 	if r, ok := lookupMapKey(v, fieldStr); ok {
 		return r
@@ -3802,20 +3803,26 @@ func mapValue(v reflect.Value, fieldStr string, retry mapKeyRetry) any {
 			return r
 		}
 	}
-	if retry != retryAllCases {
-		return Undefined
-	}
-	if low := decapitalize(fieldStr); low != fieldStr {
-		if r, ok := lookupMapKey(v, low); ok {
-			return r
+	if retry == retryAllCases {
+		if low := decapitalize(fieldStr); low != fieldStr {
+			if r, ok := lookupMapKey(v, low); ok {
+				return r
+			}
+		}
+		// All-lowercase fallback: a Go-initialism field projects as an
+		// all-caps key (`id` → `ID`), and `decapitalize("ID")` only lowers
+		// the first char (`iD`), so the JS-keyed map ("id") still misses.
+		// Try the fully-lowered key last to resolve it.
+		if lower := strings.ToLower(fieldStr); lower != fieldStr && lower != decapitalize(fieldStr) {
+			if r, ok := lookupMapKey(v, lower); ok {
+				return r
+			}
 		}
 	}
-	// All-lowercase fallback: a Go-initialism field projects as an
-	// all-caps key (`id` → `ID`), and `decapitalize("ID")` only lowers
-	// the first char (`iD`), so the JS-keyed map ("id") still misses.
-	// Try the fully-lowered key last to resolve it.
-	if lower := strings.ToLower(fieldStr); lower != fieldStr && lower != decapitalize(fieldStr) {
-		if r, ok := lookupMapKey(v, lower); ok {
+	// A whole-word Go initialism is all caps in a Go field name (`url` →
+	// `URL`), as `capitalizeFieldName` (go-naming.ts) spells it.
+	if _, ok := goInitialisms[strings.ToLower(fieldStr)]; ok {
+		if r, ok := lookupMapKey(v, strings.ToUpper(fieldStr)); ok {
 			return r
 		}
 	}

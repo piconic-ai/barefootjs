@@ -4105,3 +4105,29 @@ func TestSourceMapReadsInEvaluator(t *testing.T) {
 		t.Errorf("struct member = %#v, want upper", got)
 	}
 }
+
+// A row without a named Go struct is a map keyed by Go field names, so a JS
+// key that is a Go initialism (`id` → `ID`, `url` → `URL`) has to reach it,
+// from a plain read and from an evaluated predicate alike.
+func TestInitialismKeyReachesGoKeyedMap(t *testing.T) {
+	rows := []any{
+		map[string]any{"ID": 1.0, "URL": "/a"},
+		map[string]any{"ID": 2.0, "URL": "/b"},
+	}
+	for field, want := range map[string]any{"id": 2.0, "url": "/b"} {
+		if got := GetOpt(rows[1], field); got != want {
+			t.Errorf("GetOpt(%q) = %#v, want %#v", field, got, want)
+		}
+	}
+	pred := `{"kind":"binary","op":"===","left":{"kind":"member","object":{"kind":"identifier","name":"i"},"property":"id"},"right":{"kind":"literal","value":2}}`
+	if got := FindIndexEval(rows, pred, "i", true, nil); got != 1 {
+		t.Errorf("FindIndexEval = %d, want 1", got)
+	}
+	// The exact key still wins, and a source-keyed object reads no other spelling.
+	if got := indexValue(map[string]any{"id": "exact", "ID": "go"}, "id"); got != "exact" {
+		t.Errorf("exact key: got %#v", got)
+	}
+	if got := indexValue(SourceMap{"ID": "go"}, "id"); got != any(Undefined) {
+		t.Errorf("SourceMap: got %#v, want Undefined", got)
+	}
+}
