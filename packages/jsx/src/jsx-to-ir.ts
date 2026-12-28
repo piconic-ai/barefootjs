@@ -7,6 +7,7 @@
 import ts from 'typescript'
 import { CLIENT_DIRECTIVE_INTERIOR_RE } from './directives.ts'
 import {
+  mayAwaitLoad,
   type IRNode,
   type IRElement,
   type IRText,
@@ -2751,8 +2752,7 @@ const NAVIGATING_TAGS = new Set(['iframe', 'object', 'embed'])
  * `ref` may have missed the first load, and a spread may carry either.
  */
 function markSameValueSkips(tagName: string, attrs: IRAttribute[], events: IREvent[], ref: unknown): void {
-  if (!NAVIGATING_TAGS.has(tagName) || ref !== null) return
-  if (events.some(e => /^(load|error)(capture)?$/i.test(e.name))) return
+  if (!NAVIGATING_TAGS.has(tagName) || mayAwaitLoad(events, ref)) return
   if (attrs.some(a => a.value.kind === 'spread')) return
   for (const attr of attrs) {
     if (RELOADING_ATTRS.has(attr.name.toLowerCase())) attr.skipSameValueWrite = true

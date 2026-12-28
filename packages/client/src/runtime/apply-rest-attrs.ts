@@ -31,13 +31,14 @@ const NAVIGATING_TAGS = new Set(['IFRAME', 'OBJECT', 'EMBED'])
  * `ref` may be waiting for the reload, so those elements are always written.
  * `excludeKeys` names what the element's own JSX wires up.
  */
-function keepsSameValue(el: Element, source: Record<string, unknown>, excludeKeys: string[]): boolean {
-  return NAVIGATING_TAGS.has(el.tagName)
+function keepsSameValue(el: Element, source: Record<string, unknown>, excludeKeys: string[], alwaysWrite?: boolean): boolean {
+  return !alwaysWrite
+    && NAVIGATING_TAGS.has(el.tagName)
     && ![...excludeKeys, ...Object.keys(source)].some(key => /^(on(load|error)(capture)?|ref)$/i.test(key))
 }
 
-function setStringAttr(el: Element, name: string, value: string, source: Record<string, unknown>, excludeKeys: string[]): void {
-  if (RELOADING_ATTRS.has(name) && el.getAttribute(name) === value && keepsSameValue(el, source, excludeKeys)) return
+function setStringAttr(el: Element, name: string, value: string, keepSame: boolean): void {
+  if (keepSame && RELOADING_ATTRS.has(name) && el.getAttribute(name) === value) return
   el.setAttribute(name, value)
 }
 
@@ -54,12 +55,15 @@ function setStringAttr(el: Element, name: string, value: string, source: Record<
  *   `endTurn()`, exactly like an explicit JSX `on*` handler, so the work a
  *   rest-forwarded callback triggers is attributed to an interaction turn.
  *   Production builds never pass it, so their listeners are the bare handlers.
+ * @param alwaysWrite - The element's own JSX has a load/error handler or a
+ *   `ref`, so a same-value `src` is assigned too (#4209).
  */
 export function applyRestAttrs(
   el: Element,
   source: Record<string, unknown>,
   excludeKeys: string[],
   turnSite?: string,
+  alwaysWrite?: boolean,
 ): void {
   const exclude = new Set(excludeKeys)
 
@@ -127,7 +131,7 @@ export function applyRestAttrs(
           if (css == null) el.removeAttribute('style')
           else el.setAttribute('style', css)
         } else {
-          setStringAttr(el, c.attrName, String(value), source, excludeKeys)
+          setStringAttr(el, c.attrName, String(value), keepsSameValue(el, source, excludeKeys, alwaysWrite))
         }
       } else {
         if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {

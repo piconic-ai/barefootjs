@@ -2,7 +2,7 @@
  * IR tree traversal → collect elements into ClientJsContext.
  */
 
-import { type AttrValue, type IRNode, type IRElement, type IRComponent, type IRConditional, type IRLoop, type IRProp, pickAttrMetaFromIR } from '../types.ts'
+import { type AttrValue, type IRNode, type IRElement, type IRComponent, type IRConditional, type IRLoop, type IRProp, pickAttrMetaFromIR, mayAwaitLoad } from '../types.ts'
 import type { ClientJsContext, ConditionalBranchChildComponent, ConditionalBranchReactiveAttr, BranchLoop, ConditionalBranchTextEffect, ConditionalElement, LoopChildBindings, LoopChildBranchSummary, LoopChildConditional, LoopOffset, NestedLoop } from './types.ts'
 import { attrValueToString, freeIdsFromRefs, PROPS_PARAM, toHtmlAttrName, rowBoundNames, withRowAccessor, asClientRowLoop, type LoopParamSpec } from './utils.ts'
 import { classifyReactivity, needsEffectWrapper, decideWrapForAttr, decideWrapForChildProp, decideWrapFromAstFlags, collectEventHandlersFromIR, collectConditionalBranchEvents, collectConditionalBranchRefs, collectConditionalBranchChildComponents, collectConditionalBranchComponentNodes, collectLoopChildEventsWithNesting, collectLoopChildReactiveAttrs, collectLoopChildReactiveTexts, collectLoopChildRefs, emptyLoopChildBindings, buildLoopRowScope, anyNameIn } from './reactivity.ts'
@@ -1114,6 +1114,11 @@ export function collectElements(
   })
 }
 
+/** `RestAttrElement.alwaysWrite` for `element`: its handlers are wired apart from the spread. */
+function restLoadFlag(element: IRElement): { alwaysWrite?: true } {
+  return mayAwaitLoad(element.events, element.ref) ? { alwaysWrite: true } : {}
+}
+
 /**
  * Extract events, refs, and reactive attributes from a single IR element into ctx.
  *
@@ -1183,6 +1188,7 @@ function collectFromElement(element: IRElement, ctx: ClientJsContext, insideCond
             slotId: element.slotId,
             source: PROPS_PARAM,
             excludeKeys,
+            ...restLoadFlag(element),
           })
         }
         continue

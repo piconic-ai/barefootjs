@@ -31,7 +31,7 @@ afterEach(() => {
 })
 
 /** Server-render `source`, hydrate it, and record every later `src`-like write. */
-async function hydrateRecording(name: string, source: string): Promise<void> {
+async function hydrateRecording(name: string, source: string, props: Record<string, unknown> = {}): Promise<void> {
   const result = compileJSX(source, `${name}.tsx`, { adapter: new TestAdapter() })
   expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
   const clientJs = result.files.find(f => f.type === 'clientJs')!.content
@@ -43,7 +43,7 @@ async function hydrateRecording(name: string, source: string): Promise<void> {
   document.body.innerHTML = await renderHonoComponent({
     adapter: new HonoAdapter(),
     source,
-    props: { __instanceId: `${name}_test` },
+    props: { __instanceId: `${name}_test`, ...props },
   })
 
   const original = Element.prototype.setAttribute
@@ -148,5 +148,22 @@ export function Listening() {
     expect(written('object', { onError: () => {} })).toBe(1)
     expect(written('iframe', {}, ['onLoad'])).toBe(1)
     expect(written('iframe', { ref: () => {} })).toBe(1)
+  })
+
+  test('an explicit handler beside a props spread is written as before', async () => {
+    await hydrateRecording('SpreadListening', `
+'use client'
+export function SpreadListening(props: any) {
+  const done = () => {}
+  return (
+    <div>
+      <iframe {...props} onLoad={done} />
+      <iframe {...props} ref={done} />
+      <object {...props} />
+    </div>
+  )
+}
+`, { src: '/a' })
+    expect(writes).toEqual(['src=/a', 'src=/a'])
   })
 })

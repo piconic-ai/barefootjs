@@ -1984,6 +1984,14 @@ export interface AttrMeta {
 }
 
 /**
+ * Whether the element's own JSX may be waiting for a load: a load/error handler,
+ * or a `ref` that can attach one. Such an element is always written (#4209).
+ */
+export function mayAwaitLoad(events: readonly { name: string }[], ref: unknown): boolean {
+  return ref !== null || events.some(e => /^(load|error)(capture)?$/i.test(e.name))
+}
+
+/**
  * Copy all AttrMeta fields from a source object.
  * Use this at every propagation point so new fields are automatically included.
  */
