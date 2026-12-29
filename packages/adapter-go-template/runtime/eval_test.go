@@ -285,17 +285,22 @@ func TestEvalToString_NonFinite(t *testing.T) {
 	}
 }
 
-// Math.round(-0.5) rounds half toward +Infinity to a zero. The result's sign
-// (JS keeps -0) is a JS-reference-only divergence region kept at +0 so the two
-// SSR backends stay equal; the realistic observable — ToString — is "0" on
-// both, matching JS.
-func TestEvalMathRound_Zero(t *testing.T) {
-	r := evalMathRound(-0.5)
-	if r != 0 {
-		t.Errorf("evalMathRound(-0.5) = %v, want 0", r)
+// JS `Math.round` keeps the sign of a zero result, which a division shows
+// (`1 / Math.round(-0.5)` is -Infinity) while ToString renders "0".
+func TestJsRound_Zero(t *testing.T) {
+	negativeZero := math.Copysign(0, -1)
+	for _, n := range []float64{-0.5, -0.4, negativeZero} {
+		if r := jsRound(n); r != 0 || !math.Signbit(r) {
+			t.Errorf("jsRound(%v) = %v, want -0", n, r)
+		}
+		if got := evalToString(jsRound(n)); got != "0" {
+			t.Errorf("ToString(Math.round(%v)) = %q, want \"0\"", n, got)
+		}
 	}
-	if evalToString(r) != "0" {
-		t.Errorf("evalToString(Math.round(-0.5)) = %q, want \"0\"", evalToString(r))
+	for _, n := range []float64{0, 0.4, 0.49999999999999994} {
+		if r := jsRound(n); r != 0 || math.Signbit(r) {
+			t.Errorf("jsRound(%v) = %v, want +0", n, r)
+		}
 	}
 }
 

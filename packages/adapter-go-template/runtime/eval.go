@@ -752,20 +752,6 @@ func evalBuiltinName(callee any) string {
 	return ""
 }
 
-// evalMathRound rounds a half toward +Infinity (JS Math.round: 2.5→3,
-// -2.5→-2), matching the existing `round` helper rather than Go's math.Round.
-func evalMathRound(n float64) float64 {
-	// floor(n+0.5) yields +0 for x in [-0.5, -0], where JS Math.round returns
-	// -0. That sign is only observable through a subsequent division
-	// (`1 / Math.round(-0.5)` is -Infinity in JS, +Infinity here) — through
-	// ToString both ±0 render "0". It is left as +0 deliberately: the two SSR
-	// backends must stay equal, and Perl can't reproduce the -0 divisor sign
-	// without fragile, version-dependent zero handling (its native `/` even
-	// dies on a zero divisor). So Math.round's -0 is a JS-reference-only
-	// divergence region, like the astral-plane / radix-string carve-outs.
-	return math.Floor(n + 0.5)
-}
-
 func evalCallBuiltin(name string, args []any) any {
 	switch name {
 	case "Math.max":
@@ -793,7 +779,7 @@ func evalCallBuiltin(name string, args []any) any {
 	case "Math.ceil":
 		return math.Ceil(evalToNumber(arg0(args)))
 	case "Math.round":
-		return evalMathRound(evalToNumber(arg0(args)))
+		return jsRound(evalToNumber(arg0(args)))
 	case "String":
 		return evalToString(arg0(args))
 	case "Number":

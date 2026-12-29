@@ -666,10 +666,16 @@ sub _builtin_name ($callee) {
     return '';
 }
 
-# _math_round: half rounds toward +Infinity (JS Math.round: 2.5→3, -2.5→-2),
-# matching the existing round helper rather than half-away-from-zero.
+# _math_round: JS Math.round, shared with the template `round` helper. A half
+# goes toward +Infinity (-2.5→-2) and a zero result keeps the operand's sign
+# (-0.4→-0). Not `floor($n + 0.5)`: the addition itself rounds, turning
+# 0.49999999999999994 into 1 and moving odd integers above 2^52.
 sub _math_round ($n) {
-    return POSIX::floor($n + 0.5);
+    return $n if $n != $n;
+    my $floor = POSIX::floor($n);
+    my $rounded = $floor + ($n - $floor >= 0.5 ? 1 : 0);
+    return $rounded if $rounded != 0;
+    return $n < 0 || ($n == 0 && POSIX::signbit($n)) ? -(unpack('d', pack('d', 0))) : 0;
 }
 
 sub _call_builtin ($name, $args) {

@@ -2609,12 +2609,22 @@ func Ceil(v any) float64 {
 }
 
 // Round returns v rounded to the nearest integer as a float64.
-// Mirrors JS `Math.round` — half-away-from-zero (Go's `math.Round`
-// matches; JS rounds half toward +Infinity which differs at .5
-// negatives; we accept that minor divergence since the conformance
-// contract is value-compat for the common positive case).
+// Mirrors JS `Math.round` (see jsRound).
 func Round(v any) float64 {
-	return math.Round(ToNumber(v))
+	return jsRound(ToNumber(v))
+}
+
+// jsRound is JS `Math.round`: a half goes toward +Infinity (-2.5 → -2),
+// unlike Go's `math.Round`, and a result of zero keeps the operand's sign
+// (-0.4 → -0). The fraction is compared after `floor` because `n+0.5` is
+// itself rounded: it turns 0.49999999999999994 into 1 and moves odd integers
+// above 2^52. NaN and the infinities pass through.
+func jsRound(n float64) float64 {
+	r := math.Floor(n)
+	if n-r >= 0.5 {
+		r++
+	}
+	return math.Copysign(r, n)
 }
 
 // =============================================================================

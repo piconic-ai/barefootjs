@@ -15283,6 +15283,27 @@
         "text"
       ]
     },
+    "math-round-half": {
+      "kinds": [
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "binary:/",
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "member-expression-tag": {
       "kinds": [
         "identifier",

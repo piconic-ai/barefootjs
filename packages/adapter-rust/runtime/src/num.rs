@@ -427,7 +427,12 @@ pub fn js_ceil(n: f64) -> f64 {
 }
 
 pub fn js_round(n: f64) -> f64 {
-    (n + 0.5).floor()
+    // Not `(n + 0.5).floor()`: the addition itself rounds, turning
+    // 0.49999999999999994 into 1 and moving odd integers above 2^52.
+    let floor = n.floor();
+    let rounded = if n - floor >= 0.5 { floor + 1.0 } else { floor };
+    // A zero result keeps the operand's sign (`Math.round(-0.4)` is -0).
+    rounded.copysign(n)
 }
 
 /// `Math.min(a, b)` / `Math.max(a, b)` -- two-arg forms only (#2168

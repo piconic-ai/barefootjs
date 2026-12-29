@@ -1407,8 +1407,7 @@ module BarefootJS
     end
 
     def round(value)
-      n = js_number(value)
-      finite_number?(n) ? (n + 0.5).floor : n
+      Evaluator.math_round(js_number(value))
     end
 
     # `Math.min(a, b)` / `Math.max(a, b)` -- two-arg forms only (#2168
