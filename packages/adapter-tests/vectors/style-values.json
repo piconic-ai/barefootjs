@@ -600,5 +600,313 @@
       "value": 2,
       "expect": "2"
     }
+  ],
+  "declarations": [
+    {
+      "note": "empty",
+      "key": "content",
+      "value": "",
+      "expect": "content:"
+    },
+    {
+      "note": "single-quoted semicolon",
+      "key": "content",
+      "value": "'a;b'",
+      "expect": "content:'a;b'"
+    },
+    {
+      "note": "double-quoted semicolon and braces",
+      "key": "content",
+      "value": "\"a;{b}\"",
+      "expect": "content:\"a;{b}\""
+    },
+    {
+      "note": "escaped quote",
+      "key": "content",
+      "value": "'it\\'s'",
+      "expect": "content:'it\\'s'"
+    },
+    {
+      "note": "escaped semicolon",
+      "key": "content",
+      "value": "a\\;b",
+      "expect": "content:a\\;b"
+    },
+    {
+      "note": "semicolon in parentheses",
+      "key": "content",
+      "value": "url(data:image/png;base64,AA==)",
+      "expect": "content:url(data:image/png;base64,AA==)"
+    },
+    {
+      "note": "semicolon in brackets",
+      "key": "content",
+      "value": "[a;b]",
+      "expect": "content:[a;b]"
+    },
+    {
+      "note": "nested functions",
+      "key": "content",
+      "value": "calc(1px + (2px * 3))",
+      "expect": "content:calc(1px + (2px * 3))"
+    },
+    {
+      "note": "custom property reference",
+      "key": "content",
+      "value": "var(--a, 1px)",
+      "expect": "content:var(--a, 1px)"
+    },
+    {
+      "note": "semicolon in a comment",
+      "key": "content",
+      "value": "a /* ;} */ b",
+      "expect": "content:a /* ;} */ b"
+    },
+    {
+      "note": "slashes",
+      "key": "content",
+      "value": "rgb(0 0 0 / 50%)",
+      "expect": "content:rgb(0 0 0 / 50%)"
+    },
+    {
+      "note": "non-ASCII text",
+      "key": "content",
+      "value": "\"日本語 é\"",
+      "expect": "content:\"日本語 é\""
+    },
+    {
+      "note": "markup characters",
+      "key": "content",
+      "value": "<b>&",
+      "expect": "content:<b>&"
+    },
+    {
+      "note": "semicolon",
+      "key": "content",
+      "value": "a;b:c",
+      "expect": null
+    },
+    {
+      "note": "trailing semicolon",
+      "key": "content",
+      "value": "a;",
+      "expect": null
+    },
+    {
+      "note": "opening brace",
+      "key": "content",
+      "value": "a{",
+      "expect": null
+    },
+    {
+      "note": "closing brace",
+      "key": "content",
+      "value": "a}",
+      "expect": null
+    },
+    {
+      "note": "unclosed parenthesis",
+      "key": "content",
+      "value": "url(a",
+      "expect": null
+    },
+    {
+      "note": "unopened parenthesis",
+      "key": "content",
+      "value": "a)",
+      "expect": null
+    },
+    {
+      "note": "unclosed bracket",
+      "key": "content",
+      "value": "[a",
+      "expect": null
+    },
+    {
+      "note": "mismatched brackets",
+      "key": "content",
+      "value": "(a]",
+      "expect": null
+    },
+    {
+      "note": "unclosed single quote",
+      "key": "content",
+      "value": "'a",
+      "expect": null
+    },
+    {
+      "note": "unclosed double quote",
+      "key": "content",
+      "value": "\"a",
+      "expect": null
+    },
+    {
+      "note": "newline in a string",
+      "key": "content",
+      "value": "'a\nb'",
+      "expect": null
+    },
+    {
+      "note": "unclosed comment",
+      "key": "content",
+      "value": "a /* b",
+      "expect": null
+    },
+    {
+      "note": "comment closed by its own star",
+      "key": "content",
+      "value": "/*/",
+      "expect": null
+    },
+    {
+      "note": "trailing backslash",
+      "key": "content",
+      "value": "a\\",
+      "expect": null
+    },
+    {
+      "note": "semicolon after a closed block",
+      "key": "content",
+      "value": "f(a);b:c",
+      "expect": null
+    },
+    {
+      "note": "custom property",
+      "key": "--gap-x",
+      "value": "v",
+      "expect": "--gap-x:v"
+    },
+    {
+      "note": "non-ASCII custom property",
+      "key": "--テーマ",
+      "value": "v",
+      "expect": "--テーマ:v"
+    },
+    {
+      "note": "dot",
+      "key": "a.b",
+      "value": "v",
+      "expect": "a.b:v"
+    },
+    {
+      "note": "angle bracket and ampersand",
+      "key": "a<&",
+      "value": "v",
+      "expect": "a<&:v"
+    },
+    {
+      "note": "empty name",
+      "key": "",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "colon",
+      "key": "a:b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "semicolon in a name",
+      "key": "a:b;c",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "space",
+      "key": "a b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "tab",
+      "key": "a\tb",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "newline",
+      "key": "a\nb",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "double quote",
+      "key": "a\"b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "single quote",
+      "key": "a'b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "backslash",
+      "key": "a\\b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "slash",
+      "key": "a/*b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "parentheses",
+      "key": "a(b)",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "brackets",
+      "key": "a[b]",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "braces",
+      "key": "a{b}",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "NUL",
+      "key": "a\u0000b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "delete",
+      "key": "ab",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "C1 control",
+      "key": "ab",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "no-break space",
+      "key": "a b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "ideographic space",
+      "key": "a　b",
+      "value": "v",
+      "expect": null
+    },
+    {
+      "note": "byte order mark",
+      "key": "a﻿b",
+      "value": "v",
+      "expect": null
+    }
   ]
 }

@@ -22,7 +22,8 @@ like the JS reference. Four corpora live here:
 
 - **`style-values.json`** — how a value of a `style` object is written as CSS
   text (a number gets `px` unless the property takes a plain number; a string
-  is never changed). Reference: `packages/shared/src/style-value.ts`. Every
+  is never changed), and, in `declarations`,
+  which declarations are written at all (as Hono decides it). Reference: `packages/shared/src/style-value.ts`. Every
   runtime with a `style_object` / spread style helper runs every case through
   both (`style_value_vectors` test beside its other vector runners; Rust's is a
   unit test in `runtime.rs`), with no divergence declarations.

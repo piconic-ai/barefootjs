@@ -2974,6 +2974,9 @@ sub _style_unit ($name, $value) {
     return $REACT_UNITLESS_STYLE{$unprefixed} ? '' : 'px';
 }
 
+# A property name Hono's `isValidStylePropertyName` accepts.
+my $STYLE_NAME = qr{\A[^\x00-\x20"'():;\\/\[\]\{\}\x{7F}-\x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+\z};
+
 sub _style_to_css ($value) {
     return undef if _nullish($value);
     # Non-hashref values pass through stringified — matches the JS
@@ -2991,6 +2994,8 @@ sub _style_to_css ($value) {
         # A number that gets a unit is spelled as JS spells it.
         my $unit = _style_unit($prop, $v);
         my $text = $unit ? BarefootJS::Evaluator::_format_number($v + 0) . $unit : "$v";
+        # A hash is data: a declaration Hono would leave out is left out.
+        next unless $prop =~ $STYLE_NAME && !_has_unsafe_style_value($text);
         push @parts, "$prop:$text";
     }
     return @parts ? CORE::join(';', @parts) : undef;

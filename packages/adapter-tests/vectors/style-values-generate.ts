@@ -8,6 +8,12 @@
  * case twice, through its `style_object` helper with `cssName`, and through a
  * spread's object-valued `style` with `key`.
  *
+ * A second section, `declarations`, lists which declarations are written at
+ * all. A runtime runs each through a spread's object-valued `style`, alone
+ * (`expect`, or no attribute when null) and beside a `zIndex` sibling; a case
+ * on `content` also runs through `style_object`. Expected texts are CSS, not
+ * HTML: compare after decoding the attribute.
+ *
  *   cd packages/adapter-tests && bun run generate:style-value-vectors
  *
  * The freshness test in src/__tests__/style-value-vectors.test.ts fails CI
@@ -75,6 +81,86 @@ export const styleValueCases: Case[] = [
   c('React spelling WebKitBoxFlexGroup', 'WebKitBoxFlexGroup', '-web-kit-box-flex-group', 2),
 ]
 
+interface Declaration {
+  note: string
+  key: string
+  value: string
+  /** Whether Hono writes the declaration. */
+  kept: boolean
+}
+
+// Which declarations of a spread `style` object are written, as Hono decides it
+// (`isValidStylePropertyName` and `hasUnsafeStyleValue` in `hono/jsx/utils`);
+// adapter-hono's style-declarations test holds `kept` to Hono itself. Every key
+// sorts before `zIndex`, the sibling the runners add.
+const d = (note: string, key: string, value: string, kept: boolean): Declaration => ({ note, key, value, kept })
+
+const values = (kept: boolean, cases: [string, string][]) => cases.map(([note, value]) => d(note, 'content', value, kept))
+
+const names = (kept: boolean, cases: [string, string][]) => cases.map(([note, key]) => d(note, key, 'v', kept))
+
+export const styleDeclarationCases: Declaration[] = [
+  ...values(true, [
+    ['empty', ''],
+    ['single-quoted semicolon', "'a;b'"],
+    ['double-quoted semicolon and braces', '"a;{b}"'],
+    ['escaped quote', "'it\\'s'"],
+    ['escaped semicolon', 'a\\;b'],
+    ['semicolon in parentheses', 'url(data:image/png;base64,AA==)'],
+    ['semicolon in brackets', '[a;b]'],
+    ['nested functions', 'calc(1px + (2px * 3))'],
+    ['custom property reference', 'var(--a, 1px)'],
+    ['semicolon in a comment', 'a /* ;} */ b'],
+    ['slashes', 'rgb(0 0 0 / 50%)'],
+    ['non-ASCII text', '"日本語 é"'],
+    ['markup characters', '<b>&'],
+  ]),
+  ...values(false, [
+    ['semicolon', 'a;b:c'],
+    ['trailing semicolon', 'a;'],
+    ['opening brace', 'a{'],
+    ['closing brace', 'a}'],
+    ['unclosed parenthesis', 'url(a'],
+    ['unopened parenthesis', 'a)'],
+    ['unclosed bracket', '[a'],
+    ['mismatched brackets', '(a]'],
+    ['unclosed single quote', "'a"],
+    ['unclosed double quote', '"a'],
+    ['newline in a string', "'a\nb'"],
+    ['unclosed comment', 'a /* b'],
+    ['comment closed by its own star', '/*/'],
+    ['trailing backslash', 'a\\'],
+    ['semicolon after a closed block', 'f(a);b:c'],
+  ]),
+  ...names(true, [
+    ['custom property', '--gap-x'],
+    ['non-ASCII custom property', '--テーマ'],
+    ['dot', 'a.b'],
+    ['angle bracket and ampersand', 'a<&'],
+  ]),
+  ...names(false, [
+    ['empty name', ''],
+    ['colon', 'a:b'],
+    ['semicolon in a name', 'a:b;c'],
+    ['space', 'a b'],
+    ['tab', 'a\tb'],
+    ['newline', 'a\nb'],
+    ['double quote', 'a"b'],
+    ['single quote', "a'b"],
+    ['backslash', 'a\\b'],
+    ['slash', 'a/*b'],
+    ['parentheses', 'a(b)'],
+    ['brackets', 'a[b]'],
+    ['braces', 'a{b}'],
+    ['NUL', 'a\u0000b'],
+    ['delete', 'a\u007fb'],
+    ['C1 control', 'a\u0085b'],
+    ['no-break space', 'a\u00a0b'],
+    ['ideographic space', 'a\u3000b'],
+    ['byte order mark', 'a\ufeffb'],
+  ]),
+]
+
 function encodeValue(value: number | string): unknown {
   if (typeof value !== 'number') return value
   if (!Number.isFinite(value)) return { $num: String(value) }
@@ -92,6 +178,12 @@ export function buildStyleValueVectors() {
       cssName,
       value: encodeValue(value),
       expect: styleValueText(cssName, value),
+    })),
+    declarations: styleDeclarationCases.map(({ note, key, value, kept }) => ({
+      note,
+      key,
+      value,
+      expect: kept ? `${key}:${value}` : null,
     })),
   }
 }

@@ -10,6 +10,7 @@ matching the other vector harnesses.
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -49,6 +50,25 @@ class StyleValueVectorsTest(unittest.TestCase):
                     str(bf.spread_attrs({"style": {case["key"]: value}})),
                     f'style="{spread_name}:{expect}"',
                 )
+
+    def test_declarations(self):
+        with open(VECTORS_PATH, encoding="utf-8") as f:
+            cases = json.load(f)["declarations"]
+        bf = BarefootJS(None, {"backend": _PureBackend()})
+
+        def css(attr):
+            return html.unescape(str(attr).removeprefix('style="').removesuffix('"'))
+
+        for case in cases:
+            with self.subTest(case["note"]):
+                key, value, own = case["key"], case["value"], case["expect"]
+                self.assertEqual(css(bf.spread_attrs({"style": {key: value}})), own or "")
+                self.assertEqual(
+                    css(bf.spread_attrs({"style": {key: value, "zIndex": 2}})),
+                    "z-index:2" if own is None else f"{own};z-index:2",
+                )
+                if key == "content":
+                    self.assertEqual(html.unescape(str(bf.style_object(key, value))), own or "")
 
     def test_boolean_gets_no_unit(self):
         # `bool` is an `int` subclass here.

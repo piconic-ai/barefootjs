@@ -9,6 +9,7 @@ import com.google.gson.JsonPrimitive;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -56,6 +57,47 @@ class StyleValueVectorsTest {
           "style=\"" + spreadName + ":" + expect + "\"",
           bf.spread_attrs(Map.of("style", Map.of(key, value))).toString(),
           note);
+    }
+  }
+
+  private static String css(Object attr) {
+    return String.valueOf(attr)
+        .replaceAll("^style=\"|\"$", "")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#34;", "\"")
+        .replace("&#39;", "'")
+        .replace("&#x27;", "'")
+        .replace("&amp;", "&");
+  }
+
+  /** Which declarations of a spread {@code style} object are written at all. */
+  @Test
+  void declarations() throws IOException {
+    if (!Files.exists(VECTORS_PATH)) {
+      return;
+    }
+    Bf bf = new Bf();
+    JsonObject file = new Gson().fromJson(Files.readString(VECTORS_PATH), JsonObject.class);
+    for (JsonElement el : file.getAsJsonArray("declarations")) {
+      JsonObject c = el.getAsJsonObject();
+      String note = c.get("note").getAsString();
+      String key = c.get("key").getAsString();
+      String value = c.get("value").getAsString();
+      String own = c.get("expect").isJsonNull() ? null : c.get("expect").getAsString();
+      Map<String, Object> bag = new LinkedHashMap<>();
+      bag.put(key, value);
+      assertEquals(
+          own == null ? "" : own, css(bf.spread_attrs(Map.of("style", bag))), note);
+      bag.put("zIndex", 2);
+      assertEquals(
+          own == null ? "z-index:2" : own + ";z-index:2",
+          css(bf.spread_attrs(Map.of("style", bag))),
+          note);
+      if (key.equals("content")) {
+        assertEquals(own == null ? "" : own, css(bf.style_object(List.of(key, value))), note);
+      }
     }
   }
 }

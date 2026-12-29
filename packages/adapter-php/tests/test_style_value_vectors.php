@@ -45,4 +45,24 @@ foreach (json_decode(file_get_contents($path), true)['cases'] as $case) {
     });
 }
 
+$css = fn ($attr) => html_entity_decode(
+    preg_replace('/^style="|"$/', '', (string) $attr),
+    ENT_QUOTES | ENT_HTML5,
+    'UTF-8'
+);
+
+foreach (json_decode(file_get_contents($path), true)['declarations'] as $case) {
+    bf_test("style declaration: {$case['note']}", function () use ($case, $bf, $css) {
+        ['key' => $key, 'value' => $value, 'expect' => $own] = $case;
+        bf_assert_eq($css($bf->spread_attrs(['style' => [$key => $value]])), (string) $own);
+        bf_assert_eq(
+            $css($bf->spread_attrs(['style' => [$key => $value, 'zIndex' => 2]])),
+            $own === null ? 'z-index:2' : "{$own};z-index:2"
+        );
+        if ($key === 'content') {
+            bf_assert_eq($css($bf->style_object($key, $value)), (string) $own);
+        }
+    });
+}
+
 return bf_finish();
