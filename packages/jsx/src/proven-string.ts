@@ -64,6 +64,30 @@ export function isBooleanConversion(js: string): boolean {
   return ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Boolean'
 }
 
+const ARITHMETIC_OPERATORS = new Set<ts.SyntaxKind>([
+  ts.SyntaxKind.MinusToken,
+  ts.SyntaxKind.AsteriskToken,
+  ts.SyntaxKind.AsteriskAsteriskToken,
+  ts.SyntaxKind.SlashToken,
+  ts.SyntaxKind.PercentToken,
+])
+
+function isProvenNumber(node: ts.Expression): boolean {
+  if (ts.isParenthesizedExpression(node)) return isProvenNumber(node.expression)
+  if (ts.isNumericLiteral(node)) return true
+  // Only an array or string literal's `.length`: an object can hold anything there.
+  if (ts.isPropertyAccessExpression(node)) {
+    return node.name.text === 'length' &&
+      (ts.isArrayLiteralExpression(node.expression) || ts.isStringLiteralLike(node.expression))
+  }
+  if (ts.isBinaryExpression(node)) {
+    const operator = node.operatorToken.kind
+    return (ARITHMETIC_OPERATORS.has(operator) || operator === ts.SyntaxKind.PlusToken) &&
+      isProvenNumber(node.left) && isProvenNumber(node.right)
+  }
+  return ts.isConditionalExpression(node) && isProvenNumber(node.whenTrue) && isProvenNumber(node.whenFalse)
+}
+
 /**
  * The type that replaces `guess` for the expression `js` (a signal seed or memo
  * body with its types stripped), or null to keep the guess.
@@ -72,8 +96,16 @@ export function isBooleanConversion(js: string): boolean {
  * template adapters that print a boolean as `true` / `false` rely on the
  * guess, so `String(list.includes(x))`, `'' + list.every(f)` or
  * `[list.includes(x)].join()` keeps it.
+ *
+ * An `array` guess is read off a leading `[`, so it is overridden when the
+ * whole expression is a string, number or boolean that only starts with an
+ * array literal (`['a', 'b'].includes(x) ? 'y' : 'n'`). Every other shape
+ * keeps it (#4255).
  */
-export function disprovenTypeGuess(js: string, guess: 'number' | 'boolean'): 'string' | 'boolean' | null {
+export function disprovenTypeGuess(
+  js: string,
+  guess: 'number' | 'boolean' | 'array',
+): 'string' | 'boolean' | 'number' | null {
   const sourceFile = ts.createSourceFile('__type__.tsx', `(${js})`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const [statement] = sourceFile.statements
   if (statement === undefined || !ts.isExpressionStatement(statement)) return null
@@ -83,6 +115,11 @@ export function disprovenTypeGuess(js: string, guess: 'number' | 'boolean'): 'st
     return !holdsOptionalChain(expression) && isProvenString(expression) ? 'string' : null
   }
   if (holdsOptionalChain(expression)) return null
+  if (guess === 'array') {
+    if (isProvenString(expression)) return 'string'
+    if (isProvenBoolean(expression)) return 'boolean'
+    return isProvenNumber(expression) ? 'number' : null
+  }
   const joined = methodReceiver(expression, 'join')
   return joined !== null && methodReceiver(joined, 'filter') !== null ? 'string' : null
 }

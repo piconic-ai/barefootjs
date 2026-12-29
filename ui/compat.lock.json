@@ -490,7 +490,6 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
-              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1123,7 +1122,6 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
-              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -1884,7 +1882,6 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
-              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -3663,7 +3660,6 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
-              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -4278,7 +4274,6 @@
               "server-read-unlowered-operator",
               "settled-intrinsic-spread",
               "signal-seed-array-const-reading-prop",
-              "signal-seed-array-literal-length-arithmetic",
               "statement-body",
               "static-literal-loop-absent-row-field",
               "static-literal-loop-component-row",
@@ -15625,14 +15620,6 @@
           }
         }
       },
-      "memo-array-literal-length-arithmetic": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "memo-array-literal-length-arithmetic"
-          ]
-        }
-      },
       "memo-block-called-function-reads-typeof-const": {
         "blade": {
           "kind": "refusal",
@@ -16943,14 +16930,6 @@
           "kind": "render",
           "limitations": [
             "props-object-seed-member-read"
-          ]
-        }
-      },
-      "memo-ternary-over-array-literal-of-seed": {
-        "go-template": {
-          "kind": "render",
-          "limitations": [
-            "memo-array-literal-length-arithmetic"
           ]
         }
       },
@@ -33064,21 +33043,6 @@
           }
         }
       },
-      "signal-seed-array-literal-length-arithmetic": {
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "signal-seed-array-literal-length-arithmetic"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "signal-seed-array-literal-length-arithmetic-client"
-          }
-        }
-      },
       "signal-seed-const-from-uninlinable-local-function": {
         "blade": {
           "kind": "refusal",
@@ -37637,10 +37601,6 @@
         "description": "A memo reading the length of an array const with a mapped, joined `||` fallback element renders it…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-array-const-or-mapped-join-length.ts"
       },
-      "memo-array-literal-length-arithmetic": {
-        "description": "A memo adding to an array literal length renders the sum",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-array-literal-length-arithmetic.ts"
-      },
       "memo-block-called-function-reads-typeof-const": {
         "description": "A block memo calling a function over a typeof const member renders the type name (#3981)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-block-called-function-reads-typeof-const.ts"
@@ -37700,10 +37660,6 @@
       "memo-props-object-mixed-member-read": {
         "description": "A literal spreading the props object beside another entry renders both",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-props-object-mixed-member-read.ts"
-      },
-      "memo-ternary-over-array-literal-of-seed": {
-        "description": "A memo ternary testing an array literal renders the chosen string",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/memo-ternary-over-array-literal-of-seed.ts"
       },
       "memo-type-concat-includes": {
         "description": "A memo concatenating a string with an `.includes()` result renders the text",
@@ -38516,10 +38472,6 @@
       "signal-seed-array-const-over-prop-length": {
         "description": "A signal seeded from the length of an array const that reads a prop renders the length (#4016)",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-const-over-prop-length.ts"
-      },
-      "signal-seed-array-literal-length-arithmetic": {
-        "description": "A signal seeded from arithmetic over an array literal length renders it",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-literal-length-arithmetic.ts"
       },
       "signal-seed-const-from-uninlinable-local-function": {
         "description": "A signal seeded from a const initialized by a local function a template cannot inline refuses",
@@ -39360,10 +39312,6 @@
       "signal-seed-array-const-over-prop-length-client": {
         "description": "The client-directive escape of signal seed array const over prop length",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-const-over-prop-length-client.ts"
-      },
-      "signal-seed-array-literal-length-arithmetic-client": {
-        "description": "The client-directive escape of signal seed array literal length arithmetic",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/signal-seed-array-literal-length-arithmetic-client.ts"
       },
       "signal-seed-const-from-uninlinable-local-function-client": {
         "description": "The /* @client */ escape of a signal seeded from a const initialized by a local function a template…",
@@ -41566,20 +41514,6 @@
         "xslate"
       ]
     },
-    "memo-array-literal-length-arithmetic": {
-      "title": "A memo that starts with an array literal and goes on with an operator or ternary",
-      "kind": "silent",
-      "given": "a memo whose body starts with an array literal and goes on with an operator or ternary (`['y', 'z'].length + 1`, `['k', 'x'].includes(a()) ? 'y' : 'n'`), read in text",
-      "expected": "the computed value (`3`, `y`)",
-      "actual": "renders the slot empty with no diagnostic",
-      "fixtures": [
-        "memo-array-literal-length-arithmetic",
-        "memo-ternary-over-array-literal-of-seed"
-      ],
-      "adapters": [
-        "go-template"
-      ]
-    },
     "memo-literal-const-method-call": {
       "title": "A memo calling a method of a literal const object",
       "kind": "refusal",
@@ -42538,22 +42472,6 @@
         "pebble",
         "twig",
         "xslate"
-      ],
-      "diagnostics": [
-        "BF101"
-      ]
-    },
-    "signal-seed-array-literal-length-arithmetic": {
-      "title": "A signal seeded from arithmetic over the length of an array literal",
-      "kind": "refusal",
-      "given": "a signal seed adding to the length of an array literal (`createSignal(['y', 'z'].length + 1)`) that the server render reads",
-      "expected": "the signal holds the sum (`3`)",
-      "actual": "the compiler refuses with BF101",
-      "fixtures": [
-        "signal-seed-array-literal-length-arithmetic"
-      ],
-      "adapters": [
-        "go-template"
       ],
       "diagnostics": [
         "BF101"

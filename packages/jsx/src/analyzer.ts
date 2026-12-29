@@ -5592,7 +5592,8 @@ function findTypeDeclaration(
  * parsed tree proves that wrong. `'n=' + tags().length` is guessed a number
  * and `rows().filter(r => tags().includes(r)).join()` a boolean, from an
  * inner operand; both are strings (#4159). `!tags().length` is guessed a
- * number and is a boolean.
+ * number and is a boolean, and `['y', 'z'].length + 1` is guessed an array
+ * and is a number.
  *
  * The guess is kept everywhere else, right or not: a type changes how the
  * template adapters lower the value, so only a proven contradiction overrides
@@ -5604,8 +5605,9 @@ function inferTypeFromValue(value: string): TypeInfo {
   if (guess.kind === 'unknown' && isBooleanConversion(value)) {
     return { kind: 'primitive', raw: 'boolean', primitive: 'boolean' }
   }
-  if (guess.primitive !== 'number' && guess.primitive !== 'boolean') return guess
-  const proven = disprovenTypeGuess(value, guess.primitive)
+  const checked = guess.kind === 'array' ? 'array' : guess.primitive
+  if (checked !== 'array' && checked !== 'number' && checked !== 'boolean') return guess
+  const proven = disprovenTypeGuess(value, checked)
   return proven ? { kind: 'primitive', raw: proven, primitive: proven } : guess
 }
 
