@@ -827,11 +827,11 @@ final class Evaluator
         return (is_nan($n) || is_infinite($n)) ? $n : ceil($n);
     }
 
-    /** JS `Math.round`, shared with the template `round` helper: a half goes
+    /** JS `Math.round` (the template `round` helper evaluates it too): a half goes
      * toward +Infinity (-2.5 -> -2) and a zero result keeps the operand's sign
      * (-0.4 -> -0). Not `floor($n + 0.5)`: the addition itself rounds, turning
      * 0.49999999999999994 into 1 and moving odd integers above 2^52. */
-    public static function mathRound(float $n): float
+    private static function mathRound(float $n): float
     {
         if (is_nan($n) || is_infinite($n)) {
             return $n;

@@ -582,7 +582,7 @@ module BarefootJS
     end
     private_class_method :builtin_name
 
-    # JS Math.round, shared with the template `round` helper: a half goes
+    # JS Math.round (the template `round` helper evaluates it too): a half goes
     # toward +Infinity (-2.5 -> -2) and a zero result keeps the operand's
     # sign (-0.4 -> -0.0). Not `(n + 0.5).floor`: the addition itself rounds,
     # turning 0.49999999999999994 into 1 and moving odd integers above 2^52.
@@ -595,6 +595,7 @@ module BarefootJS
 
       (1.0 / n).negative? ? -0.0 : 0
     end
+    private_class_method :math_round
 
     def call_builtin(name, args)
       # An omitted argument is JS `undefined`.

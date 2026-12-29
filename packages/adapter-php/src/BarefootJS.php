@@ -1901,10 +1901,15 @@ final class BarefootJS
         return (is_nan($n) || is_infinite($n)) ? $n : ceil($n);
     }
 
-    /** JS `Math.round` (see `Evaluator::mathRound`). */
+    /** JS `Math.round`, evaluated by the `Evaluator` so both share one
+     * implementation. */
     public function round($value): float
     {
-        return Evaluator::mathRound(Evaluator::toNumber($value));
+        return Evaluator::evaluate([
+            'kind' => 'call',
+            'callee' => ['kind' => 'member', 'object' => ['kind' => 'identifier', 'name' => 'Math'], 'property' => 'round'],
+            'args' => [['kind' => 'identifier', 'name' => 'n']],
+        ], ['n' => Evaluator::toNumber($value)]);
     }
 
     /** `Math.min(a, b)` / `Math.max(a, b)` -- two-arg forms only (#2168
