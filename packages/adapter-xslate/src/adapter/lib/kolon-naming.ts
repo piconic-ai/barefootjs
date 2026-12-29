@@ -16,6 +16,23 @@ export function escapeKolonSingleQuoted(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
 }
 
+let keepingStrings = false
+
+/**
+ * Run `lower` with every integer-like string literal it spells (`'3'`) passed
+ * through `$bf.string`: Kolon compiles such a literal to an integer, so a
+ * helper that tells a number from a string would take it for a number.
+ */
+export function keepingKolonStrings<T>(lower: () => T): T {
+  const outer = keepingStrings
+  keepingStrings = true
+  try {
+    return lower()
+  } finally {
+    keepingStrings = outer
+  }
+}
+
 /**
  * Spell a string value as a Kolon string literal. A single-quoted literal
  * can hold a line break only raw, and a raw line break ends a `:` line, so
@@ -25,7 +42,10 @@ export function escapeKolonSingleQuoted(s: string): string {
  * value stays single-quoted, as before.
  */
 export function kolonStringLiteral(s: string): string {
-  if (!/[\n\r]/.test(s)) return `'${escapeKolonSingleQuoted(s)}'`
+  if (!/[\n\r]/.test(s)) {
+    const literal = `'${escapeKolonSingleQuoted(s)}'`
+    return keepingStrings && /^(?:0|-?[1-9][0-9]*)$/.test(s) ? `$bf.string(${literal})` : literal
+  }
   const body = s.replace(/[\\"\n\r\t]/g, ch =>
     ch === '\n' ? '\\n' : ch === '\r' ? '\\r' : ch === '\t' ? '\\t' : `\\${ch}`,
   )
@@ -40,17 +60,4 @@ export function kolonStringLiteral(s: string): string {
  */
 export function kolonHashKey(name: string): string {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : kolonStringLiteral(name)
-}
-
-/**
- * `kolon` with every string literal that reads as an integer (`'3'`) passed
- * through `$bf.string`: Kolon compiles such a literal to an integer, so a
- * helper that tells a number from a string would take it for a number. The
- * pattern walks whole single-quoted literals, the one string form this
- * adapter emits.
- */
-export function keepKolonStrings(kolon: string): string {
-  return kolon.replace(/'(?:\\.|[^'\\])*'/g, literal =>
-    /^'(?:0|-?[1-9][0-9]*)'$/.test(literal) ? `$bf.string(${literal})` : literal,
-  )
 }

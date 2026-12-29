@@ -2042,10 +2042,7 @@ public final class Bf {
   private static boolean isSafeAttrName(String name) {
     for (int i = 0; i < name.length(); i++) {
       char c = name.charAt(i);
-      if ("\"'<>/=".indexOf(c) >= 0 || (c >= 0x09 && c <= 0x0D) || c == 0x20
-          || c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200A)
-          || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F
-          || c == 0x3000 || c == 0xFEFF) {
+      if ("\"'<>/=".indexOf(c) >= 0 || isJsNameSpace(c)) {
         return false;
       }
     }
@@ -2055,6 +2052,8 @@ public final class Bf {
   /**
    * The CSS text of a spread bag's {@code style} value, or {@code null} to omit the attribute. A
    * map's camelCase keys become CSS names, in the map's own order; any other value is stringified.
+   * A map entry is left out when Hono would leave it out: an invalid property name, or a value
+   * that would end its declaration. The result is not HTML-escaped.
    * Port of {@code styleToCss} in {@code packages/client/src/runtime/style.ts}.
    */
   private static String styleToCss(Object value) {
@@ -2070,12 +2069,34 @@ public final class Bf {
       String name =
           CAPITAL_LETTER.matcher(String.valueOf(e.getKey()))
               .replaceAll(m -> "-" + m.group().toLowerCase(Locale.ROOT));
-      parts.add(name + ":" + styleValueText(name, e.getValue()));
+      String text = styleValueText(name, e.getValue());
+      if (!isValidStylePropertyName(name) || hasUnsafeStyleValue(text)) {
+        continue;
+      }
+      parts.add(name + ":" + text);
     }
     return parts.isEmpty() ? null : String.join(";", parts);
   }
 
   private static final Pattern CAPITAL_LETTER = Pattern.compile("[A-Z]");
+
+  /** A port of Hono's {@code isValidStylePropertyName} ({@code hono/jsx/utils}). */
+  private static boolean isValidStylePropertyName(String name) {
+    for (int i = 0; i < name.length(); i++) {
+      char c = name.charAt(i);
+      if ("\"'():;\\/[]{}".indexOf(c) >= 0 || c <= 0x20 || (c >= 0x7F && c <= 0x9F)
+          || isJsNameSpace(c)) {
+        return false;
+      }
+    }
+    return !name.isEmpty();
+  }
+
+  private static boolean isJsNameSpace(char c) {
+    return (c >= 0x09 && c <= 0x0D) || c == 0x20 || c == 0xA0 || c == 0x1680
+        || (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F
+        || c == 0x205F || c == 0x3000 || c == 0xFEFF;
+  }
 
   /** `{...attrs}` spread onto an intrinsic element — one `key="value"` per entry, boolean-shorthand aware. */
   @SuppressWarnings("unchecked")

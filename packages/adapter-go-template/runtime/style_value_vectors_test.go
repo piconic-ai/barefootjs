@@ -94,3 +94,22 @@ func TestStyleValueKeepsOwnText(t *testing.T) {
 		}
 	}
 }
+
+// A pointer to a number is the number.
+func TestStyleValueThroughAPointer(t *testing.T) {
+	width, big, none := 1.5, 1500000.0, (*float64)(nil)
+	for _, c := range []struct {
+		name  string
+		value any
+		want  string
+	}{
+		{"width", &width, "1.5px"},
+		{"width", &big, "1500000px"},
+		{"opacity", &width, "1.5"},
+		{"width", none, ""},
+	} {
+		if got, want := string(StyleObjectToCSS(c.name, c.value)), c.name+":"+c.want; got != want {
+			t.Errorf("style_object(%q, %v) = %q, want %q", c.name, c.want, got, want)
+		}
+	}
+}
