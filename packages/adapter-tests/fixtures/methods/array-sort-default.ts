@@ -3,7 +3,8 @@ import { createFixture } from '../../src/types'
 /**
  * `.toSorted()` / `.sort()` with no comparator orders by each element's string
  * form, in code-unit order: `10` before `9`, `B` before `a`. The template
- * adapters rendered an empty value (or failed at render) here.
+ * adapters rendered an empty value (or failed at render) here. The receivers
+ * are method results: on a bare name the call may read a user member.
  */
 export const fixture = createFixture({
   id: 'array-sort-default',
@@ -12,7 +13,7 @@ export const fixture = createFixture({
   source: `
 function ArraySortDefault({ names, nums }: { names: string[]; nums: number[] }) {
   return (
-    <div title={names.toSorted().join()}>
+    <div title={names.slice().toSorted().join()}>
       <p>{nums.slice().sort().join()}</p>
       <b>{names.filter(n => n !== '').sort().join()}</b>
     </div>

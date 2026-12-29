@@ -904,18 +904,17 @@ const DEFAULT_SORT_COMPARATOR = parseExpression(
 
 /**
  * Whether a zero-argument `.toSorted()` / `.sort()` is the array method. A
- * template has no types, so `x.sort()` alone may also read a `sort` getter off
- * an object (a context value, say), which the server renders as that field.
- * `.sort()` therefore counts only where the receiver is visibly an array or a
- * signal / memo value.
+ * template has no types, so `x.toSorted()` alone may also read a user member of
+ * that name off an object (a context value, say), which the server renders as
+ * that field. Either name counts only where the receiver is visibly an array or
+ * a signal / memo value.
  */
 function isDefaultSortCall(
   callee: Extract<ParsedExpr, { kind: 'member' }>,
   args: readonly ParsedExpr[],
 ): boolean {
   if (args.length !== 0) return false
-  if (callee.property === 'toSorted') return true
-  return callee.property === 'sort' && isVisiblyArray(callee.object)
+  return (callee.property === 'toSorted' || callee.property === 'sort') && isVisiblyArray(callee.object)
 }
 
 const ARRAY_RETURNING_METHODS: ReadonlySet<string> = new Set([

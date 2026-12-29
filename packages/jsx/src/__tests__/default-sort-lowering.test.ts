@@ -5,7 +5,7 @@ const lowered = (source: string) => asCallbackMethodCall(parseExpression(source)
 
 describe('comparator-less sort', () => {
   test.each([
-    'tags.toSorted()',
+    'tags.slice().toSorted()',
     'tags.slice().sort()',
     'tags.filter(t => t).sort()',
     '(props.tags ?? []).sort()',
@@ -14,9 +14,16 @@ describe('comparator-less sort', () => {
     expect(lowered(source)?.arrow.params).toEqual(['a', 'b'])
   })
 
-  // Without types `x.sort()` may read a `sort` getter off an object, which the
-  // server renders as that field.
-  test.each(['ctx.sort()', 'props.table.sort()', 'ctx.find(x).sort()'])('%s stays a plain call', (source) => {
+  // Without types `x.sort()` / `x.toSorted()` may read a user member of that
+  // name off an object, which the server renders as that field.
+  test.each([
+    'ctx.sort()',
+    'ctx.toSorted()',
+    'props.table.sort()',
+    'props.table.toSorted()',
+    'ctx.find(x).sort()',
+    'ctx.find(x).toSorted()',
+  ])('%s stays a plain call', (source) => {
     expect(lowered(source)).toBeNull()
   })
 })

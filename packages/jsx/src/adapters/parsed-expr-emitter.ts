@@ -628,15 +628,6 @@ function dispatchParsedExpr(
       // routes to the dedicated `callbackMethod` arm; any other call is generic.
       const cb = asCallbackMethodCall(expr)
       if (cb) {
-        // A comparator-less sort of a name (`L.toSorted()`) also reads the
-        // method as a member and drops the text: on a literal const that read
-        // is refused (the prototype holds the key), and no template binds the
-        // const in a loop source, which would otherwise render an empty list.
-        // A longer chain is not read this way: emitting it twice would repeat
-        // the statements some adapters hoist for it.
-        if (expr.args.length === 0 && (cb.object.kind === 'identifier' || cb.object.kind === 'member')) {
-          emit({ kind: 'member', object: cb.object, property: cb.method, computed: false, optional: false })
-        }
         const emitOperand = arrayReceiverEmitter(cb.object, emitter, emit)
         return emitter.callbackMethod(cb.method, cb.object, withNilReadingBody(cb.arrow, emitter), cb.args, emitOperand)
       }
