@@ -1240,6 +1240,7 @@ import { fixture as moduleConstArraySeedNoGeneric } from './module-const-array-s
 // #2946: a module-scope const array `.map()`'d directly with no signal
 // wrapper — the shape `resolveStaticLoopSource` used to refuse outright.
 import { fixture as moduleConstLoopSource } from './module-const-loop-source'
+import { fixture as moduleConstLoopSourceCopy } from './module-const-loop-source-copy'
 import { fixture as moduleConstMultilineTemplateLiteral } from './module-const-multiline-template-literal'
 import { fixture as moduleConstMultilineTemplateLiteralPropsObject } from './module-const-multiline-template-literal-props-object'
 import { fixture as moduleConstLoopSourceChildComponent } from './module-const-loop-source-child-component'
@@ -3464,6 +3465,7 @@ export const jsxFixtures: JSXFixture[] = [
   moduleConstArraySeed,
   moduleConstArraySeedNoGeneric,
   moduleConstLoopSource,
+  moduleConstLoopSourceCopy,
   moduleConstMultilineTemplateLiteral,
   moduleConstMultilineTemplateLiteralPropsObject,
   moduleConstLoopSourceChildComponent,

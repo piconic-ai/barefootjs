@@ -19,7 +19,7 @@
  * `in.<Name>s`-driven path (or BF101 refusal) unchanged.
  */
 
-import { evaluateStaticLiteral, parseExpression, resolveStaticLoopSource, type ConstantInfo, type IRProp, type ParsedExpr } from '@barefootjs/jsx'
+import { evaluateStaticLiteral, parseExpression, resolveStaticConstBinding, resolveStaticLoopSource, type ConstantInfo, type IRProp, type ParsedExpr } from '@barefootjs/jsx'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
 import { escapeGoString } from '../lib/go-emit.ts'
 
@@ -65,6 +65,19 @@ export function bakedScalarAttr(value: string | number | boolean): IRProp['value
   }
 }
 
+/** Whether the source is an array literal, written inline or named by a const. */
+function isLiteralSource(
+  arrayParsed: ParsedExpr | undefined,
+  localConstants: ReadonlyArray<ConstantInfo>,
+  isShadowed: ((name: string) => boolean) | undefined,
+): boolean {
+  if (!arrayParsed) return false
+  const local = arrayParsed.kind === 'identifier'
+    ? resolveStaticConstBinding(arrayParsed.name, localConstants, isShadowed ?? (() => false))
+    : null
+  return !!local?.renderValue || evaluateStaticLiteral(local?.parsed ?? arrayParsed) !== null
+}
+
 /**
  * Analyze one nested static child-component loop for bakeability. `props`
  * are the child's JSX attrs (`IRLoopChildComponent.props`); `loopArrayParsed`
@@ -90,6 +103,11 @@ export function analyzeBakeableStaticChildLoop(
   // synthesized single-identifier rewrite only applies to a SIMPLE param) —
   // defer rather than mis-bind bindings under a pattern name.
   if (!nested.loopParam || /^[{[]/.test(nested.loopParam)) return null
+
+  // A source that is only known by folding array methods (`L.slice(0, 2)`)
+  // stays unbaked: such a loop is classified dynamic, and its rows are the
+  // caller's `Input` field, which baking would remove.
+  if (!isLiteralSource(nested.loopArrayParsed, localConstants, opts?.isNameShadowed)) return null
 
   const staticItemsResult = resolveStaticLoopSource(nested.loopArrayParsed, localConstants, opts)
   if (staticItemsResult === null) return null

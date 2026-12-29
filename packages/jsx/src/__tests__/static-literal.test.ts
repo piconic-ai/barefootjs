@@ -238,3 +238,76 @@ describe('static loop sources backed by an array let', () => {
     expect(items('', `let rows = [1, 2]; ${write}`)).toBeNull()
   })
 })
+
+describe('resolveStaticLoopSource over array methods', () => {
+  const list = {
+    name: 'LIST',
+    declarationKind: 'const',
+    isModule: true,
+    value: "['c', 'a', 'b']",
+    parsed: parseExpression("['c', 'a', 'b']"),
+    type: null,
+    loc: { line: 0, column: 0 },
+  } as unknown as ConstantInfo
+  const resolve = (source: string) => resolveStaticLoopSource(parseExpression(source), [list])
+
+  test('folds the copying methods over an array const', () => {
+    expect(resolve('LIST.slice(0, 2)')).toEqual(['c', 'a'])
+    expect(resolve('LIST.slice(-2)')).toEqual(['a', 'b'])
+    expect(resolve('LIST.toReversed()')).toEqual(['b', 'a', 'c'])
+    expect(resolve('LIST.slice().reverse()')).toEqual(['b', 'a', 'c'])
+    expect(resolve("LIST.concat(['z'])")).toEqual(['c', 'a', 'b', 'z'])
+  })
+
+  test('does not fold an in-place reverse or a dynamic argument', () => {
+    expect(resolve('LIST.reverse()')).toBeNull()
+    expect(resolve('LIST.slice(0, props.n)')).toBeNull()
+    expect(resolve('LIST.concat(props.items)')).toBeNull()
+    expect(resolve("LIST.join(',').split(',')")).toBeNull()
+    expect(resolve('LIST.map(v => v)')).toBeNull()
+  })
+})
+
+describe('resolveStaticLoopSource over a const written through an alias', () => {
+  const resolve = (declarations: string, source: string, inComponent = false) => {
+    const { localConstants } = analyzeComponent(
+      `'use client'\n${inComponent ? '' : declarations}\nexport function C() {\n${inComponent ? declarations : ''}\nreturn <ul>{${source}.map(v => <li key={v}>{v}</li>)}</ul>\n}`,
+      'C.tsx',
+    )
+    return resolveStaticLoopSource(parseExpression(source), localConstants)
+  }
+  const list = "const LIST = ['a', 'b']\n"
+
+  for (const inComponent of [false, true]) {
+    test(`does not fold a copy that may be written (${inComponent ? 'component' : 'module'} scope)`, () => {
+      const head = `${list}const HEAD = LIST.slice(0, 1)\nconst alias = HEAD\n`
+      expect(resolve(`${head}alias[0] = 'x'`, 'HEAD', inComponent)).toBeNull()
+      expect(resolve(`${head}alias.push('x')`, 'HEAD.toReversed()', inComponent)).toBeNull()
+      expect(resolve(`${list}const alias = LIST\nalias[0] = 'x'`, 'LIST.slice(0, 1)', inComponent)).toBeNull()
+      expect(resolve(`${list}const M = ['z']\nconst alias = M\nalias[0] = 'x'`, 'LIST.concat(M)', inComponent)).toBeNull()
+    })
+
+    test(`folds a copy that is only read (${inComponent ? 'component' : 'module'} scope)`, () => {
+      const head = `${list}const HEAD = LIST.slice(0, 1)\nconst alias = HEAD\nconst M = ['z']\n`
+      expect(resolve(head, 'HEAD', inComponent)).toEqual(['a'])
+      expect(resolve(head, 'LIST.concat(M)', inComponent)).toEqual(['a', 'b', 'z'])
+    })
+  }
+
+  test('the refusal to fold survives a copied and serialized IR', () => {
+    const { localConstants } = buildMetadata(analyzeComponent(
+      `'use client'\n${list}const HEAD = LIST.slice(0, 1)\nconst alias = HEAD\nalias[0] = 'x'\nexport function C() {\nreturn <ul>{HEAD.map(v => <li key={v}>{v}</li>)}</ul>\n}`,
+      'C.tsx',
+    ))
+    const copied = JSON.parse(JSON.stringify(localConstants.map(c => ({ ...c })))) as ConstantInfo[]
+    expect(resolveStaticLoopSource(parseExpression('HEAD'), copied)).toBeNull()
+  })
+
+  test('a component binding named like the module source does not hide it from a module const', () => {
+    const { localConstants } = buildMetadata(analyzeComponent(
+      `'use client'\n${list}const HEAD = LIST.slice(0, 1)\nexport function C() {\nconst LIST = 1\nreturn <ul data-n={LIST}>{HEAD.map(v => <li key={v}>{v}</li>)}</ul>\n}`,
+      'C.tsx',
+    ))
+    expect(resolveStaticLoopSource(parseExpression('HEAD'), localConstants)).toEqual(['a'])
+  })
+})

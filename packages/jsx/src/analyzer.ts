@@ -49,6 +49,7 @@ import { separateSignalPropBindings, programWithSeparatedSource } from './signal
 import { isAssignmentTargetIdentifier } from './assignment-target.ts'
 import { addSourceReplacement, reconstructWithoutTypes } from './strip-types.ts'
 import { isNonReferenceIdentifierPosition } from './value-references.ts'
+import { markWrittenThroughReference } from './stable-render-binding.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
@@ -56,7 +57,7 @@ import { disprovenTypeGuess, isBooleanConversion } from './proven-string.ts'
 import { callsFunctionLiteralInPlace, repeatableAppliedArrowValue } from './applied-arrow.ts'
 import { expandModuleArraySpreads, recordModuleArraySpread } from './module-array-spread.ts'
 import { markIdentityBoundConstants, recordIdentityCandidate } from './const-identity.ts'
-import { collectModuleReferenceWrites, inPlaceWriteRootedAt, isAggregateLiteral } from './module-reference-kind.ts'
+import { argumentCall, collectModuleReferenceWrites, inPlaceWriteRootedAt, isAggregateLiteral } from './module-reference-kind.ts'
 
 // =============================================================================
 // TypeScript Program Creation
@@ -5498,6 +5499,7 @@ function validateContext(ctx: AnalyzerContext): void {
   markMutatedConstants(ctx)
   markWrittenBindings(ctx)
   markMutatedModuleConstants(ctx)
+  markArraysWrittenThroughReference(ctx)
   // A module const's spread of a literal array const reads as the elements
   // it copies (#3979); after the marks above, which decide what is literal.
   expandModuleArraySpreads(ctx.moduleArraySpreads, ctx.localConstants, node => ctx.getJS(node))
@@ -5923,6 +5925,28 @@ type BindingWriteSite = ReturnType<typeof collectModuleReferenceWrites>['sites']
 
 function isAggregateLet(constant: ConstantInfo): boolean {
   return constant.declarationKind === 'let' && isAggregateLiteral(constant)
+}
+
+/**
+ * Flag every array const, a literal or a copy (`LIST.slice()`), that the file
+ * writes or lets escape under any name (`const a = HEAD; a[0] = 'x'`,
+ * `fill(HEAD)`). The marks above follow a copy only under its own name.
+ */
+function markArraysWrittenThroughReference(ctx: AnalyzerContext): void {
+  const arrays = ctx.localConstants.filter(c => c.parsed?.kind === 'array-literal' || c.parsed?.kind === 'array-method')
+  if (arrays.length === 0) return
+  const { sites } = collectModuleReferenceWrites(ctx.sourceFile, ctx.componentNode?.body, arrays, isNonReferenceIdentifierPosition)
+  for (const { origin, kind, node } of sites) {
+    // `concat` only reads the array passed to it.
+    if (kind === 'escape' && isConcatArgument(node)) continue
+    const written = arrays.find(c => c === origin)
+    if (written) markWrittenThroughReference(written)
+  }
+}
+
+function isConcatArgument(node: ts.Node): boolean {
+  const callee = argumentCall(node as ts.Expression)?.expression
+  return !!callee && ts.isPropertyAccessExpression(callee) && callee.name.text === 'concat'
 }
 
 /** Module initialization is outside the component's init statements. */
