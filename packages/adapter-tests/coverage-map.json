@@ -18899,6 +18899,32 @@
         "text"
       ]
     },
+    "module-const-loop-source-copy": {
+      "kinds": [
+        "array-literal",
+        "array-method",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "array-method:concat",
+        "array-method:flat",
+        "array-method:reverse",
+        "array-method:slice",
+        "array-method:toReversed",
+        "literal:number",
+        "literal:string",
+        "unary:-"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "module-const-member-alias-identity": {
       "kinds": [
         "binary",

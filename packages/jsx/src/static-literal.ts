@@ -218,6 +218,10 @@ export function isFullyStaticLiteral(expr: ParsedExpr): boolean {
  * empty (ERB/Jinja/Twig/Blade/Xslate/minijinja), failed to compile
  * (Mojolicious), or failed at execution time (Go) — see #2946.
  *
+ * The source may also be a chain of copying array methods over such a
+ * binding (`L.slice(0, 2)`, `L.toReversed()`, `L.concat(M)`): no template
+ * binds the array const, so the chain is folded here too.
+ *
  * Returns the evaluated items, or `null` if the source isn't resolvable this
  * way (including when it resolves to something other than an array).
  */
@@ -227,12 +231,92 @@ export function resolveStaticLoopSource(
   opts?: { isNameShadowed?: (name: string) => boolean },
 ): unknown[] | null {
   if (!arrayParsed) return null
-  const local = arrayParsed.kind === 'identifier'
-    ? resolveStaticConstBinding(arrayParsed.name, localConstants, opts?.isNameShadowed ?? (() => false))
-    : null
-  const resolved = local?.renderValue
-    ? evaluateRenderLiteral(local.renderValue)
-    : evaluateStaticLiteral(local?.parsed ?? arrayParsed)
+  const isShadowed = opts?.isNameShadowed ?? (() => false)
+  const resolved = evaluateOverConsts(arrayParsed, localConstants, isShadowed)
+    ?? evaluateStaticLiteral(arrayParsed)
   if (!resolved || !Array.isArray(resolved.value)) return null
   return resolved.value
+}
+
+/**
+ * The static array const a loop source reads through method calls
+ * (`L.slice(0, props.n)`, `L.map(f)`), or `null`. No template binds that
+ * const, so a source {@link resolveStaticLoopSource} cannot fold would read
+ * an unbound name and render no rows: the caller refuses it.
+ */
+export function chainedStaticArrayConst(
+  arrayParsed: ParsedExpr | undefined,
+  localConstants: ReadonlyArray<ConstantInfo> | undefined,
+  isShadowed: (name: string) => boolean,
+): string | null {
+  let expr = arrayParsed
+  let chained = false
+  while (expr) {
+    const receiver = methodReceiver(expr)
+    if (!receiver) break
+    expr = receiver
+    chained = true
+  }
+  if (!chained || expr?.kind !== 'identifier') return null
+  return Array.isArray(evaluateOverConsts(expr, localConstants, isShadowed)?.value) ? expr.name : null
+}
+
+function methodReceiver(expr: ParsedExpr): ParsedExpr | null {
+  if (expr.kind === 'array-method') return expr.object
+  return expr.kind === 'call' && expr.callee.kind === 'member' ? expr.callee.object : null
+}
+
+/**
+ * The value of a static const, or of a copying array method over one. `null`
+ * for anything else, a chain rooted at an inline literal included (the
+ * backends lower that one as written).
+ */
+function evaluateOverConsts(
+  expr: ParsedExpr,
+  constants: ReadonlyArray<ConstantInfo> | undefined,
+  isShadowed: (name: string) => boolean,
+): { value: unknown } | null {
+  if (expr.kind === 'array-method') return evaluateArrayCopy(expr, constants, isShadowed)
+  if (expr.kind !== 'identifier') return null
+  const binding = resolveStaticConstBinding(expr.name, constants, isShadowed)
+  if (!binding) return null
+  if (binding.renderValue) return evaluateRenderLiteral(binding.renderValue)
+  if (!binding.parsed) return null
+  // An initializer reads its own declaration scope, where no loop binding
+  // applies, and a module one reads module names only.
+  const visible = binding.isModule ? constants?.filter(c => c.isModule) : constants
+  return evaluateStaticLiteral(binding.parsed) ?? evaluateOverConsts(binding.parsed, visible, () => false)
+}
+
+function evaluateArrayCopy(
+  expr: Extract<ParsedExpr, { kind: 'array-method' }>,
+  constants: ReadonlyArray<ConstantInfo> | undefined,
+  isShadowed: (name: string) => boolean,
+): { value: unknown } | null {
+  const source = evaluateOverConsts(expr.object, constants, isShadowed)?.value
+  if (!Array.isArray(source)) return null
+  if (expr.method === 'flat') {
+    if (expr.depthExpr) return null
+    return { value: source.flat(expr.flatDepth === 'infinity' ? Infinity : expr.flatDepth) }
+  }
+  const args: unknown[] = []
+  for (const arg of expr.args) {
+    const resolved = evaluateStaticLiteral(arg) ?? evaluateOverConsts(arg, constants, isShadowed)
+    if (!resolved) return null
+    args.push(resolved.value)
+  }
+  switch (expr.method) {
+    case 'slice':
+      return args.every(a => typeof a === 'number') ? { value: source.slice(...(args as number[])) } : null
+    case 'concat':
+      return { value: source.concat(...args) }
+    case 'toReversed':
+      return { value: [...source].reverse() }
+    case 'reverse':
+      // In place: folded only over the fresh copy an earlier method returned,
+      // never over the const itself.
+      return expr.object.kind === 'array-method' ? { value: [...source].reverse() } : null
+    default:
+      return null
+  }
 }

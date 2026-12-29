@@ -395,6 +395,19 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
         },
       })
     }
+    if (plan.unfoldableConst) {
+      this.errors.push({
+        code: 'BF101',
+        severity: 'error',
+        message: `Loop array \`${loop.array}\` calls a method on the array const \`${plan.unfoldableConst}\` that cannot be evaluated at compile time, and the template binds no \`${plan.unfoldableConst}\`, so the ${this.name} server render would show no rows.`,
+        loc,
+        suggestion: {
+          message:
+            'Declare the resulting array as its own literal const, pass it as a prop, or mark the loop position as @client-only so it runs in JS on the client.',
+          escape: [{ kind: 'prop-precompute' }, { kind: 'client-directive' }],
+        },
+      })
+    }
     const constant = plan.unresolvableConst
     if (!constant) return
     if (typeof spelling.unresolvableConst === 'function') {

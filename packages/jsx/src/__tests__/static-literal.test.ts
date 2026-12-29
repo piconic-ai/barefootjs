@@ -238,3 +238,29 @@ describe('static loop sources backed by an array let', () => {
     expect(items('', `let rows = [1, 2]; ${write}`)).toBeNull()
   })
 })
+
+describe('resolveStaticLoopSource over array methods', () => {
+  const list = {
+    name: 'LIST',
+    declarationKind: 'const',
+    isModule: true,
+    value: "['c', 'a', 'b']",
+    parsed: parseExpression("['c', 'a', 'b']"),
+    type: null,
+    loc: { line: 0, column: 0 },
+  } as unknown as ConstantInfo
+  const resolve = (source: string) => resolveStaticLoopSource(parseExpression(source), [list])
+
+  test('folds the copying methods over an array const', () => {
+    expect(resolve('LIST.slice(0, 2)')).toEqual(['c', 'a'])
+    expect(resolve('LIST.slice(-2)')).toEqual(['a', 'b'])
+    expect(resolve('LIST.toReversed()')).toEqual(['b', 'a', 'c'])
+    expect(resolve('LIST.slice().reverse()')).toEqual(['b', 'a', 'c'])
+    expect(resolve("LIST.concat(['z'])")).toEqual(['c', 'a', 'b', 'z'])
+  })
+
+  test('does not fold an in-place reverse or a dynamic argument', () => {
+    expect(resolve('LIST.reverse()')).toBeNull()
+    expect(resolve('LIST.slice(0, props.n)')).toBeNull()
+  })
+})
