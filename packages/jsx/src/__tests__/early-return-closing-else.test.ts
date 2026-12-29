@@ -54,7 +54,7 @@ describe('a component that ends in `if / else`', () => {
   ])('%s is an error, not an empty output', (_name, body) => {
     const result = compile(body)
     expect(result.errors.map(e => e.code)).toEqual(['BF021'])
-    expect(result.errors[0].suggestion?.message).toContain('after the `if`')
+    expect(result.errors[0].suggestion?.message).toContain('one `return`')
   })
 
   test.each<[string, string, string]>([
@@ -93,5 +93,26 @@ export function F(${param}) {
     const result = compile(`${guard} if (props.a) { return <p/> } else { return <div/> }`)
     expect(result.errors.map(e => e.code)).toEqual(['BF021'])
     expect(result.errors[0].suggestion?.message).toContain('one `return`')
+  })
+
+  test.each<[string, string]>([
+    ['`&&` in the else', 'if (props.a) { return <p/> } else return props.b && <b/>'],
+    ['`.map()` in the else', 'if (props.a) { return <p/> } else return props.items.map(i => <b key={i}>{i}</b>)'],
+    ['a ternary in the else', 'if (props.a) { return <p/> } else { return props.b ? <b/> : <i/> }'],
+    ['a ternary in the first block', 'if (props.a) { return props.b ? <b/> : <i/> } else { return <p/> }'],
+    ['`&&` in an earlier guard', 'if (props.b) return props.c && <i/>; if (props.a) { return <p/> } else { return <b/> }'],
+    ['a string in the else', "if (props.a) { return <p/> } else { return 'x' }"],
+    ['`return null` under a signal condition', 'if (count() > 0) { return <p/> } else { return null }'],
+    ['`return null` under a local derived from a signal', 'const big = count() > 0; if (big) { return <p/> } else { return null }'],
+    ['`return null` after a guard on a signal', 'if (count() > 0) return <i/>; if (props.a) { return <p/> } else { return null }'],
+  ])('%s is an error', (_name, body) => {
+    const result = compile(body)
+    expect(result.errors.map(e => e.code)).toEqual(['BF021'])
+    expect(result.errors[0].suggestion?.message).toContain('one `return`')
+  })
+
+  test.each<[string]>([['<><p/></>'], ['(<p/>)']])('a `%s` else is folded', (value) => {
+    const result = compile(`if (props.a) { return <i/> } else { return ${value} }`)
+    expect(result.errors.filter(e => e.code === 'BF021')).toEqual([])
   })
 })

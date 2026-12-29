@@ -1120,7 +1120,7 @@ function foldClosingElse(ctx: AnalyzerContext): void {
   }
   const value = onlyReturnValue(closing, false)
   const dropsEarlierReturn = hasUnrecordedReturn(statements.slice(0, statements.indexOf(node)), ctx)
-  if (!dropsEarlierReturn && node === statements.at(-1) && value &&
+  if (!dropsEarlierReturn && node === statements.at(-1) && value && returnsOnlyFoldableValues(statements, ctx) &&
       onlyReturnValue(node.thenStatement, true) && findJsxReturnInBlock(node.thenStatement)) {
     const links = elseIfReturns(node, ctx, true, closing)
     if (links.length === elseIfCount) {
@@ -1135,11 +1135,8 @@ function foldClosingElse(ctx: AnalyzerContext): void {
     getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     {
       message: `Component '${ctx.componentName ?? '(unknown)'}' returns only from inside this \`if\` / \`else\`, in a form that cannot be compiled.`,
-      suggestion: {
-        message: dropsEarlierReturn
-          ? 'Combine the returns into one `return` with a conditional expression.'
-          : 'Remove the last `else` and place its `return` after the `if`.',
-      },
+      // Not "move the `return` after the `if`": that form loses what this refuses.
+      suggestion: { message: 'Combine the returns into one `return` with a conditional expression.' },
     },
   ))
 }
@@ -1173,6 +1170,38 @@ function isNonObjectType(type: ts.TypeNode): boolean {
   return ts.isArrayTypeNode(type) || ts.isTupleTypeNode(type) || ts.isLiteralTypeNode(type) ||
     type.kind === ts.SyntaxKind.StringKeyword || type.kind === ts.SyntaxKind.NumberKeyword ||
     type.kind === ts.SyntaxKind.BooleanKeyword || type.kind === ts.SyntaxKind.UndefinedKeyword
+}
+
+/**
+ * Whether every `return` gives an element, a fragment or `null` outright: JSX
+ * inside `&&`, a ternary or `.map()` renders empty from a branch. With a `null`
+ * among them, every condition must also read props alone, or the client
+ * template names a signal it cannot see.
+ */
+function returnsOnlyFoldableValues(statements: readonly ts.Statement[], ctx: AnalyzerContext): boolean {
+  const values: ts.Expression[] = []
+  const conditions: ts.Expression[] = []
+  const visit = (n: ts.Node): void => {
+    if (isFunctionScope(n)) return
+    if (ts.isReturnStatement(n) && n.expression) values.push(unwrapJsxTransparent(n.expression))
+    if (ts.isIfStatement(n)) conditions.push(n.expression)
+    ts.forEachChild(n, visit)
+  }
+  statements.forEach(visit)
+
+  const isNull = (v: ts.Expression) => v.kind === ts.SyntaxKind.NullKeyword
+  return values.every(v => isNull(v) || ts.isJsxElement(v) || ts.isJsxSelfClosingElement(v) || ts.isJsxFragment(v)) &&
+    (!values.some(isNull) || conditions.every(c => readsOnlyProps(c, ctx)))
+}
+
+function readsOnlyProps(node: ts.Node, ctx: AnalyzerContext): boolean {
+  if (ts.isIdentifier(node)) {
+    return node.text === 'undefined' || (ctx.propsObjectName
+      ? node.text === ctx.propsObjectName
+      : ctx.propsParams.some(p => p.name === node.text))
+  }
+  if (ts.isPropertyAccessExpression(node)) return readsOnlyProps(node.expression, ctx)
+  return !ts.forEachChild(node, child => !readsOnlyProps(child, ctx) || undefined)
 }
 
 /** Whether a `return` in `statements` is not one of the recorded branches, and so would be lost. */
