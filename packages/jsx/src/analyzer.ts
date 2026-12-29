@@ -1110,7 +1110,7 @@ function foldClosingElse(ctx: AnalyzerContext): void {
   const node = statements.find(
     (s): s is ts.IfStatement => ts.isIfStatement(s) && !!s.elseStatement && returnsJsxInSomeBranch(s),
   )
-  if (!node) return
+  if (!node || !isRenderedOnlyAsComponent(ctx)) return
 
   let elseIfCount = 0
   let closing = node.elseStatement!
@@ -1119,8 +1119,9 @@ function foldClosingElse(ctx: AnalyzerContext): void {
     closing = closing.elseStatement
   }
   const value = onlyReturnValue(closing, false)
-  if (node === statements.at(-1) && value && onlyReturnValue(node.thenStatement, true) &&
-      findJsxReturnInBlock(node.thenStatement)) {
+  const dropsEarlierReturn = hasUnrecordedReturn(statements.slice(0, statements.indexOf(node)), ctx)
+  if (!dropsEarlierReturn && node === statements.at(-1) && value &&
+      onlyReturnValue(node.thenStatement, true) && findJsxReturnInBlock(node.thenStatement)) {
     const links = elseIfReturns(node, ctx, true, closing)
     if (links.length === elseIfCount) {
       ctx.conditionalReturns.push(...links)
@@ -1129,17 +1130,62 @@ function foldClosingElse(ctx: AnalyzerContext): void {
     }
   }
 
-  // A local helper of this shape is inlined where it is called.
-  if (!ctx.isExported && !collectNamedExports(ctx.sourceFile).has(ctx.componentName ?? '') &&
-      extractMultiReturnJsxBranches(ctx.componentBodyBlock)) return
   ctx.errors.push(createError(
     ErrorCodes.UNSUPPORTED_JSX_PATTERN,
     getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     {
       message: `Component '${ctx.componentName ?? '(unknown)'}' returns only from inside this \`if\` / \`else\`, in a form that cannot be compiled.`,
-      suggestion: { message: 'Remove the last `else` and place its `return` after the `if`.' },
+      suggestion: {
+        message: dropsEarlierReturn
+          ? 'Combine the returns into one `return` with a conditional expression.'
+          : 'Remove the last `else` and place its `return` after the `if`.',
+      },
     },
   ))
+}
+
+/**
+ * Whether the function can only be a component. One the file calls, or passes
+ * to a call, is a helper: compiled as a component it would be handed its
+ * argument as props, and render the wrong branch without complaint. So is one
+ * whose first parameter is visibly not a props object.
+ */
+function isRenderedOnlyAsComponent(ctx: AnalyzerContext): boolean {
+  const fn = ctx.componentNode
+  const param = fn?.parameters[0]
+  if (param && !isPropsParameter(param)) return false
+
+  const isName = (n: ts.Node) => ts.isIdentifier(n) && n.text === ctx.componentName
+  const isCalled = (n: ts.Node): boolean =>
+    (ts.isCallExpression(n) && (isName(n.expression) || n.arguments.some(isName))) ||
+    !!ts.forEachChild(n, child => isCalled(child) || undefined)
+  return !isCalled(ctx.sourceFile)
+}
+
+function isPropsParameter(param: ts.ParameterDeclaration): boolean {
+  if (ts.isArrayBindingPattern(param.name) || param.dotDotDotToken) return false
+  if (param.initializer && isScalarLiteral(param.initializer)) return false
+  return !param.type || !isNonObjectType(param.type)
+}
+
+function isNonObjectType(type: ts.TypeNode): boolean {
+  if (ts.isUnionTypeNode(type)) return type.types.every(isNonObjectType)
+  return ts.isArrayTypeNode(type) || ts.isTupleTypeNode(type) || ts.isLiteralTypeNode(type) ||
+    type.kind === ts.SyntaxKind.StringKeyword || type.kind === ts.SyntaxKind.NumberKeyword ||
+    type.kind === ts.SyntaxKind.BooleanKeyword || type.kind === ts.SyntaxKind.UndefinedKeyword
+}
+
+/** Whether a `return` in `statements` is not one of the recorded branches, and so would be lost. */
+function hasUnrecordedReturn(statements: readonly ts.Statement[], ctx: AnalyzerContext): boolean {
+  const isUnrecorded = (n: ts.Node): boolean => {
+    if (isFunctionScope(n)) return false
+    if (ts.isReturnStatement(n)) {
+      const jsx = n.expression && extractJsxFromExpression(n.expression)
+      return !jsx || !ctx.conditionalReturns.some(r => r.jsxReturn === jsx)
+    }
+    return !!ts.forEachChild(n, child => isUnrecorded(child) || undefined)
+  }
+  return statements.some(isUnrecorded)
 }
 
 function returnsJsxInSomeBranch(node: ts.IfStatement): boolean {

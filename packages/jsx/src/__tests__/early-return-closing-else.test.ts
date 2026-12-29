@@ -57,14 +57,41 @@ describe('a component that ends in `if / else`', () => {
     expect(result.errors[0].suggestion?.message).toContain('after the `if`')
   })
 
-  test('a local helper that is inlined at its call site is not refused', () => {
-    const source = `'use client'
-function Icon(n: number) {
-  if (n > 1) { return <i/> } else if (n > 0) { return <b/> }
+  test.each<[string, string, string]>([
+    ['a local helper the file calls', '', 'F(props.n)'],
+    ['an exported helper the file calls', 'export ', 'F(props.n)'],
+    ['a local helper the file passes to a call', '', '[props.n].map(F)'],
+  ])('%s is not compiled as a component', (_name, modifier, call) => {
+    const result = compileJSX(`'use client'
+${modifier}function F(n: number) {
+  if (n > 1) { return <i/> } else { return <b/> }
 }
-export function A(props: P) {
-  return <div>{Icon(props.n)}</div>
-}`
-    expect(compileJSX(source, 'A.tsx', { adapter }).errors).toEqual([])
+export function A(props: { n: number }) {
+  return <div>{${call}}</div>
+}`, 'A.tsx', { adapter })
+    expect(result.errors).toEqual([])
+    expect(emitted(result).map(f => f.content).join('\n')).not.toMatch(/(function|hydrate\(')\s*F(__\w+)?\b/)
+  })
+
+  test.each<[string]>([['n: number'], ["n: 'a' | 'b'"], ['n: string[]'], ['n = 1']])(
+    'an exported function taking `%s` rather than props is not compiled as a component',
+    (param) => {
+      const result = compileJSX(`'use client'
+export function F(${param}) {
+  if (n) { return <i/> } else { return <b/> }
+}`, 'F.tsx', { adapter })
+      expect(result.errors).toEqual([])
+      expect(emitted(result)).toEqual([])
+    },
+  )
+
+  test.each<[string, string]>([
+    ['a `return null` guard', 'if (props.b) return null;'],
+    ['a `switch` that returns', "switch (props.s) { case 'x': return <i/> }"],
+    ['a nested guard', 'if (props.b) { if (props.c) return <i/>; return <b/> }'],
+  ])('%s before the `if / else` is an error, as folding would drop it', (_name, guard) => {
+    const result = compile(`${guard} if (props.a) { return <p/> } else { return <div/> }`)
+    expect(result.errors.map(e => e.code)).toEqual(['BF021'])
+    expect(result.errors[0].suggestion?.message).toContain('one `return`')
   })
 })
