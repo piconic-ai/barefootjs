@@ -14,3 +14,18 @@ export function hasStableRenderValue(binding: ConstantInfo): boolean {
   }
   return binding.reassigned !== undefined
 }
+
+/**
+ * The mark on an array const the file may write, under its own name or an
+ * alias. It is an own property, so it survives a copied or serialized IR,
+ * and it is left off `ConstantInfo`: only the two functions below read it.
+ */
+type WriteMarked = ConstantInfo & { mayBeWrittenThroughReference?: true }
+
+export function markWrittenThroughReference(binding: ConstantInfo): void {
+  (binding as WriteMarked).mayBeWrittenThroughReference = true
+}
+
+export function mayBeWrittenThroughReference(binding: ConstantInfo): boolean {
+  return (binding as WriteMarked).mayBeWrittenThroughReference === true
+}

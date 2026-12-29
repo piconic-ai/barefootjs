@@ -17,6 +17,7 @@
 
 import { freeIdentifiers, mapParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import { resolveStaticConstBinding } from './augment-inherited-props.ts'
+import { mayBeWrittenThroughReference } from './stable-render-binding.ts'
 import type { ConstantInfo } from './types.ts'
 
 /**
@@ -254,7 +255,7 @@ function evaluateOverConsts(
   const binding = resolveStaticConstBinding(expr.name, constants, isShadowed)
   if (!binding) return null
   // A written array is read only as before this folding: by its own literal.
-  if (binding.mayBeWrittenThroughReference && (copied || !(binding.parsed && evaluateStaticLiteral(binding.parsed)))) return null
+  if (mayBeWrittenThroughReference(binding) && (copied || !(binding.parsed && evaluateStaticLiteral(binding.parsed)))) return null
   if (binding.renderValue) return evaluateRenderLiteral(binding.renderValue)
   if (!binding.parsed) return null
   // An initializer reads its own declaration scope, where no loop binding

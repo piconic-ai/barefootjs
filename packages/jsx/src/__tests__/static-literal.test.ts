@@ -294,6 +294,15 @@ describe('resolveStaticLoopSource over a const written through an alias', () => 
     })
   }
 
+  test('the refusal to fold survives a copied and serialized IR', () => {
+    const { localConstants } = buildMetadata(analyzeComponent(
+      `'use client'\n${list}const HEAD = LIST.slice(0, 1)\nconst alias = HEAD\nalias[0] = 'x'\nexport function C() {\nreturn <ul>{HEAD.map(v => <li key={v}>{v}</li>)}</ul>\n}`,
+      'C.tsx',
+    ))
+    const copied = JSON.parse(JSON.stringify(localConstants.map(c => ({ ...c })))) as ConstantInfo[]
+    expect(resolveStaticLoopSource(parseExpression('HEAD'), copied)).toBeNull()
+  })
+
   test('a component binding named like the module source does not hide it from a module const', () => {
     const { localConstants } = buildMetadata(analyzeComponent(
       `'use client'\n${list}const HEAD = LIST.slice(0, 1)\nexport function C() {\nconst LIST = 1\nreturn <ul data-n={LIST}>{HEAD.map(v => <li key={v}>{v}</li>)}</ul>\n}`,

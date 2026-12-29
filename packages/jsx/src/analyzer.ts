@@ -49,6 +49,7 @@ import { separateSignalPropBindings, programWithSeparatedSource } from './signal
 import { isAssignmentTargetIdentifier } from './assignment-target.ts'
 import { addSourceReplacement, reconstructWithoutTypes } from './strip-types.ts'
 import { isNonReferenceIdentifierPosition } from './value-references.ts'
+import { markWrittenThroughReference } from './stable-render-binding.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
 import { isFunctionScope, isInvokedInPlace, runsInPlace } from './in-place-function.ts'
 import { classifyValueUses } from './value-uses.ts'
@@ -5929,8 +5930,7 @@ function isAggregateLet(constant: ConstantInfo): boolean {
 /**
  * Flag every array const, a literal or a copy (`LIST.slice()`), that the file
  * writes or lets escape under any name (`const a = HEAD; a[0] = 'x'`,
- * `fill(HEAD)`) — see `ConstantInfo.mayBeWrittenThroughReference`. The marks
- * above follow a copy only under its own name.
+ * `fill(HEAD)`). The marks above follow a copy only under its own name.
  */
 function markArraysWrittenThroughReference(ctx: AnalyzerContext): void {
   const arrays = ctx.localConstants.filter(c => c.parsed?.kind === 'array-literal' || c.parsed?.kind === 'array-method')
@@ -5940,7 +5940,7 @@ function markArraysWrittenThroughReference(ctx: AnalyzerContext): void {
     // `concat` only reads the array passed to it.
     if (kind === 'escape' && isConcatArgument(node)) continue
     const written = arrays.find(c => c === origin)
-    if (written) written.mayBeWrittenThroughReference = true
+    if (written) markWrittenThroughReference(written)
   }
 }
 
