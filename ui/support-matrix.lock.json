@@ -1590,12 +1590,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-literal-const-method-length",
               "limitations": [
                 "memo-literal-const-method-call"
@@ -1605,12 +1599,6 @@
               "fixture": "memo-object-literal-length-member",
               "limitations": [
                 "object-memo-spread-call-unseeded"
-              ]
-            },
-            {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -1809,12 +1797,6 @@
               "fixture": "signal-seed-array-const-over-prop-length",
               "limitations": [
                 "signal-seed-array-const-reading-prop"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -5767,12 +5749,6 @@
               "fixture": "memo-array-const-or-mapped-join-length",
               "limitations": [
                 "array-const-mapped-join-fallback-element"
-              ]
-            },
-            {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -13302,12 +13278,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-exponent-operator",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -13521,12 +13491,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -19251,12 +19215,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -19338,12 +19296,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -20137,12 +20089,6 @@
               "fixture": "signal-seed-array-const-over-prop-length",
               "limitations": [
                 "signal-seed-array-const-reading-prop"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -28265,12 +28211,6 @@
               ]
             },
             {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-type-join-separator-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -34028,12 +33968,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -34115,12 +34049,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -35262,12 +35190,6 @@
               "fixture": "signal-seed-array-const-over-prop-length",
               "limitations": [
                 "signal-seed-array-const-reading-prop"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -50248,12 +50170,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -50311,12 +50227,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -51308,12 +51218,6 @@
               "fixture": "signal-seed-array-const-over-prop-length",
               "limitations": [
                 "signal-seed-array-const-reading-prop"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -60702,12 +60606,6 @@
               ]
             },
             {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-type-nullish-boolean-fallback",
               "limitations": [
                 "memo-nullish-fallback-type"
@@ -66440,12 +66338,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -66527,12 +66419,6 @@
               "fixture": "memo-props-object-mixed-member-read",
               "limitations": [
                 "props-object-seed-member-read"
-              ]
-            },
-            {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -67356,12 +67242,6 @@
               "fixture": "signal-seed-array-const-over-prop-length",
               "limitations": [
                 "signal-seed-array-const-reading-prop"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -87245,12 +87125,6 @@
               ]
             },
             {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -91367,12 +91241,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-type-concat-includes",
               "limitations": [
                 "type-guessed-from-inner-operand"
@@ -91484,12 +91352,6 @@
               "fixture": "server-value-signal-seed-module-helper-argument",
               "limitations": [
                 "unbound-name"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -98428,12 +98290,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-called-function-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -98767,12 +98623,6 @@
               "fixture": "signal-const-object-child-prop-shadow",
               "limitations": [
                 "reactive-aggregate-shadowed-getter"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -104587,12 +104437,6 @@
               ]
             },
             {
-              "fixture": "memo-array-literal-length-arithmetic",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
-              ]
-            },
-            {
               "fixture": "memo-block-local-chain-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -104626,12 +104470,6 @@
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
                 "object-memo-spread-call-unseeded"
-              ]
-            },
-            {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
               ]
             },
             {
@@ -105401,12 +105239,6 @@
               "fixture": "signal-seed-array-const-over-prop-length",
               "limitations": [
                 "signal-seed-array-const-reading-prop"
-              ]
-            },
-            {
-              "fixture": "signal-seed-array-literal-length-arithmetic",
-              "limitations": [
-                "signal-seed-array-literal-length-arithmetic"
               ]
             },
             {
@@ -112960,12 +112792,6 @@
               "fixture": "memo-object-literal-member-read-of-seed",
               "limitations": [
                 "object-memo-spread-call-unseeded"
-              ]
-            },
-            {
-              "fixture": "memo-ternary-over-array-literal-of-seed",
-              "limitations": [
-                "memo-array-literal-length-arithmetic"
               ]
             },
             {
