@@ -267,3 +267,38 @@ describe('resolveStaticLoopSource over array methods', () => {
     expect(resolve('LIST.map(v => v)')).toBeNull()
   })
 })
+
+describe('resolveStaticLoopSource over a const written through an alias', () => {
+  const resolve = (declarations: string, source: string, inComponent = false) => {
+    const { localConstants } = analyzeComponent(
+      `'use client'\n${inComponent ? '' : declarations}\nexport function C() {\n${inComponent ? declarations : ''}\nreturn <ul>{${source}.map(v => <li key={v}>{v}</li>)}</ul>\n}`,
+      'C.tsx',
+    )
+    return resolveStaticLoopSource(parseExpression(source), localConstants)
+  }
+  const list = "const LIST = ['a', 'b']\n"
+
+  for (const inComponent of [false, true]) {
+    test(`does not fold a copy that may be written (${inComponent ? 'component' : 'module'} scope)`, () => {
+      const head = `${list}const HEAD = LIST.slice(0, 1)\nconst alias = HEAD\n`
+      expect(resolve(`${head}alias[0] = 'x'`, 'HEAD', inComponent)).toBeNull()
+      expect(resolve(`${head}alias.push('x')`, 'HEAD.toReversed()', inComponent)).toBeNull()
+      expect(resolve(`${list}const alias = LIST\nalias[0] = 'x'`, 'LIST.slice(0, 1)', inComponent)).toBeNull()
+      expect(resolve(`${list}const M = ['z']\nconst alias = M\nalias[0] = 'x'`, 'LIST.concat(M)', inComponent)).toBeNull()
+    })
+
+    test(`folds a copy that is only read (${inComponent ? 'component' : 'module'} scope)`, () => {
+      const head = `${list}const HEAD = LIST.slice(0, 1)\nconst alias = HEAD\nconst M = ['z']\n`
+      expect(resolve(head, 'HEAD', inComponent)).toEqual(['a'])
+      expect(resolve(head, 'LIST.concat(M)', inComponent)).toEqual(['a', 'b', 'z'])
+    })
+  }
+
+  test('a component binding named like the module source does not hide it from a module const', () => {
+    const { localConstants } = buildMetadata(analyzeComponent(
+      `'use client'\n${list}const HEAD = LIST.slice(0, 1)\nexport function C() {\nconst LIST = 1\nreturn <ul data-n={LIST}>{HEAD.map(v => <li key={v}>{v}</li>)}</ul>\n}`,
+      'C.tsx',
+    ))
+    expect(resolveStaticLoopSource(parseExpression('HEAD'), localConstants)).toEqual(['a'])
+  })
+})

@@ -2937,6 +2937,11 @@ export interface ConstantInfo {
    */
   mutatedAfterDeclaration?: boolean
   /**
+   * An array const the file may write, under its own name or an alias. A
+   * loop source copied from it is not folded at compile time.
+   */
+  mayBeWrittenThroughReference?: boolean
+  /**
    * When true, the initializer creates a new value each time it is evaluated
    * (an object or array literal, `new X()`, a call, a function expression)
    * and reads nothing reactive (no signal, memo, prop or `Reactive<T>`

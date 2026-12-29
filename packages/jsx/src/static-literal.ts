@@ -247,17 +247,22 @@ function evaluateOverConsts(
   expr: ParsedExpr,
   constants: ReadonlyArray<ConstantInfo> | undefined,
   isShadowed: (name: string) => boolean,
+  copied = false,
 ): { value: unknown } | null {
   if (expr.kind === 'array-method') return evaluateArrayCopy(expr, constants, isShadowed)
   if (expr.kind !== 'identifier') return null
   const binding = resolveStaticConstBinding(expr.name, constants, isShadowed)
   if (!binding) return null
+  // A written array is read only as before this folding: by its own literal.
+  if (binding.mayBeWrittenThroughReference && (copied || !(binding.parsed && evaluateStaticLiteral(binding.parsed)))) return null
   if (binding.renderValue) return evaluateRenderLiteral(binding.renderValue)
   if (!binding.parsed) return null
   // An initializer reads its own declaration scope, where no loop binding
   // applies, and a module one reads module names only.
-  const visible = binding.isModule ? constants?.filter(c => c.isModule) : constants
-  return evaluateStaticLiteral(binding.parsed) ?? evaluateOverConsts(binding.parsed, visible, () => false)
+  const visible = binding.isModule
+    ? constants?.filter(c => c.isModule).map(c => ({ ...c, shadowedInComponent: false }))
+    : constants
+  return evaluateStaticLiteral(binding.parsed) ?? evaluateOverConsts(binding.parsed, visible, () => false, true)
 }
 
 function evaluateArrayCopy(
@@ -265,7 +270,7 @@ function evaluateArrayCopy(
   constants: ReadonlyArray<ConstantInfo> | undefined,
   isShadowed: (name: string) => boolean,
 ): { value: unknown } | null {
-  const source = evaluateOverConsts(expr.object, constants, isShadowed)?.value
+  const source = evaluateOverConsts(expr.object, constants, isShadowed, true)?.value
   if (!Array.isArray(source)) return null
   if (expr.method === 'flat') {
     if (expr.depthExpr) return null
@@ -273,7 +278,7 @@ function evaluateArrayCopy(
   }
   const args: unknown[] = []
   for (const arg of expr.args) {
-    const resolved = evaluateStaticLiteral(arg) ?? evaluateOverConsts(arg, constants, isShadowed)
+    const resolved = evaluateStaticLiteral(arg) ?? evaluateOverConsts(arg, constants, isShadowed, true)
     if (!resolved) return null
     args.push(resolved.value)
   }
