@@ -8,4 +8,4 @@
 "@barefootjs/rust": patch
 ---
 
-An object-valued `style` in a spread, and in the browser every `style` object, now leaves out the declarations Hono leaves out: an invalid property name, or a value that does not stay inside its own declaration. The other declarations are written as before.
+An object-valued `style` in a spread, and in the browser every `style` object, now applies the same property-name and string-value checks as Hono, leaving out the declarations those checks reject. The other declarations are written as before. This is parity with Hono, not a general guarantee for untrusted CSS values.
