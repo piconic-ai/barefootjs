@@ -694,11 +694,15 @@ def _safe_ceil(n: float) -> float:
 
 
 def _math_round(n: float) -> float:
-    # Half rounds toward +Infinity (JS Math.round: 2.5 -> 3, -2.5 -> -2),
-    # matching runtime.py's `round` helper rather than half-away-from-zero.
+    # JS Math.round, shared with runtime.py's `round` helper: half goes toward
+    # +Infinity (-2.5 -> -2) and a zero result keeps the operand's sign
+    # (-0.4 -> -0). Not `floor(n + 0.5)`: the addition itself rounds, turning
+    # 0.49999999999999994 into 1 and moving odd integers above 2^52.
     if n != n or n in (float("inf"), float("-inf")):
         return n
-    return float(math.floor(n + 0.5))
+    floor = math.floor(n)
+    rounded = floor + 1 if n - floor >= 0.5 else floor
+    return math.copysign(float(rounded), n)
 
 
 def _call_builtin(name: str, args: list) -> Any:

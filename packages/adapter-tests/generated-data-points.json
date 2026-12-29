@@ -14457,6 +14457,134 @@
       }
     }
   ],
+  "math-round-half": [
+    {
+      "name": "gen:half:zero",
+      "props": {
+        "half": 0,
+        "small": -0.4,
+        "below": 0.49999999999999994,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:half:negative",
+      "props": {
+        "half": -7,
+        "small": -0.4,
+        "below": 0.49999999999999994,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:half:large",
+      "props": {
+        "half": 1234567890,
+        "small": -0.4,
+        "below": 0.49999999999999994,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:small:zero",
+      "props": {
+        "half": -2.5,
+        "small": 0,
+        "below": 0.49999999999999994,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:small:negative",
+      "props": {
+        "half": -2.5,
+        "small": -7,
+        "below": 0.49999999999999994,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:small:large",
+      "props": {
+        "half": -2.5,
+        "small": 1234567890,
+        "below": 0.49999999999999994,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:below:zero",
+      "props": {
+        "half": -2.5,
+        "small": -0.4,
+        "below": 0,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:below:negative",
+      "props": {
+        "half": -2.5,
+        "small": -0.4,
+        "below": -7,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:below:large",
+      "props": {
+        "half": -2.5,
+        "small": -0.4,
+        "below": 1234567890,
+        "list": [
+          -1.5,
+          2.5,
+          0.49999999999999994
+        ]
+      }
+    },
+    {
+      "name": "gen:list:empty",
+      "props": {
+        "half": -2.5,
+        "small": -0.4,
+        "below": 0.49999999999999994,
+        "list": []
+      }
+    }
+  ],
   "member-read-on-low-precedence-const": [
     {
       "name": "gen:on:absent",

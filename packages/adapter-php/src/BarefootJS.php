@@ -1901,12 +1901,15 @@ final class BarefootJS
         return (is_nan($n) || is_infinite($n)) ? $n : ceil($n);
     }
 
-    /** JS `Math.round` rounds half toward +Infinity (`Math.round(-1.5)` is
-     * -1, not -2). `floor(n + 0.5)` reproduces that for both signs. */
+    /** JS `Math.round`, evaluated by the `Evaluator` so both share one
+     * implementation. */
     public function round($value): float
     {
-        $n = Evaluator::toNumber($value);
-        return (is_nan($n) || is_infinite($n)) ? $n : floor($n + 0.5);
+        return Evaluator::evaluate([
+            'kind' => 'call',
+            'callee' => ['kind' => 'member', 'object' => ['kind' => 'identifier', 'name' => 'Math'], 'property' => 'round'],
+            'args' => [['kind' => 'identifier', 'name' => 'n']],
+        ], ['n' => Evaluator::toNumber($value)]);
     }
 
     /** `Math.min(a, b)` / `Math.max(a, b)` -- two-arg forms only (#2168

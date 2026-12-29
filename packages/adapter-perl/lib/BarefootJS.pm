@@ -1474,12 +1474,8 @@ sub ceil ($self, $value) {
 }
 
 sub round ($self, $value) {
-    my $n = _js_number($value);
-    return $n if _is_nan($n);
-    # POSIX has no `round`. JS `Math.round` rounds half toward
-    # +Infinity (so `Math.round(-1.5) === -1`, not -2). `floor(n
-    # + 0.5)` reproduces that for both signs.
-    return POSIX::floor($n + 0.5);
+    # POSIX has no `round`; see the evaluator's `_math_round`.
+    return BarefootJS::Evaluator::_math_round(_js_number($value));
 }
 
 # `Math.min(a, b)` / `Math.max(a, b)` -- two-arg forms only (#2168

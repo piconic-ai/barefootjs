@@ -5148,6 +5148,84 @@
       "note": "negative half rounds toward +Infinity (away tie)"
     },
     {
+      "fn": "round",
+      "args": [
+        0.49999999999999994
+      ],
+      "expect": 0,
+      "note": "largest double below one half rounds down"
+    },
+    {
+      "fn": "round",
+      "args": [
+        -0.5
+      ],
+      "expect": 0,
+      "note": "negative half up to -0"
+    },
+    {
+      "fn": "round",
+      "args": [
+        -0.5000000000000001
+      ],
+      "expect": -1,
+      "note": "just below negative half rounds to -1"
+    },
+    {
+      "fn": "round",
+      "args": [
+        4503599627370497
+      ],
+      "expect": 4503599627370497,
+      "note": "odd integer above 2^52 is unchanged"
+    },
+    {
+      "fn": "round",
+      "args": [
+        -4503599627370497
+      ],
+      "expect": -4503599627370497,
+      "note": "negative odd integer above 2^52 is unchanged"
+    },
+    {
+      "fn": "round",
+      "args": [
+        "-2.5"
+      ],
+      "expect": -2,
+      "note": "numeric-string negative half"
+    },
+    {
+      "fn": "round",
+      "args": [
+        "abc"
+      ],
+      "expect": {
+        "$num": "NaN"
+      },
+      "note": "non-numeric string is NaN"
+    },
+    {
+      "fn": "round",
+      "args": [
+        "Infinity"
+      ],
+      "expect": {
+        "$num": "Infinity"
+      },
+      "note": "positive infinity passthrough"
+    },
+    {
+      "fn": "round",
+      "args": [
+        "-Infinity"
+      ],
+      "expect": {
+        "$num": "-Infinity"
+      },
+      "note": "negative infinity passthrough"
+    },
+    {
       "fn": "includes",
       "args": [
         [

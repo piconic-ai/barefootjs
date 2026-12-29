@@ -582,12 +582,18 @@ module BarefootJS
     end
     private_class_method :builtin_name
 
-    # Math.round rounds a half toward +Infinity (2.5 -> 3, -2.5 -> -2),
-    # matching the shared `round` helper rather than half-away-from-zero.
+    # JS Math.round (the template `round` helper evaluates it too): a half goes
+    # toward +Infinity (-2.5 -> -2) and a zero result keeps the operand's
+    # sign (-0.4 -> -0.0). Not `(n + 0.5).floor`: the addition itself rounds,
+    # turning 0.49999999999999994 into 1 and moving odd integers above 2^52.
     def math_round(n)
-      return n if n.nan? || n.infinite?
+      return n if n.to_f.nan? || n.to_f.infinite?
 
-      (n + 0.5).floor
+      floor = n.floor
+      rounded = n - floor >= 0.5 ? floor + 1 : floor
+      return rounded unless rounded.zero?
+
+      (1.0 / n).negative? ? -0.0 : 0
     end
     private_class_method :math_round
 

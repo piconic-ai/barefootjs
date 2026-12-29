@@ -20,14 +20,6 @@
       "expect": "",
       "reason": "deliberate: an unset prop must not surface a literal \"null\" in HTML"
     },
-    "round/negative half rounds toward +Infinity": {
-      "expect": -2.0,
-      "reason": "math.Round is half-away-from-zero"
-    },
-    "round/negative half rounds toward +Infinity (away tie)": {
-      "expect": -3.0,
-      "reason": "math.Round is half-away-from-zero"
-    },
     "sort/localeCompare orders case-insensitively (ICU collation)": {
       "expect": ["B", "a"],
       "reason": "strings.Compare is byte order, not ICU collation"

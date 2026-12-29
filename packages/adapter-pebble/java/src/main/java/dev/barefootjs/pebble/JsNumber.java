@@ -224,16 +224,18 @@ public final class JsNumber {
 
   /**
    * JS {@code Math.round} — a half rounds toward +Infinity
-   * (`Math.round(-1.5)` -> -1, `Math.round(2.5)` -> 3). {@code Math.floor(n
-   * + 0.5)} agrees with JS on every value except the sign of a `-0` result,
-   * which no JSON/value-compat contract here observes (see the reference
-   * TS implementation's identical note).
+   * (`Math.round(-1.5)` -> -1, `Math.round(2.5)` -> 3), and a zero result
+   * keeps the operand's sign (-0.4 -> -0). Not {@code Math.floor(n + 0.5)}:
+   * the addition itself rounds, turning 0.49999999999999994 into 1 and
+   * moving odd integers above 2^52.
    */
   public static double jsRound(double n) {
     if (Double.isNaN(n) || Double.isInfinite(n)) {
       return n;
     }
-    return Math.floor(n + 0.5);
+    double floor = Math.floor(n);
+    double rounded = n - floor >= 0.5 ? floor + 1 : floor;
+    return Math.copySign(rounded, n);
   }
 
   /**

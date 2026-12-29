@@ -1940,12 +1940,7 @@ class BarefootJS:
         return float(math.ceil(n))
 
     def round(self, value: Any) -> float:
-        n = _evaluator._to_number(value)
-        if _is_nan(n) or _is_inf(n):
-            return n
-        # JS `Math.round` rounds half toward +Infinity (`Math.round(-1.5)`
-        # is -1, not -2). `floor(n + 0.5)` reproduces that for both signs.
-        return float(math.floor(n + 0.5))
+        return _evaluator._math_round(_evaluator._to_number(value))
 
     def min(self, a: Any, b: Any) -> float:
         """`Math.min(a, b)` -- two-arg form only (#2168 math-methods).

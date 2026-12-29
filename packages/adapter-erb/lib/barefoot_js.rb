@@ -1406,9 +1406,17 @@ module BarefootJS
       finite_number?(n) ? n.ceil : n
     end
 
+    # JS `Math.round`, evaluated by the `Evaluator` so both share one
+    # implementation.
+    ROUND_CALL = {
+      kind: 'call',
+      callee: { kind: 'member', object: { kind: 'identifier', name: 'Math' }, property: 'round' },
+      args: [{ kind: 'identifier', name: 'n' }],
+    }.freeze
+    private_constant :ROUND_CALL
+
     def round(value)
-      n = js_number(value)
-      finite_number?(n) ? (n + 0.5).floor : n
+      Evaluator.evaluate(ROUND_CALL, { n: js_number(value) })
     end
 
     # `Math.min(a, b)` / `Math.max(a, b)` -- two-arg forms only (#2168

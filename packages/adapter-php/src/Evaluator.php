@@ -827,10 +827,21 @@ final class Evaluator
         return (is_nan($n) || is_infinite($n)) ? $n : ceil($n);
     }
 
-    /** Half rounds toward +Infinity (JS Math.round: 2.5 -> 3, -2.5 -> -2). */
+    /** JS `Math.round` (the template `round` helper evaluates it too): a half goes
+     * toward +Infinity (-2.5 -> -2) and a zero result keeps the operand's sign
+     * (-0.4 -> -0). Not `floor($n + 0.5)`: the addition itself rounds, turning
+     * 0.49999999999999994 into 1 and moving odd integers above 2^52. */
     private static function mathRound(float $n): float
     {
-        return (is_nan($n) || is_infinite($n)) ? $n : floor($n + 0.5);
+        if (is_nan($n) || is_infinite($n)) {
+            return $n;
+        }
+        $floor = floor($n);
+        $rounded = $n - $floor >= 0.5 ? $floor + 1 : $floor;
+        if ($rounded != 0.0) {
+            return $rounded;
+        }
+        return fdiv(1.0, $n) < 0 ? -0.0 : 0.0;
     }
 
     private static function callBuiltin(string $name, array $args)
