@@ -860,6 +860,7 @@ function analyzeComponentBody(
     }
 
     visitComponentBody(body, ctx)
+    foldClosingElse(ctx)
     // Fold any resolved `const s = createSignal(...); const v = s[0]`
     // pairs into regular SignalInfo entries. Must run after visit so
     // accessors declared later in the body are visible.
@@ -1077,15 +1078,16 @@ function elseIfReturns(
   node: ts.IfStatement,
   ctx: AnalyzerContext,
   isTopLevel: boolean,
+  last = ctx.componentBodyBlock?.statements.at(-1),
 ): ConditionalReturn[] {
   if (!isTopLevel) return []
-  const last = ctx.componentBodyBlock?.statements.at(-1)
   if (!last || !intrinsicReturn(last)) return []
   if (!intrinsicReturn(node.thenStatement) || !isPropComparison(node.expression, ctx)) return []
 
   const links: ConditionalReturn[] = []
   let next = node.elseStatement
-  while (next) {
+  // `last` is the closing `else` itself when the chain ends the component.
+  while (next && next !== last) {
     if (!ts.isIfStatement(next) || !isPropComparison(next.expression, ctx)) return []
     const jsxReturn = intrinsicReturn(next.thenStatement)
     if (!jsxReturn || !isInertJsx(jsxReturn, ctx)) return []
@@ -1093,6 +1095,65 @@ function elseIfReturns(
     next = next.elseStatement
   }
   return links
+}
+
+/**
+ * A component that ends in `if (a) { return x } else { return y }` has no
+ * return after the `if`, so read the closing `else` as that return: it compiles
+ * as `if (a) { return x } return y`. Where the two are not the same component
+ * (a statement would be lost, or an `else if` branch is not recorded), report
+ * it, since the component would otherwise compile to nothing.
+ */
+function foldClosingElse(ctx: AnalyzerContext): void {
+  if (ctx.jsxReturn || !ctx.componentBodyBlock) return
+  const { statements } = ctx.componentBodyBlock
+  const node = statements.find(
+    (s): s is ts.IfStatement => ts.isIfStatement(s) && !!s.elseStatement && returnsJsxInSomeBranch(s),
+  )
+  if (!node) return
+
+  let elseIfCount = 0
+  let closing = node.elseStatement!
+  while (ts.isIfStatement(closing) && closing.elseStatement) {
+    elseIfCount++
+    closing = closing.elseStatement
+  }
+  const value = onlyReturnValue(closing, false)
+  if (node === statements.at(-1) && value && onlyReturnValue(node.thenStatement, true) &&
+      findJsxReturnInBlock(node.thenStatement)) {
+    const links = elseIfReturns(node, ctx, true, closing)
+    if (links.length === elseIfCount) {
+      ctx.conditionalReturns.push(...links)
+      ctx.jsxReturn = unwrapJsxTransparent(value)
+      return
+    }
+  }
+
+  // A local helper of this shape is inlined where it is called.
+  if (!ctx.isExported && !collectNamedExports(ctx.sourceFile).has(ctx.componentName ?? '') &&
+      extractMultiReturnJsxBranches(ctx.componentBodyBlock)) return
+  ctx.errors.push(createError(
+    ErrorCodes.UNSUPPORTED_JSX_PATTERN,
+    getSourceLocation(node, ctx.sourceFile, ctx.filePath),
+    {
+      message: `Component '${ctx.componentName ?? '(unknown)'}' returns only from inside this \`if\` / \`else\`, in a form that cannot be compiled.`,
+      suggestion: { message: 'Remove the last `else` and place its `return` after the `if`.' },
+    },
+  ))
+}
+
+function returnsJsxInSomeBranch(node: ts.IfStatement): boolean {
+  return [node.thenStatement, node.elseStatement].some(branch => !!branch &&
+    (ts.isIfStatement(branch) ? returnsJsxInSomeBranch(branch) : findJsxReturnInBlock(branch) !== null))
+}
+
+/** What a branch returns, if returning (after any declarations, when allowed) is all it does. */
+function onlyReturnValue(branch: ts.Statement, allowDeclarations: boolean): ts.Expression | undefined {
+  const statements = ts.isBlock(branch) ? branch.statements : [branch]
+  const last = statements.at(-1)
+  const before = statements.slice(0, -1)
+  if (!last || !ts.isReturnStatement(last)) return undefined
+  return before.every(s => allowDeclarations && ts.isVariableStatement(s)) ? last.expression : undefined
 }
 
 /** The element of a statement or block that only returns an intrinsic one. */
