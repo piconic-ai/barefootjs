@@ -209,9 +209,16 @@ export function conditionalMarkup(condition: string, whenTrue: string, whenFalse
  * is either a compiled row template literal (\`...\`), a preamble block
  * returning one, or a flatMap descriptor body rendered through
  * `renderPreamble`; every hole inside it went through `interp`.
+ *
+ * An optional chain in `arrayExpr` (`x?.items`) short-circuits the whole call
+ * chain, `.join` included, to `undefined`, which the enclosing template
+ * literal would print as text, so such a loop falls back to `''`. The `?.`
+ * test only has to never miss: `.join` returns a string, so a false match (a
+ * `?.` inside a callback) adds a fallback that never applies.
  */
 export function mappedRowsMarkup(arrayExpr: string, method: string, params: string, body: string): SafeHtml {
-  return safeHtml(`${arrayExpr}.${method}(${params} => ${body}).join('')`)
+  const fallback = arrayExpr.includes('?.') ? ` ?? ''` : ''
+  return safeHtml(`${arrayExpr}.${method}(${params} => ${body}).join('')${fallback}`)
 }
 
 /**
