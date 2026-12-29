@@ -9,6 +9,7 @@
  */
 
 import type { ComponentIR, IRLoop, LoopParamBinding } from '../types.ts'
+import { isGuardedInClientJs, withEmptyFallback } from '../optional-loop-source.ts'
 
 function tupleBinding(name: string, index: number): LoopParamBinding {
   return { name, path: `[${index}]`, segments: [{ kind: 'index', index }] }
@@ -43,8 +44,9 @@ function asDestructuredRow(loop: IRLoop): IRLoop {
 }
 
 /**
- * Apply `asDestructuredRow` to every loop in the tree, wherever it sits
- * (branches, component children, preamble segments). Copy-on-write: the IR is
+ * Apply the client-only loop restatements (`asDestructuredRow`, and the empty
+ * fallback of `optional-loop-source.ts`) to every loop in the tree, wherever it
+ * sits (branches, component children, preamble segments). Copy-on-write: the IR is
  * shared with the adapters and is never mutated, and a tree without such a
  * loop is returned as is.
  */
@@ -60,7 +62,10 @@ function rewrite(value: unknown): unknown {
     if (next !== child) (copy ??= { ...(value as Record<string, unknown>) })[key] = next
   }
   const node = (copy ?? value) as Record<string, unknown>
-  return node.type === 'loop' ? asDestructuredRow(node as unknown as IRLoop) : node
+  if (node.type !== 'loop') return node
+  const loop = node as unknown as IRLoop
+  // Asked of `value`, the node Phase 1 built: `node` may be a copy of it.
+  return asDestructuredRow(isGuardedInClientJs(value as IRLoop) ? withEmptyFallback(loop) : loop)
 }
 
 export function withObjectEntriesRows(ir: ComponentIR): ComponentIR {
