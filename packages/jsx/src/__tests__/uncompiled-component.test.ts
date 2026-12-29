@@ -40,15 +40,30 @@ const silent: Record<string, string> = {
 
 describe('exported component that yields no template', () => {
   for (const [name, source] of Object.entries(refused)) {
-    for (const directive of ['', "'use client'\n"]) {
-      test(`${name}${directive && ' (use client)'} is reported`, () => {
-        expect(codes(directive + source)).toEqual([ErrorCodes.UNSUPPORTED_JSX_PATTERN])
-      })
-    }
-  }
-  for (const [name, source] of Object.entries(silent)) {
-    test(`${name} is not reported`, () => {
+    test(`${name} is reported in a 'use client' file`, () => {
+      expect(codes(`'use client'\n${source}`)).toEqual([ErrorCodes.UNSUPPORTED_JSX_PATTERN])
+    })
+    test(`${name} is not reported without the directive`, () => {
       expect(codes(source)).toEqual([])
     })
   }
+  for (const [name, source] of Object.entries(silent)) {
+    test(`${name} is not reported`, () => {
+      expect(codes(`'use client'\n${source}`)).toEqual([])
+    })
+  }
+
+  test('a hand-written server component is not reported', () => {
+    expect(codes(`
+      import { useRequestContext } from 'hono/jsx-renderer'
+      export function Scripts() {
+        try {
+          const c = useRequestContext()
+          return <>{c.get('scripts')}</>
+        } catch {
+          return null
+        }
+      }
+    `)).toEqual([])
+  })
 })

@@ -1,6 +1,10 @@
 /**
- * An exported component that returns JSX but yields no IR compiles to no
- * template, so whatever imports it breaks. Report it instead of staying silent.
+ * An exported 'use client' component that returns JSX but yields no IR compiles
+ * to no template and no client JS. Report it instead of staying silent.
+ *
+ * A file without the directive is left alone: a hand-written server component
+ * (try/catch, request context) gets no output either, yet runs as-is when the
+ * server imports its source.
  */
 
 import ts from 'typescript'
@@ -13,7 +17,7 @@ import type { CompilerError } from './types.ts'
 
 export function uncompiledComponentErrors(ctx: AnalyzerContext): CompilerError[] {
   const node = ctx.componentNode
-  if (!node?.body || !ctx.isExported) return []
+  if (!ctx.hasUseClientDirective || !node?.body || !ctx.isExported) return []
   // A diagnostic that already fails the build says why.
   if (ctx.errors.some(e => e.severity === 'error')) return []
   // A function the file calls, or one that takes other than props, is a helper.
