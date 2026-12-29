@@ -239,34 +239,6 @@ export function resolveStaticLoopSource(
 }
 
 /**
- * The static array const a loop source reads through method calls
- * (`L.slice(0, props.n)`, `L.map(f)`), or `null`. No template binds that
- * const, so a source {@link resolveStaticLoopSource} cannot fold would read
- * an unbound name and render no rows: the caller refuses it.
- */
-export function chainedStaticArrayConst(
-  arrayParsed: ParsedExpr | undefined,
-  localConstants: ReadonlyArray<ConstantInfo> | undefined,
-  isShadowed: (name: string) => boolean,
-): string | null {
-  let expr = arrayParsed
-  let chained = false
-  while (expr) {
-    const receiver = methodReceiver(expr)
-    if (!receiver) break
-    expr = receiver
-    chained = true
-  }
-  if (!chained || expr?.kind !== 'identifier') return null
-  return Array.isArray(evaluateOverConsts(expr, localConstants, isShadowed)?.value) ? expr.name : null
-}
-
-function methodReceiver(expr: ParsedExpr): ParsedExpr | null {
-  if (expr.kind === 'array-method') return expr.object
-  return expr.kind === 'call' && expr.callee.kind === 'member' ? expr.callee.object : null
-}
-
-/**
  * The value of a static const, or of a copying array method over one. `null`
  * for anything else, a chain rooted at an inline literal included (the
  * backends lower that one as written).

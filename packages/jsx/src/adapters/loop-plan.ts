@@ -17,7 +17,7 @@
 import { type ParsedExpr, parseExpression, renameFreeIdentifiers, type SortComparator } from '../expression-parser.ts'
 import { isLowerableLoopDestructure } from '../loop-destructure.ts'
 import type { BindingScope, ScopeBindingSource } from '../scope/binding-scope.ts'
-import { chainedStaticArrayConst, resolveStaticLoopSource } from '../static-literal.ts'
+import { resolveStaticLoopSource } from '../static-literal.ts'
 import type { ConstantInfo, IRLoop, LoopBindingPathSegment, LoopParamBinding } from '../types.ts'
 import {
   type CallbackEvalSpelling,
@@ -69,8 +69,6 @@ export interface LoopPlan<Spelled> {
    * name is the row's value, not the const (#3473).
    */
   unresolvableConst: ConstantInfo | null
-  /** The static array const the source reads through a method no fold models. */
-  unfoldableConst: string | null
   /**
    * The `.sort` / `.toSorted` comparator's lowering, or `null` without one:
    * the evaluator, the structured `{keys: …}` descriptor, or BF101, the same
@@ -326,9 +324,6 @@ export function planLoop<Spelled>(source: IRLoop, ctx: LoopPlanContext<Spelled>)
     destructure,
     staticSource,
     unresolvableConst: staticSource === null ? unresolvableConst(loop, ctx) : null,
-    unfoldableConst: staticSource === null
-      ? chainedStaticArrayConst(loop.arrayParsed, ctx.localConstants, ctx.scope.asShadowPredicate())
-      : null,
     sort: loop.sortComparator ? lowerSortComparator('sort', loop.sortComparator.arrow, ctx.callbackLowering.adapterName, ctx.scope.propsObject) : null,
     captureAliases,
     filter: filterPlan(loop, captureAliases, ctx.callbackLowering.adapterName),

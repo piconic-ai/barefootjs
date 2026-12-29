@@ -140,7 +140,7 @@ export interface LoopRenderHost {
   /** The items of the enclosing unrolled static loops, by param. */
   staticLoopBindings(): ReadonlyMap<string, unknown>
   /** BF101 for a loop over a computed const no template binds. */
-  refuseComputedConstLoopSource(loop: IRLoop, rowsFromInput: boolean): void
+  refuseComputedConstLoopSource(loop: IRLoop): void
   /** The Input/Props field holding a child-component loop site's rows. */
   nestedRowsField(site: RowsFieldSite): string
   /** The Go element type of a loop over a primitive-literal array, or null. */
@@ -295,7 +295,7 @@ export function renderLoop(host: LoopRenderHost, loop: IRLoop): string {
     return renderUnrolledStaticElementLoop(host, loop, bakedElementLoop.items)
   }
 
-  if (bakedChildLoop === null) host.refuseComputedConstLoopSource(loop, rowsChild !== undefined)
+  if (bakedChildLoop === null) host.refuseComputedConstLoopSource(loop)
 
   // #2224 shape 2: when the body IS a child component, `goArray` gets
   // unconditionally overwritten to `.${componentName}s` below regardless

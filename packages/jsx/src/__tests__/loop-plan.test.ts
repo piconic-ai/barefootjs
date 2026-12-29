@@ -46,7 +46,6 @@ describe('planLoop', () => {
       destructure: 'none',
       staticSource: null,
       unresolvableConst: null,
-      unfoldableConst: null,
       sort: null,
       captureAliases: [],
       filter: null,

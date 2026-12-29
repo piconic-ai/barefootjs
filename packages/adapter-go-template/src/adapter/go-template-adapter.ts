@@ -7505,11 +7505,8 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * read from its parsed tree, which unwraps parentheses: `(items).map(…)`
    * names the same const as `items.map(…)` (#3473).
    */
-  private refuseComputedConstLoopSource(loop: IRLoop, rowsFromInput: boolean): void {
+  private refuseComputedConstLoopSource(loop: IRLoop): void {
     const arraySource = loop.arrayParsed ?? parseExpression(loop.array.trim())
-    // A rows-field loop ranges over `.<Child>s`, which the caller can supply,
-    // and never reads the source at execution time.
-    if (!rowsFromInput && this.refuseArrayConstMethodLoopSource(loop, arraySource)) return
     const arrayName = arraySource.kind === 'identifier' ? arraySource.name : null
     // #2482 Stage 4: guard against an ENCLOSING loop's own item param
     // shadowing a same-named module/component const (`items.map(items =>
@@ -7536,35 +7533,6 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         })
       }
     }
-  }
-
-  /**
-   * BF101 for a source that calls methods on a static array const and was not
-   * unrolled (`L.filter(p)`, `L.slice(0, props.n)`): the range would read
-   * `.L`, a field the props struct does not have, and fail at execution.
-   */
-  private refuseArrayConstMethodLoopSource(loop: IRLoop, source: ParsedExpr): boolean {
-    let root = source
-    while (root.kind === 'array-method' || (root.kind === 'call' && root.callee.kind === 'member')) {
-      root = root.kind === 'array-method' ? root.object : (root.callee as Extract<ParsedExpr, { kind: 'member' }>).object
-    }
-    // `filter` / `toSorted` are lifted off the source into the loop itself.
-    const chained = root !== source || loop.filterPredicate !== undefined || loop.sortComparator !== undefined
-    if (!chained || root.kind !== 'identifier') return false
-    const items = resolveStaticLoopSource(root, this.state.localConstants, { isNameShadowed: this.scope.asShadowPredicate() })
-    if (items === null) return false
-    this.state.errors.push({
-      code: 'BF101',
-      severity: 'error',
-      message: `Loop array \`${loop.array}\` calls a method on the array const \`${root.name}\` that the Go template adapter cannot evaluate at compile time, and no struct field holds \`${root.name}\`, so the template would fail to execute.`,
-      loc: loop.loc ?? this.makeLoc(),
-      suggestion: {
-        message:
-          'Declare the resulting array as its own literal const, pass it as a prop, or mark the loop position as @client-only so it runs in JS on the client.',
-        escape: [{ kind: 'prop-precompute' }, { kind: 'client-directive' }],
-      },
-    })
-    return true
   }
 
   /** Render a `.map()` loop as a Go `{{range}}` (`loop/render-loop.ts`). */
@@ -8431,7 +8399,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     getBakedStaticChildLoop: (markerId, childComponent, arrayParsed, param, key) =>
       this.getBakedStaticChildLoop(markerId, childComponent, arrayParsed, param, key),
     staticLoopBindings: () => this.staticLoopBindings(),
-    refuseComputedConstLoopSource: (loop, rowsFromInput) => this.refuseComputedConstLoopSource(loop, rowsFromInput),
+    refuseComputedConstLoopSource: (loop) => this.refuseComputedConstLoopSource(loop),
     nestedRowsField: (site) => this.nestedRowsField(site),
     scalarLiteralLoopGoType: (arrayParsed, itemType) => this.scalarLiteralLoopGoType(arrayParsed, itemType),
     lookupDestructureBinding: (name) => this.lookupDestructureBinding(name),

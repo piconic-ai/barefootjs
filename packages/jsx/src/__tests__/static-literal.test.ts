@@ -262,5 +262,8 @@ describe('resolveStaticLoopSource over array methods', () => {
   test('does not fold an in-place reverse or a dynamic argument', () => {
     expect(resolve('LIST.reverse()')).toBeNull()
     expect(resolve('LIST.slice(0, props.n)')).toBeNull()
+    expect(resolve('LIST.concat(props.items)')).toBeNull()
+    expect(resolve("LIST.join(',').split(',')")).toBeNull()
+    expect(resolve('LIST.map(v => v)')).toBeNull()
   })
 })
