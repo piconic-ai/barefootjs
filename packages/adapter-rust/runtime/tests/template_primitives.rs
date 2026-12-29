@@ -339,7 +339,7 @@ fn starts_with_ends_with_positions() {
 fn replace_helper() {
     assert_eq!(runtime::replace(&s("hello world"), &s("o"), &s("0")), "hell0 world");
     assert_eq!(runtime::replace(&s("abc"), &s(""), &s("X")), "Xabc");
-    assert_eq!(runtime::replace(&s("ab"), &s("a"), &s("$&")), "$&b");
+    assert_eq!(runtime::replace(&s("ab"), &s("a"), &s("$&$1")), "a$1b");
 }
 
 #[test]

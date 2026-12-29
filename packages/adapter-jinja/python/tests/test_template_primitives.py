@@ -370,7 +370,7 @@ class TemplatePrimitivesTest(unittest.TestCase):
     def test_replace(self):
         self.assertEqual(self.bf.replace("hello world", "o", "0"), "hell0 world")
         self.assertEqual(self.bf.replace("abc", "", "X"), "Xabc")
-        self.assertEqual(self.bf.replace("ab", "a", "$&"), "$&b")
+        self.assertEqual(self.bf.replace("ab", "a", "$&$1"), "a$1b")
 
     def test_repeat(self):
         self.assertEqual(self.bf.repeat("ab", 3), "ababab")

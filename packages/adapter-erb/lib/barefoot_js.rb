@@ -2109,51 +2109,64 @@ module BarefootJS
     end
 
     # `String.prototype.replace(pattern, replacement)` -- string-pattern
-    # form only, replacing the FIRST occurrence, literally (no regex
-    # metacharacters, no `$1`-style replacement interpolation).
+    # form only, replacing the FIRST occurrence. The pattern is literal (no
+    # regex metacharacters); the replacement expands the `$` patterns JS does.
     def replace(recv, pattern, replacement)
       s = string(recv)
       o = js_string(pattern)
       n = js_string(replacement)
-      return n + s if o.empty?
-
       idx = s.index(o)
       return s if idx.nil?
 
-      s[0...idx] + n + s[(idx + o.length)..]
+      stop = idx + o.length
+      s[0...idx] + expand_replacement(s, idx, stop, n) + s[stop..]
     end
 
     # `String.prototype.replaceAll(pattern, replacement)` -- string-pattern
     # form only (#2182), replacing EVERY occurrence (the all-occurrences
-    # sibling of `replace` above). Deliberately NOT `String#gsub`: Ruby's
-    # `gsub` interprets `\1` / `\&` backreference syntax in the replacement
-    # even for a literal string pattern (`"abc".gsub("b", "\\1")` -> "ac",
-    # not the literal "\1"), which would diverge from `.replace`'s literal
-    # splice above and from the other backends' literal treatment. The
-    # index/splice loop keeps the replacement literal, matching `replace`.
-    # An empty pattern inserts at every boundary, including before the
-    # first and after the last character (`"abc".replaceAll("", "X")` ->
-    # "XaXbXcX"), matching JS.
+    # sibling of `replace` above). Deliberately NOT `String#gsub` on the
+    # receiver: Ruby reads `\1` / `\&` in a replacement string even for a
+    # literal pattern, which JS does not. An empty pattern matches at every
+    # boundary, including before the first and after the last character
+    # (`"abc".replaceAll("", "X")` -> "XaXbXcX"), matching JS.
     def replace_all(recv, pattern, replacement)
       s = string(recv)
       o = js_string(pattern)
       n = js_string(replacement)
-      return ([''] + s.chars + ['']).join(n) if o.empty?
 
       # `+''` (not the frozen `''` literal under frozen_string_literal)
       # so `<<` can append in place instead of `+=` reallocating a new
       # string each iteration (quadratic for long inputs / many matches).
       out = +''
-      pos = 0
-      loop do
-        idx = s.index(o, pos)
+      copied = 0
+      from = 0
+      while from <= s.length
+        idx = s.index(o, from)
         break if idx.nil?
 
-        out << s[pos...idx] << n
-        pos = idx + o.length
+        stop = idx + o.length
+        out << s[copied...idx] << expand_replacement(s, idx, stop, n)
+        copied = stop
+        from = o.empty? ? stop + 1 : stop
       end
-      out << s[pos..]
+      out << s[copied..]
     end
+
+    # JS GetSubstitution for a string pattern that matched `s[start...stop]`:
+    # `$$`, `$&`, `` $` `` and `$'` expand. A string pattern has no captures,
+    # so `$1` and `$<name>` stay literal. The block form of `gsub` inserts its
+    # result as is.
+    def expand_replacement(s, start, stop, replacement)
+      replacement.gsub(/\$([$&`'])/) do
+        case Regexp.last_match(1)
+        when '$' then '$'
+        when '&' then s[start...stop]
+        when '`' then s[0...start]
+        else s[stop..]
+        end
+      end
+    end
+    private :expand_replacement
 
     # `queryHref(base, { ... })` (#2042) -- build "base?k=v&..." from a flat
     # list of (guard, key, value) triples. A pair is included iff its guard

@@ -33653,6 +33653,21 @@
         "text"
       ]
     },
+    "string-replace-patterns": {
+      "kinds": [
+        "array-method",
+        "identifier",
+        "literal"
+      ],
+      "axes": [
+        "array-method:replace",
+        "array-method:replaceAll",
+        "literal:string"
+      ],
+      "contexts": [
+        "text"
+      ]
+    },
     "string-replaceall": {
       "kinds": [
         "array-method",

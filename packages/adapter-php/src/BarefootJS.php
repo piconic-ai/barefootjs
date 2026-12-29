@@ -2946,45 +2946,75 @@ final class BarefootJS
     }
 
     /** `String.prototype.replace(pattern, replacement)` -- string-pattern
-     * form only, replacing the FIRST occurrence (literal, not regex). */
+     * form only, replacing the FIRST occurrence. The pattern is literal (not
+     * regex); the replacement expands the `$` patterns JS does. */
     public function replace($recv, $pattern, $replacement): string
     {
         // The pattern and the replacement are JS ToString'd.
         $s = $this->scalarOrEmpty($recv);
         $o = Evaluator::toStringJs($pattern);
         $n = Evaluator::toStringJs($replacement);
-        if ($o === '') {
-            return $n . $s;
-        }
         $i = strpos($s, $o);
         if ($i === false) {
             return $s;
         }
-        return substr($s, 0, $i) . $n . substr($s, $i + strlen($o));
+        $end = $i + strlen($o);
+        return substr($s, 0, $i) . $this->expandReplacement($s, $i, $end, $n) . substr($s, $end);
     }
 
     /** `String.prototype.replaceAll(pattern, replacement)` -- string-pattern
      * form only (#2182), replacing EVERY occurrence (the all-occurrences
-     * sibling of `replace` above). A non-empty pattern uses PHP's own
-     * `str_replace`, which is global-by-default and treats both the pattern
-     * and the replacement literally (no backreference interpolation) --
-     * matching JS. PHP's `str_replace("", ...)` is a no-op, unlike JS,
-     * which inserts the replacement at every boundary (including before
-     * the first and after the last character,
-     * `"abc".replaceAll("", "X")` -> "XaXbXcX") -- so the empty pattern is
-     * special-cased with `mb_str_split` (UTF-8 code points, matching this
-     * runtime's other string helpers). */
+     * sibling of `replace` above). An empty pattern matches at every
+     * boundary, including before the first and after the last character
+     * (`"abc".replaceAll("", "X")` -> "XaXbXcX"); boundaries are between
+     * UTF-8 code points (`mb_str_split`), matching this runtime's other
+     * string helpers. */
     public function replace_all($recv, $pattern, $replacement): string
     {
         // The pattern and the replacement are JS ToString'd.
         $s = $this->scalarOrEmpty($recv);
         $o = Evaluator::toStringJs($pattern);
         $n = Evaluator::toStringJs($replacement);
+        $starts = [];
         if ($o === '') {
-            $chars = $s === '' ? [] : mb_str_split($s, 1, 'UTF-8');
-            return implode($n, array_merge([''], $chars, ['']));
+            $at = 0;
+            foreach ($s === '' ? [] : mb_str_split($s, 1, 'UTF-8') as $char) {
+                $starts[] = $at;
+                $at += strlen($char);
+            }
+            $starts[] = $at;
+        } else {
+            for ($i = strpos($s, $o); $i !== false; $i = strpos($s, $o, $i + strlen($o))) {
+                $starts[] = $i;
+            }
         }
-        return str_replace($o, $n, $s);
+        $out = '';
+        $copied = 0;
+        foreach ($starts as $start) {
+            $end = $start + strlen($o);
+            $out .= substr($s, $copied, $start - $copied) . $this->expandReplacement($s, $start, $end, $n);
+            $copied = $end;
+        }
+        return $out . substr($s, $copied);
+    }
+
+    /** JS GetSubstitution for a string pattern that matched the bytes from
+     * `$start` to `$end`: `$$`, `$&`, `` $` `` and `$'` expand. A string
+     * pattern has no captures, so `$1` and `$<name>` stay literal. The
+     * callback result is inserted as is, so nothing in it is read as PCRE
+     * replacement syntax. */
+    private function expandReplacement(string $s, int $start, int $end, string $replacement): string
+    {
+        return preg_replace_callback(
+            '/\$([$&`\'])/',
+            static fn (array $m): string => match ($m[1]) {
+                '$' => '$',
+                '&' => substr($s, $start, $end - $start),
+                '`' => substr($s, 0, $start),
+                default => substr($s, $end),
+            },
+            $replacement,
+        );
     }
 
     /** `queryHref(base, {...})` (#2042) -- build `"$base?k=v&..."` from a

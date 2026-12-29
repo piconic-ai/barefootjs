@@ -30595,6 +30595,50 @@
       }
     }
   ],
+  "string-replace-patterns": [
+    {
+      "name": "gen:value:empty",
+      "props": {
+        "value": "",
+        "repl": "{$&$$$1\\1}"
+      }
+    },
+    {
+      "name": "gen:value:markup",
+      "props": {
+        "value": "<b>&\"'</b>",
+        "repl": "{$&$$$1\\1}"
+      }
+    },
+    {
+      "name": "gen:value:multibyte",
+      "props": {
+        "value": "日本語",
+        "repl": "{$&$$$1\\1}"
+      }
+    },
+    {
+      "name": "gen:repl:empty",
+      "props": {
+        "value": "a-b-c",
+        "repl": ""
+      }
+    },
+    {
+      "name": "gen:repl:markup",
+      "props": {
+        "value": "a-b-c",
+        "repl": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:repl:multibyte",
+      "props": {
+        "value": "a-b-c",
+        "repl": "日本語"
+      }
+    }
+  ],
   "string-replaceall": [
     {
       "name": "gen:path:empty",

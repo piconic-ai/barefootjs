@@ -2442,35 +2442,42 @@ sub ends_with ($self, $recv, $suffix, $end_position = $OMITTED) {
     return substr($s, -CORE::length $x) eq $x ? 1 : 0;
 }
 
+# JS GetSubstitution for a string pattern that matched `$s` from `$start` to
+# `$end`: `$$`, `$&`, `` $` `` and `$'` expand. A string pattern has no
+# captures, so `$1` and `$<name>` stay literal. The `/e` result is inserted
+# as is, so nothing in it is read again as Perl replacement syntax.
+sub _expand_replacement ($s, $start, $end, $replacement) {
+    return $replacement =~ s{\$([\$\&`'])}{
+          $1 eq '$' ? '$'
+        : $1 eq '&' ? substr($s, $start, $end - $start)
+        : $1 eq '`' ? substr($s, 0, $start)
+        :             substr($s, $end)
+    }ger;
+}
+
 # `String.prototype.replace(pattern, replacement)` — string-pattern
 # form only (#1448 Tier B), replacing the FIRST occurrence (JS string-
-# pattern semantics). Spliced via index/substr rather than `s///` so
-# BOTH the pattern and the replacement are literal: no Perl regex
-# metacharacters in the pattern and no `$1` / `$&` interpolation in the
-# replacement. Go's `bf_replace` (strings.Replace, n=1) treats the
-# replacement literally too, so the two adapters stay byte-equal — this
-# diverges from JS only for replacement strings containing `$`-patterns
-# (rare in template position). An empty pattern inserts the replacement
-# at the front (`"abc".replace("", "X")` → "Xabc"), matching JS + Go.
+# pattern semantics). Spliced via index/substr rather than `s///` so the
+# pattern is literal; the replacement expands the `$` patterns JS does. An
+# empty pattern inserts the replacement at the front
+# (`"abc".replace("", "X")` → "Xabc").
 
 sub replace ($self, $recv, $pattern, $replacement) {
     my $s = defined $recv && !ref($recv) ? "$recv" : '';
     # The pattern and the replacement are JS ToString'd.
     my $o = _js_string($pattern);
     my $n = _js_string($replacement);
-    return $n . $s if $o eq '';
     my $i = index($s, $o);
     return $s if $i < 0;
-    return substr($s, 0, $i) . $n . substr($s, $i + CORE::length($o));
+    my $end = $i + CORE::length($o);
+    return substr($s, 0, $i) . _expand_replacement($s, $i, $end, $n) . substr($s, $end);
 }
 
 # `String.prototype.replaceAll(pattern, replacement)` — string-pattern
 # form only (#2182), replacing EVERY occurrence (the all-occurrences
-# sibling of `replace` above). Same literal-splice approach (no regex
-# metacharacters, no `$1`/`$&` interpolation) as `replace`, looped
-# forward from each match's end. An empty pattern inserts the
-# replacement at every boundary, including before the first and after
-# the last character (`"abc".replaceAll("", "X")` -> "XaXbXcX"),
+# sibling of `replace` above), looped forward from each match's end. An
+# empty pattern matches at every boundary, including before the first and
+# after the last character (`"abc".replaceAll("", "X")` -> "XaXbXcX"),
 # matching JS.
 
 sub replace_all ($self, $recv, $pattern, $replacement) {
@@ -2478,18 +2485,19 @@ sub replace_all ($self, $recv, $pattern, $replacement) {
     # The pattern and the replacement are JS ToString'd.
     my $o = _js_string($pattern);
     my $n = _js_string($replacement);
-    return CORE::join($n, '', split(//, $s), '') if $o eq '';
-    my $out = '';
-    my $pos = 0;
     my $olen = CORE::length($o);
-    while (1) {
-        my $i = index($s, $o, $pos);
+    my $out = '';
+    my $copied = 0;
+    my $from = 0;
+    while ($from <= CORE::length($s)) {
+        my $i = index($s, $o, $from);
         last if $i < 0;
-        $out .= substr($s, $pos, $i - $pos) . $n;
-        $pos = $i + $olen;
+        my $end = $i + $olen;
+        $out .= substr($s, $copied, $i - $copied) . _expand_replacement($s, $i, $end, $n);
+        $copied = $end;
+        $from = $olen ? $end : $end + 1;
     }
-    $out .= substr($s, $pos);
-    return $out;
+    return $out . substr($s, $copied);
 }
 
 # `queryHref(base, { … })` (#2042) — build `"$base?k=v&…"` from a flat list of

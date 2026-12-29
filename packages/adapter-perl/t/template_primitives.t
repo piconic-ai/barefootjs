@@ -567,8 +567,8 @@ subtest 'replace — first-occurrence string-pattern swap' => sub {
     # Pattern is literal, not a regex — '.' matches a literal dot only.
     is $bf->replace('a.b.c', '.', '-'),        'a-b.c',       'dot in pattern is literal';
 
-    # Replacement is literal — no $1 / $& interpolation.
-    is $bf->replace('ab', 'a', '$&'),          '$&b',         'replacement $& is literal';
+    # `$&` expands to the match; `$1` has no capture to read.
+    is $bf->replace('ab', 'a', '$&'),          'ab',          'replacement $& is the match';
     is $bf->replace('ab', 'a', '$1'),          '$1b',         'replacement $1 is literal';
 
     # Undef / non-string receivers coerce to empty string.

@@ -1756,25 +1756,70 @@ func searchString(v any) string {
 
 // Replace lowers the string-pattern form of `String.prototype.replace`
 // (#1448 Tier B). JS replaces only the FIRST occurrence for a string
-// pattern, so the count is 1 (`strings.Replace` with n=1; `ReplaceAll`
-// below is the every-occurrence sibling, `.replaceAll`, #2182). The
-// replacement is treated literally: unlike JS, special replacement
-// patterns like `$&` / `$1` are NOT interpreted (Go and Perl agree on
-// literal replacement, keeping the two template adapters byte-equal;
-// this diverges from the Hono/CSR JS path only for replacement strings
-// that contain `$`-patterns, which are rare in template position).
+// pattern; `ReplaceAll` below is the every-occurrence sibling. The pattern
+// is literal, and the replacement expands the same `$` patterns JS does
+// (see `expandReplacement`).
 func Replace(recv any, old, new string) string {
 	s := String(recv)
-	return strings.Replace(s, old, new, 1)
+	i := strings.Index(s, old)
+	if i < 0 {
+		return s
+	}
+	end := i + len(old)
+	return s[:i] + expandReplacement(s, i, end, new) + s[end:]
 }
 
 // ReplaceAll lowers the string-pattern form of
-// `String.prototype.replaceAll` (#2182): every occurrence, via
-// `strings.ReplaceAll` (equivalent to `strings.Replace` with n=-1).
-// Same literal-replacement caveat as `Replace` above.
+// `String.prototype.replaceAll` (#2182): every occurrence. An empty pattern
+// matches at every rune boundary, including both ends.
 func ReplaceAll(recv any, old, new string) string {
 	s := String(recv)
-	return strings.ReplaceAll(s, old, new)
+	if !strings.Contains(new, "$") {
+		return strings.ReplaceAll(s, old, new)
+	}
+	var out strings.Builder
+	copied, from := 0, 0
+	for {
+		i := strings.Index(s[from:], old)
+		if i < 0 {
+			break
+		}
+		start := from + i
+		end := start + len(old)
+		out.WriteString(s[copied:start])
+		out.WriteString(expandReplacement(s, start, end, new))
+		copied, from = end, end
+		if old == "" {
+			if end == len(s) {
+				break
+			}
+			_, size := utf8.DecodeRuneInString(s[end:])
+			from += size
+		}
+	}
+	out.WriteString(s[copied:])
+	return out.String()
+}
+
+var replacementPatternRE = regexp.MustCompile("\\$[$&`']")
+
+// expandReplacement is JS GetSubstitution for a string pattern that matched
+// `s[start:end]`: a dollar followed by a dollar, `&`, a backquote or an
+// apostrophe expands. A string pattern has no captures, so `$1` and `$<name>`
+// stay literal.
+func expandReplacement(s string, start, end int, replacement string) string {
+	return replacementPatternRE.ReplaceAllStringFunc(replacement, func(token string) string {
+		switch token[1] {
+		case '$':
+			return "$"
+		case '&':
+			return s[start:end]
+		case '`':
+			return s[:start]
+		default:
+			return s[end:]
+		}
+	})
 }
 
 // Repeat lowers `String.prototype.repeat(n)` (#1448 Tier B): the
