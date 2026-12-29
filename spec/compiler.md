@@ -515,6 +515,37 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    props JSON and no `h=` segment is a hydration root, the comment
    analogue of `bf-r` + `bf-p`.
 
+   **Empty scopes.** A component that renders nothing is an empty comment
+   pair of the same family, on every root shape, element-rooted components
+   included:
+
+   ```
+   <!--bf-scope:<scopeId>[|h=<host>|m=<slot>][|<propsJson>]--><!--bf-/scope:<scopeId>-->
+   ```
+
+   The child emits it, only when it renders nothing. No compiler or adapter
+   emits it yet; the client runtime accepts it. A pair is empty when nothing
+   lies between its two comments but whitespace and other empty pairs (a
+   wrapper around a child that rendered nothing is empty too). The end marker
+   is required.
+
+   The component still has a scope and its `init` still runs. Having no
+   element, it is handed a detached stand-in, one per pair
+   (`commentScopeProxy`, `packages/client/src/runtime/scope.ts`): it never
+   borrows a sibling or the parent element, its queries find nothing,
+   `useContext` follows its `h=` host (else the element holding the
+   comments), and `disposeScope` over that element releases it. Without
+   `h=`, the document walk initializes it for any registered component,
+   not only a `comment: true` one.
+
+   A component that is a keyed loop's row is one row when it renders
+   nothing: `mapArray` pairs it with its item by position, and moves and
+   removes the pair as the row. It has no element to carry `data-key`.
+
+   On the client, a `template` says "nothing" by returning exactly
+   `<!--bf-empty-->`; the runtime writes the pair in its place. An empty
+   string stays a template error.
+
    **CSR mirror + the two `comment: true` shapes (#2722).** The client JS
    `ComponentDef` passed to `hydrate()` carries `comment: true` whenever
    `emit-registration.ts`'s `isCommentScope` is true — two IR shapes, not

@@ -1,0 +1,355 @@
+/**
+ * A component that renders nothing is an empty comment scope pair
+ * (spec/compiler.md "Empty scopes"). The server HTML here is hand-written:
+ * no compiler emits the shape yet.
+ */
+import { describe, test, expect, beforeAll, beforeEach } from 'bun:test'
+import { GlobalRegistrator } from '@happy-dom/global-registrator'
+import { createSignal, createRoot, onCleanup } from '../../src/reactive'
+import { createContext, provideContext, useContext } from '../../src/runtime/context'
+import { hydrate, flushHydration, disposeScope, rehydrateScope } from '../../src/runtime/hydrate'
+import { initChild, upsertChild, registerComponent } from '../../src/runtime/registry'
+import { $c, childScopesBySlot } from '../../src/runtime/query'
+import { ownScopeId } from '../../src/runtime/scope'
+import { mapArray } from '../../src/runtime/map-array'
+import { createComponent, renderChild } from '../../src/runtime/component'
+import { render } from '../../src/runtime/render'
+import { registerTemplate } from '../../src/runtime/template'
+
+beforeAll(() => {
+  if (typeof window === 'undefined') GlobalRegistrator.register()
+})
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+})
+
+/** The server shape of a component that rendered nothing. */
+function empty(id: string, host?: string, mount?: string): string {
+  const slot = host ? `|h=${host}|m=${mount}` : ''
+  return `<!--bf-scope:${id}${slot}--><!--bf-/scope:${id}-->`
+}
+
+/** The visible DOM: elements' text and the scope markers, in order. */
+function shape(el: Element): string[] {
+  return Array.from(el.childNodes).map(n =>
+    n.nodeType === Node.COMMENT_NODE ? (n as Comment).nodeValue!.split('|')[0] : (n as Element).textContent!)
+}
+
+describe('hydration', () => {
+  test('a root empty scope inits once and claims no other element', () => {
+    const seen: Element[] = []
+    const sibling: Element[] = []
+    document.body.innerHTML =
+      `<div>${empty('EmA_1')}<p bf-s="EmASib_1">sib</p></div>`
+    hydrate('EmASib', { init: (el) => sibling.push(el) })
+    hydrate('EmA', { init: (el) => seen.push(el) })
+    flushHydration()
+    rehydrateScope(document.body)
+
+    expect(seen).toHaveLength(1)
+    expect(seen[0].isConnected).toBe(false)
+    expect(ownScopeId(seen[0])).toBe('EmA_1')
+    expect(sibling).toHaveLength(1)
+    expect(ownScopeId(sibling[0])).toBe('EmASib_1')
+  })
+
+  test('two empty children of one host are distinct and leave their siblings alone', () => {
+    const inits: Array<[string | null, unknown]> = []
+    registerComponent('EmB', (el, p) => inits.push([ownScopeId(el), p.n]))
+    document.body.innerHTML =
+      `<div bf-s="EmHost_s0">${empty('EmHost_s0_s0', 'EmHost_s0', 's0')}` +
+      `${empty('EmHost_s0_s1', 'EmHost_s0', 's1')}<b bf-s="EmHost_s0_s2" bf-h="EmHost_s0" bf-m="s2">b</b></div>`
+    const host = document.body.firstElementChild!
+
+    const [a, b] = $c(host, 's0', 's1')
+    initChild('EmB', a, { n: 0 })
+    initChild('EmB', b, { n: 1 })
+    initChild('EmB', $c(host, 's0')[0], { n: 2 })
+
+    expect(a).not.toBe(b)
+    expect(inits).toEqual([['EmHost_s0_s0', 0], ['EmHost_s0_s1', 1]])
+  })
+
+  test('upsertChild finds an empty child rather than the host that shares its slot suffix', () => {
+    const inits: Array<string | null> = []
+    registerComponent('EmC', (el) => inits.push(ownScopeId(el)))
+    document.body.innerHTML = `<div bf-s="EmCHost_s0">${empty('EmCHost_s0_s0', 'EmCHost_s0', 's0')}</div>`
+    const host = document.body.firstElementChild!
+    upsertChild(host, 'EmC', 's0', {})
+    expect(inits).toEqual(['EmCHost_s0_s0'])
+  })
+
+  test('a static array zips one scope per empty row', () => {
+    document.body.innerHTML =
+      `<ul bf-s="EmD_1">${empty('EmD_1_a', 'EmD_1', 's0')}${empty('EmD_1_b', 'EmD_1', 's0')}</ul>`
+    const rows = childScopesBySlot(document.body.firstElementChild!, 'EmD_1', 's0')
+    expect(rows.map(ownScopeId)).toEqual(['EmD_1_a', 'EmD_1_b'])
+  })
+
+  test('useContext in an empty child reads its host, not the last provider', () => {
+    const Ctx = createContext('default')
+    const read: string[] = []
+    registerComponent('EmEChild', () => read.push(useContext(Ctx)))
+    hydrate('EmEHost', {
+      init: (_el, p) => {
+        provideContext(Ctx, p.v as string)
+      },
+    })
+    document.body.innerHTML =
+      `<div bf-s="EmEHost_1" bf-p='{"v":"first"}'>${empty('EmEHost_1_s0', 'EmEHost_1', 's0')}</div>` +
+      `<div bf-s="EmEHost_2" bf-p='{"v":"second"}'></div>`
+    flushHydration()
+    initChild('EmEChild', $c(document.body.firstElementChild!, 's0')[0], {})
+    expect(read).toEqual(['first'])
+  })
+
+  test('a wrapper around an empty child is itself empty', () => {
+    const inits: Array<string | null> = []
+    registerComponent('EmFChild', (el) => inits.push(ownScopeId(el)))
+    hydrate('EmFWrap', {
+      comment: true,
+      init: (el) => {
+        inits.push(ownScopeId(el))
+        initChild('EmFChild', $c(el, 's0')[0], {})
+      },
+    })
+    document.body.innerHTML =
+      '<div><!--bf-scope:EmFWrap_1-->' + empty('EmFWrap_1_s0', 'EmFWrap_1', 's0') + '<!--bf-/scope:EmFWrap_1--><p>x</p></div>'
+    flushHydration()
+    expect(inits).toEqual(['EmFWrap_1', 'EmFWrap_1_s0'])
+  })
+
+  test('disposeScope releases an empty scope and rehydrateScope inits it again', () => {
+    let runs = 0
+    let disposed = 0
+    hydrate('EmG', {
+      init: () => {
+        runs++
+        onCleanup(() => disposed++)
+      },
+    })
+    document.body.innerHTML = `<div>${empty('EmG_1')}</div>`
+    flushHydration()
+    const region = document.body.firstElementChild!
+    disposeScope(region)
+    expect(disposed).toBe(1)
+    rehydrateScope(region)
+    expect(runs).toBe(2)
+  })
+})
+
+describe('mapArray rows that render nothing', () => {
+  type Row = { id: string; hidden: boolean }
+  const row = (id: string, hidden = false): Row => ({ id, hidden })
+
+  function ssr(rows: Row[]): string {
+    return '<li>head</li><!--bf-loop:l0-->' +
+      rows.map(r => r.hidden
+        ? empty(`Row_${r.id}`, 'List_1', 's0')
+        : `<li data-key="${r.id}">${r.id}</li>`).join('') +
+      '<!--bf-/loop:l0--><li>tail</li>'
+  }
+
+  function expected(rows: Row[]): string[] {
+    return ['head', 'bf-loop:l0',
+      ...rows.flatMap(r => r.hidden ? [`bf-scope:Row_${r.id}`, `bf-/scope:Row_${r.id}`] : [r.id]),
+      'bf-/loop:l0', 'tail']
+  }
+
+  let n = 0
+  function setup(initial: Row[]) {
+    const name = `Row${n++}`
+    const disposed: string[] = []
+    const inited: Record<string, Element> = {}
+    registerComponent(name, (el, p) => {
+      const id = (p.row as Row).id
+      inited[id] = el
+      onCleanup(() => disposed.push(id))
+    })
+    registerTemplate(name, (p) => {
+      const item = (p.row as Row)
+      return item.hidden ? '<!--bf-empty-->' : `<li>${item.id}</li>`
+    })
+    const ul = document.createElement('ul')
+    ul.innerHTML = ssr(initial)
+    document.body.appendChild(ul)
+    const [rows, setRows] = createSignal(initial)
+    createRoot(() => {
+      mapArray(rows, ul, r => r.id, (item, _i, existing) => {
+        if (existing) {
+          initChild(name, existing, { get row() { return item() } })
+          return existing
+        }
+        return createComponent(name, { get row() { return item() } }, item().id) as HTMLElement
+      }, 'l0')
+    })
+    return { ul, setRows, inited, disposed }
+  }
+
+  /** Compare markers by row, ignoring the minted ids of client-built rows. */
+  function visible(ul: Element): string[] {
+    return shape(ul).map(s => s.replace(/(bf-\/?scope):.*/, '$1'))
+  }
+  const plain = (rows: Row[]) => expected(rows).map(s => s.replace(/(bf-\/?scope):.*/, '$1'))
+
+  test('hydration pairs every item with its own row', () => {
+    const rows = [row('a', true), row('b'), row('c', true), row('d', true), row('e')]
+    const { ul, inited } = setup(rows)
+    expect(shape(ul)).toEqual(expected(rows))
+    expect(inited.b.textContent).toBe('b')
+    expect(inited.e.textContent).toBe('e')
+    expect(ownScopeId(inited.a)).toBe('Row_a')
+    expect(ownScopeId(inited.c)).toBe('Row_c')
+    expect(ownScopeId(inited.d)).toBe('Row_d')
+  })
+
+  test('reorder moves empty rows with their markers', () => {
+    const rows = [row('a', true), row('b'), row('c', true), row('d')]
+    const { ul, setRows, disposed } = setup(rows)
+    for (const order of [[3, 2, 1, 0], [1, 0, 3, 2], [0, 1, 2, 3]]) {
+      const next = order.map(i => rows[i])
+      setRows(next)
+      expect(shape(ul)).toEqual(expected(next))
+    }
+    expect(disposed).toEqual([])
+  })
+
+  test('removal takes the markers out and disposes the row', () => {
+    const rows = [row('a', true), row('b'), row('c', true)]
+    const { ul, setRows, disposed } = setup(rows)
+    setRows([rows[1], rows[2]])
+    expect(shape(ul)).toEqual(expected([rows[1], rows[2]]))
+    setRows([rows[1]])
+    expect(shape(ul)).toEqual(expected([rows[1]]))
+    expect(disposed).toEqual(['a', 'c'])
+    setRows([])
+    expect(shape(ul)).toEqual(expected([]))
+  })
+
+  test('client-built rows may render nothing', () => {
+    const rows = [row('a'), row('z')]
+    const { ul, setRows } = setup(rows)
+    const next = [row('x', true), rows[0], row('y', true), rows[1], row('w', true)]
+    setRows(next)
+    expect(visible(ul)).toEqual(plain(next))
+    const reversed = [...next].reverse()
+    setRows(reversed)
+    expect(visible(ul)).toEqual(plain(reversed))
+    setRows(rows)
+    expect(visible(ul)).toEqual(plain(rows))
+  })
+
+  test('more items than the server rendered, fewer items than it rendered', () => {
+    const [items, setItems] = createSignal([row('a', true), row('b')])
+    const ul = document.createElement('ul')
+    ul.innerHTML = ssr([row('a', true), row('b'), row('c', true)])
+    createRoot(() => {
+      mapArray(items, ul, r => r.id, (_item, _i, existing) => existing!, 'l0')
+    })
+    expect(shape(ul)).toEqual(expected(items()))
+    setItems([])
+    expect(shape(ul)).toEqual(expected([]))
+  })
+
+  test('clearing a list with no loop markers removes every row', () => {
+    const [items, setItems] = createSignal([row('a', true), row('b', true)])
+    const ul = document.createElement('ul')
+    registerTemplate('EmBare', () => '<!--bf-empty-->')
+    createRoot(() => {
+      mapArray(items, ul, r => r.id, (item) => createComponent('EmBare', {}, item().id) as HTMLElement)
+    })
+    expect(ul.childNodes).toHaveLength(4)
+    setItems([])
+    expect(ul.childNodes).toHaveLength(0)
+  })
+})
+
+describe('client-side creation', () => {
+  test('a placeholder is replaced by the pair, with no placeholder box', () => {
+    const read: string[] = []
+    const Ctx = createContext('default')
+    registerTemplate('EmH', () => '<!--bf-empty-->')
+    registerComponent('EmH', () => read.push(useContext(Ctx)))
+    hydrate('EmHHost', {
+      init: (el) => {
+        provideContext(Ctx, 'host')
+        upsertChild(el, 'EmH', 's0', {})
+      },
+    })
+    document.body.innerHTML = '<div bf-s="EmHHost_1"><div data-bf-ph="s0"></div></div>'
+    flushHydration()
+
+    const host = document.body.firstElementChild!
+    expect(host.innerHTML).toBe(empty('EmHHost_1_s0', 'EmHHost_1', 's0'))
+    expect(read).toEqual(['host'])
+  })
+
+  test('a bare mount returns the pair, and the walker does not init it again', () => {
+    let runs = 0
+    registerTemplate('EmI', () => '<!--bf-empty-->')
+    hydrate('EmI', { init: () => runs++, template: () => '<!--bf-empty-->' })
+    document.body.appendChild(createComponent('EmI', {}))
+    flushHydration()
+    rehydrateScope(document.body)
+    expect(document.body.innerHTML).toMatch(/^<!--bf-scope:(EmI_[^-]+)--><!--bf-\/scope:\1-->$/)
+    expect(runs).toBe(1)
+  })
+
+  test('a ComponentDef may render nothing', () => {
+    let runs = 0
+    const el = createComponent({ name: 'EmJ', init: () => { runs++ }, template: () => '<!--bf-empty-->' }, {})
+    document.body.appendChild(el)
+    expect(document.body.innerHTML).toMatch(/^<!--bf-scope:EmJ_[^>]*--><!--bf-\/scope:EmJ_[^>]*-->$/)
+    expect(runs).toBe(1)
+  })
+
+  test('render() mounts the pair', () => {
+    let runs = 0
+    const container = document.createElement('div')
+    render(container, { name: 'EmK', init: () => { runs++ }, template: () => '<!--bf-empty-->' })
+    expect(container.innerHTML).toMatch(/^<!--bf-scope:(EmK_[^-]+)--><!--bf-\/scope:\1-->$/)
+    expect(runs).toBe(1)
+  })
+
+  test('renderChild writes the pair with its slot identity', () => {
+    registerTemplate('EmL', () => '<!--bf-empty-->')
+    registerTemplate('EmLOuter', () => `<p>${renderChild('EmL', {}, undefined, 's3')}</p>`)
+    const html = renderChild('EmLOuter', {})
+    expect(html).toMatch(/<!--bf-scope:(EmLOuter_[^|]+_s3)\|h=(EmLOuter_[^|]+)\|m=s3--><!--bf-\/scope:\1-->/)
+  })
+
+  test('a wrapper whose only child renders nothing', () => {
+    const inits: string[] = []
+    registerTemplate('EmMChild', () => '<!--bf-empty-->')
+    registerComponent('EmMChild', () => inits.push('child'))
+    hydrate('EmM', {
+      comment: true,
+      template: () => renderChild('EmMChild', {}, undefined, 's0'),
+      init: (el) => {
+        inits.push('wrap')
+        initChild('EmMChild', $c(el, 's0')[0], {})
+      },
+    })
+    const host = document.createElement('div')
+    host.appendChild(createComponent('EmM', {}))
+    expect(inits).toEqual(['wrap', 'child'])
+    expect(host.querySelector('[bf-s]')).toBeNull()
+    expect(Array.from(host.childNodes, n => n.nodeType)).toEqual(Array(4).fill(Node.COMMENT_NODE))
+  })
+
+  test('a wrapper whose deferred child renders nothing', () => {
+    registerTemplate('EmNChild', () => '<!--bf-empty-->')
+    let runs = 0
+    registerComponent('EmNChild', () => runs++)
+    hydrate('EmN', {
+      comment: true,
+      template: () => '<div data-bf-ph="s0"></div>',
+      init: (el) => { upsertChild(el, 'EmNChild', 's0', {}) },
+    })
+    const host = document.createElement('div')
+    host.appendChild(createComponent('EmN', {}))
+    expect(runs).toBe(1)
+    expect(Array.from(host.childNodes, n => n.nodeType)).toEqual(Array(4).fill(Node.COMMENT_NODE))
+  })
+})

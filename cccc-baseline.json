@@ -285,7 +285,7 @@
         27
       ],
       "mapArray/<anonymous>": [
-        160
+        142
       ],
       "mapArrayAnchored/<anonymous>": [
         51
@@ -303,7 +303,7 @@
     },
     "packages/client/src/runtime/slot-resolver.ts": {
       "findSsrScopeBySlotIn": [
-        31
+        29
       ]
     },
     "packages/compat/src/cli.ts": {

@@ -6,7 +6,7 @@
  * nested scope boundaries and comment-based scopes.
  */
 
-import { closedCommentScopeEnd, commentScopeRegistry, getCommentScopeBoundary, parseCommentScope, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
+import { closedCommentScopeEnd, commentScopeProxy, commentScopeRegistry, emptyScopeEnd, getCommentScopeBoundary, parseCommentScope, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, isSlotDerivedScopeId } from '@barefootjs/shared'
 
@@ -38,16 +38,6 @@ function parseCommentScopeId(value: string, prefix: string): string | null {
   const pipeIdx = id.indexOf('|')
   if (pipeIdx >= 0) id = id.slice(0, pipeIdx)
   return id
-}
-
-/** Find the first Element sibling after a node. */
-function nextElementSibling(node: Node): Element | null {
-  let sibling: Node | null = node.nextSibling
-  while (sibling) {
-    if (sibling.nodeType === Node.ELEMENT_NODE) return sibling as Element
-    sibling = sibling.nextSibling
-  }
-  return null
 }
 
 // --- findScope ---
@@ -149,8 +139,7 @@ function findScopeByComment(
     if (matchIdx === idx) {
       initializedComments.add(comment)
 
-      // Proxy element: first element sibling after the comment, or parent
-      const proxyEl = nextElementSibling(comment) ?? comment.parentElement
+      const proxyEl = commentScopeProxy(comment)
       if (proxyEl) {
         commentScopeRegistry.set(proxyEl, { commentNode: comment, scopeId })
       }
@@ -1002,7 +991,7 @@ function* slotChildScopes(container: Element, hostScopeId: string | null, slotId
       ? hostScopeId !== null && scope.host === hostScopeId && scope.mount === slotId
       : scope.id.endsWith(`_${slotId}`)
     if (!matches) continue
-    const proxyEl = nextElementSibling(node) ?? node.parentElement
+    const proxyEl = commentScopeProxy(node as Comment)
     if (!proxyEl || seen.has(proxyEl)) continue
     seen.add(proxyEl)
     commentScopeRegistry.set(proxyEl, { commentNode: node as Comment, scopeId: scope.id })
@@ -1075,7 +1064,10 @@ function $cSingle(scope: Element | null, id: string): Element | null {
     }
     // Precise match found nothing. Check if scope itself matches the short suffix
     // (fragment root / inlined component where scope IS the child).
-    if (scope.matches?.(`[${BF_SCOPE}$="_${cleanId}"]`)) return scope
+    // An empty child has no element either, and is not this self-match.
+    if (scope.matches?.(`[${BF_SCOPE}$="_${cleanId}"]`)) {
+      return findCommentChildScope(scope, parentScopeIds, cleanId, /* emptyOnly */ true) ?? scope
+    }
     // Fragment-root child: no element carries the child's scope id — it is
     // declared by a bf-scope: comment instead (#2289).
     return findCommentChildScope(scope, parentScopeIds, cleanId)
@@ -1103,8 +1095,7 @@ function $cSingle(scope: Element | null, id: string): Element | null {
  * id is the first `|`-free token, so matching it cannot be confused by
  * props JSON that happens to contain `|h=`.
  *
- * On match, the proxy element (first element sibling after the comment,
- * falling back to the comment's parent) is registered in
+ * On match, the proxy element (`commentScopeProxy`) is registered in
  * `commentScopeRegistry` so the child's own `$`/`$t` queries walk the
  * comment range — the same wiring `hydrateCommentScope` performs for
  * walker-owned root fragments.
@@ -1113,6 +1104,7 @@ export function findCommentChildScope(
   scope: Element,
   parentIds: readonly string[],
   slotId: string,
+  emptyOnly = false,
 ): Element | null {
   for (const comment of commentsInScope(scope)) {
     const id = parseCommentScopeId(comment.nodeValue ?? '', BF_SCOPE_COMMENT_PREFIX)
@@ -1120,9 +1112,9 @@ export function findCommentChildScope(
     const matches = parentIds.length > 0
       ? parentIds.some(parentId => id === `${parentId}_${slotId}`)
       : id.endsWith(`_${slotId}`) && !NESTED_SLOT_SUFFIX.test(id)
-    if (!matches) continue
+    if (!matches || (emptyOnly && !emptyScopeEnd(comment))) continue
 
-    const proxyEl = nextElementSibling(comment) ?? comment.parentElement
+    const proxyEl = commentScopeProxy(comment)
     if (!proxyEl) return null
     commentScopeRegistry.set(proxyEl, { commentNode: comment, scopeId: id })
     return proxyEl

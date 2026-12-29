@@ -5,7 +5,7 @@
  * Maps an element to its comment node and the sibling range boundary.
  */
 
-import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_END, BF_HOST, BF_PORTAL_OWNER } from '@barefootjs/shared'
+import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_END, BF_HOST, BF_AT, BF_PORTAL_OWNER } from '@barefootjs/shared'
 
 /**
  * Information about a comment-based scope.
@@ -19,6 +19,93 @@ export interface CommentScopeInfo {
  * Registry mapping elements to their comment scope info.
  */
 export const commentScopeRegistry = new WeakMap<Element, CommentScopeInfo>()
+
+// --- empty scopes (spec/compiler.md "Empty scopes") ---
+
+/** The comment data a CSR template returns for "this component renders nothing". */
+const EMPTY_ROOT = 'bf-empty'
+
+/** The detached element standing in for an empty scope, by its start comment. */
+type ScopeComment = Comment & { __bfEmptyProxy?: Element }
+
+const emptyProxies = new WeakSet<Element>()
+
+/**
+ * The end comment of an empty scope: a `bf-scope:` pair holding nothing but
+ * whitespace and other empty pairs (a wrapper around a child that rendered
+ * nothing). Null for any other node, or a scope with content.
+ */
+export function emptyScopeEnd(start: Node): Comment | null {
+  if (start.nodeType !== Node.COMMENT_NODE) return null
+  const parsed = parseCommentScope((start as Comment).nodeValue ?? '')
+  if (!parsed) return null
+  const endValue = BF_SCOPE_COMMENT_END_PREFIX + parsed.id
+  for (let node = start.nextSibling; node; node = node.nextSibling) {
+    if (node.nodeType === Node.COMMENT_NODE) {
+      if ((node as Comment).nodeValue === endValue) return node as Comment
+      const nested = emptyScopeEnd(node)
+      if (!nested) return null
+      node = nested
+    } else if (node.nodeType !== Node.TEXT_NODE || node.nodeValue?.trim()) {
+      return null
+    }
+  }
+  return null
+}
+
+/**
+ * Whether a CSR template's parsed output says the component renders nothing:
+ * the `<!--bf-empty-->` marker, or only empty scope pairs (of children that
+ * rendered nothing). An empty string is not: that stays a template error.
+ */
+export function rendersNothing(nodes: Iterable<Node>): boolean {
+  let found = false
+  const list = Array.from(nodes)
+  for (let i = 0; i < list.length; i++) {
+    const node = list[i]
+    if (node.nodeType === Node.TEXT_NODE && !node.nodeValue?.trim()) continue
+    const end = emptyScopeEnd(node)
+    if (end) i = list.indexOf(end)
+    else if (node.nodeType !== Node.COMMENT_NODE || node.nodeValue !== EMPTY_ROOT) return false
+    found = true
+  }
+  return found
+}
+
+/**
+ * The element a comment scope is addressed by: the first element after its
+ * start comment, else the comment's parent. An empty scope has no element of
+ * its own, and borrowing a sibling or the parent would hand it another
+ * component's identity, so it gets one detached element, the same on every
+ * lookup, carrying the comment's `bf-h` / `bf-m` slot identity.
+ */
+export function commentScopeProxy(comment: Comment): Element | null {
+  if (!emptyScopeEnd(comment)) {
+    let sibling: Node | null = comment.nextSibling
+    while (sibling && sibling.nodeType !== Node.ELEMENT_NODE) sibling = sibling.nextSibling
+    return (sibling as Element | null) ?? comment.parentElement
+  }
+  const cached = (comment as ScopeComment).__bfEmptyProxy
+  if (cached) return cached
+  const { id, host, mount } = parseCommentScope(comment.nodeValue!)!
+  const proxy = document.createElement('bf-empty-scope')
+  if (host !== null) proxy.setAttribute(BF_HOST, host)
+  if (mount !== null) proxy.setAttribute(BF_AT, mount)
+  emptyProxies.add(proxy)
+  commentScopeRegistry.set(proxy, { commentNode: comment, scopeId: id })
+  ;(comment as ScopeComment).__bfEmptyProxy = proxy
+  return proxy
+}
+
+/** The proxy `commentScopeProxy` already made for this comment, if any. */
+export function emptyProxyOf(comment: Comment): Element | null {
+  return (comment as ScopeComment).__bfEmptyProxy ?? null
+}
+
+/** Whether `el` stands in for an empty scope, so is never in the DOM. */
+export function isEmptyScopeProxy(el: Element): boolean {
+  return emptyProxies.has(el)
+}
 
 /**
  * Get the scope ID for an element from the comment scope registry.
@@ -75,7 +162,7 @@ export function resolveScopeElement(scopeId: string): Element | null {
   if (direct) return direct
 
   const comment = findScopeComment(scopeId)
-  return comment ? (comment.nextElementSibling ?? comment.parentElement) : null
+  return comment ? commentScopeProxy(comment) : null
 }
 
 /**
@@ -289,9 +376,10 @@ export function logicalHost(el: Element): Element | null {
   const hostId = el.getAttribute(BF_HOST)
   const ownerId = el.getAttribute(BF_PORTAL_OWNER)
   const id = hostId && hostId !== own ? hostId : ownerId && ownerId !== own ? ownerId : null
-  if (!id) return null
-  const host = resolveScopeElement(id)
-  return host && host !== el ? host : null
+  const host = id ? resolveScopeElement(id) : null
+  if (host && host !== el) return host
+  // A detached proxy has no `parentElement`: continue from where its comments sit.
+  return isEmptyScopeProxy(el) ? commentScopeRegistry.get(el)!.commentNode.parentElement : null
 }
 
 /**

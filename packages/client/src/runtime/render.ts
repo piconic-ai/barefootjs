@@ -11,7 +11,7 @@ import { setParentScopeId } from './component.ts'
 import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { getComponentInit } from './registry.ts'
-import { commentScopeRegistry } from './scope.ts'
+import { commentScopeProxy, commentScopeRegistry, rendersNothing } from './scope.ts'
 import { evalTemplateFn, getTemplate, type TemplateFn } from './template.ts'
 import type { ComponentDef, InitFn } from './types.ts'
 import { mintBrowserScopeId } from './browser-scope-id.ts'
@@ -99,6 +99,21 @@ export function render(
 
   const tpl = document.createElement('template')
   tpl.innerHTML = html
+
+  if (rendersNothing(tpl.content.childNodes)) {
+    // Only its scope pair (spec/compiler.md "Empty scopes"), around the pairs
+    // of children that rendered nothing.
+    const start = document.createComment(`${BF_SCOPE_COMMENT_PREFIX}${scopeId}`)
+    const children = Array.from(tpl.content.childNodes).filter(
+      (n) => n.nodeType === Node.COMMENT_NODE && n.nodeValue !== 'bf-empty'
+    )
+    container.innerHTML = ''
+    container.append(start, ...children, document.createComment(`${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}`))
+    const proxy = commentScopeProxy(start)!
+    init(proxy, props)
+    hydratedScopes.add(proxy)
+    return
+  }
 
   const rootElements = Array.from(tpl.content.childNodes).filter(
     (n): n is HTMLElement => n.nodeType === Node.ELEMENT_NODE
