@@ -952,7 +952,7 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
 
   // If statement with JSX return (early return pattern)
   if (ts.isIfStatement(node)) {
-    const jsxReturn = findJsxReturnInBlock(node.thenStatement)
+    const jsxReturn = findGuardReturn(node, ctx, isTopLevel)
     checkEarlyReturnBindings(node, ctx, jsxReturn !== null, isTopLevel)
     if (jsxReturn) {
       const scopeVars = collectScopeVariables(node.thenStatement)
@@ -1061,6 +1061,90 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
     if (isFunctionScope(child)) return
     visitComponentBody(child, ctx)
   })
+}
+
+/** What an early-return `if` renders, if it is one. */
+function findGuardReturn(
+  node: ts.IfStatement,
+  ctx: AnalyzerContext,
+  isTopLevel: boolean,
+): ConditionalReturn['jsxReturn'] | null {
+  return findJsxReturnInBlock(node.thenStatement) ?? (isTopLevel ? nullGuardReturn(node, ctx) : null)
+}
+
+/**
+ * Whether every adapter can be asked to test `expr` on the server: reads of
+ * props and reactive getters joined by plain operators. A local const or a call
+ * may have no template spelling, so a guard on one stays a statement rather
+ * than turning a component that compiles into a refusal. `children` is markup,
+ * not a value to test.
+ */
+function isPlainGuardCondition(expr: ts.Expression, ctx: AnalyzerContext): boolean {
+  const plain = (e: ts.Expression) => isPlainGuardCondition(e, ctx)
+  if (ts.isParenthesizedExpression(expr)) return plain(expr.expression)
+  if (ts.isPrefixUnaryExpression(expr)) {
+    return expr.operator === ts.SyntaxKind.ExclamationToken && plain(expr.operand)
+  }
+  if (ts.isBinaryExpression(expr)) {
+    return PLAIN_GUARD_OPERATORS.has(expr.operatorToken.kind) && plain(expr.left) && plain(expr.right)
+  }
+  if (ts.isPropertyAccessExpression(expr)) {
+    if (expr.name.text === 'children') return false
+    const root = expr.expression
+    return (ts.isIdentifier(root) && root.text === ctx.propsObjectName) || plain(root)
+  }
+  if (ts.isCallExpression(expr)) {
+    const callee = expr.expression
+    return expr.arguments.length === 0 && ts.isIdentifier(callee) &&
+      (ctx.signals.some(s => s.getter === callee.text) || ctx.memos.some(m => m.name === callee.text))
+  }
+  if (ts.isIdentifier(expr)) {
+    if (expr.text === 'undefined') return true
+    // With a props object, a bare name is a local, whatever the props declare.
+    return !ctx.propsObjectName && expr.text !== 'children' &&
+      ctx.propsParams.some(p => p.name === expr.text)
+  }
+  return ts.isStringLiteral(expr) || ts.isNumericLiteral(expr) ||
+    expr.kind === ts.SyntaxKind.NullKeyword ||
+    expr.kind === ts.SyntaxKind.TrueKeyword ||
+    expr.kind === ts.SyntaxKind.FalseKeyword
+}
+
+const PLAIN_GUARD_OPERATORS = new Set<ts.SyntaxKind>([
+  ts.SyntaxKind.AmpersandAmpersandToken,
+  ts.SyntaxKind.BarBarToken,
+  ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsEqualsToken,
+  ts.SyntaxKind.EqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsToken,
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+])
+
+/**
+ * The `null` of an `if (c) return null` guard: no `else`, nothing else in the
+ * branch (a branch with a side effect stays a statement, so it still runs),
+ * and the component ends by returning an intrinsic element (`<div>`). Only that
+ * final shape comes out of a branch chain as it does on its own: a ternary,
+ * `&&`, `.map()` or `children` return would be dropped, a fragment one refused,
+ * and a component or provider root would lose its scope marker or wrapper.
+ */
+function nullGuardReturn(node: ts.IfStatement, ctx: AnalyzerContext): ts.NullLiteral | null {
+  if (node.elseStatement || !isPlainGuardCondition(node.expression, ctx)) return null
+  const then = node.thenStatement
+  const stmt = !ts.isBlock(then) ? then : then.statements.length === 1 ? then.statements[0] : null
+  if (!stmt || !ts.isReturnStatement(stmt) || !stmt.expression) return null
+  const expr = unwrapJsxTransparent(stmt.expression)
+  if (expr.kind !== ts.SyntaxKind.NullKeyword) return null
+
+  const last = ctx.componentBodyBlock?.statements.at(-1)
+  if (!last || !ts.isReturnStatement(last) || !last.expression) return null
+  const final = extractJsxFromExpression(last.expression)
+  if (!final || ts.isJsxFragment(final)) return null
+  const tag = ts.isJsxElement(final) ? final.openingElement.tagName : final.tagName
+  return ts.isIdentifier(tag) && /^[a-z]/.test(tag.text) ? (expr as ts.NullLiteral) : null
 }
 
 /**

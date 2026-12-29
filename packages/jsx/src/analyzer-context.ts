@@ -105,8 +105,8 @@ export interface MultiReturnJsxInfo {
 export interface ConditionalReturn {
   /** The condition expression node */
   condition: ts.Expression
-  /** The JSX return statement found in the if block */
-  jsxReturn: ts.JsxElement | ts.JsxFragment | ts.JsxSelfClosingElement
+  /** What the if block returns: JSX, or `null` to render nothing */
+  jsxReturn: ts.JsxElement | ts.JsxFragment | ts.JsxSelfClosingElement | ts.NullLiteral
   /** Variables declared in the if block scope */
   scopeVariables: ts.VariableDeclaration[]
   /** The original if statement node */

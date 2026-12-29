@@ -5711,6 +5711,25 @@
         "text"
       ]
     },
+    "conditional-return-chain": {
+      "kinds": [
+        "binary",
+        "identifier",
+        "literal",
+        "member",
+        "unary"
+      ],
+      "axes": [
+        "binary:>",
+        "literal:null",
+        "literal:number",
+        "unary:!"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "conditional-return-fragment-branch": {
       "kinds": [
         "call",
@@ -5750,12 +5769,31 @@
       "kinds": [
         "call",
         "identifier",
-        "literal"
+        "literal",
+        "member"
       ],
       "axes": [
+        "literal:null",
         "literal:number"
       ],
       "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "conditional-return-null-taken": {
+      "kinds": [
+        "identifier",
+        "literal",
+        "member",
+        "unary"
+      ],
+      "axes": [
+        "literal:null",
+        "unary:!"
+      ],
+      "contexts": [
+        "condition",
         "text"
       ]
     },

@@ -43,7 +43,7 @@ import {
   isChildrenPropParam,
   AttrValueOf,
 } from './types.ts'
-import { type AnalyzerContext, type MultiReturnJsxInfo, getSourceLocation, collectReactiveGetterNames, tsTypeToTypeInfo } from './analyzer-context.ts'
+import { type AnalyzerContext, type MultiReturnJsxInfo, getSourceLocation, collectReactiveGetterNames, tsTypeToTypeInfo, type ConditionalReturn } from './analyzer-context.ts'
 import { rewriteArrow, parseExpression, freeIdentifiers, isSupported, parseBlockBody, foldBlockToExpr, predicateTernaryToLogical, tsNodeToParsedExpr, sortComparatorFromArrow, stringifyParsedExpr, cssKebabCase, CALLBACK_METHODS, unboundCallbackParamRead, unboundCallbackParamReason, type ParsedExpr } from './expression-parser.ts'
 import { fallbackChainParts, nullishChainParts } from './children-nullish.ts'
 import type { IRLoopSort, FunctionInfo, ConstantInfo, ParamInfo, FreeReference, SpreadAttr, SpreadAliasOverrider, JsSourceText } from './types.ts'
@@ -3899,6 +3899,25 @@ function transformMultiReturnJsxFunctionCall(
     foldMultiReturnBranches(info, ctx, loc, getText))
 }
 
+function transformGuardReturn(node: ConditionalReturn['jsxReturn'], ctx: TransformContext): IRNode | null {
+  return node.kind === ts.SyntaxKind.NullKeyword
+    ? nullBranch(getSourceLocation(node, ctx.sourceFile, ctx.filePath))
+    : transformNode(node, ctx)
+}
+
+/** A branch that renders nothing. */
+function nullBranch(loc: SourceLocation): IRExpression {
+  return {
+    type: 'expression',
+    expr: 'null',
+    typeInfo: { kind: 'primitive', raw: 'null', primitive: 'null' },
+    reactive: false,
+    slotId: null,
+    loc,
+    origin: { phase: 'tick', scope: 'template', effect: 'pure', freeRefs: [] },
+  }
+}
+
 /**
  * Fold an extracted multi-return branch structure (if/else-if chain or switch)
  * into a right-nested chain of `IRConditional` nodes, terminating in the
@@ -3918,15 +3937,7 @@ function foldMultiReturnBranches(
   loc: SourceLocation,
   getText: (node: ts.Node) => string,
 ): IRNode {
-  const nullExpr: IRExpression = {
-    type: 'expression',
-    expr: 'null',
-    typeInfo: { kind: 'primitive', raw: 'null', primitive: 'null' },
-    reactive: false,
-    slotId: null,
-    loc,
-    origin: { phase: 'tick', scope: 'template', effect: 'pure', freeRefs: [] },
-  }
+  const nullExpr = nullBranch(loc)
 
   // Build the conditional chain from bottom up (last branch → first branch)
   let result: IRNode = info.fallback
@@ -12424,7 +12435,7 @@ function buildIfStatementChain(
     ctx.isRoot = !asConditional
     let consequent: IRNode | null
     try {
-      consequent = transformNode(condReturn.jsxReturn, ctx)
+      consequent = transformGuardReturn(condReturn.jsxReturn, ctx)
       if (!asConditional) {
         checkFragmentWrappedConditionalReturnBranch(consequent, condReturn.jsxReturn, ctx)
       }

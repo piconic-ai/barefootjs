@@ -1099,6 +1099,8 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
         const altResult = this.renderIfStatement(ifStmt.alternate as IRIfStatement)
         // Replace leading "{% if" with "{% elif"
         result += altResult.replace(/^\{% if/, '{% elif')
+        // The nested statement already closed the chain.
+        return result
       } else {
         const alternate = this.renderNode(ifStmt.alternate)
         result += `{% else %}\n${alternate}\n`

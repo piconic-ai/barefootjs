@@ -991,6 +991,8 @@ import { fixture as nestedLoopOuterIndexReorder } from './nested-loop-outer-inde
 import { fixture as svgInnerLoop } from './svg-inner-loop'
 import { fixture as siblingLoopsKeyIsolation } from './sibling-loops-key-isolation'
 import { fixture as conditionalReturnNull } from './conditional-return-null'
+import { fixture as conditionalReturnNullTaken } from './conditional-return-null-taken'
+import { fixture as conditionalReturnChain } from './conditional-return-chain'
 import { fixture as jsxElementProp } from './jsx-element-prop'
 import { fixture as jsxPropSpaceBetweenElements } from './jsx-prop-space-between-elements'
 import { fixture as jsxElementPropTernary } from './jsx-element-prop-ternary'
@@ -3299,6 +3301,8 @@ export const jsxFixtures: JSXFixture[] = [
   svgInnerLoop,
   siblingLoopsKeyIsolation,
   conditionalReturnNull,
+  conditionalReturnNullTaken,
+  conditionalReturnChain,
   jsxElementProp,
   jsxPropSpaceBetweenElements,
   jsxElementPropTernary,

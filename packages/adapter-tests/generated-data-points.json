@@ -5773,6 +5773,50 @@
       }
     }
   ],
+  "conditional-return-chain": [
+    {
+      "name": "gen:count:zero",
+      "props": {
+        "count": 0,
+        "level": 1
+      }
+    },
+    {
+      "name": "gen:count:negative",
+      "props": {
+        "count": -7,
+        "level": 1
+      }
+    },
+    {
+      "name": "gen:count:large",
+      "props": {
+        "count": 1234567890,
+        "level": 1
+      }
+    },
+    {
+      "name": "gen:level:zero",
+      "props": {
+        "count": 1,
+        "level": 0
+      }
+    },
+    {
+      "name": "gen:level:negative",
+      "props": {
+        "count": 1,
+        "level": -7
+      }
+    },
+    {
+      "name": "gen:level:large",
+      "props": {
+        "count": 1,
+        "level": 1234567890
+      }
+    }
+  ],
   "conditional-return-link": [
     {
       "name": "gen:variant:absent",
@@ -5813,6 +5857,20 @@
       "name": "gen:hidden:false",
       "props": {
         "hidden": false
+      }
+    }
+  ],
+  "conditional-return-null-taken": [
+    {
+      "name": "gen:count:negative",
+      "props": {
+        "count": -7
+      }
+    },
+    {
+      "name": "gen:count:large",
+      "props": {
+        "count": 1234567890
       }
     }
   ],

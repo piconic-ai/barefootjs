@@ -1282,6 +1282,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
         const altResult = this.renderIfStatement(ifStmt.alternate as IRIfStatement)
         // Replace leading ": if" with ": } elsif"
         result += altResult.replace(/^: if/, ': } elsif')
+        // The nested statement already closed the chain.
+        return result
       } else {
         const alternate = this.renderNode(ifStmt.alternate)
         result += `: } else {\n${alternate}\n`

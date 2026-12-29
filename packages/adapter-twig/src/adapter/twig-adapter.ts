@@ -1136,6 +1136,8 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
         const altResult = this.renderIfStatement(ifStmt.alternate as IRIfStatement)
         // Replace leading "{% if" with "{% elseif" (Twig's `elif` spelling).
         result += altResult.replace(/^\{% if/, '{% elseif')
+        // The nested statement already closed the chain.
+        return result
       } else {
         const alternate = this.renderNode(ifStmt.alternate)
         result += `{% else %}\n${alternate}\n`
