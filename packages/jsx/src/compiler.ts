@@ -39,6 +39,7 @@ import { settleSsrSeedPlan } from './ssr-seed-settlement.ts'
 import { markUnreadChildConsts, siblingChildInputReadFilter } from './child-server-reads.ts'
 import { checkStatementWrites } from './statement-write-refusal.ts'
 import { ErrorCodes, createError } from './errors.ts'
+import { uncompiledComponentErrors } from './uncompiled-component.ts'
 import { collectComponentNamesFromIR } from './ir-to-client-js/child-components.ts'
 
 /**
@@ -246,7 +247,7 @@ function compileMultipleComponents(
     const ctx = analyzeComponent(source, filePath, componentName, program, adapter.acceptsCallbackBody, programIsShared)
 
     if (!ctx.jsxReturn) {
-      errors.push(...ctx.errors)
+      errors.push(...ctx.errors, ...uncompiledComponentErrors(ctx))
       continue
     }
 
@@ -255,7 +256,10 @@ function compileMultipleComponents(
     ctx.loweringMetadata = () => buildMetadata(ctx, !skipTemplateAssembly)
     const ir = jsxToIR(ctx, regions)
     errors.push(...ctx.errors)
-    if (!ir) continue
+    if (!ir) {
+      errors.push(...uncompiledComponentErrors(ctx))
+      continue
+    }
 
     const componentIR: ComponentIR = {
       version: '0.1',
@@ -890,6 +894,7 @@ export function compileJSX(
       files.push({ path: clientJsPath, content: allImports + (allImports ? '\n\n' : '') + body, type: 'clientJs' })
     }
 
+    errors.push(...uncompiledComponentErrors(ctx))
     return { files, errors }
   }
 
@@ -900,6 +905,7 @@ export function compileJSX(
   errors.push(...ctx.errors)  // All errors: analyzer + IR phase
 
   if (!ir) {
+    errors.push(...uncompiledComponentErrors(ctx))
     return { files, errors }
   }
 
