@@ -852,6 +852,7 @@ import { fixture as arrayFindLastIndex } from './methods/array-findLastIndex'
 // the non-mutating `.toSorted` alias.
 import { fixture as arraySortFieldAsc } from './methods/array-sort-field-asc'
 import { fixture as arraySortSelf } from './methods/array-sort-self'
+import { fixture as arraySortDefault } from './methods/array-sort-default'
 import { fixture as arraySortFieldDesc } from './methods/array-sort-field-desc'
 import { fixture as arraySortPrimitive } from './methods/array-sort-primitive'
 import { fixture as arraySortLocale } from './methods/array-sort-locale'
@@ -3177,6 +3178,7 @@ export const jsxFixtures: JSXFixture[] = [
   // #1448 Tier B — sort / toSorted with structured comparator.
   arraySortFieldAsc,
   arraySortSelf,
+  arraySortDefault,
   reduceSumField,
   reduceSumSelf,
   reduceConcat,

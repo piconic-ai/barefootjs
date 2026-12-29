@@ -662,6 +662,33 @@
       }
     }
   ],
+  "array-sort-default": [
+    {
+      "name": "gen:names:empty",
+      "props": {
+        "names": [],
+        "nums": [
+          10,
+          9,
+          1
+        ]
+      }
+    },
+    {
+      "name": "gen:nums:empty",
+      "props": {
+        "names": [
+          "b",
+          "9",
+          "B",
+          "",
+          "a",
+          "10"
+        ],
+        "nums": []
+      }
+    }
+  ],
   "array-sort-field-asc": [
     {
       "name": "gen:items:empty",
