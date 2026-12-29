@@ -34,3 +34,26 @@ describe('type of a value starting with an array literal', () => {
     expect(memoType(body)).toBe(expected)
   })
 })
+
+function constType(init: string): string {
+  const { localConstants } = analyzeComponent(`
+export function T() {
+  const show = ${init}
+  return <p>{show}</p>
+}
+`, 'T.tsx')
+  const type = localConstants.find(c => c.name === 'show')!.type!
+  return type.kind === 'primitive' ? type.primitive! : type.kind
+}
+
+describe('type of a const starting with an array literal', () => {
+  test.each([
+    ["['x'].length > 0", 'boolean'],
+    ["['x'].length + 1", 'number'],
+    // A string const is a template variable nothing may declare.
+    ["['x'].join('-') + '!'", 'array'],
+    ["['x'].map(s => s)", 'array'],
+  ])('%s is %s', (init, expected) => {
+    expect(constType(init)).toBe(expected)
+  })
+})

@@ -4836,9 +4836,7 @@ function collectConstant(
   if (node.type) {
     type = typeNodeToTypeInfo(node.type, ctx.sourceFile)
   } else if (value) {
-    // The guess alone: a local const typed a string is emitted as a template
-    // variable, which nothing declares for one the adapter cannot lower.
-    type = guessTypeFromText(value)
+    type = inferConstantType(value)
   }
 
   const freeIdentifiers = initializer
@@ -5609,6 +5607,20 @@ function inferTypeFromValue(value: string): TypeInfo {
   if (checked !== 'array' && checked !== 'number' && checked !== 'boolean') return guess
   const proven = disprovenTypeGuess(value, checked)
   return proven ? { kind: 'primitive', raw: proven, primitive: proven } : guess
+}
+
+/**
+ * The type of an untyped const: the text guess, with an `array` guess replaced
+ * by a proven number or boolean (`['y'].length > 0`). No string replaces it: a
+ * local const typed a string is emitted as a template variable, which nothing
+ * declares for one the adapter cannot lower.
+ */
+function inferConstantType(value: string): TypeInfo {
+  const guess = guessTypeFromText(value)
+  if (guess.kind !== 'array') return guess
+  const proven = disprovenTypeGuess(value, 'array')
+  if (proven !== 'number' && proven !== 'boolean') return guess
+  return { kind: 'primitive', raw: proven, primitive: proven }
 }
 
 function guessTypeFromText(value: string): TypeInfo {
