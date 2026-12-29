@@ -894,6 +894,43 @@ export function unboundCallbackParamReason(method: string, name: string): string
 }
 
 /**
+ * The comparator `.sort()` / `.toSorted()` use when the call passes none: JS
+ * orders elements by their string form, in code-unit order. Spelling it as an
+ * ordinary arrow lets the zero-argument call lower like any other comparator.
+ */
+const DEFAULT_SORT_COMPARATOR = parseExpression(
+  '(a, b) => String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0',
+) as Extract<ParsedExpr, { kind: 'arrow' }>
+
+/**
+ * Whether a zero-argument `.toSorted()` / `.sort()` is the array method. A
+ * template has no types, so `x.toSorted()` alone may also read a user member of
+ * that name off an object (a context value, say), which the server renders as
+ * that field. Either name counts only where the receiver is visibly an array or
+ * a signal / memo value.
+ */
+function isDefaultSortCall(
+  callee: Extract<ParsedExpr, { kind: 'member' }>,
+  args: readonly ParsedExpr[],
+): boolean {
+  if (args.length !== 0) return false
+  return (callee.property === 'toSorted' || callee.property === 'sort') && isVisiblyArray(callee.object)
+}
+
+const ARRAY_RETURNING_METHODS: ReadonlySet<string> = new Set([
+  'split', 'slice', 'concat', 'reverse', 'toReversed', 'flat', 'filter', 'map', 'flatMap', 'sort', 'toSorted',
+])
+
+function isVisiblyArray(expr: ParsedExpr): boolean {
+  if (expr.kind === 'array-literal') return true
+  if (expr.kind === 'array-method') return ARRAY_RETURNING_METHODS.has(expr.method)
+  if (expr.kind === 'logical') return expr.op !== '&&' && isVisiblyArray(expr.right)
+  if (expr.kind !== 'call') return false
+  if (expr.callee.kind === 'identifier') return expr.args.length === 0
+  return expr.callee.kind === 'member' && ARRAY_RETURNING_METHODS.has(expr.callee.property)
+}
+
+/**
  * A recognised higher-order callback method call: `<object>.<method>(<arrow>,
  * …rest)` where `method ∈` {@link CALLBACK_METHODS} and the first argument is a
  * generic `arrow`. Returns the receiver, the callback arrow, and any trailing
@@ -909,7 +946,7 @@ export function asCallbackMethodCall(expr: ParsedExpr): {
   if (expr.kind !== 'call') return null
   if (expr.callee.kind !== 'member' || expr.callee.computed) return null
   if (!CALLBACK_METHODS.has(expr.callee.property)) return null
-  const arrow = expr.args[0]
+  const arrow = isDefaultSortCall(expr.callee, expr.args) ? DEFAULT_SORT_COMPARATOR : expr.args[0]
   if (!arrow || arrow.kind !== 'arrow') return null
   return { method: expr.callee.property, object: expr.callee.object, arrow, args: expr.args.slice(1) }
 }

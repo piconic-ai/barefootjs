@@ -871,6 +871,27 @@
         "text"
       ]
     },
+    "array-sort-default": {
+      "kinds": [
+        "array-method",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "array-method:join",
+        "array-method:slice",
+        "binary:!==",
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "array-sort-field-asc": {
       "kinds": [
         "arrow",
