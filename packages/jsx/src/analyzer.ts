@@ -955,22 +955,7 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
     const jsxReturn = findJsxReturnInBlock(node.thenStatement)
     checkEarlyReturnBindings(node, ctx, jsxReturn !== null, isTopLevel)
     if (jsxReturn) {
-      const scopeVars = collectScopeVariables(node.thenStatement)
-      ctx.conditionalReturns.push({
-        condition: node.expression,
-        jsxReturn,
-        scopeVariables: scopeVars,
-        ifStatement: node,
-      })
-      // #1414 cell #8: `[X, setX] = createSignal(...)` declarations
-      // inside this branch must round-trip through emission so closures /
-      // event handlers hoisted to outer init scope can reach them.
-      // Tagged with `branchCondition` so the emitter wraps each in
-      // `if (<cond>) [X, setX] = createSignal(...)`. The condition text
-      // mirrors what `conditionalReturns` already records, but as raw JS
-      // for the emit path — destructured-prop rewriting happens later.
-      const branchCondition = node.expression.getText(ctx.sourceFile)
-      collectBranchSignals(node.thenStatement, ctx, branchCondition)
+      recordConditionalReturns(node, jsxReturn, ctx, isTopLevel)
       // Don't set ctx.jsxReturn here - let the final return be processed normally
       // Don't recurse into the if block since we've already captured it
       return
@@ -1061,6 +1046,47 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
     if (isFunctionScope(child)) return
     visitComponentBody(child, ctx)
   })
+}
+
+/**
+ * Record an early-return `if`, and with it every `else if` link that returns
+ * JSX too. The walk stops at the first link that does not: a later link may
+ * only be taken once that one's condition has failed.
+ */
+function recordConditionalReturns(
+  node: ts.IfStatement,
+  first: ConditionalReturn['jsxReturn'],
+  ctx: AnalyzerContext,
+  isTopLevel: boolean,
+): void {
+  // An `else if` link is only reached when the conditions before it failed.
+  const failed: string[] = []
+  let link: ts.IfStatement = node
+  let jsxReturn: ConditionalReturn['jsxReturn'] | null = first
+  while (jsxReturn) {
+    ctx.conditionalReturns.push({
+      condition: link.expression,
+      jsxReturn,
+      scopeVariables: collectScopeVariables(link.thenStatement),
+      ifStatement: link,
+    })
+    // #1414 cell #8: `[X, setX] = createSignal(...)` declarations
+    // inside this branch must round-trip through emission so closures /
+    // event handlers hoisted to outer init scope can reach them.
+    // Tagged with `branchCondition` so the emitter wraps each in
+    // `if (<cond>) [X, setX] = createSignal(...)`. The condition text
+    // mirrors what `conditionalReturns` already records, but as raw JS
+    // for the emit path — destructured-prop rewriting happens later.
+    const condition = link.expression.getText(ctx.sourceFile)
+    const branchCondition = failed.length > 0 ? [...failed, `(${condition})`].join(' && ') : condition
+    collectBranchSignals(link.thenStatement, ctx, branchCondition)
+    failed.push(`!(${condition})`)
+
+    const next: ts.Statement | undefined = link.elseStatement
+    if (!isTopLevel || !next || !ts.isIfStatement(next)) return
+    link = next
+    jsxReturn = findJsxReturnInBlock(next.thenStatement)
+  }
 }
 
 /**
