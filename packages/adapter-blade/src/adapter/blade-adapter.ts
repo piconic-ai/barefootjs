@@ -1261,6 +1261,8 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
         const altResult = this.renderIfStatement(ifStmt.alternate as IRIfStatement)
         // Replace leading "@if(" with "@elseif(".
         result += altResult.replace(/^@if\(/, '@elseif(')
+        // The nested statement already closed the chain.
+        return result
       } else {
         const alternate = this.renderNode(ifStmt.alternate)
         result += `@else\n${alternate}\n`
