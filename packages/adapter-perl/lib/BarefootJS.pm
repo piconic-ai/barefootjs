@@ -2963,6 +2963,31 @@ sub attr_value ($self, $value = undef) {
     return $self->backend->mark_raw(_escape_markup_attr("$value"));
 }
 
+# The style-value rule, a port of packages/shared/src/style-value.ts, held to
+# it by adapter-tests/vectors/style-values.json: a number gets `px` as Hono
+# writes it, unless the property is a custom property, matches Hono's unitless
+# pattern, or is one React treats as unitless (vendor-prefixed included).
+my $HONO_UNITLESS_STYLE = qr{\A(?:a|border-im|column(?:-c|s)|flex(?:\z|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty\z};
+my %REACT_UNITLESS_STYLE = map { $_ => 1 } qw(
+    animation-iteration-count aspect-ratio border-image-outset border-image-slice
+    border-image-width box-flex box-flex-group box-ordinal-group column-count columns flex
+    flex-grow flex-positive flex-shrink flex-negative flex-order grid-area grid-row grid-row-end
+    grid-row-span grid-row-start grid-column grid-column-end grid-column-span grid-column-start
+    font-weight line-clamp line-height opacity order orphans scale tab-size widows z-index zoom
+    fill-opacity flood-opacity stop-opacity stroke-dasharray stroke-dashoffset stroke-miterlimit
+    stroke-opacity stroke-width
+);
+
+# The unit a style value takes on the property `$name`: 'px' or ''. Only a
+# value that is a number takes one. A string that was read as a number keeps
+# its string flag, as a native boolean has one, so neither counts.
+sub _style_unit ($name, $value) {
+    return '' unless _json_is_number($value);
+    return '' if $name =~ /\A--/ || $name =~ $HONO_UNITLESS_STYLE;
+    my $unprefixed = $name =~ s/\A-?(?:webkit|web-kit|moz|ms|o)-//r;
+    return $REACT_UNITLESS_STYLE{$unprefixed} ? '' : 'px';
+}
+
 sub _style_to_css ($value) {
     return undef if _nullish($value);
     # Non-hashref values pass through stringified — matches the JS
@@ -2977,7 +3002,10 @@ sub _style_to_css ($value) {
         next if _nullish($v);
         my $prop = $key;
         $prop =~ s/([A-Z])/-\L$1/g;
-        push @parts, "$prop:$v";
+        # A number that gets a unit is spelled as JS spells it.
+        my $unit = _style_unit($prop, $v);
+        my $text = $unit ? BarefootJS::Evaluator::_format_number($v + 0) . $unit : "$v";
+        push @parts, "$prop:$text";
     }
     return @parts ? CORE::join(';', @parts) : undef;
 }
@@ -3059,7 +3087,7 @@ sub style_object ($self, @pairs) {
     my @parts;
     for (my $i = 0; $i + 1 < @pairs; $i += 2) {
         my $key = $self->string($pairs[$i]);
-        my $value = $self->string($pairs[$i + 1]);
+        my $value = $self->string($pairs[$i + 1]) . _style_unit($key, $pairs[$i + 1]);
         next if _has_unsafe_style_value($value);
         push @parts, _html_escape($key) . ":" . _html_escape($value);
     }

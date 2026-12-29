@@ -649,6 +649,45 @@ def _has_unsafe_style_value(value: str) -> bool:
     return bool(quote) or bool(block_stack)
 
 
+# The style-value rule, a port of packages/shared/src/style-value.ts, held to
+# it by adapter-tests/vectors/style-values.json: a number gets `px` as Hono
+# writes it, unless the property is a custom property, matches Hono's unitless
+# pattern, or is one React treats as unitless (vendor-prefixed included).
+_HONO_UNITLESS_STYLE_RE = re.compile(
+    r"^(?:a|border-im|column(?:-c|s)|flex(?:\Z|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)"
+    r"|ty\Z"
+)
+_STYLE_VENDOR_PREFIX_RE = re.compile(r"^-?(?:webkit|web-kit|moz|ms|o)-")
+_REACT_UNITLESS_STYLE = frozenset(
+    {
+        "animation-iteration-count", "aspect-ratio", "border-image-outset",
+        "border-image-slice", "border-image-width", "box-flex", "box-flex-group",
+        "box-ordinal-group", "column-count", "columns", "flex", "flex-grow", "flex-positive",
+        "flex-shrink", "flex-negative", "flex-order", "grid-area", "grid-row", "grid-row-end",
+        "grid-row-span", "grid-row-start", "grid-column", "grid-column-end", "grid-column-span",
+        "grid-column-start", "font-weight", "line-clamp", "line-height", "opacity", "order",
+        "orphans", "scale", "tab-size", "widows", "z-index", "zoom", "fill-opacity",
+        "flood-opacity", "stop-opacity", "stroke-dasharray", "stroke-dashoffset",
+        "stroke-miterlimit", "stroke-opacity", "stroke-width",
+    }
+)
+
+
+def _style_value_text(name: str, value: Any) -> str:
+    """The CSS text of the style value `value` on the property `name`. Only a
+    number gets a unit; a string is never changed."""
+    text = js_string(value)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return text
+    if (
+        name.startswith("--")
+        or _HONO_UNITLESS_STYLE_RE.search(name)
+        or _STYLE_VENDOR_PREFIX_RE.sub("", name) in _REACT_UNITLESS_STYLE
+    ):
+        return text
+    return f"{text}px"
+
+
 def _style_to_css(value: Any) -> Optional[str]:
     if is_nullish(value):
         return None
@@ -663,7 +702,7 @@ def _style_to_css(value: Any) -> Optional[str]:
         if is_nullish(v):
             continue
         prop = _CAMEL_TO_KEBAB_RE.sub(lambda m: "-" + m.group(1).lower(), key)
-        parts.append(f"{prop}:{js_string(v)}")
+        parts.append(f"{prop}:{_style_value_text(prop, v)}")
     return ";".join(parts) if parts else None
 
 
@@ -2224,7 +2263,7 @@ class BarefootJS:
         parts = []
         for i in range(0, len(pairs) - 1, 2):
             key, value = pairs[i], pairs[i + 1]
-            v = js_string(value)
+            v = _style_value_text(str(key), value)
             if _has_unsafe_style_value(v):
                 continue
             parts.append(f"{_html_escape(key)}:{_html_escape(v)}")

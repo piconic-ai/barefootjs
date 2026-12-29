@@ -1937,6 +1937,46 @@ public final class Bf {
     return quote != 0 || !blockStack.isEmpty();
   }
 
+  // The style-value rule, a port of packages/shared/src/style-value.ts, held to
+  // it by adapter-tests/vectors/style-values.json: a number gets `px` as Hono
+  // writes it, unless the property is a custom property, matches Hono's
+  // unitless pattern, or is one React treats as unitless (vendor-prefixed
+  // spellings included).
+  private static final Pattern HONO_UNITLESS_STYLE =
+      Pattern.compile(
+          "^(?:a|border-im|column(?:-c|s)|flex(?:\\z|-[^b])|grid-(?!.*gap)(?:ar|[^a])"
+              + "|font-w|li|or|sca|st|ta|wido|z)|ty\\z");
+
+  private static final Pattern STYLE_VENDOR_PREFIX =
+      Pattern.compile("^-?(?:webkit|web-kit|moz|ms|o)-");
+
+  private static final Set<String> REACT_UNITLESS_STYLE =
+      Set.of(
+          "animation-iteration-count", "aspect-ratio", "border-image-outset",
+          "border-image-slice", "border-image-width", "box-flex", "box-flex-group",
+          "box-ordinal-group", "column-count", "columns", "flex", "flex-grow", "flex-positive",
+          "flex-shrink", "flex-negative", "flex-order", "grid-area", "grid-row", "grid-row-end",
+          "grid-row-span", "grid-row-start", "grid-column", "grid-column-end",
+          "grid-column-span", "grid-column-start", "font-weight", "line-clamp", "line-height",
+          "opacity", "order", "orphans", "scale", "tab-size", "widows", "z-index", "zoom",
+          "fill-opacity", "flood-opacity", "stop-opacity", "stroke-dasharray",
+          "stroke-dashoffset", "stroke-miterlimit", "stroke-opacity", "stroke-width");
+
+  /**
+   * The CSS text of the style value {@code value} on the property {@code name}. Only a number
+   * gets a unit; a string is never changed.
+   */
+  private static String styleValueText(String name, Object value) {
+    String text = JsValue.jsString(value);
+    if (!(value instanceof Number)
+        || name.startsWith("--")
+        || HONO_UNITLESS_STYLE.matcher(name).find()
+        || REACT_UNITLESS_STYLE.contains(STYLE_VENDOR_PREFIX.matcher(name).replaceFirst(""))) {
+      return text;
+    }
+    return text + "px";
+  }
+
   /**
    * `style={{...}}` object literal lowering (Hono's `hasUnsafeStyleValue`
    * oracle, ported, matching the Python runtime's `style_object` exactly —
@@ -1967,7 +2007,7 @@ public final class Bf {
       if (Undefined.isNullish(valueObj)) {
         continue;
       }
-      String value = JsValue.jsString(valueObj);
+      String value = styleValueText(cssKey, valueObj);
       if (hasUnsafeStyleValue(value)) {
         continue;
       }
@@ -2002,14 +2042,60 @@ public final class Bf {
   private static boolean isSafeAttrName(String name) {
     for (int i = 0; i < name.length(); i++) {
       char c = name.charAt(i);
-      if ("\"'<>/=".indexOf(c) >= 0 || (c >= 0x09 && c <= 0x0D) || c == 0x20
-          || c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200A)
-          || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F
-          || c == 0x3000 || c == 0xFEFF) {
+      if ("\"'<>/=".indexOf(c) >= 0 || isJsNameSpace(c)) {
         return false;
       }
     }
     return !name.isEmpty();
+  }
+
+  /**
+   * The CSS text of a spread bag's {@code style} value, or {@code null} to omit the attribute. A
+   * map's camelCase keys become CSS names, in the map's own order; any other value is stringified.
+   * A map entry is left out when Hono would leave it out: an invalid property name, or a value
+   * that would end its declaration. The result is not HTML-escaped.
+   * Port of {@code styleToCss} in {@code packages/client/src/runtime/style.ts}.
+   */
+  private static String styleToCss(Object value) {
+    if (!(value instanceof Map<?, ?> map)) {
+      String text = JsValue.jsString(value);
+      return text.isEmpty() ? null : text;
+    }
+    List<String> parts = new ArrayList<>();
+    for (Map.Entry<?, ?> e : map.entrySet()) {
+      if (Undefined.isNullish(e.getValue())) {
+        continue;
+      }
+      String name =
+          CAPITAL_LETTER.matcher(String.valueOf(e.getKey()))
+              .replaceAll(m -> "-" + m.group().toLowerCase(Locale.ROOT));
+      String text = styleValueText(name, e.getValue());
+      if (!isValidStylePropertyName(name) || hasUnsafeStyleValue(text)) {
+        continue;
+      }
+      parts.add(name + ":" + text);
+    }
+    return parts.isEmpty() ? null : String.join(";", parts);
+  }
+
+  private static final Pattern CAPITAL_LETTER = Pattern.compile("[A-Z]");
+
+  /** A port of Hono's {@code isValidStylePropertyName} ({@code hono/jsx/utils}). */
+  private static boolean isValidStylePropertyName(String name) {
+    for (int i = 0; i < name.length(); i++) {
+      char c = name.charAt(i);
+      if ("\"'():;\\/[]{}".indexOf(c) >= 0 || c <= 0x20 || (c >= 0x7F && c <= 0x9F)
+          || isJsNameSpace(c)) {
+        return false;
+      }
+    }
+    return !name.isEmpty();
+  }
+
+  private static boolean isJsNameSpace(char c) {
+    return (c >= 0x09 && c <= 0x0D) || c == 0x20 || c == 0xA0 || c == 0x1680
+        || (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F
+        || c == 0x205F || c == 0x3000 || c == 0xFEFF;
   }
 
   /** `{...attrs}` spread onto an intrinsic element — one `key="value"` per entry, boolean-shorthand aware. */
@@ -2028,6 +2114,14 @@ public final class Bf {
         }
         if (out.length() > 0) {
           out.append(' ');
+        }
+        if (e.getKey().equals("style")) {
+          String css = styleToCss(v);
+          if (css == null) {
+            out.setLength(out.length() == 0 ? 0 : out.length() - 1);
+            continue;
+          }
+          v = css;
         }
         String name = htmlEscape(attrName);
         if (Boolean.TRUE.equals(v)) {

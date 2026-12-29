@@ -1,0 +1,604 @@
+{
+  "version": 1,
+  "generator": "vectors/style-values-generate.ts",
+  "cases": [
+    {
+      "note": "integer gets px",
+      "key": "width",
+      "cssName": "width",
+      "value": 3,
+      "expect": "3px"
+    },
+    {
+      "note": "zero gets px",
+      "key": "top",
+      "cssName": "top",
+      "value": 0,
+      "expect": "0px"
+    },
+    {
+      "note": "negative zero",
+      "key": "top",
+      "cssName": "top",
+      "value": {
+        "$num": "-0"
+      },
+      "expect": "0px"
+    },
+    {
+      "note": "negative",
+      "key": "marginTop",
+      "cssName": "margin-top",
+      "value": -4,
+      "expect": "-4px"
+    },
+    {
+      "note": "fraction",
+      "key": "width",
+      "cssName": "width",
+      "value": 1.5,
+      "expect": "1.5px"
+    },
+    {
+      "note": "float noise",
+      "key": "width",
+      "cssName": "width",
+      "value": 0.30000000000000004,
+      "expect": "0.30000000000000004px"
+    },
+    {
+      "note": "large exponent",
+      "key": "width",
+      "cssName": "width",
+      "value": 1e+21,
+      "expect": "1e+21px"
+    },
+    {
+      "note": "small exponent",
+      "key": "width",
+      "cssName": "width",
+      "value": 1e-7,
+      "expect": "1e-7px"
+    },
+    {
+      "note": "NaN",
+      "key": "width",
+      "cssName": "width",
+      "value": {
+        "$num": "NaN"
+      },
+      "expect": "NaNpx"
+    },
+    {
+      "note": "Infinity",
+      "key": "width",
+      "cssName": "width",
+      "value": {
+        "$num": "Infinity"
+      },
+      "expect": "Infinitypx"
+    },
+    {
+      "note": "negative Infinity",
+      "key": "width",
+      "cssName": "width",
+      "value": {
+        "$num": "-Infinity"
+      },
+      "expect": "-Infinitypx"
+    },
+    {
+      "note": "NaN unitless",
+      "key": "opacity",
+      "cssName": "opacity",
+      "value": {
+        "$num": "NaN"
+      },
+      "expect": "NaN"
+    },
+    {
+      "note": "numeric string unchanged",
+      "key": "width",
+      "cssName": "width",
+      "value": "3",
+      "expect": "3"
+    },
+    {
+      "note": "exponent string unchanged",
+      "key": "width",
+      "cssName": "width",
+      "value": "1e3",
+      "expect": "1e3"
+    },
+    {
+      "note": "padded numeric string unchanged",
+      "key": "width",
+      "cssName": "width",
+      "value": " 5 ",
+      "expect": " 5 "
+    },
+    {
+      "note": "zero string unchanged",
+      "key": "width",
+      "cssName": "width",
+      "value": "0",
+      "expect": "0"
+    },
+    {
+      "note": "string with unit unchanged",
+      "key": "width",
+      "cssName": "width",
+      "value": "50%",
+      "expect": "50%"
+    },
+    {
+      "note": "custom property",
+      "key": "--gap",
+      "cssName": "--gap",
+      "value": 3,
+      "expect": "3"
+    },
+    {
+      "note": "custom property zero",
+      "key": "--w",
+      "cssName": "--w",
+      "value": 0,
+      "expect": "0"
+    },
+    {
+      "note": "gap is not a grid unitless",
+      "key": "gridRowGap",
+      "cssName": "grid-row-gap",
+      "value": 4,
+      "expect": "4px"
+    },
+    {
+      "note": "flex-basis takes a length",
+      "key": "flexBasis",
+      "cssName": "flex-basis",
+      "value": 4,
+      "expect": "4px"
+    },
+    {
+      "note": "vendor property that takes a length",
+      "key": "WebkitTextStrokeWidth",
+      "cssName": "-webkit-text-stroke-width",
+      "value": 2,
+      "expect": "2px"
+    },
+    {
+      "note": "vendor duration takes px as Hono writes it",
+      "key": "WebkitTransitionDuration",
+      "cssName": "-webkit-transition-duration",
+      "value": 2,
+      "expect": "2px"
+    },
+    {
+      "note": "kebab key",
+      "key": "line-height",
+      "cssName": "line-height",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "Hono pattern: a",
+      "key": "animationDuration",
+      "cssName": "animation-duration",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "Hono pattern: ty",
+      "key": "shapeImageOpacity",
+      "cssName": "shape-image-opacity",
+      "value": 1,
+      "expect": "1"
+    },
+    {
+      "note": "animation-iteration-count is unitless",
+      "key": "animationIterationCount",
+      "cssName": "animation-iteration-count",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "aspect-ratio is unitless",
+      "key": "aspectRatio",
+      "cssName": "aspect-ratio",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "border-image-outset is unitless",
+      "key": "borderImageOutset",
+      "cssName": "border-image-outset",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "border-image-slice is unitless",
+      "key": "borderImageSlice",
+      "cssName": "border-image-slice",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "border-image-width is unitless",
+      "key": "borderImageWidth",
+      "cssName": "border-image-width",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "box-flex is unitless",
+      "key": "boxFlex",
+      "cssName": "box-flex",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "box-flex-group is unitless",
+      "key": "boxFlexGroup",
+      "cssName": "box-flex-group",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "box-ordinal-group is unitless",
+      "key": "boxOrdinalGroup",
+      "cssName": "box-ordinal-group",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "column-count is unitless",
+      "key": "columnCount",
+      "cssName": "column-count",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "columns is unitless",
+      "key": "columns",
+      "cssName": "columns",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "flex is unitless",
+      "key": "flex",
+      "cssName": "flex",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "flex-grow is unitless",
+      "key": "flexGrow",
+      "cssName": "flex-grow",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "flex-positive is unitless",
+      "key": "flexPositive",
+      "cssName": "flex-positive",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "flex-shrink is unitless",
+      "key": "flexShrink",
+      "cssName": "flex-shrink",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "flex-negative is unitless",
+      "key": "flexNegative",
+      "cssName": "flex-negative",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "flex-order is unitless",
+      "key": "flexOrder",
+      "cssName": "flex-order",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-area is unitless",
+      "key": "gridArea",
+      "cssName": "grid-area",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-row is unitless",
+      "key": "gridRow",
+      "cssName": "grid-row",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-row-end is unitless",
+      "key": "gridRowEnd",
+      "cssName": "grid-row-end",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-row-span is unitless",
+      "key": "gridRowSpan",
+      "cssName": "grid-row-span",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-row-start is unitless",
+      "key": "gridRowStart",
+      "cssName": "grid-row-start",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-column is unitless",
+      "key": "gridColumn",
+      "cssName": "grid-column",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-column-end is unitless",
+      "key": "gridColumnEnd",
+      "cssName": "grid-column-end",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-column-span is unitless",
+      "key": "gridColumnSpan",
+      "cssName": "grid-column-span",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "grid-column-start is unitless",
+      "key": "gridColumnStart",
+      "cssName": "grid-column-start",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "font-weight is unitless",
+      "key": "fontWeight",
+      "cssName": "font-weight",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "line-clamp is unitless",
+      "key": "lineClamp",
+      "cssName": "line-clamp",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "line-height is unitless",
+      "key": "lineHeight",
+      "cssName": "line-height",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "opacity is unitless",
+      "key": "opacity",
+      "cssName": "opacity",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "order is unitless",
+      "key": "order",
+      "cssName": "order",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "orphans is unitless",
+      "key": "orphans",
+      "cssName": "orphans",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "scale is unitless",
+      "key": "scale",
+      "cssName": "scale",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "tab-size is unitless",
+      "key": "tabSize",
+      "cssName": "tab-size",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "widows is unitless",
+      "key": "widows",
+      "cssName": "widows",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "z-index is unitless",
+      "key": "zIndex",
+      "cssName": "z-index",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "zoom is unitless",
+      "key": "zoom",
+      "cssName": "zoom",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "fill-opacity is unitless",
+      "key": "fillOpacity",
+      "cssName": "fill-opacity",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "flood-opacity is unitless",
+      "key": "floodOpacity",
+      "cssName": "flood-opacity",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "stop-opacity is unitless",
+      "key": "stopOpacity",
+      "cssName": "stop-opacity",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "stroke-dasharray is unitless",
+      "key": "strokeDasharray",
+      "cssName": "stroke-dasharray",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "stroke-dashoffset is unitless",
+      "key": "strokeDashoffset",
+      "cssName": "stroke-dashoffset",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "stroke-miterlimit is unitless",
+      "key": "strokeMiterlimit",
+      "cssName": "stroke-miterlimit",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "stroke-opacity is unitless",
+      "key": "strokeOpacity",
+      "cssName": "stroke-opacity",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "stroke-width is unitless",
+      "key": "strokeWidth",
+      "cssName": "stroke-width",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "WebkitBoxFlex is unitless",
+      "key": "WebkitBoxFlex",
+      "cssName": "-webkit-box-flex",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "WebkitLineClamp is unitless",
+      "key": "WebkitLineClamp",
+      "cssName": "-webkit-line-clamp",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "WebkitFlexPositive is unitless",
+      "key": "WebkitFlexPositive",
+      "cssName": "-webkit-flex-positive",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "MozBoxFlex is unitless",
+      "key": "MozBoxFlex",
+      "cssName": "-moz-box-flex",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "MozLineClamp is unitless",
+      "key": "MozLineClamp",
+      "cssName": "-moz-line-clamp",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "MozFlexPositive is unitless",
+      "key": "MozFlexPositive",
+      "cssName": "-moz-flex-positive",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "msBoxFlex is unitless",
+      "key": "msBoxFlex",
+      "cssName": "ms-box-flex",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "msLineClamp is unitless",
+      "key": "msLineClamp",
+      "cssName": "ms-line-clamp",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "msFlexPositive is unitless",
+      "key": "msFlexPositive",
+      "cssName": "ms-flex-positive",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "OBoxFlex is unitless",
+      "key": "OBoxFlex",
+      "cssName": "-o-box-flex",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "OLineClamp is unitless",
+      "key": "OLineClamp",
+      "cssName": "-o-line-clamp",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "OFlexPositive is unitless",
+      "key": "OFlexPositive",
+      "cssName": "-o-flex-positive",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "leading dash ms prefix",
+      "key": "msFlexPositive",
+      "cssName": "-ms-flex-positive",
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "note": "React spelling WebKitBoxFlexGroup",
+      "key": "WebKitBoxFlexGroup",
+      "cssName": "-web-kit-box-flex-group",
+      "value": 2,
+      "expect": "2"
+    }
+  ]
+}

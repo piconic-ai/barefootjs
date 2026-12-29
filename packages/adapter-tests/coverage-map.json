@@ -33810,6 +33810,36 @@
         "attribute"
       ]
     },
+    "style-object-numeric": {
+      "kinds": [
+        "binary",
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "object-literal",
+        "template-literal",
+        "unary"
+      ],
+      "axes": [
+        "binary:*",
+        "literal:number",
+        "literal:string",
+        "unary:-"
+      ],
+      "contexts": [
+        "attribute"
+      ]
+    },
+    "style-object-numeric-spread": {
+      "kinds": [
+        "identifier"
+      ],
+      "axes": [],
+      "contexts": [
+        "attribute"
+      ]
+    },
     "style-object-shorthand": {
       "kinds": [
         "identifier",

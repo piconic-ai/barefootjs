@@ -1809,6 +1809,36 @@ module BarefootJS
       quote != 0 || !block_stack.empty?
     end
 
+    # The style-value rule, a port of packages/shared/src/style-value.ts, held
+    # to it by adapter-tests/vectors/style-values.json: a number gets `px` as
+    # Hono writes it, unless the property is a custom property, matches Hono's
+    # unitless pattern, or is one React treats as unitless (vendor-prefixed
+    # spellings included).
+    HONO_UNITLESS_STYLE = %r{\A(?:a|border-im|column(?:-c|s)|flex(?:\z|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty\z}
+    STYLE_VENDOR_PREFIX = /\A-?(?:webkit|web-kit|moz|ms|o)-/
+    REACT_UNITLESS_STYLE = %w[
+      animation-iteration-count aspect-ratio border-image-outset border-image-slice
+      border-image-width box-flex box-flex-group box-ordinal-group column-count columns flex
+      flex-grow flex-positive flex-shrink flex-negative flex-order grid-area grid-row
+      grid-row-end grid-row-span grid-row-start grid-column grid-column-end grid-column-span
+      grid-column-start font-weight line-clamp line-height opacity order orphans scale tab-size
+      widows z-index zoom fill-opacity flood-opacity stop-opacity stroke-dasharray
+      stroke-dashoffset stroke-miterlimit stroke-opacity stroke-width
+    ].freeze
+    private_constant :HONO_UNITLESS_STYLE, :STYLE_VENDOR_PREFIX, :REACT_UNITLESS_STYLE
+
+    # The CSS text of the style value `value` on the property `name`. Only a
+    # number gets a unit; a string is never changed.
+    def style_value_text(name, value)
+      text = string(value)
+      return text unless value.is_a?(Numeric)
+      return text if name.start_with?('--') || HONO_UNITLESS_STYLE.match?(name) ||
+                     REACT_UNITLESS_STYLE.include?(name.sub(STYLE_VENDOR_PREFIX, ''))
+
+      "#{text}px"
+    end
+    private :style_value_text
+
     # Builds the CSS string for a `style={{...}}` JSX object-literal
     # attribute (#2261) -- `pairs` alternates CSS key (always a
     # compile-time-known literal), then value. A value that fails
@@ -1825,7 +1855,7 @@ module BarefootJS
     def style_object(*pairs)
       parts = []
       pairs.each_slice(2) do |key, value|
-        v = string(value)
+        v = style_value_text(key.to_s, value)
         next if has_unsafe_style_value?(v)
 
         parts << "#{html_escape(key)}:#{html_escape(v)}"
@@ -2466,7 +2496,7 @@ module BarefootJS
         next if BarefootJS.nullish?(v)
 
         prop = key.to_s.gsub(/([A-Z])/) { "-#{Regexp.last_match(1).downcase}" }
-        "#{prop}:#{string(v)}"
+        "#{prop}:#{style_value_text(prop, v)}"
       end
       parts.empty? ? nil : parts.join(';')
     end

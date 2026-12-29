@@ -123,7 +123,7 @@ import { BF_SLOT, BF_COND, escapeHtml } from '@barefootjs/shared'
 
 import type { XslateRenderCtx } from './lib/types.ts'
 import { XSLATE_PRIMITIVE_EMIT_MAP } from './lib/constants.ts'
-import { kolonHashKey, kolonStringLiteral } from './lib/kolon-naming.ts'
+import { keepingKolonStrings, kolonHashKey, kolonStringLiteral } from './lib/kolon-naming.ts'
 import { renderSortMethod, EVAL_SPELLING } from './expr/array-method.ts'
 import { staticValueToKolon } from './lib/static-value.ts'
 import { XslateFilterEmitter, XslateTopLevelEmitter, CALLBACK_LOWERING, NATIVE_SAFE, truthyTest, numberLiteral } from './expr/emitters.ts'
@@ -1474,7 +1474,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     if (!entries) return null
     const args = entries.flatMap(e => [
       kolonStringLiteral(e.cssKey),
-      e.kind === 'literal' ? kolonStringLiteral(e.value) : this.convertExpressionToKolon(e.expr, e.parsed),
+      // `style_object` gives a number `px` and leaves a string as it is.
+      keepingKolonStrings(() => e.kind === 'literal' ? kolonStringLiteral(e.value) : this.convertExpressionToKolon(e.expr, e.parsed)),
     ])
     return `<: $bf.style_object(${args.join(', ')}) | mark_raw :>`
   }

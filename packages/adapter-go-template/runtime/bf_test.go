@@ -501,8 +501,8 @@ func TestSpreadAndStyleFloat64(t *testing.T) {
 	if got := string(SpreadAttrs(map[string]any{"data-n": 1500000.0})); got != `data-n="1500000"` {
 		t.Errorf(`SpreadAttrs(1500000.0) = %q, want data-n="1500000"`, got)
 	}
-	if got, _ := StyleToCss(map[string]any{"width": 1500000.0}); got != "width:1500000" {
-		t.Errorf("StyleToCss(width: 1500000.0) = %q, want width:1500000", got)
+	if got, _ := StyleToCss(map[string]any{"width": 1500000.0}); got != "width:1500000px" {
+		t.Errorf("StyleToCss(width: 1500000.0) = %q, want width:1500000px", got)
 	}
 	if got, _ := StyleToCss(1500000.0); got != "1500000" {
 		t.Errorf("StyleToCss(1500000.0) = %q, want 1500000", got)

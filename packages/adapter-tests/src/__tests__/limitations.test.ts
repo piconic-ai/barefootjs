@@ -124,7 +124,6 @@ describe('limitation registry', () => {
       ['child-prop-typeof', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
       ['component-const-callback-child-prop', ['go-constructor-child-prop', 'unbound-const-read-handed-on']],
       ['server-value-child-prop-typeof-out-of-vocabulary', ['go-constructor-child-prop', 'server-read-unlowered-operator']],
-      ['server-value-extra-static-object-spread-style', ['pebble-spread-object-style', 'settled-intrinsic-spread']],
       ['memo-props-object-member-read', ['props-object-seed-member-read', 'unbound-name']],
       ['memo-typeof-method-call-prop', ['server-read-unlowered-operator', 'unlowered-method-call']],
     ])

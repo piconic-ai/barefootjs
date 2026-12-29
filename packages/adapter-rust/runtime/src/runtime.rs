@@ -469,6 +469,58 @@ pub fn escape_markup_attr(html: &str) -> String {
     out
 }
 
+// The style-value rule, a port of packages/shared/src/style-value.ts, held to
+// it by adapter-tests/vectors/style-values.json: a number gets `px` as Hono
+// writes it, unless the property is a custom property, matches Hono's unitless
+// pattern, or is one React treats as unitless (vendor-prefixed included).
+const REACT_UNITLESS_STYLE: &[&str] = &[
+    "animation-iteration-count", "aspect-ratio", "border-image-outset", "border-image-slice",
+    "border-image-width", "box-flex", "box-flex-group", "box-ordinal-group", "column-count",
+    "columns", "flex", "flex-grow", "flex-positive", "flex-shrink", "flex-negative",
+    "flex-order", "grid-area", "grid-row", "grid-row-end", "grid-row-span", "grid-row-start",
+    "grid-column", "grid-column-end", "grid-column-span", "grid-column-start", "font-weight",
+    "line-clamp", "line-height", "opacity", "order", "orphans", "scale", "tab-size", "widows",
+    "z-index", "zoom", "fill-opacity", "flood-opacity", "stop-opacity", "stroke-dasharray",
+    "stroke-dashoffset", "stroke-miterlimit", "stroke-opacity", "stroke-width",
+];
+
+/// Hono's unitless pattern, spelled out: `regex` has no lookahead for its
+/// `grid-(?!.*gap)` branch.
+fn matches_hono_unitless(name: &str) -> bool {
+    const PREFIXES: &[&str] = &[
+        "a", "border-im", "column-c", "columns", "font-w", "li", "or", "sca", "st", "ta", "wido", "z",
+    ];
+    name.ends_with("ty")
+        || PREFIXES.iter().any(|p| name.starts_with(p))
+        || name == "flex"
+        || name.strip_prefix("flex-").is_some_and(|rest| !rest.is_empty() && !rest.starts_with('b'))
+        || name.strip_prefix("grid-").is_some_and(|rest| {
+            !rest.contains("gap") && !rest.is_empty() && (!rest.starts_with('a') || rest.starts_with("ar"))
+        })
+}
+
+fn is_unitless_style_property(name: &str) -> bool {
+    if name.starts_with("--") || matches_hono_unitless(name) {
+        return true;
+    }
+    let dashless = name.strip_prefix('-').unwrap_or(name);
+    let unprefixed = ["webkit-", "web-kit-", "moz-", "ms-", "o-"]
+        .iter()
+        .find_map(|prefix| dashless.strip_prefix(prefix))
+        .unwrap_or(name);
+    REACT_UNITLESS_STYLE.contains(&unprefixed)
+}
+
+/// The CSS text of the style value `value` on the property `name`. Only a
+/// number gets a unit; a string is never changed.
+fn style_value_text(name: &str, value: &JsValue) -> String {
+    let text = js_string(value);
+    if matches!(value, JsValue::Number(_)) && !is_unitless_style_property(name) {
+        return format!("{text}px");
+    }
+    text
+}
+
 fn style_to_css(v: &JsValue) -> Option<String> {
     match v {
         JsValue::Undefined | JsValue::Null => None,
@@ -479,7 +531,7 @@ fn style_to_css(v: &JsValue) -> Option<String> {
                     continue;
                 }
                 let prop = to_kebab_case(key);
-                parts.push(format!("{prop}:{}", js_string(val)));
+                parts.push(format!("{prop}:{}", style_value_text(&prop, val)));
             }
             if parts.is_empty() { None } else { Some(parts.join(";")) }
         }
@@ -555,7 +607,7 @@ fn style_object(pairs: &[JsValue]) -> String {
     let mut i = 0;
     while i + 1 < pairs.len() {
         let key = js_string(&pairs[i]);
-        let value = js_string(&pairs[i + 1]);
+        let value = style_value_text(&key, &pairs[i + 1]);
         if !has_unsafe_style_value(&value) {
             parts.push(format!("{}:{}", escape_html_chars(&key), escape_html_chars(&value)));
         }
@@ -3101,4 +3153,52 @@ pub fn repeat(recv: &JsValue, count: &JsValue) -> String {
 #[allow(dead_code)]
 fn _form_escape_value(v: &JsValue) -> String {
     form_escape(v)
+}
+
+#[cfg(test)]
+mod style_value_vectors {
+    //! Every case of `packages/adapter-tests/vectors/style-values.json`,
+    //! generated from `packages/shared/src/style-value.ts`, through
+    //! `style_object` and through a spread's object-valued `style`. Skipped
+    //! outside a monorepo checkout.
+
+    use super::*;
+    use std::collections::BTreeMap;
+
+    fn value_of(raw: &serde_json::Value) -> JsValue {
+        match raw.get("$num").and_then(|n| n.as_str()) {
+            Some(special) => JsValue::Number(special.parse().unwrap()),
+            None => JsValue::from_json(raw),
+        }
+    }
+
+    fn object(key: &str, value: JsValue) -> JsValue {
+        JsValue::Object([(key.to_string(), value)].into_iter().collect::<BTreeMap<_, _>>())
+    }
+
+    #[test]
+    fn cases() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../adapter-tests/vectors/style-values.json");
+        if !path.exists() {
+            return;
+        }
+        let file: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        for case in file["cases"].as_array().unwrap() {
+            let text = |key: &str| case[key].as_str().unwrap().to_string();
+            let (note, key, css_name, expect) = (text("note"), text("key"), text("cssName"), text("expect"));
+            let value = value_of(&case["value"]);
+            let pair = [JsValue::String(css_name.clone()), value.clone()];
+            assert_eq!(style_object(&pair), format!("{css_name}:{expect}"), "{note}");
+            let spread_name: String = key
+                .chars()
+                .flat_map(|c| if c.is_ascii_uppercase() { vec!['-', c.to_ascii_lowercase()] } else { vec![c] })
+                .collect();
+            assert_eq!(
+                spread_attrs(&object("style", object(&key, value))),
+                format!("style=\"{spread_name}:{expect}\""),
+                "{note}"
+            );
+        }
+    }
 }

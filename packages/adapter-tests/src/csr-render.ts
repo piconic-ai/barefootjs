@@ -343,7 +343,7 @@ function buildCsrEvalModule(clientJs: string, props: Record<string, unknown>, co
 // Use the runtime serializer so merged attributes keep the same SVG names,
 // and the runtime's own decision between a markup child and a text child.
 import {
-  spreadAttrs, bfMarkup, bfChildren, escapeTextOrMarkup, escapeTextOrNode, markupOrEmpty,
+  spreadAttrs, styleToCss, bfMarkup, bfChildren, escapeTextOrMarkup, escapeTextOrNode, markupOrEmpty,
 } from '@barefootjs/client/runtime'
 
 // --- Mock runtime ---
@@ -622,17 +622,6 @@ const __ctxStore = new Map()
 const createContext = (defaultValue) => ({ __bfCtxId: Symbol(), defaultValue })
 const provideContext = (ctx, value) => { __ctxStore.set(ctx.__bfCtxId, value) }
 const useContext = (ctx) => __ctxStore.has(ctx.__bfCtxId) ? __ctxStore.get(ctx.__bfCtxId) : ctx?.defaultValue
-function styleToCss(value) {
-  if (value == null) return null
-  if (typeof value !== 'object') return String(value)
-  const parts = []
-  for (const [k, v] of Object.entries(value)) {
-    if (v == null) continue
-    const prop = k.replace(/[A-Z]/g, (m) => \`-\${m.toLowerCase()}\`)
-    parts.push(\`\${prop}:\${v}\`)
-  }
-  return parts.join(';') || null
-}
 // Mirror @barefootjs/client/runtime/date.ts: the catalogued \`Date\` lowering
 // (#2274/#2292) helper. \`recv\` is a real Date OR the ISO-string form a
 // Date-typed prop arrives as post-hydration/JSON; a nil or unparseable

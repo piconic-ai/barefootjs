@@ -35,5 +35,6 @@ t/scope_id_vectors.t
 t/scope_ids.t
 t/search_params.t
 t/spread_attrs.t
+t/style_value_vectors.t
 t/template_primitives.t
 t/undefined.t
