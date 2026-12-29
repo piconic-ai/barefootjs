@@ -1310,6 +1310,8 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
         // already-emitted ERB text we constructed above (the exact literal
         // prefix every `renderIfStatement` call emits), not on JS/TS source.
         result += altResult.replace(/^<%- if /, '<%- elsif ')
+        // The nested statement already closed the chain.
+        return result
       } else {
         const alternate = this.renderNode(ifStmt.alternate)
         result += `<%- else -%>\n${alternate}\n`

@@ -1248,6 +1248,8 @@ export class PebbleAdapter extends DslTemplateAdapter implements IRNodeEmitter<P
         // spelling (Twig's, not Jinja's `elif`; see the file header syntax
         // table).
         result += altResult.replace(/^\{% if/, '{% elseif')
+        // The nested statement already closed the chain.
+        return result
       } else {
         const alternate = this.renderNode(ifStmt.alternate)
         result += `{% else %}\n${alternate}\n`

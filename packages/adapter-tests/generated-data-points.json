@@ -5773,6 +5773,26 @@
       }
     }
   ],
+  "conditional-return-chain": [
+    {
+      "name": "gen:level:zero",
+      "props": {
+        "level": 0
+      }
+    },
+    {
+      "name": "gen:level:negative",
+      "props": {
+        "level": -7
+      }
+    },
+    {
+      "name": "gen:level:large",
+      "props": {
+        "level": 1234567890
+      }
+    }
+  ],
   "conditional-return-link": [
     {
       "name": "gen:variant:absent",
