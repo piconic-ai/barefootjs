@@ -521,6 +521,15 @@ fn style_value_text(name: &str, value: &JsValue) -> String {
     text
 }
 
+/// A port of Hono's `isValidStylePropertyName` (`hono/jsx/utils`).
+fn is_valid_style_property_name(name: &str) -> bool {
+    !name.is_empty() && !name.chars().any(|c| matches!(c,
+        '\0'..=' ' | '"' | '\'' | '(' | ')' | ':' | ';' | '\\' | '/' | '[' | ']' | '{' | '}' |
+        '\u{007F}'..='\u{00A0}' | '\u{1680}' | '\u{2000}'..='\u{200A}' | '\u{2028}' |
+        '\u{2029}' | '\u{202F}' | '\u{205F}' | '\u{3000}' | '\u{FEFF}'
+    ))
+}
+
 fn style_to_css(v: &JsValue) -> Option<String> {
     match v {
         JsValue::Undefined | JsValue::Null => None,
@@ -531,7 +540,11 @@ fn style_to_css(v: &JsValue) -> Option<String> {
                     continue;
                 }
                 let prop = to_kebab_case(key);
-                parts.push(format!("{prop}:{}", style_value_text(&prop, val)));
+                let text = style_value_text(&prop, val);
+                // A map is data: a declaration Hono would leave out is left out.
+                if is_valid_style_property_name(&prop) && !has_unsafe_style_value(&text) {
+                    parts.push(format!("{prop}:{text}"));
+                }
             }
             if parts.is_empty() { None } else { Some(parts.join(";")) }
         }
@@ -3174,6 +3187,37 @@ mod style_value_vectors {
 
     fn object(key: &str, value: JsValue) -> JsValue {
         JsValue::Object([(key.to_string(), value)].into_iter().collect::<BTreeMap<_, _>>())
+    }
+
+    #[test]
+    fn declarations() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../adapter-tests/vectors/style-values.json");
+        if !path.exists() {
+            return;
+        }
+        let file: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let unescape = |s: &str| {
+            s.replace("&lt;", "<").replace("&gt;", ">").replace("&#34;", "\"").replace("&#39;", "'").replace("&amp;", "&")
+        };
+        let spread = |bag: BTreeMap<String, JsValue>| {
+            let attr = spread_attrs(&object("style", JsValue::Object(bag)));
+            unescape(attr.strip_prefix("style=\"").and_then(|a| a.strip_suffix('"')).unwrap_or(&attr))
+        };
+        for case in file["declarations"].as_array().unwrap() {
+            let text = |key: &str| case[key].as_str().unwrap().to_string();
+            let (note, key, value) = (text("note"), text("key"), JsValue::String(text("value")));
+            let own = case["expect"].as_str();
+            let mut bag = BTreeMap::from([(key.clone(), value.clone())]);
+            assert_eq!(spread(bag.clone()), own.unwrap_or(""), "{note}");
+            bag.insert("zIndex".to_string(), JsValue::Number(2.0));
+            let beside = own.map_or("z-index:2".to_string(), |own| format!("{own};z-index:2"));
+            assert_eq!(spread(bag), beside, "{note}");
+            if key == "content" {
+                let pair = [JsValue::String(key.clone()), value];
+                assert_eq!(unescape(&style_object(&pair)), own.unwrap_or(""), "{note}");
+            }
+        }
     }
 
     #[test]

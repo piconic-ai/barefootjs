@@ -649,6 +649,12 @@ def _has_unsafe_style_value(value: str) -> bool:
     return bool(quote) or bool(block_stack)
 
 
+# A character Hono's `isValidStylePropertyName` rejects.
+_UNSAFE_STYLE_NAME_RE = re.compile(
+    r"""[\x00-\x20"'():;\\/\[\]{}\x7f-\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]"""
+)
+
+
 # The style-value rule, a port of packages/shared/src/style-value.ts, held to
 # it by adapter-tests/vectors/style-values.json: a number gets `px` as Hono
 # writes it, unless the property is a custom property, matches Hono's unitless
@@ -702,7 +708,11 @@ def _style_to_css(value: Any) -> Optional[str]:
         if is_nullish(v):
             continue
         prop = _CAMEL_TO_KEBAB_RE.sub(lambda m: "-" + m.group(1).lower(), key)
-        parts.append(f"{prop}:{_style_value_text(prop, v)}")
+        text = _style_value_text(prop, v)
+        # A dict is data: a declaration Hono would leave out is left out.
+        if not prop or _UNSAFE_STYLE_NAME_RE.search(prop) or _has_unsafe_style_value(text):
+            continue
+        parts.append(f"{prop}:{text}")
     return ";".join(parts) if parts else None
 
 

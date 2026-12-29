@@ -982,10 +982,18 @@ func StyleObjectToCSS(pairs ...any) template.CSS {
 	return template.CSS(strings.Join(parts, ";"))
 }
 
+// isValidStylePropertyName is a port of Hono's (`hono/jsx/utils`).
+func isValidStylePropertyName(name string) bool {
+	return name != "" && strings.IndexFunc(name, func(r rune) bool {
+		return r <= 0x20 || (r >= 0x7F && r <= 0x9F) || isJSWhitespace(r) || strings.ContainsRune(`"'():;\/[]{}`, r)
+	}) < 0
+}
+
 // StyleToCss mirrors styleToCss from
 // packages/client/src/runtime/style.ts. Accepts a string passthrough,
 // or a map (JSON-deserialized object) whose camelCase keys are
-// lowered to kebab-case and joined with `;`. Returns ("", false) for
+// lowered to kebab-case and joined with `;`, leaving out each declaration
+// Hono would leave out. Returns ("", false) for
 // nullish/empty input so callers can omit the attribute entirely.
 func StyleToCss(v any) (string, bool) {
 	if v == nil {
@@ -1030,7 +1038,12 @@ func StyleToCss(v any) (string, bool) {
 			val = val.Elem()
 		}
 		prop := toAttrName(k)
-		parts = append(parts, prop+":"+styleValueText(prop, val.Interface()))
+		text := styleValueText(prop, val.Interface())
+		// A map is data: a declaration Hono would leave out is left out.
+		if !isValidStylePropertyName(prop) || hasUnsafeStyleValue(text) {
+			continue
+		}
+		parts = append(parts, prop+":"+text)
 	}
 	if len(parts) == 0 {
 		return "", false

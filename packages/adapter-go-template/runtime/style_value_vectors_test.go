@@ -2,6 +2,7 @@ package bf
 
 import (
 	"encoding/json"
+	"html"
 	"math"
 	"os"
 	"regexp"
@@ -58,6 +59,53 @@ func TestStyleValueVectors(t *testing.T) {
 			got := string(SpreadAttrs(map[string]any{"style": map[string]any{c.Key: value}}))
 			if want := `style="` + spreadName + ":" + c.Expect + `"`; got != want {
 				t.Errorf("%s: spread style %q: %#v = %q, want %q", c.Note, c.Key, value, got, want)
+			}
+		}
+	}
+}
+
+// Which declarations of a spread `style` object are written at all.
+func TestStyleDeclarationVectors(t *testing.T) {
+	data, err := os.ReadFile(styleValueVectorsPath)
+	if os.IsNotExist(err) {
+		t.Skip("style-value vectors not available outside the monorepo checkout")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Declarations []struct {
+			Note   string  `json:"note"`
+			Key    string  `json:"key"`
+			Value  string  `json:"value"`
+			Expect *string `json:"expect"`
+		} `json:"declarations"`
+	}
+	if err := json.Unmarshal(data, &file); err != nil {
+		t.Fatal(err)
+	}
+	if len(file.Declarations) == 0 {
+		t.Fatal("no declaration cases")
+	}
+	css := func(attr string) string {
+		return html.UnescapeString(strings.TrimSuffix(strings.TrimPrefix(attr, `style="`), `"`))
+	}
+	for _, c := range file.Declarations {
+		own, beside := "", "z-index:2"
+		if c.Expect != nil {
+			own, beside = *c.Expect, *c.Expect+";z-index:2"
+		}
+		got := css(string(SpreadAttrs(map[string]any{"style": map[string]any{c.Key: c.Value}})))
+		if got != own {
+			t.Errorf("%s: spread style = %q, want %q", c.Note, got, own)
+		}
+		got = css(string(SpreadAttrs(map[string]any{"style": map[string]any{c.Key: c.Value, "zIndex": 2}})))
+		if got != beside {
+			t.Errorf("%s: spread style with a sibling = %q, want %q", c.Note, got, beside)
+		}
+		if c.Key == "content" {
+			if got := html.UnescapeString(string(StyleObjectToCSS(c.Key, c.Value))); got != own {
+				t.Errorf("%s: style_object = %q, want %q", c.Note, got, own)
 			}
 		}
 	}

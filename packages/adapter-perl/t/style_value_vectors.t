@@ -1,6 +1,8 @@
 use strict;
 use warnings;
 use utf8;
+use feature 'signatures';
+no warnings 'experimental::signatures';
 use Test::More;
 use FindBin;
 use File::Spec;
@@ -44,6 +46,23 @@ for my $case (@{ JSON::PP->new->utf8->decode($text)->{cases} }) {
     (my $spread_name = $case->{key}) =~ s/([A-Z])/-\L$1/g;
     is "" . $bf->spread_attrs({ style => { $case->{key} => $value } }),
         qq{style="$spread_name:$case->{expect}"}, "spread: $case->{note}";
+}
+
+# Which declarations of a spread `style` object are written at all.
+my %entity = (amp => '&', lt => '<', gt => '>', quot => '"', '#34' => '"', '#39' => "'");
+my $css = sub ($attr) {
+    (my $text = "$attr") =~ s/\Astyle="|"\z//g;
+    $text =~ s/&(amp|lt|gt|quot|#34|#39);/$entity{$1}/g;
+    return $text;
+};
+for my $case (@{ JSON::PP->new->utf8->decode($text)->{declarations} }) {
+    my ($note, $key, $value, $own) = @$case{qw(note key value expect)};
+    is $css->($bf->spread_attrs({ style => { $key => $value } })), $own // '',
+        "declaration: $note";
+    is $css->($bf->spread_attrs({ style => { $key => $value, zIndex => 2 } })),
+        CORE::join(';', grep { defined } $own, 'z-index:2'), "declaration with a sibling: $note";
+    is $css->($bf->style_object($key, $value)), $own // '', "style_object declaration: $note"
+        if $key eq 'content';
 }
 
 # A string that was read as a number is still a string: nothing respells it.

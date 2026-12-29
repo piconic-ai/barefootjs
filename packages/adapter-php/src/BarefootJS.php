@@ -3327,6 +3327,8 @@ final class BarefootJS
     // matches Hono's unitless pattern, or is one React treats as unitless
     // (vendor-prefixed spellings included).
     private const HONO_UNITLESS_STYLE = '/^(?:a|border-im|column(?:-c|s)|flex(?:\z|-[^b])|grid-(?!.*gap)(?:ar|[^a])|font-w|li|or|sca|st|ta|wido|z)|ty\z/';
+    /** A property name Hono's `isValidStylePropertyName` accepts. */
+    private const STYLE_NAME = '~\A[^\x00-\x20"\'():;\\\\/\[\]{}\x{7F}-\x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+\z~u';
     private const STYLE_VENDOR_PREFIX = '/^-?(?:webkit|web-kit|moz|ms|o)-/';
     private const REACT_UNITLESS_STYLE = [
         'animation-iteration-count', 'aspect-ratio', 'border-image-outset',
@@ -3374,7 +3376,12 @@ final class BarefootJS
                 continue;
             }
             $prop = preg_replace_callback('/([A-Z])/', fn ($m) => '-' . strtolower($m[1]), (string) $key);
-            $parts[] = $prop . ':' . $this->styleValueText($prop, $v);
+            $text = $this->styleValueText($prop, $v);
+            // An object is data: a declaration Hono would leave out is left out.
+            if (preg_match(self::STYLE_NAME, $prop) !== 1 || $this->hasUnsafeStyleValue($text)) {
+                continue;
+            }
+            $parts[] = $prop . ':' . $text;
         }
         return $parts ? implode(';', $parts) : null;
     }

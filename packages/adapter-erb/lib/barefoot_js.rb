@@ -2485,6 +2485,19 @@ module BarefootJS
       key.gsub(/([A-Z])/) { "-#{Regexp.last_match(1).downcase}" }
     end
 
+    # A character Hono's `isValidStylePropertyName` rejects.
+    UNSAFE_STYLE_NAME_CHARS = %r{[\x00-\x20"'():;\\/\[\]{}\u007F-\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]}
+    private_constant :UNSAFE_STYLE_NAME_CHARS
+
+    # A name with no UTF-8 form is not a property name.
+    def valid_style_name?(name)
+      utf8 = name.encode(Encoding::UTF_8)
+      !utf8.empty? && !UNSAFE_STYLE_NAME_CHARS.match?(utf8)
+    rescue EncodingError
+      false
+    end
+    private :valid_style_name?
+
     def style_to_css(value)
       return nil if BarefootJS.nullish?(value)
       unless value.is_a?(Hash)
@@ -2496,7 +2509,9 @@ module BarefootJS
         next if BarefootJS.nullish?(v)
 
         prop = key.to_s.gsub(/([A-Z])/) { "-#{Regexp.last_match(1).downcase}" }
-        "#{prop}:#{style_value_text(prop, v)}"
+        text = style_value_text(prop, v)
+        # A Hash is data: a declaration Hono would leave out is left out.
+        "#{prop}:#{text}" if valid_style_name?(prop) && !has_unsafe_style_value?(text)
       end
       parts.empty? ? nil : parts.join(';')
     end

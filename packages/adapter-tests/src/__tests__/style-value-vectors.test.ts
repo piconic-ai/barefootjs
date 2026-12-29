@@ -10,6 +10,7 @@ import { styleValueText } from '@barefootjs/shared'
 import { styleToCss } from '../../../client/src/runtime/style'
 import {
   serializeStyleValueVectors,
+  styleDeclarationCases,
   styleValueCases,
   STYLE_VALUE_VECTORS_PATH,
 } from '../../vectors/style-values-generate'
@@ -25,6 +26,15 @@ describe('style-value vectors', () => {
       const name = key.replace(/[A-Z]/g, m => `-${m.toLowerCase()}`)
       expect({ note, css: styleToCss({ [key]: value }) })
         .toEqual({ note, css: `${name}:${styleValueText(cssName, value)}` })
+    }
+  })
+
+  test('the client runtime writes only the declarations Hono writes', () => {
+    for (const { note, key, value, kept } of styleDeclarationCases) {
+      const own = kept ? `${key}:${value}` : null
+      expect({ note, css: styleToCss({ [key]: value }) }).toEqual({ note, css: own })
+      expect({ note, css: styleToCss({ [key]: value, zIndex: 2 }) })
+        .toEqual({ note, css: own === null ? 'z-index:2' : `${own};z-index:2` })
     }
   })
 })
