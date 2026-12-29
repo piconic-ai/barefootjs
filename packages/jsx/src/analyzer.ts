@@ -955,7 +955,23 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
     const jsxReturn = findJsxReturnInBlock(node.thenStatement)
     checkEarlyReturnBindings(node, ctx, jsxReturn !== null, isTopLevel)
     if (jsxReturn) {
-      recordConditionalReturns(node, jsxReturn, ctx, isTopLevel)
+      const scopeVars = collectScopeVariables(node.thenStatement)
+      ctx.conditionalReturns.push({
+        condition: node.expression,
+        jsxReturn,
+        scopeVariables: scopeVars,
+        ifStatement: node,
+      })
+      // #1414 cell #8: `[X, setX] = createSignal(...)` declarations
+      // inside this branch must round-trip through emission so closures /
+      // event handlers hoisted to outer init scope can reach them.
+      // Tagged with `branchCondition` so the emitter wraps each in
+      // `if (<cond>) [X, setX] = createSignal(...)`. The condition text
+      // mirrors what `conditionalReturns` already records, but as raw JS
+      // for the emit path — destructured-prop rewriting happens later.
+      const branchCondition = node.expression.getText(ctx.sourceFile)
+      collectBranchSignals(node.thenStatement, ctx, branchCondition)
+      ctx.conditionalReturns.push(...elseIfReturns(node, ctx, isTopLevel))
       // Don't set ctx.jsxReturn here - let the final return be processed normally
       // Don't recurse into the if block since we've already captured it
       return
@@ -1049,44 +1065,113 @@ function visitComponentBody(node: ts.Node, ctx: AnalyzerContext): void {
 }
 
 /**
- * Record an early-return `if`, and with it every `else if` link that returns
- * JSX too. The walk stops at the first link that does not: a later link may
- * only be taken once that one's condition has failed.
+ * The `else if` links of a return chain, or none of them. Recording a link puts
+ * its condition and branch into every server template, the client template and
+ * client init, so it is done only for a chain where that cannot change what
+ * already works: conditions compare props with literals (never reactive, and
+ * every adapter spells them), every block only returns an intrinsic element, as
+ * does the component itself, and an `else if` branch evaluates nothing that can
+ * throw while it is not taken. Every other chain records its first `if` alone.
  */
-function recordConditionalReturns(
+function elseIfReturns(
   node: ts.IfStatement,
-  first: ConditionalReturn['jsxReturn'],
   ctx: AnalyzerContext,
   isTopLevel: boolean,
-): void {
-  // An `else if` link is only reached when the conditions before it failed.
-  const failed: string[] = []
-  let link: ts.IfStatement = node
-  let jsxReturn: ConditionalReturn['jsxReturn'] | null = first
-  while (jsxReturn) {
-    ctx.conditionalReturns.push({
-      condition: link.expression,
-      jsxReturn,
-      scopeVariables: collectScopeVariables(link.thenStatement),
-      ifStatement: link,
-    })
-    // #1414 cell #8: `[X, setX] = createSignal(...)` declarations
-    // inside this branch must round-trip through emission so closures /
-    // event handlers hoisted to outer init scope can reach them.
-    // Tagged with `branchCondition` so the emitter wraps each in
-    // `if (<cond>) [X, setX] = createSignal(...)`. The condition text
-    // mirrors what `conditionalReturns` already records, but as raw JS
-    // for the emit path — destructured-prop rewriting happens later.
-    const condition = link.expression.getText(ctx.sourceFile)
-    const branchCondition = failed.length > 0 ? [...failed, `(${condition})`].join(' && ') : condition
-    collectBranchSignals(link.thenStatement, ctx, branchCondition)
-    failed.push(`!(${condition})`)
+): ConditionalReturn[] {
+  if (!isTopLevel) return []
+  const last = ctx.componentBodyBlock?.statements.at(-1)
+  if (!last || !intrinsicReturn(last)) return []
+  if (!intrinsicReturn(node.thenStatement) || !isPropComparison(node.expression, ctx)) return []
 
-    const next: ts.Statement | undefined = link.elseStatement
-    if (!isTopLevel || !next || !ts.isIfStatement(next)) return
-    link = next
-    jsxReturn = findJsxReturnInBlock(next.thenStatement)
+  const links: ConditionalReturn[] = []
+  let next = node.elseStatement
+  while (next) {
+    if (!ts.isIfStatement(next) || !isPropComparison(next.expression, ctx)) return []
+    const jsxReturn = intrinsicReturn(next.thenStatement)
+    if (!jsxReturn || !isInertJsx(jsxReturn, ctx)) return []
+    links.push({ condition: next.expression, jsxReturn, scopeVariables: [], ifStatement: next })
+    next = next.elseStatement
   }
+  return links
+}
+
+/** The element of a statement or block that only returns an intrinsic one. */
+function intrinsicReturn(node: ts.Statement): ts.JsxElement | ts.JsxSelfClosingElement | null {
+  const stmt = !ts.isBlock(node) ? node : node.statements.length === 1 ? node.statements[0] : null
+  if (!stmt || !ts.isReturnStatement(stmt) || !stmt.expression) return null
+  const jsx = extractJsxFromExpression(stmt.expression)
+  return jsx && !ts.isJsxFragment(jsx) && hasIntrinsicTag(jsx) ? jsx : null
+}
+
+function hasIntrinsicTag(node: ts.JsxElement | ts.JsxSelfClosingElement): boolean {
+  const tag = ts.isJsxElement(node) ? node.openingElement.tagName : node.tagName
+  return ts.isIdentifier(tag) && /^[a-z]/.test(tag.text)
+}
+
+/** `props.x` or a destructured prop. `children` is markup, not a value. */
+function isPropRead(expr: ts.Expression, ctx: AnalyzerContext): boolean {
+  if (ts.isPropertyAccessExpression(expr)) {
+    return !expr.questionDotToken && expr.name.text !== 'children' &&
+      ts.isIdentifier(expr.expression) && expr.expression.text === ctx.propsObjectName
+  }
+  // With a props object, a bare name is a local, whatever the props declare.
+  return ts.isIdentifier(expr) && !ctx.propsObjectName && expr.text !== 'children' &&
+    ctx.propsParams.some(p => p.name === expr.text)
+}
+
+function isScalarLiteral(expr: ts.Expression): boolean {
+  return ts.isStringLiteral(expr) || ts.isNumericLiteral(expr) ||
+    expr.kind === ts.SyntaxKind.TrueKeyword || expr.kind === ts.SyntaxKind.FalseKeyword
+}
+
+/** Comparisons of a prop with a literal, joined by `&&` / `||`. */
+function isPropComparison(expr: ts.Expression, ctx: AnalyzerContext): boolean {
+  if (ts.isParenthesizedExpression(expr)) return isPropComparison(expr.expression, ctx)
+  if (!ts.isBinaryExpression(expr)) return false
+  const { left, right, operatorToken: { kind } } = expr
+  if (kind === ts.SyntaxKind.AmpersandAmpersandToken || kind === ts.SyntaxKind.BarBarToken) {
+    return isPropComparison(left, ctx) && isPropComparison(right, ctx)
+  }
+  return COMPARISON_OPERATORS.has(kind) &&
+    ((isPropRead(left, ctx) && isScalarLiteral(right)) || (isScalarLiteral(left) && isPropRead(right, ctx)))
+}
+
+const COMPARISON_OPERATORS = new Set<ts.SyntaxKind>([
+  ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsEqualsToken,
+  ts.SyntaxKind.EqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsToken,
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+])
+
+/** A literal, a prop, or a call of a signal getter declared by the component. */
+function isInertValue(expr: ts.Expression, ctx: AnalyzerContext): boolean {
+  if (isScalarLiteral(expr) || isPropRead(expr, ctx)) return true
+  if (!ts.isCallExpression(expr) || expr.arguments.length > 0) return false
+  const callee = expr.expression
+  return ts.isIdentifier(callee) &&
+    ctx.signals.some(s => s.getter === callee.text && !s.branchCondition)
+}
+
+/** JSX made of intrinsic elements, text and inert values: no handlers, refs or spreads. */
+function isInertJsx(node: ts.JsxChild, ctx: AnalyzerContext): boolean {
+  if (ts.isJsxText(node)) return true
+  if (ts.isJsxExpression(node)) {
+    return !node.dotDotDotToken && (!node.expression || isInertValue(node.expression, ctx))
+  }
+  if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node)) return false
+  if (!hasIntrinsicTag(node)) return false
+  const { attributes } = ts.isJsxElement(node) ? node.openingElement : node
+  const inertAttributes = attributes.properties.every(attr => {
+    if (!ts.isJsxAttribute(attr) || /^(on[A-Z]|ref$)/.test(attr.name.getText(ctx.sourceFile))) return false
+    const value = attr.initializer
+    if (!value || ts.isStringLiteral(value)) return true
+    return ts.isJsxExpression(value) && isInertJsx(value, ctx)
+  })
+  return inertAttributes && (!ts.isJsxElement(node) || node.children.every(c => isInertJsx(c, ctx)))
 }
 
 /**
