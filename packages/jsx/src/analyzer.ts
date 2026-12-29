@@ -1147,7 +1147,7 @@ function foldClosingElse(ctx: AnalyzerContext): void {
  * argument as props, and render the wrong branch without complaint. So is one
  * whose first parameter is visibly not a props object.
  */
-function isRenderedOnlyAsComponent(ctx: AnalyzerContext): boolean {
+export function isRenderedOnlyAsComponent(ctx: AnalyzerContext): boolean {
   const fn = ctx.componentNode
   const param = fn?.parameters[0]
   if (param && !isPropsParameter(param)) return false
