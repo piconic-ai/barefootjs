@@ -129,7 +129,7 @@ export function collectAssignmentTargets(node: ts.Node, names: ReadonlySet<strin
 export function rewriteScopedValueRefs(
   text: string,
   names: ReadonlySet<string>,
-  replacementFor: (name: string) => string,
+  replacementFor: (name: string, ref: ts.Identifier) => string,
   opts?: { allowStatements?: boolean },
 ): string | null {
   // Wrap in parens so object literals and arrows parse as expressions.
@@ -155,7 +155,7 @@ export function rewriteScopedValueRefs(
     const start = n.getStart(sf) - usedPrefix.length
     const end = n.getEnd() - usedPrefix.length
     if (start < 0 || end > text.length) return
-    const value = replacementFor(n.text)
+    const value = replacementFor(n.text, n)
     if (parent && ts.isShorthandPropertyAssignment(parent) && parent.name === n) {
       edits.push({ start, end, replacement: `${n.text}: ${value}` })
       return

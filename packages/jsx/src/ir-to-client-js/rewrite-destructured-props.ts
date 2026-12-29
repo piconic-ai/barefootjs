@@ -84,12 +84,17 @@ function rewriteParamDestructuredReads(
   const propByName = new Map<string, LivePropReadInfo>()
   for (const p of ctx.propsParams) propByName.set(p.name, p)
 
-  const replacementFor = (name: string): string => {
+  const replacementFor = (name: string, ref: ts.Identifier): string => {
     // `names` comes from `ctx.propsParams`, so the fallback is unreachable —
     // kept over a non-null assertion.
     const prop = propByName.get(name)
     if (!prop) return `${propsName}.${name}`
-    return livePropReadExpr(prop, propUsage.get(name), propsUsedAsConditions.has(name), undefined, propsName)
+    // The `{}` guard is there for a bare member read. On the object of an
+    // optional chain it would defeat the `?.` (#4327). A loop array's `[]`
+    // guard stays: `items?.length` reads 0 through it.
+    const usage = propUsage.get(name)
+    const unguarded = isOptionalChainObject(ref) && !usage?.usedAsLoopArray
+    return livePropReadExpr(prop, unguarded ? undefined : usage, propsUsedAsConditions.has(name), undefined, propsName)
   }
 
   const result = rewriteScopedValueRefs(code, names, replacementFor, { allowStatements: true })
@@ -103,6 +108,18 @@ function rewriteParamDestructuredReads(
     return code
   }
   return result
+}
+
+/** Whether `ref` is what a `?.` tests: `x?.a`, `x?.[k]`, `x?.()`, `(x)?.a`. */
+function isOptionalChainObject(ref: ts.Expression): boolean {
+  let node = ref
+  while (ts.isParenthesizedExpression(node.parent)) node = node.parent
+  const parent = node.parent
+  return (
+    (ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent) || ts.isCallExpression(parent)) &&
+    parent.expression === node &&
+    parent.questionDotToken !== undefined
+  )
 }
 
 /**
