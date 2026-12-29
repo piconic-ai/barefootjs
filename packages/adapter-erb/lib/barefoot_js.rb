@@ -2034,9 +2034,16 @@ module BarefootJS
       return n.negative? ? '-Infinity' : 'Infinity' if n.respond_to?(:infinite?) && n.infinite?
 
       digits = [to_integer_or_infinity(digits), 0].max
-      factor = 10.0**digits
-      rounded = (n * factor + 0.5).floor
-      format("%.#{digits}f", rounded / factor)
+      # JS rounds the exact binary value, a midpoint away from zero. Scaling a
+      # Float by 10**digits is not exact, and `format` misrounds some values
+      # (`format('%.2f', 0.015)` is "0.02"), so round as a Rational.
+      # A BigDecimal keeps its own exact decimal value.
+      # An Integer is the double JS would hold, so it goes through Float.
+      exact = n.is_a?(Integer) ? n.to_f : n
+      scaled = (exact.abs.to_r * (10**digits) + Rational(1, 2)).floor
+      out = scaled.to_s.rjust(digits + 1, '0')
+      out = "#{out[0...-digits]}.#{out[-digits..]}" if digits.positive?
+      n.negative? ? "-#{out}" : out
     end
 
     # `String.prototype.split(sep)` -- string -> Array. An empty separator

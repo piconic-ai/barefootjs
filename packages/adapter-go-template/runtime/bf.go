@@ -2563,11 +2563,10 @@ func Abs(v any) float64 {
 }
 
 // ToFixed formats v with exactly `digits` decimal places, mirroring JS
-// `Number.prototype.toFixed` (zero-padding + half-toward-+Infinity
-// rounding). JS rounds the scaled integer half up (`(2.5).toFixed(0)`
-// is "3"); bare `fmt.Sprintf("%.*f")` rounds half-to-even ("2"), so we
-// scale, round with `Floor(x + 0.5)` (matching `Round`), then format
-// the exact multiple. #1897.
+// `Number.prototype.toFixed`: the EXACT binary value is rounded, an exact
+// midpoint goes away from zero (`(2.5).toFixed(0)` is "3", `(-2.5)` is "-3",
+// `(0.015).toFixed(2)` is "0.01"), and a negative value keeps its sign even
+// when it rounds to zero. Scaling by 10^digits first is not exact. #1897.
 func ToFixed(v any, fractionDigits any) string {
 	digits := integerArg(fractionDigits)
 	if digits < 0 {
@@ -2585,9 +2584,22 @@ func ToFixed(v any, fractionDigits any) string {
 	if math.IsInf(n, -1) {
 		return "-Infinity"
 	}
-	factor := math.Pow(10, float64(digits))
-	rounded := math.Floor(n*factor + 0.5)
-	return fmt.Sprintf("%.*f", digits, rounded/factor)
+	a := math.Abs(n)
+	out := fmt.Sprintf("%.*f", digits, a)
+	// fmt already rounds the exact value, but sends a midpoint to the even
+	// digit. `a` is a midpoint when a*2^(digits+1) is an odd integer; then one
+	// more decimal spells it exactly, ending in the 5 to drop.
+	if math.Mod(a*math.Ldexp(1, digits+1), 2) == 1 {
+		cut := fmt.Sprintf("%.*f", digits+1, a)
+		cut = strings.TrimSuffix(cut[:len(cut)-1], ".")
+		if last := cut[len(cut)-1]; last%2 == 0 {
+			out = cut[:len(cut)-1] + string(rune(last+1))
+		}
+	}
+	if n < 0 {
+		return "-" + out
+	}
+	return out
 }
 
 // Ceil returns the smallest integer ≥ v as a float64. Mirrors JS

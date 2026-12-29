@@ -2482,9 +2482,17 @@ class BarefootJS:
         # An omitted or `undefined` digit count is 0, as ToIntegerOrInfinity
         # makes `null` too.
         digits = max(_to_integer_or_infinity(digits), 0)
-        factor = 10**digits
-        rounded = math.floor(n * factor + 0.5)
-        return f"{rounded / factor:.{digits}f}"
+        # JS rounds the exact binary value, so scaling by 10**digits first is
+        # wrong. Formatting does round it exactly, but sends a midpoint to the
+        # even digit: `a * 2**(digits + 1)` is an odd integer exactly then, and
+        # one more decimal spells it, ending in the 5 to drop.
+        a = abs(float(n))
+        out = f"{a:.{digits}f}"
+        if a * 2.0 ** (digits + 1) % 2 == 1:
+            cut = f"{a:.{digits + 1}f}"[:-1].rstrip(".")
+            if int(cut[-1]) % 2 == 0:
+                out = cut[:-1] + str(int(cut[-1]) + 1)
+        return f"-{out}" if n < 0 else out
 
     def split(self, recv: Any, sep: Any = _OMITTED, limit: Any = _OMITTED) -> list:
         # An omitted or `undefined` separator yields `[s]`; any other one is

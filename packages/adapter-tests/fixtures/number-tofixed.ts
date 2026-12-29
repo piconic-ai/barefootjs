@@ -24,6 +24,11 @@ export { NumberToFixed }
     { name: 'integer', props: { price: 7 } },
     { name: 'repr-boundary', props: { price: 19.995 } },
     { name: 'large', props: { price: 1234567.891 } },
+    // The exact binary value decides: 0.015 is just below its midpoint, 0.125
+    // is one and rounds up, and a negative value rounds away from zero.
+    { name: 'below-midpoint', props: { price: 0.015 } },
+    { name: 'midpoint', props: { price: 0.125 } },
+    { name: 'negative-midpoint', props: { price: -0.125 } },
   ],
   expectedHtml: `
     <div bf-s="test" bf="s1">¥<!--bf:s0-->19.50<!--/--></div>
