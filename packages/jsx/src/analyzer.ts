@@ -1124,7 +1124,22 @@ function isScalarLiteral(expr: ts.Expression): boolean {
     expr.kind === ts.SyntaxKind.TrueKeyword || expr.kind === ts.SyntaxKind.FalseKeyword
 }
 
-/** Comparisons of a prop with a literal, joined by `&&` / `||`. */
+/**
+ * A literal that tells an omitted prop apart from a passed one. A typed server
+ * adapter reads an omitted prop as its zero value, so `''`, `0` and `false`
+ * would take the branch there and nowhere else.
+ */
+function isTruthyLiteral(expr: ts.Expression): boolean {
+  if (ts.isStringLiteral(expr)) return expr.text !== ''
+  if (ts.isNumericLiteral(expr)) return Number(expr.text) !== 0
+  return expr.kind === ts.SyntaxKind.TrueKeyword
+}
+
+/**
+ * Comparisons of a prop with a truthy literal, joined by `&&` / `||`. There is
+ * no `<` / `<=`, and `>` / `>=` keep the prop on the left: a zero value is
+ * below a positive number where `undefined` is not.
+ */
 function isPropComparison(expr: ts.Expression, ctx: AnalyzerContext): boolean {
   if (ts.isParenthesizedExpression(expr)) return isPropComparison(expr.expression, ctx)
   if (!ts.isBinaryExpression(expr)) return false
@@ -1132,19 +1147,18 @@ function isPropComparison(expr: ts.Expression, ctx: AnalyzerContext): boolean {
   if (kind === ts.SyntaxKind.AmpersandAmpersandToken || kind === ts.SyntaxKind.BarBarToken) {
     return isPropComparison(left, ctx) && isPropComparison(right, ctx)
   }
-  return COMPARISON_OPERATORS.has(kind) &&
-    ((isPropRead(left, ctx) && isScalarLiteral(right)) || (isScalarLiteral(left) && isPropRead(right, ctx)))
+  if (isPropRead(left, ctx) && isTruthyLiteral(right)) {
+    return EQUALITY_OPERATORS.has(kind) || kind === ts.SyntaxKind.GreaterThanToken ||
+      kind === ts.SyntaxKind.GreaterThanEqualsToken
+  }
+  return EQUALITY_OPERATORS.has(kind) && isTruthyLiteral(left) && isPropRead(right, ctx)
 }
 
-const COMPARISON_OPERATORS = new Set<ts.SyntaxKind>([
+const EQUALITY_OPERATORS = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsEqualsToken,
   ts.SyntaxKind.EqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken,
-  ts.SyntaxKind.LessThanToken,
-  ts.SyntaxKind.LessThanEqualsToken,
-  ts.SyntaxKind.GreaterThanToken,
-  ts.SyntaxKind.GreaterThanEqualsToken,
 ])
 
 /** A literal, a prop, or a call of a signal getter declared by the component. */
@@ -1154,6 +1168,10 @@ function isInertValue(expr: ts.Expression, ctx: AnalyzerContext): boolean {
   const callee = expr.expression
   return ts.isIdentifier(callee) &&
     ctx.signals.some(s => s.getter === callee.text && !s.branchCondition)
+}
+
+function isEventOrRef(name: string): boolean {
+  return name === 'ref' || isEventHandlerName(name)
 }
 
 /** JSX made of intrinsic elements, text and inert values: no handlers, refs or spreads. */
@@ -1166,7 +1184,7 @@ function isInertJsx(node: ts.JsxChild, ctx: AnalyzerContext): boolean {
   if (!hasIntrinsicTag(node)) return false
   const { attributes } = ts.isJsxElement(node) ? node.openingElement : node
   const inertAttributes = attributes.properties.every(attr => {
-    if (!ts.isJsxAttribute(attr) || /^(on[A-Z]|ref$)/.test(attr.name.getText(ctx.sourceFile))) return false
+    if (!ts.isJsxAttribute(attr) || isEventOrRef(attr.name.getText(ctx.sourceFile))) return false
     const value = attr.initializer
     if (!value || ts.isStringLiteral(value)) return true
     return ts.isJsxExpression(value) && isInertJsx(value, ctx)

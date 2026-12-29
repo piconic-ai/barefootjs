@@ -21,8 +21,8 @@ const chain = ({ first = FIRST, second = 'props.n > 2', then = 'return <a/>', br
 describe('component-level `else if` returns', () => {
   test('every link of a plain chain keeps its branch', () => {
     expect(
-      conditions(`if (props.n > 4) return <a/>; else if (props.s === 'x' || props.n === 3) return <b title={props.s}>{count()}</b>; else if (props.n > 0) return <i>{props.n}</i>; return <p/>`),
-    ).toEqual(['props.n > 4', "props.s === 'x' || props.n === 3", 'props.n > 0'])
+      conditions(`if (props.n > 4) return <a/>; else if (props.s === 'x' || props.n === 3) return <b title={props.s}>{count()}</b>; else if (props.n > 1) return <i>{props.n}</i>; return <p/>`),
+    ).toEqual(['props.n > 4', "props.s === 'x' || props.n === 3", 'props.n > 1'])
   })
 
   test('destructured props work the same way', () => {
@@ -35,6 +35,13 @@ describe('component-level `else if` returns', () => {
     ['a reactive first condition', { first: 'count() > 4' }],
     ['a memo first condition', { first: 'double() > 4' }],
     ['a reactive else-if condition', { second: 'count() > 2' }],
+    ['an empty-string comparison', { second: "props.s === ''" }],
+    ['a zero comparison', { second: 'props.n === 0' }],
+    ['a false comparison', { second: 'props.on === false' }],
+    ['a falsy literal on the left', { second: "'' === props.s" }],
+    ['a falsy first condition', { first: "props.s === ''" }],
+    ['a less-than comparison', { second: 'props.n < 2' }],
+    ['a relational comparison with the literal on the left', { second: '2 > props.n' }],
     ['a truthiness condition', { second: 'props.on' }],
     ['a method-call condition', { second: "props.s.startsWith('a')" }],
     ['a nested-property condition', { second: 'props.user.age > 2' }],
