@@ -456,7 +456,6 @@ export const renderDivergences: RenderDivergences = {
   'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
   // A memo returning an object literal that spreads a call (`({ ...mk() })`) renders its slot empty.
   'memo-object-literal-spread-call': { limitation: 'object-memo-spread-call-unseeded' },
-  'memo-array-literal-length-arithmetic': { limitation: 'memo-array-literal-length-arithmetic' },
   // `Number()` is typed a boolean, so it renders nothing.
   'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
   // The choice is typed a number, so the string prints `NaN`.
@@ -479,8 +478,6 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-string-of-filter-join': { limitation: 'type-guessed-from-inner-operand' },
   // A member read off a memo returning an object literal (`m().n`) renders its slot empty.
   'memo-object-literal-member-read-of-seed': { limitation: 'object-memo-spread-call-unseeded' },
-  // A memo ternary testing an array literal is typed as a slice and renders its slot empty.
-  'memo-ternary-over-array-literal-of-seed': { limitation: 'memo-array-literal-length-arithmetic' },
   // A style object value holding `&`, `<`, `>` or a balanced quote pair is escaped twice.
   'style-object-markup-seed-value': { limitation: 'style-object-markup-value' },
   // The join is typed a boolean, so it renders nothing.

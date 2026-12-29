@@ -673,6 +673,5 @@ export const conformancePins: ConformancePins = {
   'memo-array-const-or-mapped-join-length': [{ code: 'BF101', severity: 'error', limitation: 'array-const-mapped-join-fallback-element' }],
   'signal-seed-param-default-array-prop-length': [{ code: 'BF101', severity: 'error', limitation: 'prop-member-chain-signal-seed' }],
   'literal-const-method-shorthand-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
-  'signal-seed-array-literal-length-arithmetic': [{ code: 'BF101', severity: 'error', limitation: 'signal-seed-array-literal-length-arithmetic' }],
   'memo-type-filter-some-join': [{ code: 'BF101', severity: 'error', limitation: 'nested-callback-in-filter-predicate' }],
 }

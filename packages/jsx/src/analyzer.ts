@@ -4836,9 +4836,7 @@ function collectConstant(
   if (node.type) {
     type = typeNodeToTypeInfo(node.type, ctx.sourceFile)
   } else if (value) {
-    // The guess alone: a local const typed a string is emitted as a template
-    // variable, which nothing declares for one the adapter cannot lower.
-    type = guessTypeFromText(value)
+    type = inferConstantType(value)
   }
 
   const freeIdentifiers = initializer
@@ -5592,7 +5590,8 @@ function findTypeDeclaration(
  * parsed tree proves that wrong. `'n=' + tags().length` is guessed a number
  * and `rows().filter(r => tags().includes(r)).join()` a boolean, from an
  * inner operand; both are strings (#4159). `!tags().length` is guessed a
- * number and is a boolean.
+ * number and is a boolean, and `['y', 'z'].length + 1` is guessed an array
+ * and is a number.
  *
  * The guess is kept everywhere else, right or not: a type changes how the
  * template adapters lower the value, so only a proven contradiction overrides
@@ -5604,9 +5603,24 @@ function inferTypeFromValue(value: string): TypeInfo {
   if (guess.kind === 'unknown' && isBooleanConversion(value)) {
     return { kind: 'primitive', raw: 'boolean', primitive: 'boolean' }
   }
-  if (guess.primitive !== 'number' && guess.primitive !== 'boolean') return guess
-  const proven = disprovenTypeGuess(value, guess.primitive)
+  const checked = guess.kind === 'array' ? 'array' : guess.primitive
+  if (checked !== 'array' && checked !== 'number' && checked !== 'boolean') return guess
+  const proven = disprovenTypeGuess(value, checked)
   return proven ? { kind: 'primitive', raw: proven, primitive: proven } : guess
+}
+
+/**
+ * The type of an untyped const: the text guess, with an `array` guess replaced
+ * by a proven number or boolean (`['y'].length > 0`). No string replaces it: a
+ * local const typed a string is emitted as a template variable, which nothing
+ * declares for one the adapter cannot lower.
+ */
+function inferConstantType(value: string): TypeInfo {
+  const guess = guessTypeFromText(value)
+  if (guess.kind !== 'array') return guess
+  const proven = disprovenTypeGuess(value, 'array')
+  if (proven !== 'number' && proven !== 'boolean') return guess
+  return { kind: 'primitive', raw: proven, primitive: proven }
 }
 
 function guessTypeFromText(value: string): TypeInfo {
