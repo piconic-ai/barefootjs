@@ -5,7 +5,7 @@
  * Maps an element to its comment node and the sibling range boundary.
  */
 
-import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_START, BF_LOOP_END, BF_COND, BF_HOST, BF_AT, BF_PORTAL_OWNER } from '@barefootjs/shared'
+import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_START, BF_LOOP_END, BF_COND, BF_HOST, BF_AT, BF_KEY, BF_PORTAL_OWNER } from '@barefootjs/shared'
 
 /**
  * Information about a comment-based scope.
@@ -135,6 +135,26 @@ export function emptyProxyOf(comment: Comment): Element | undefined {
 /** Whether `el` is a comment scope's stand-in, so is never in the DOM. */
 export function isScopeStandIn(el: Element): boolean {
   return el.localName === STAND_IN_TAG
+}
+
+/**
+ * Copy a range row's key from its stand-in to the first element in its pair,
+ * where missing: the stand-in is never in the DOM. Returns that element, or
+ * `el` itself when there is none or `el` is no stand-in.
+ */
+export function keyFirstElement(el: Element): Element {
+  if (!isScopeStandIn(el)) return el
+  const start = commentScopeRegistry.get(el)!.commentNode
+  const end = getCommentScopeBoundary(start)
+  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
+    if (node.nodeType !== Node.ELEMENT_NODE) continue
+    const first = node as Element
+    for (const { name, value } of el.attributes) {
+      if (name.startsWith(BF_KEY) && !first.getAttribute(name)) first.setAttribute(name, value)
+    }
+    return first
+  }
+  return el
 }
 
 /**

@@ -9,7 +9,7 @@
 import { createEffect, createRoot } from '@barefootjs/client/reactive'
 import { find, findCondTarget, findCondStart, findCondEnd } from './query.ts'
 import { setParentScopeId, parseHTML, withAdoptableRoots } from './component.ts'
-import { commentScopeRegistry } from './scope.ts'
+import { commentScopeRegistry, keyFirstElement } from './scope.ts'
 import { evalTemplateFn } from './template.ts'
 import { BF_COND, BF_SCOPE, BF_LOOP_ITEM, BF_ROOT, BF_HOST } from '@barefootjs/shared'
 
@@ -430,6 +430,7 @@ export function insert(
     } else {
       updateElementConditional(region, id, result)
     }
+    keyFirstElement(region.bindScope)
 
     // Bind events to the newly inserted element (branch swap: not first run).
     branchCleanup = activateBranch(branch, region.bindScope, false)

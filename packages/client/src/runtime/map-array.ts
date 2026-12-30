@@ -22,7 +22,7 @@ import { createSignal, createEffect, createRoot, batch } from '@barefootjs/clien
 import { hydratedScopes } from './hydration-state.ts'
 import { backfillRowPortalKeys } from './row-portal.ts'
 import { sameLoopItem } from './loop-item.ts'
-import { emptyScopeEnd, rangeRowEnd, scopeStandIn } from './scope.ts'
+import { emptyScopeEnd, keyFirstElement, rangeRowEnd, scopeStandIn } from './scope.ts'
 import { setRowMountPoint, type RowMountPoint } from './component.ts'
 import {
   BF_KEY,
@@ -335,6 +335,15 @@ function rangeRow(start: Comment, end: Comment) {
 }
 
 /**
+ * Stamp a row's key on its `primaryEl` where missing, and on a range row's
+ * first element. Returns the row's element in the DOM.
+ */
+function stampRowKey(el: Element, attr: string, key: string): Element {
+  if (!el.getAttribute(attr)) el.setAttribute(attr, key)
+  return keyFirstElement(el)
+}
+
+/**
  * Insert a scope's nodes into `target` in their canonical order
  * (startMarker → scopeComments.start → primaryEl → scopeComments.end →
  * extras). Idempotent — `insertBefore` on a node already at the target
@@ -631,9 +640,7 @@ export function mapArray<T>(
           // skip the backfill this line exists to make. Reads the SAME name
           // being written (not `dataset.key`, which only ever reads the
           // plain, undepth-suffixed name).
-          if (getKey && !range.primaryEl.getAttribute(keyAttrName)) {
-            range.primaryEl.setAttribute(keyAttrName, key)
-          }
+          if (getKey) stampRowKey(range.primaryEl, keyAttrName, key)
 
           const scope = createItemScope(
             item,
@@ -646,7 +653,8 @@ export function mapArray<T>(
           )
           // The row's portaled elements were adopted by its render; a
           // template clone gives them the same empty key placeholder.
-          if (getKey) backfillRowPortalKeys(range.primaryEl, keyAttrName, key)
+          // Stamped again: a range row's init can bring in its first element.
+          if (getKey) backfillRowPortalKeys(stampRowKey(scope.primaryEl, keyAttrName, key), keyAttrName, key)
           scopes.set(key, scope)
           hydratedScopes.add(range.primaryEl)
         }
@@ -658,8 +666,7 @@ export function mapArray<T>(
           // Final position is known here (append before the loop's trailing
           // anchor), so the row can be mounted at it before its init runs.
           const scope = createItemScope(item, i, renderItem, undefined, undefined, undefined, undefined, { container, anchor })
-          if (getKey && !scope.primaryEl.getAttribute(keyAttrName)) scope.primaryEl.setAttribute(keyAttrName, key)
-          if (getKey) backfillRowPortalKeys(scope.primaryEl, keyAttrName, key)
+          if (getKey) backfillRowPortalKeys(stampRowKey(scope.primaryEl, keyAttrName, key), keyAttrName, key)
           scopes.set(key, scope)
           insertScope(scope, container, anchor)
         }
@@ -781,8 +788,7 @@ export function mapArray<T>(
         // to its final position (it participates in the walk like any other
         // attached scope, so the resulting order is unchanged).
         const scope = createItemScope(item, i, renderItem, undefined, undefined, undefined, undefined, { container, anchor })
-        if (getKey && !scope.primaryEl.getAttribute(keyAttrName)) scope.primaryEl.setAttribute(keyAttrName, key)
-        if (getKey) backfillRowPortalKeys(scope.primaryEl, keyAttrName, key)
+        if (getKey) backfillRowPortalKeys(stampRowKey(scope.primaryEl, keyAttrName, key), keyAttrName, key)
         scopes.set(key, scope)
         desiredOrder.push(scope)
       }

@@ -146,6 +146,52 @@ export function AppKids(props: { items: { id: string; open: boolean }[] }) {
   })
 })
 
+const KEYED: Array<[string, string]> = [
+  ['KeyTail', '<><li>{props.label}</li>{props.open && <li>+</li>}</>'],
+  ['KeyText', '<><li>x</li>{props.label}</>'],
+  ['KeyProvider', '<><Ctx.Provider value={1}><li>{props.label}</li></Ctx.Provider>{props.open && <li>+</li>}</>'],
+  ['KeyZero', '<>{props.open && <li>{props.label}</li>}</>'],
+]
+
+/** The `data-key` of the first element in each row's range. */
+const keys = () => Array.from(document.querySelector('ul')!.childNodes)
+  .filter(n => n.nodeType === 8 && n.textContent!.startsWith('bf-scope:'))
+  .map(start => {
+    let node = start.nextSibling!
+    while (node.nodeType !== 1 && !node.textContent!.startsWith('bf-/scope:')) node = node.nextSibling!
+    return node.nodeType === 1 ? (node as Element).getAttribute('data-key') : null
+  })
+
+for (const [mode, mount] of [['client mount', csr], ['hydration', ssr]] as const) {
+  describe(`${mode}: the row element keeps its data-key`, () => {
+    for (const [shape, body] of KEYED) {
+      test(shape, async () => {
+        const name = `${shape}${mode === 'hydration' ? 'H' : 'C'}`
+        const source = sourceFor(name, body).replace(
+          "createEffect } from '@barefootjs/client'\n",
+          "createEffect, createContext } from '@barefootjs/client'\nconst Ctx = createContext(0)\n",
+        )
+        document.body.innerHTML = ''
+        ;(globalThis as any).__rows = { picked: [], effects: [] }
+        await load(source, name)
+        const items = [item('a', true), item('b', true)]
+        await mount(source, name, items)
+        expect(keys()).toEqual(['a', 'b'])
+
+        // Rows created on the client.
+        probe().set([])
+        probe().set(items)
+        expect(keys()).toEqual(['a', 'b'])
+
+        // An element that appears when the row's item changes.
+        probe().set([item('a', false), item('b', false)])
+        probe().set([item('a', true), item('b', true)])
+        expect(keys()).toEqual(['a', 'b'])
+      })
+    }
+  })
+}
+
 for (const [mode, mount] of [['client mount', csr], ['hydration', ssr]] as const) {
   for (const [shape, body, row] of SHAPES) {
     const name = `${shape}${mode === 'hydration' ? 'H' : 'C'}`
