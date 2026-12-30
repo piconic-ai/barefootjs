@@ -60,6 +60,7 @@ import {
   collectAstPropRefs,
   rewriteScopedValueRefs,
 } from './prop-rewrite.ts'
+import { returnNullGuards } from './analyzer.ts'
 import { boundPropLocalNames, buildPropAliasMap, templatePropReadParams, templatePropReads, resolveAliasOrigin, resolveRestSpreadOriginCore, restBagOmittedKeys, livePropReadExpr } from './props-binding.ts'
 import { localBindings } from './local-call-body.ts'
 import { hasStableRenderValue } from './stable-render-binding.ts'
@@ -2213,6 +2214,9 @@ function buildIRRoot(analyzer: AnalyzerContext, ctx: TransformContext): IRNode |
   }
 
   if (!analyzer.jsxReturn) return null
+
+  const nullGuards = returnNullGuards.get(analyzer)
+  if (nullGuards) return buildNullGuardRoot(analyzer.jsxReturn, nullGuards, ctx)
 
   const jsxReturn = analyzer.jsxReturn
 
@@ -12272,6 +12276,58 @@ function replaceBranchLocalRefs(
   if (astResult !== null) return astResult
   const pattern = new RegExp(`(?<![\\w$])(${branchNames.join('|')})(?![\\w$])`, 'g')
   return replaceInExprContexts(text, pattern, (_match, name) => resolve(name))
+}
+
+/**
+ * `if (c) return null; return <el/>` as `<>{c ? null : <el/>}</>`: the
+ * component is comment-scoped whether or not it renders the element, and
+ * follows `c` after the first render.
+ */
+function buildNullGuardRoot(
+  element: ts.Expression,
+  guards: readonly ts.Expression[],
+  ctx: TransformContext,
+): IRFragment {
+  ctx.isRoot = false
+  const tests = guards.map(guard => ({ guard, ...markupCondition(guard, ctx) }))
+  const either = (exprs: readonly string[]) => exprs.length === 1 ? exprs[0] : exprs.map(e => `(${e})`).join(' || ')
+  const condition = either(tests.map(t => t.expr))
+  const templateCondition = either(tests.map(t => t.templateExpr ?? t.expr))
+  const origin: OriginInfo = {
+    phase: 'tick',
+    scope: 'template',
+    effect: 'pure',
+    freeRefs: guards.flatMap(guard => resolveFreeRefs(guard, makeBindingEnv(ctx))),
+  }
+  const loc = getSourceLocation(element, ctx.sourceFile, ctx.filePath)
+  const nothing: IRExpression = {
+    type: 'expression',
+    expr: 'null',
+    typeInfo: { kind: 'primitive', raw: 'null', primitive: 'null' },
+    reactive: false,
+    slotId: null,
+    loc,
+    origin: { phase: 'tick', scope: 'template', effect: 'pure', freeRefs: [] },
+  }
+  const whenFalse = transformConditionalBranch(element, ctx)
+  // Always a slot: the client switches on it, whatever the condition reads.
+  // Taken after the element's own, so those keep their ids.
+  const slotId = generateSlotId(ctx)
+  const conditional: IRConditional = {
+    type: 'conditional',
+    condition,
+    templateCondition: templateCondition === condition ? undefined : templateCondition,
+    conditionType: null,
+    reactive: true,
+    slotId,
+    callsReactiveGetters: guards.some(g => exprCallsReactiveGetters(g, ctx)) || undefined,
+    hasFunctionCalls: guards.some(exprHasFunctionCalls) || undefined,
+    origin: markupOrigin(origin, tests.find(t => t.lowered)?.lowered),
+    whenTrue: nothing,
+    whenFalse,
+    loc,
+  }
+  return { type: 'fragment', children: markDataKeyCarrier([conditional]), needsScopeComment: true, loc }
 }
 
 /**

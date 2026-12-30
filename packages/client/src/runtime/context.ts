@@ -28,6 +28,11 @@ let currentScope: Element | null = null
  * Called by initChild to scope provideContext/useContext to the correct element.
  * Returns the previous scope for restoration.
  */
+/** The scope whose `init` is running, if any. */
+export function getCurrentScope(): Element | null {
+  return currentScope
+}
+
 export function setCurrentScope(scope: Element | null): Element | null {
   const prev = currentScope
   currentScope = scope

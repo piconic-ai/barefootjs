@@ -13,7 +13,7 @@ import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { untrack } from '@barefootjs/client/reactive'
 import { setCurrentScope } from './context.ts'
-import { claimRowScope, commentScopeRegistry, isNothingMarkup, markRowKey, rangeRowEnd, EMPTY_ROOT_MARKUP } from './scope.ts'
+import { claimRowScope, commentScopeRegistry, emptyProxyOf, emptyScopeEnd, isConditionalContent, isNothingMarkup, scopeStandIn, wrapsConditionalChild, markRowKey, rangeRowEnd, EMPTY_ROOT_MARKUP } from './scope.ts'
 import {
   BF_SCOPE,
   BF_CALL,
@@ -495,10 +495,10 @@ function materializeComponent(
   const commentScopeId = isFragmentRoot ? scopeId : (isCommentWrapper ? wrapperScopeId : null)
   const isRangeRow = !!(rowMount && commentScopeId)
   const parsedFragment = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount))
-  const { roots, element } = templateRoots(parsedFragment, isFragmentRoot || isRangeRow)
+  const { roots, element } = templateRoots(parsedFragment, isFragmentRoot || isRangeRow, commentScopeId)
 
-  // A loop row holding no element is its comment pair alone.
-  const bare = mountBareRow(rowMount, commentScopeId, element, roots, key, keyAttrName,
+  // Conditional content, or a row holding no element, is its comment pair alone.
+  const bare = mountBareScope(rowMount, mountAt, commentScopeId, slot, element, roots, key, keyAttrName,
     (proxy) => initRegistered(name, proxy, props))
   if (bare) return bare
 
@@ -561,7 +561,6 @@ function materializeComponent(
   if (fragmentComments) {
     commentScopeRegistry.set(element, { commentNode: fragmentComments.start, scopeId: commentScopeId! })
   }
-
   // 7b. Connect before init.
   //
   // `initFn` resolves context by DOM position (`useContext` walks
@@ -633,6 +632,13 @@ function materializeComponent(
   initRegistered(name, element, props)
 
   if (rootIsDeferredPlaceholder && placeholderWrapper) {
+    // The deferred child rendered only comment pairs (nothing, or conditional
+    // content): they are all of this wrapper, inside a pair of its own.
+    if (holdsOnlyPairs(placeholderWrapper)) {
+      setCurrentScope(prevScope)
+      return mountPairAround(placeholderWrapper.childNodes, commentScopeId ?? mintBrowserScopeId(def?.name ?? name),
+        slot, key, keyAttrName, mountAt, rowMount)
+    }
     const materialised = placeholderWrapper.firstElementChild as HTMLElement | null
     if (materialised && !materialised.hasAttribute(BF_PLACEHOLDER)) {
       // The deferred child was created in place of the placeholder.
@@ -647,13 +653,6 @@ function materializeComponent(
       // in the EffectContext tree, not the discarded placeholder element.)
       setCurrentScope(prevScope)
       return materialised
-    }
-    if (isNothingMarkup(placeholderWrapper.innerHTML)) {
-      // The deferred child rendered nothing: only its scope pair is left, and
-      // this wrapper renders nothing around it.
-      setCurrentScope(prevScope)
-      return mountEmptyScope(placeholderWrapper.innerHTML, commentScopeId ?? mintBrowserScopeId(def?.name ?? name),
-        slot, key, keyAttrName, mountAt, rowMount)
     }
     // Placeholder was not replaced (no init / no matching child): fall
     // through with the original placeholder element detached from wrapper.
@@ -685,10 +684,14 @@ function materializeComponent(
 /**
  * The parsed nodes of a template that are the component's own, and the element
  * among them that carries its scope: every node when the component can have
- * several (`all`), else the first.
+ * several (`all`, or a wrapper of a conditional child), else the first.
  */
-function templateRoots(parsed: DocumentFragment, all: boolean): { roots: Node[]; element: HTMLElement | undefined } {
-  if (!all) {
+function templateRoots(
+  parsed: DocumentFragment,
+  all: boolean,
+  wrapperScopeId: string | null,
+): { roots: Node[]; element: HTMLElement | undefined } {
+  if (!all && !(wrapperScopeId && wrapsConditionalChild(parsed))) {
     const first = parsed.firstChild as HTMLElement | null
     return { roots: first ? [first] : [], element: first ?? undefined }
   }
@@ -697,26 +700,36 @@ function templateRoots(parsed: DocumentFragment, all: boolean): { roots: Node[];
 }
 
 /**
- * Mount a loop row whose template rendered nodes but no element as its comment
- * pair, and run `init` on the pair's stand-in. Null for any other component.
+ * Mount a loop row whose template rendered nodes but no element, or a
+ * component that is only conditional content, as its comment pair, and run
+ * `init` on the pair's stand-in. Null for any other component.
  */
-function mountBareRow(
+function mountBareScope(
   rowMount: RowMountPoint | null | undefined,
+  mountAt: Element | null | undefined,
   scopeId: string | null,
+  slot: CreateComponentSlotInfo | undefined,
   element: Element | undefined,
   roots: Node[],
   key: string | number | undefined,
   keyAttrName: string,
   init: (proxy: Element) => void,
 ): HTMLElement | DocumentFragment | null {
-  if (!rowMount || !scopeId || element || roots.length === 0) return null
+  if (!scopeId || roots.length === 0) return null
+  const host = slot?.parent && slot.mount ? `|h=${slot.parent}|m=${slot.mount}` : ''
+  const start = document.createComment(`${BF_SCOPE_COMMENT_PREFIX}${scopeId}${host}`)
+  const end = document.createComment(`${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}`)
   const pair = document.createDocumentFragment()
-  pair.append(
-    document.createComment(`${BF_SCOPE_COMMENT_PREFIX}${scopeId}`),
-    ...roots,
-    document.createComment(`${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}`),
-  )
-  return mountStandIn(pair, key, keyAttrName, null, rowMount, init)
+  pair.append(start, ...roots, end)
+  // A conditional's element comes and goes, so outside a list row its pair is
+  // addressed by a stand-in even while it holds one.
+  if (rowMount ? element : !isConditionalContent(start.nextSibling, end)) return null
+  if (!rowMount) scopeStandIn(start)
+  return mountStandIn(pair, key, keyAttrName, mountAt, rowMount, (proxy) => {
+    const prevScope = setCurrentScope(proxy)
+    try { init(proxy) } finally { setCurrentScope(prevScope) }
+    hydratedScopes.add(proxy)
+  })
 }
 
 /**
@@ -802,6 +815,33 @@ export function mountEmptyScope(
   return mountStandIn(fragment, key, keyAttrName, mountAt, rowMount, init)
 }
 
+/** Whether a deferred child left comment pairs in place of an element. */
+function holdsOnlyPairs(wrapper: Element): boolean {
+  return wrapsConditionalChild(wrapper) || isNothingMarkup(wrapper.innerHTML)
+}
+
+/**
+ * Put a wrapper's own scope pair around its child's comment pairs, moving the
+ * nodes themselves so the child keeps its identity, and mount the result.
+ */
+function mountPairAround(
+  nodes: NodeListOf<ChildNode>,
+  scopeId: string,
+  slot: CreateComponentSlotInfo | undefined,
+  key: string | number | undefined,
+  keyAttrName: string,
+  mountAt: Element | null | undefined,
+  rowMount: RowMountPoint | null | undefined,
+): HTMLElement | DocumentFragment {
+  const host = slot?.parent && slot.mount ? `|h=${slot.parent}|m=${slot.mount}` : ''
+  const fragment = parseHTML(`<!--bf-scope:${scopeId}${host}--><!--bf-/scope:${scopeId}-->`)
+  const start = fragment.firstChild as Comment
+  fragment.lastChild!.before(...nodes)
+  if (isConditionalContent(start.nextSibling, fragment.lastChild)) scopeStandIn(start)
+  else if (!emptyScopeEnd(start)) start.after(document.createComment('bf-empty'))
+  return mountStandIn(fragment, key, keyAttrName, mountAt, rowMount)
+}
+
 /**
  * Connect a scope pair that no element identifies, and run `init` on its
  * stand-in. Returns the stand-in, or the pair's fragment with no destination.
@@ -816,7 +856,7 @@ function mountStandIn(
 ): HTMLElement | DocumentFragment {
   const start = fragment.firstChild as Comment
   const end = fragment.lastChild as Comment
-  const proxy = claimRowScope(start, end) as HTMLElement
+  const proxy = (emptyProxyOf(start) ?? claimRowScope(start, end)) as HTMLElement
   if (key !== undefined) proxy.setAttribute(keyAttrName, String(key))
 
   if (mountAt) {
@@ -1029,7 +1069,7 @@ export function renderChild(
   // `wrapWithScopeComment`'s CSR mirror, same as `materializeComponent`'s
   // fix for a top-level mount. A child that renders nothing is that pair
   // alone (spec/compiler.md "Empty scopes").
-  if (isFragmentRoot || isNothingMarkup(html)) {
+  if (isFragmentRoot || isNothingMarkup(html) || (def?.comment && wrapsConditionalChild(parseHTML(html)))) {
     return commentScopedMarkup(html, scopeId, hasSlot ? _parentScopeId : null, slotSuffix, stampedKeyAttr)
   }
 
@@ -1419,15 +1459,31 @@ function createComponentFromDef(
 
   // Generate HTML from template
   const unwrappedProps = unwrapPropsForTemplate(props)
-  const html = evalTemplateFn(() => template(unwrappedProps, def.keyRelay ? key : undefined))
+  const name = def.name || def.init.name?.replace(/^init/, '') || 'Component'
+  const scopeId = mintBrowserScopeId(name)
+  // A comment-scoped def names its children after its own scope, as by name.
+  const prevParentScopeId = _parentScopeId
+  if (def.comment) _parentScopeId = scopeId
+  let html: string
+  try {
+    html = evalTemplateFn(() => template(unwrappedProps, def.keyRelay ? key : undefined))
+  } finally {
+    _parentScopeId = prevParentScopeId
+  }
 
   // Create DOM element
-  const name = def.name || def.init.name?.replace(/^init/, '') || 'Component'
   if (isNothingMarkup(html)) {
-    return mountEmptyScope(html, mintBrowserScopeId(name), undefined, key, keyAttrName, mountAt, rowMount,
+    return mountEmptyScope(html, scopeId, undefined, key, keyAttrName, mountAt, rowMount,
       (proxy) => def.init(proxy, props))
   }
-  const element = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount)).firstChild as HTMLElement
+  const parsed = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount))
+  // Conditional content (a `return null` guard, or a wrapper of one) is its
+  // comment pair, as by name: no element of it can carry the scope.
+  if (def.comment && (def.fragmentRoot || wrapsConditionalChild(parsed)) && isConditionalContent(parsed.firstChild, null)) {
+    return mountBareScope(rowMount, mountAt, scopeId, undefined, undefined, Array.from(parsed.childNodes), key, keyAttrName,
+      (proxy) => def.init(proxy, props))!
+  }
+  const element = parsed.firstChild as HTMLElement
 
   if (!element) {
     const el = document.createElement('div')
@@ -1437,7 +1493,6 @@ function createComponentFromDef(
   }
 
   // Set scope ID and key
-  const scopeId = mintBrowserScopeId(name)
   element.setAttribute(BF_SCOPE, scopeId)
   if (key !== undefined) {
     element.setAttribute(keyAttrName, String(key))

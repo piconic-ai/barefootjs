@@ -184,16 +184,62 @@ export function scopeStandIn(comment: Comment): Element {
 }
 
 /**
+ * Whether the siblings `first` … `end` (exclusive) hold a conditional and no
+ * element but the conditional's own (the shape of a `return null` guard), so
+ * a scope pair around them can be left with no element.
+ */
+export function isConditionalContent(first: Node | null, end: Node | null): boolean {
+  let conditional = false
+  for (let node = first; node && node !== end; node = node.nextSibling) {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      if (!(node as Element).hasAttribute(BF_COND)) return false
+      conditional = true
+    } else if (node.nodeType === Node.COMMENT_NODE && (node as Comment).data.startsWith('bf-cond-start:')) {
+      conditional = true
+    }
+  }
+  return conditional
+}
+
+/** Whether `node` starts a closed scope pair around conditional content only. */
+function isConditionalPair(node: Node): boolean {
+  const end = closedCommentScopeEnd(node, null)
+  return !!end && isConditionalContent(node.nextSibling, end)
+}
+
+/** Whether parsed markup is one child's pair around conditional content: what `return <Guarded/>` renders. */
+export function wrapsConditionalChild(parsed: Node): boolean {
+  return !!parsed.firstChild && isConditionalPair(parsed.firstChild)
+}
+
+/**
+ * The scope a component hands its own root child. A wrapper (`return <Child/>`)
+ * shares its one element with the child, but a conditional child may have
+ * none, so the child is given its own pair's stand-in.
+ */
+export function wrappedChildScope(scope: Element): Element {
+  const info = commentScopeRegistry.get(scope)
+  const child = info?.commentNode.nextSibling
+  if (!child || child.nodeType !== Node.COMMENT_NODE) return scope
+  if (parseCommentScope((child as Comment).data)?.host !== info.scopeId || !isConditionalPair(child)) return scope
+  // A list row claims the wrapper and the child together; they part here.
+  if ((child as ScopeComment).__bfE === scope) (child as ScopeComment).__bfE = undefined
+  return commentScopeProxy(child as Comment)!
+}
+
+/**
  * The element a comment scope is addressed by: the one claimed for it (a
  * stand-in or a range row's element), else the first element after its start
- * comment, else the comment's parent.
+ * comment, else the comment's parent. A conditional scope gets a stand-in
+ * too: its element comes and goes.
  * An empty scope has no element of its own, and borrowing a sibling or the
  * parent would hand it another component's identity, so it gets a stand-in.
  */
 export function commentScopeProxy(comment: Comment): Element | null {
   const made = (comment as ScopeComment).__bfE
   if (made) return made
-  return emptyScopeEnd(comment) ? scopeStandIn(comment) : (comment.nextElementSibling ?? comment.parentElement)
+  if (emptyScopeEnd(comment) || isConditionalPair(comment)) return scopeStandIn(comment)
+  return comment.nextElementSibling ?? comment.parentElement
 }
 
 /** The proxy `commentScopeProxy` already made for this comment, if any. */
@@ -471,6 +517,10 @@ function isWithinScope(scope: Element, el: Element): boolean {
  * with no need to try `bf-po` and discover it's useless first.
  */
 export function logicalHost(el: Element): Element | null {
+  // A conditional scope's stand-in is where its comments are, so an ancestor
+  // there that provides a context is found, as from the element it holds.
+  const at = isScopeStandIn(el) ? commentScopeRegistry.get(el)!.commentNode : null
+  if (at?.parentElement && isConditionalPair(at)) return at.parentElement
   const own = ownScopeId(el)
   const hostId = el.getAttribute(BF_HOST)
   const ownerId = el.getAttribute(BF_PORTAL_OWNER)

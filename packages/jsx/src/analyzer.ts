@@ -42,6 +42,9 @@ import { createError, ErrorCodes, type ErrorCode } from './errors.ts'
 import { baseTypeName } from './rich-type-evidence.ts'
 import { CATALOGUED_RICH_TYPE_NAMES } from './date-lowering.ts'
 import path from 'node:path'
+import { collectOperandTyping } from './adapters/operand-typing.ts'
+import { operandFacts } from './adapters/primitive-plan.ts'
+import { BindingScope } from './scope/binding-scope.ts'
 import fs from 'node:fs'
 import { signalSecondBinding } from './signal-initializer.ts'
 import { observesWholePropsObject } from './props-object-whole-read.ts'
@@ -501,6 +504,9 @@ export function analyzeComponent(
   // (imperative residue) leaves `parsed` undefined and consumers keep their
   // existing `parsedBlock` fallback.
   foldBlockMemos(ctx)
+
+  // Last: it reads what the stored values are proven to hold.
+  lowerReturnNullGuards(ctx)
 
   return ctx
 }
@@ -1202,6 +1208,167 @@ function readsOnlyProps(node: ts.Node, ctx: AnalyzerContext): boolean {
   }
   if (ts.isPropertyAccessExpression(node)) return readsOnlyProps(node.expression, ctx)
   return !ts.forEachChild(node, child => !readsOnlyProps(child, ctx) || undefined)
+}
+
+/**
+ * Whether the guard skips code at run time, which honouring it in the markup
+ * alone would run: a statement after the first guard (it may rely on what the
+ * guard narrows), or a `createEffect` / `onMount` anywhere, which the client
+ * `init` registers after the guard's early return.
+ */
+function guardSkipsCode(ctx: AnalyzerContext, guards: readonly ts.Statement[]): boolean {
+  const statements = componentBlock(ctx)!.statements
+  const between = statements.slice(statements.indexOf(guards[0]), -1)
+  return ctx.effects.length > 0 || ctx.onMounts.length > 0 || between.some(s => !guards.includes(s))
+}
+
+/**
+ * Whether the component uses something a conditional branch does not keep
+ * working: a JSX spread (a props bag's handlers are wired on the root element
+ * only), `children` (the caller's nodes are not rebuilt), a component (a
+ * rebuilt one reads context from the wrong provider, and a provider is set up
+ * after the branch's children start), or `@client` code (its effect is emitted
+ * outside the branch).
+ */
+function needsElementRoot(ctx: AnalyzerContext): boolean {
+  const fn = ctx.componentNode!
+  const uses = (n: ts.Node): boolean => {
+    if (ts.isTypeNode(n)) return false
+    if (ts.isJsxSpreadAttribute(n)) return true
+    if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && !isIntrinsicTagName(n.tagName)) return true
+    if (ts.isIdentifier(n) && n.text === 'children') return true
+    return !!ts.forEachChild(n, child => uses(child) || undefined)
+  }
+  return uses(fn.body!) || fn.parameters.some(uses) || usesClientDirective(ctx)
+}
+
+function usesClientDirective(ctx: AnalyzerContext): boolean {
+  return ctx.signals.some(s => s.isModule) || ctx.memos.some(m => m.isModule) ||
+    ctx.importedClientSignalNames.size > 0 || containsClientDirective(ctx.componentNode!.body!, ctx.sourceFile)
+}
+
+/** The primitive types, or nil, the Phase-1 types prove `expr` reads; null when it may be anything else. */
+type PrimitiveReads = (expr: ts.Expression) => ReadonlySet<string> | null
+
+function primitiveReads(ctx: AnalyzerContext): PrimitiveReads {
+  const typing = collectOperandTyping(ctx).at(BindingScope.forComponent(ctx.propsObjectName))
+  return expr => {
+    const { types } = operandFacts(parseExpression(ctx.getJS(expr)), typing)
+    return types.has('object') || types.has('unknown') ? null : types
+  }
+}
+
+/**
+ * Whether every `{…}` in child position under `root` is proven a string,
+ * number or boolean, or nil. Anything else may hold nodes (JSX passed in a
+ * prop, a list, a branch), which a conditional branch renders as text.
+ */
+function rendersOnlyPrimitiveText(root: ts.Node, read: PrimitiveReads): boolean {
+  const holds = (n: ts.Node): boolean => {
+    if (ts.isJsxExpression(n) && n.expression && (ts.isJsxElement(n.parent) || ts.isJsxFragment(n.parent))) {
+      return !n.dotDotDotToken && read(n.expression) !== null
+    }
+    return !ts.forEachChild(n, child => !holds(child) || undefined)
+  }
+  return holds(root)
+}
+
+function isIntrinsicTagName(tag: ts.JsxTagNameExpression): boolean {
+  return ts.isJsxNamespacedName(tag) || (ts.isIdentifier(tag) && /^[a-z]/.test(tag.text))
+}
+
+/**
+ * Whether a guard condition reads the same on every host, without throwing:
+ * props, and signals that start from a prop or a literal, each proven boolean,
+ * combined with `!`, `&&` and `||`. Hosts disagree on the truthiness of other
+ * values (an empty object, the string `"0"`), and the server did not read the
+ * condition before.
+ */
+function canReadAnywhere(expr: ts.Expression, ctx: AnalyzerContext, read: PrimitiveReads): boolean {
+  if (ts.isParenthesizedExpression(expr)) return canReadAnywhere(expr.expression, ctx, read)
+  if (ts.isPrefixUnaryExpression(expr)) {
+    return expr.operator === ts.SyntaxKind.ExclamationToken && canReadAnywhere(expr.operand, ctx, read)
+  }
+  if (ts.isBinaryExpression(expr)) {
+    const { kind } = expr.operatorToken
+    return (kind === ts.SyntaxKind.AmpersandAmpersandToken || kind === ts.SyntaxKind.BarBarToken) &&
+      canReadAnywhere(expr.left, ctx, read) && canReadAnywhere(expr.right, ctx, read)
+  }
+  const isRead = ts.isCallExpression(expr)
+    ? expr.arguments.length === 0 && ts.isIdentifier(expr.expression) && startsFromPropOrLiteral(expr.expression.text, ctx)
+    : isGuardPropRead(expr, ctx)
+  if (!isRead) return false
+  // A read proven only nil says nothing about what it holds later.
+  const types = [...(read(expr) ?? [])]
+  return types.includes('boolean') && types.every(type => type === 'boolean' || type === 'nil')
+}
+
+function isConstantValue(expr: ts.Expression): boolean {
+  return isScalarLiteral(expr) || expr.kind === ts.SyntaxKind.NullKeyword ||
+    (ts.isIdentifier(expr) && expr.text === 'undefined')
+}
+
+/** `props.x` or a destructured prop: a member of one is a nested read, which no type proves. */
+function isGuardPropRead(expr: ts.Expression, ctx: AnalyzerContext): boolean {
+  if (ts.isPropertyAccessExpression(expr)) {
+    return ts.isIdentifier(expr.expression) && expr.expression.text === ctx.propsObjectName
+  }
+  return ts.isIdentifier(expr) && !ctx.propsObjectName && ctx.propsParams.some(p => p.name === expr.text)
+}
+
+/** Whether `getter` is a top-level signal whose first value cannot throw. */
+function startsFromPropOrLiteral(getter: string, ctx: AnalyzerContext): boolean {
+  return componentBlock(ctx)!.statements.some(statement =>
+    ts.isVariableStatement(statement) && statement.declarationList.declarations.some(decl => {
+      if (!ts.isArrayBindingPattern(decl.name) || !isSignalDeclaration(decl, ctx)) return false
+      const first = decl.name.elements[0]
+      if (!first || !ts.isBindingElement(first) || first.name.getText(ctx.sourceFile) !== getter) return false
+      const initial = (decl.initializer as ts.CallExpression).arguments[0]
+      return !initial || isConstantValue(initial) || isGuardPropRead(initial, ctx)
+    }))
+}
+
+/** The component's block body, read off its node: the visit that sets `componentBodyBlock` is over. */
+function componentBlock(ctx: AnalyzerContext): ts.Block | null {
+  const body = ctx.componentNode?.body
+  return body && ts.isBlock(body) ? body : null
+}
+
+/** The guard conditions `lowerReturnNullGuards` recorded, read by the IR root builder. */
+export const returnNullGuards = new WeakMap<AnalyzerContext, readonly ts.Expression[]>()
+
+/**
+ * Record the component's `if (c) return null` guards when they are all the
+ * ways it can return anything but the single element it ends with, so that
+ * element renders conditionally (spec/compiler.md "`return null` guards").
+ * A recorded guard is markup, so it leaves the init statements. Any other
+ * shape records nothing and compiles without a guard: a JSX-returning branch,
+ * another `return`, a final return that is not an intrinsic element, or one
+ * where `guardSkipsCode` or `needsElementRoot`, text that fails
+ * `rendersOnlyPrimitiveText`, or a condition that fails `canReadAnywhere`.
+ */
+function lowerReturnNullGuards(ctx: AnalyzerContext): void {
+  const { jsxReturn, conditionalReturns } = ctx
+  const body = componentBlock(ctx)
+  if (!body || !jsxReturn || conditionalReturns.length > 0) return
+  if (!(ts.isJsxElement(jsxReturn) || ts.isJsxSelfClosingElement(jsxReturn)) || !hasIntrinsicTag(jsxReturn)) return
+  if (!isRenderedOnlyAsComponent(ctx)) return
+  const guards = body.statements.filter((s): s is ts.IfStatement =>
+    ts.isIfStatement(s) && !s.elseStatement &&
+    onlyReturnValue(s.thenStatement, false)?.kind === ts.SyntaxKind.NullKeyword)
+  if (guards.length === 0) return
+  const isOtherReturn = (n: ts.Node): boolean => {
+    if (isFunctionScope(n) || (ts.isIfStatement(n) && guards.includes(n)) || n === body.statements.at(-1)) return false
+    return ts.isReturnStatement(n) || !!ts.forEachChild(n, child => isOtherReturn(child) || undefined)
+  }
+  if (body.statements.some(isOtherReturn) || guardSkipsCode(ctx, guards) || needsElementRoot(ctx)) return
+  const read = primitiveReads(ctx)
+  if (!rendersOnlyPrimitiveText(jsxReturn, read) || !guards.every(g => canReadAnywhere(g.expression, ctx, read))) return
+
+  returnNullGuards.set(ctx, guards.map(g => g.expression))
+  const starts = guards.map(g => getSourceLocation(g, ctx.sourceFile, ctx.filePath).start)
+  ctx.initStatements = ctx.initStatements.filter(({ loc }) =>
+    !starts.some(at => at.line === loc.start.line && at.column === loc.start.column))
 }
 
 /** Whether a `return` in `statements` is not one of the recorded branches, and so would be lost. */
