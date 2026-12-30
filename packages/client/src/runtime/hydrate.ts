@@ -294,8 +294,11 @@ function clearCommentScopeFlag(comment: Comment): void {
   // An empty scope's proxy is not in the tree the element walk visits.
   const proxy = emptyProxyOf(comment)
   if (proxy) {
+    // The same two clears an element gets: a mark with no disposer behind it
+    // (`render()`, `createComponent()`) stays, or a rehydrate would run `init`
+    // beside the effects still alive.
     disposeOneScope(proxy)
-    hydratedScopes.delete(proxy)
+    clearChildScopeMark(proxy)
   }
 }
 

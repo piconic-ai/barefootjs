@@ -5,12 +5,12 @@
  */
 import { describe, test, expect, beforeAll, beforeEach } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
-import { createSignal, createRoot, onCleanup } from '../../src/reactive'
-import { createContext, provideContext, useContext } from '../../src/runtime/context'
+import { createSignal, createRoot, createEffect, onCleanup } from '../../src/reactive'
+import { createContext, provideContext, useContext, setCurrentScope } from '../../src/runtime/context'
 import { hydrate, flushHydration, disposeScope, rehydrateScope } from '../../src/runtime/hydrate'
 import { initChild, upsertChild, registerComponent } from '../../src/runtime/registry'
 import { $c, childScopesBySlot } from '../../src/runtime/query'
-import { ownScopeId } from '../../src/runtime/scope'
+import { ownScopeId, resolveScopeElement } from '../../src/runtime/scope'
 import { mapArray } from '../../src/runtime/map-array'
 import { createComponent, renderChild } from '../../src/runtime/component'
 import { render } from '../../src/runtime/render'
@@ -369,6 +369,53 @@ describe('client-side creation', () => {
     render(container, { name: 'EmK', init: () => { runs++ }, template: () => '<!--bf-empty-->' })
     expect(container.innerHTML).toMatch(/^<!--bf-scope:(EmK_[^-]+)--><!--bf-empty--><!--bf-\/scope:\1-->$/)
     expect(runs).toBe(1)
+  })
+
+  test('render() connects the pair before init', () => {
+    const found: boolean[] = []
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    render(container, {
+      name: 'EmO',
+      init: (el) => { found.push(resolveScopeElement(ownScopeId(el)!) === el) },
+      template: () => '<!--bf-empty-->',
+    })
+    expect(found).toEqual([true])
+  })
+
+  test('a throwing init leaves no current scope behind', () => {
+    const def = { name: 'EmP', init: () => { throw new Error('boom') }, template: () => '<!--bf-empty-->' }
+    setCurrentScope(null)
+    expect(() => createComponent(def, {})).toThrow('boom')
+    expect(setCurrentScope(null)).toBeNull()
+  })
+
+  // As for an element root mounted this way: nothing owns its effects, so
+  // disposing the container must not let a rehydrate run `init` a second time.
+  test('rehydrating a client-mounted empty root does not init it again', () => {
+    const [n, setN] = createSignal(0)
+    let runs = 0
+    let effects = 0
+    const def = {
+      init: () => {
+        runs++
+        createEffect(() => { n(); effects++ })
+      },
+      template: () => '<!--bf-empty-->',
+    }
+    hydrate('EmQ', def)
+    hydrate('EmR', def)
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    render(container, 'EmQ')
+    container.appendChild(createComponent('EmR', {}))
+    flushHydration()
+    disposeScope(container)
+    rehydrateScope(container)
+    effects = 0
+    setN(1)
+    expect(runs).toBe(2)
+    expect(effects).toBe(2)
   })
 
   test('renderChild writes the pair with its slot identity', () => {

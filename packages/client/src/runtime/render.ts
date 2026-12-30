@@ -99,8 +99,9 @@ export function render(
 
   if (isNothingMarkup(html)) {
     container.innerHTML = ''
-    container.append(mountEmptyScope(html, scopeId, undefined, undefined, undefined, null, null,
-      (proxy) => init(proxy, props)))
+    // Append-only mount point: the pair is in the container before `init`.
+    mountEmptyScope(html, scopeId, undefined, undefined, undefined, null, { container, anchor: null },
+      (proxy) => init(proxy, props))
     return
   }
 

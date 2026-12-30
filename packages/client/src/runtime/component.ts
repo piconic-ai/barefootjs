@@ -779,8 +779,11 @@ export function mountEmptyScope(
 
   if (init) {
     const prevScope = setCurrentScope(proxy)
-    init(proxy)
-    setCurrentScope(prevScope)
+    try {
+      init(proxy)
+    } finally {
+      setCurrentScope(prevScope)
+    }
   }
   hydratedScopes.add(proxy)
   return mountAt || rowMount ? proxy : fragment
