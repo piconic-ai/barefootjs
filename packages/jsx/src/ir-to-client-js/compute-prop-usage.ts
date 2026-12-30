@@ -52,7 +52,7 @@ export function computePropUsage(
     for (const loop of ctx.loopElements) {
       // `Object.keys/values(prop)` as the whole source is a kept call
       // (`keepsObjectCall`): the prop takes the same omitted-value guard.
-      const array = loop.array.trim()
+      const array = (loop.authoredArray ?? loop.array).trim()
       // A filtered or sorted loop holds the same text as its source, unguarded.
       const keptCall = !loop.filterPredicate && !loop.sortComparator
         && (array === `Object.keys(${prop.name})` || array === `Object.values(${prop.name})`)

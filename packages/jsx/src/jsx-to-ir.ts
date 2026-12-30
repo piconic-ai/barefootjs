@@ -66,6 +66,7 @@ import { hasStableRenderValue } from './stable-render-binding.ts'
 import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
+import { authoredArray, guardInClientJs, losesOptionalLink, withEmptyFallback } from './optional-loop-source.ts'
 import { lowerRawTextHosts, refuseChildrenInRawText } from './raw-text-host.ts'
 import { resolveFreeRefs, rebindHelperParamRefs, isNameBound as isNameBoundInEnv, type BindingEnvironment } from './free-refs.ts'
 import { computeFileScope } from './ir-to-client-js/component-scope.ts'
@@ -5922,6 +5923,8 @@ export interface LoopSourcePlan {
   chainOrder: 'filter-sort' | 'sort-filter' | undefined
   iterationShape: 'entries' | 'keys' | undefined
   objectIteration: 'entries' | 'keys' | 'values' | undefined
+  /** `array` needs an empty fallback to keep a `?.` of the source (`optional-loop-source.ts`). */
+  losesOptionalLink: boolean
 }
 
 /**
@@ -6325,6 +6328,7 @@ export function resolveLoopSource(
     chainOrder: undefined,
     iterationShape: iteration.iterationShape,
     objectIteration: iteration.objectIteration,
+    losesOptionalLink: false,
   }
   const setArray: SetLoopArray = (expr) => {
     plan.array = ctx.getJS(expr)
@@ -6341,6 +6345,9 @@ export function resolveLoopSource(
   } else {
     setArray(iteration.chainSource)
   }
+  // `Object.entries(x)` and its siblings are never nullish themselves.
+  plan.losesOptionalLink = !(ts.isCallExpression(plan.arrayExpr) && isObjectIteratorCall(plan.arrayExpr))
+    && losesOptionalLink(plan.arrayExpr, plan.iterationShape !== undefined)
   return plan
 }
 
@@ -7517,7 +7524,7 @@ function transformMapCall(
   // createComponent replacement).
   const nestedComponents = collectNestedComponents(children).filter(c => c.name !== childComponent?.name)
 
-  return {
+  const loop: IRLoop = {
     type: 'loop',
     method: method === 'flatMap' ? 'flatMap' : undefined,
     array: source.array,
@@ -7563,6 +7570,10 @@ function transformMapCall(
     flatMapCallback,
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
   }
+  if (!source.losesOptionalLink) return loop
+  if (ctx.analyzer.acceptsCallbackBody?.('map') ?? false) return withEmptyFallback(loop)
+  guardInClientJs(loop)
+  return loop
 }
 
 /**
@@ -8506,7 +8517,7 @@ function collectNestedComponents(nodes: IRNode[]): IRLoopChildComponent[] {
       // Reset `insideConditional`: the loop body starts a fresh scope and its
       // own body-level conditionals are tracked by the inner loop's own
       // collection path.
-      node.children.forEach(c => traverse(c, loopDepth + 1, node.array, false))
+      node.children.forEach(c => traverse(c, loopDepth + 1, authoredArray(node), false))
     }
     if (node.type === 'conditional') {
       traverse(node.whenTrue, loopDepth, innerLoopArray, true)

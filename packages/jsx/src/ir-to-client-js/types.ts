@@ -9,6 +9,7 @@ import type {
 import type {
   AttrMeta,
   IREvent,
+  IRLoop,
   IRLoopChildComponent,
   SignalInfo,
   MemoInfo,
@@ -295,6 +296,12 @@ export interface LoopOffset {
 export interface LoopCore {
   /** Array expression — e.g. `items()`, `col.tasks`. */
   array: string
+  /**
+   * `array` before an empty fallback was added (`optional-loop-source.ts`).
+   * What identifies a loop by its source (the prop it iterates, the
+   * components Phase 1 recorded inside it) asks this.
+   */
+  authoredArray?: IRLoop['array']
   /** Loop parameter name — e.g. `item`, `task`. */
   param: string
   /** Key expression — e.g. `item.id`. `null` when the loop has no explicit key. */
