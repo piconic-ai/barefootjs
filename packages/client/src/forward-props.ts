@@ -33,9 +33,11 @@ export function forwardProps<T extends Record<string, unknown>>(
 
   // Copy overrides preserving getter descriptors
   const descs = Object.getOwnPropertyDescriptors(overrides)
-  // `ownKeys`, not `keys`: the children insertion getter is keyed by a symbol.
+  // `ownKeys`: the children insertion getter is a symbol, and stays hidden.
   for (const key of Reflect.ownKeys(descs)) {
-    Object.defineProperty(result, key, { ...descs[key as string], enumerable: true, configurable: true })
+    const desc = descs[key as string]!
+    const enumerable = typeof key === 'string' || desc.enumerable
+    Object.defineProperty(result, key, { ...desc, enumerable, configurable: true })
   }
 
   // Forward remaining source props via getters (deferred read = reactive)
@@ -114,7 +116,7 @@ export function spreadChildProps(...parts: ChildPropsPart[]): Record<string, unk
     ownKeys: () => mergedKeys(layers()),
     getOwnPropertyDescriptor: (_, key) => owner(key) === undefined
       ? undefined
-      : { get: () => owner(key)?.[key as string], enumerable: true, configurable: true },
+      : { get: () => owner(key)?.[key as string], enumerable: key !== MOUNT_CHILDREN, configurable: true },
     set: (_, key, value) => Reflect.set(own, key, value),
     defineProperty: (_, key, desc) => Reflect.defineProperty(own, key, { ...desc, configurable: true }),
     deleteProperty: (_, key) => Reflect.deleteProperty(own, key),
@@ -140,7 +142,7 @@ const MOUNT_CHILDREN = Symbol.for('bf.mountChildren')
  * getter. Another layer's getter spells children that were overridden.
  */
 function mountChildrenLayer(layer: Record<PropertyKey, unknown> | undefined): Record<PropertyKey, unknown> | undefined {
-  return layer && Object.getOwnPropertyDescriptor(layer, MOUNT_CHILDREN)?.get ? layer : undefined
+  return layer && Object.getOwnPropertyDescriptor(layer, MOUNT_CHILDREN) ? layer : undefined
 }
 
 /** Whether `layer` supplies `key`: an own enumerable property, as a spread copies. */

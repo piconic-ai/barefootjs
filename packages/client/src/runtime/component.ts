@@ -683,14 +683,12 @@ function materializeComponent(
 
 /**
  * The value `createComponent` inserts for getter children. Compiled callers add
- * a second getter when the children hold reactive slots: the same values
+ * a second getter for plain-text children with reactive slots: the same values
  * between the slot marks the authoring component's effects write through
- * (`childrenGetterEntries` in the compiler).
+ * (`insertedChildrenExpr` in the compiler).
  */
 function insertedChildren(props: object, children: PropertyDescriptor): unknown {
-  const inserted = Object.getOwnPropertyDescriptor(props, Symbol.for('bf.mountChildren'))
-  // A spread copies the getter's value, stale once `children` is overridden.
-  return (inserted?.get ? inserted : children).get!()
+  return (Object.getOwnPropertyDescriptor(props, Symbol.for('bf.mountChildren')) ?? children).get!()
 }
 
 /**

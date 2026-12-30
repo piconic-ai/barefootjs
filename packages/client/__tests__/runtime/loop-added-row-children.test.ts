@@ -81,7 +81,7 @@ const cases: { name: string; body: string; text: [string[], string[], string[]] 
   },
   {
     name: 'a fragment of children',
-    body: `<Row key={it.id}><>{it.label}<i>,</i></></Row>`,
+    body: `<Row key={it.id}><><>{it.label}</>,</></Row>`,
     text: [['a,'], ['a,', 'b,'], ['A,', 'B,']],
   },
   {
@@ -174,6 +174,30 @@ const unmarked: { name: string; body: string; rows: [string[], string[]]; boxes:
     boxes: [0, 0],
   },
   {
+    name: 'an element among the children',
+    body: `<Row key={it.id}>{it.label}<i>,</i></Row>`,
+    rows: [['a,', 'b,'], ['A,', 'b,']],
+    boxes: [0, 0],
+  },
+  {
+    name: 'an optional field a row leaves out',
+    body: `<Row key={it.id}>{it.note}</Row>`,
+    rows: [['n', ''], ['N', '']],
+    boxes: [0, 0],
+  },
+  {
+    name: 'a nullable field',
+    body: `<Row key={it.id}>{it.hint}</Row>`,
+    rows: [['h', ''], ['H', '']],
+    boxes: [0, 0],
+  },
+  {
+    name: 'a signal declared wider than its seed',
+    body: `<Row key={it.id}>{wide()}</Row>`,
+    rows: [['a', 'a'], ['pq', 'a']],
+    boxes: [0, 0],
+  },
+  {
     name: 'a conditional holding a component',
     body: `<Row key={it.id}>{mark() !== '?' ? <Box>{it.label}</Box> : 'x'}</Row>`,
     rows: [['a', 'b'], ['A', 'b']],
@@ -187,19 +211,20 @@ describe('children that are not proven text are inserted unmarked', () => {
       const name = `Plain${i}`
       const source = `'use client'
 import { createSignal } from '@barefootjs/client'
-type Item = { id: number; label: string; tags: string[]; extra: unknown }
+type Item = { id: number; label: string; tags: string[]; extra: unknown; note?: string; hint: string | null }
 function Row(p: { children?: any }) { return <li>{p.children}</li> }
 function Box(p: { children?: any }) {
   ;(globalThis as any).__boxInits++
   return <em>{p.children}</em>
 }
-const item = (id: number, label: string): Item => ({ id, label, tags: ['p', 'q'], extra: label })
+const item = (id: number, label: string): Item => ({ id, label, tags: ['p', 'q'], extra: label, note: id === 1 ? 'n' : undefined, hint: id === 1 ? 'h' : null })
 export function ${name}() {
   const [items, setItems] = createSignal<Item[]>([item(1, 'a')])
   const [mark] = createSignal('.')
+  const [wide, setWide] = createSignal<unknown>('a')
   return <section>
     <button className="add" onClick={() => setItems([...items(), item(2, 'b')])}>add</button>
-    <button className="edit" onClick={() => setItems(items().map(it => ({ ...it, label: it.label.toUpperCase(), extra: it.label.toUpperCase(), tags: ['P', 'Q'] })))}>edit</button>
+    <button className="edit" onClick={() => { setWide(['p', 'q']); setItems(items().map(it => ({ ...it, label: it.label.toUpperCase(), extra: it.label.toUpperCase(), tags: ['P', 'Q'], note: it.note?.toUpperCase(), hint: it.hint && it.hint.toUpperCase() }))) }}>edit</button>
     <ul>{items().map(it => ${c.body})}</ul>
   </section>
 }`
@@ -227,10 +252,11 @@ export function ${name}() {
     const path = join(dir, 'Holder.mjs')
     writeFileSync(path, useRuntimeSource(files.find(f => f.type === 'clientJs')!.content))
     return import(path).then(() => {
-      const forwarded = {
-        get children() { return 'OLD' },
-        get [Symbol.for('bf.mountChildren')]() { return 'OLD' },
-      }
+      const forwarded = Object.defineProperty(
+        { get children() { return 'OLD' } },
+        Symbol.for('bf.mountChildren'),
+        { get: () => 'OLD' },
+      )
       const overridden = [
         spreadChildProps(() => forwarded, { get children() { return 'NEW' } }),
         // A spread copies the getter's value, not the getter.
@@ -245,4 +271,50 @@ export function ${name}() {
       expect(document.body.textContent).toBe('OLD')
     })
   })
+})
+
+describe('the insertion getter', () => {
+  async function load(name: string, source: string) {
+    const { files, errors } = compileJSX(source, `${name}.tsx`, { adapter: new HonoAdapter() })
+    expect(errors.filter(e => e.severity === 'error')).toEqual([])
+    const file = join(dir, `${name}.mjs`)
+    writeFileSync(file, useRuntimeSource(files.find(f => f.type === 'clientJs')!.content))
+    await import(file)
+  }
+
+  test('a spread of the props does not copy it', async () => {
+    await load('Copied', `'use client'
+import { createSignal } from '@barefootjs/client'
+function Row(p: { children?: any; id?: number }) {
+  const copy = { ...p }
+  ;(globalThis as any).__symbols.push(Object.getOwnPropertySymbols(copy).length)
+  return <li>{p.children}</li>
+}
+export function Copied(props: { rows: { id: number; label: string }[] }) {
+  const [items, setItems] = createSignal<{ id: number; label: string }[]>([])
+  return <section>
+    <button className="add" onClick={() => setItems(props.rows)}>add</button>
+    <ul>{items().map(it => <Row key={it.id} {...it}>{it.label}</Row>)}</ul>
+  </section>
+}`)
+    ;(globalThis as any).__symbols = []
+    document.body.innerHTML = ''
+    document.body.append(createComponent('Copied', { rows: [{ id: 1, label: 'a' }] }))
+    click('add')
+    expect(rows()).toEqual(['a'])
+    expect((globalThis as any).__symbols).toEqual([0])
+  })
+
+  test('deeply nested components compile once per level', () => {
+    const depth = 24
+    const tree = `${'<Box>'.repeat(depth)}{it}${'</Box>'.repeat(depth)}`
+    const { errors } = compileJSX(`'use client'
+import { createSignal } from '@barefootjs/client'
+function Box(p: { children?: any }) { return <em>{p.children}</em> }
+export function Deep() {
+  const [items] = createSignal<string[]>([])
+  return <ul>{items().map(it => <li key={it}>${tree}</li>)}</ul>
+}`, 'Deep.tsx', { adapter: new HonoAdapter() })
+    expect(errors.filter(e => e.severity === 'error')).toEqual([])
+  }, 10_000)
 })
