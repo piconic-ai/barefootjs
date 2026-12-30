@@ -663,7 +663,7 @@ function materializeComponent(
   // Children are evaluated NOW (after initFn) so that context provided by
   // the parent is in the global store when children call useContext().
   if (childrenIsGetter) {
-    const children = untrack(() => childrenDescriptor!.get!())
+    const children = untrack(() => insertedChildren(props, childrenDescriptor!))
     if (children != null) {
       insertGetterChildren(childrenTarget(element, roots, isRangeRow), children)
     }
@@ -679,6 +679,16 @@ function materializeComponent(
   // one shape with no known destination (7b) — everything else returns
   // the real, single element unchanged.
   return bareFragment ?? element
+}
+
+/**
+ * The value `createComponent` inserts for getter children. Compiled callers add
+ * a second getter for plain-text children with reactive slots: the same values
+ * between the slot marks the authoring component's effects write through
+ * (`insertedChildrenExpr` in the compiler).
+ */
+function insertedChildren(props: object, children: PropertyDescriptor): unknown {
+  return (Object.getOwnPropertyDescriptor(props, Symbol.for('bf.mountChildren')) ?? children).get!()
 }
 
 /**

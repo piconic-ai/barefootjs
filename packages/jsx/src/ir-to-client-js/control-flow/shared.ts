@@ -16,7 +16,7 @@ import type { LoopChildBindings, LoopChildEvent, LoopChildRef, TopLevelLoop, Nes
 import type { IRLoopChildComponent, IRExpression, IRNode, LoopParamBinding } from '../../types.ts'
 import { preambleAnalysisText } from '../../types.ts'
 import { wrapLoopParamAsAccessor, irChildrenFreeIds, attrValueToString, isComponentOfInnerLoop } from '../utils.ts'
-import { irChildrenToJsExpr } from '../html-template.ts'
+import { insertedChildrenExpr, irChildrenToJsExpr } from '../html-template.ts'
 import { spliceChildValue } from '../safe-html.ts'
 import { childPropsObjectExpr, type ChildPropValue } from '../child-props-object.ts'
 import { emitListenerBlock } from './stringify/event-listener.ts'
@@ -289,10 +289,13 @@ export function buildComponentPropsExpr(
   // A props-object spread merges in source order through the shared door
   // (#3713) instead of becoming a getter named `...`.
   const trailing: string[] = []
+  let inserted: string | null = null
   if ('children' in comp && Array.isArray(comp.children) && comp.children.length > 0) {
     const childrenExpr = irChildrenToJsExpr(comp.children)
     if (childrenExpr && childrenExpr !== "''") {
       trailing.push(`get children() { return ${wrap(childrenExpr)} }`)
+      const marked = insertedChildrenExpr(comp.children)
+      inserted = marked && wrap(marked)
     }
   }
   return childPropsObjectExpr(comp.props, (p): ChildPropValue => {
@@ -313,7 +316,7 @@ export function buildComponentPropsExpr(
       case 'spread':
         return { expr: wrap(attrValueToString(p.value)!), getter: true }
     }
-  }, { trailing })
+  }, { trailing, inserted })
 }
 
 /** Per-inner-loop data for composite loop emission. */

@@ -4,6 +4,7 @@
  * Generates client-side JavaScript from Pure IR for hydration.
  */
 
+import { collectPlainTextSlots } from './plain-text-slots.ts'
 import type { AttrValue, ClientAnalysis, ClientInitDeclaration, ComponentIR, IRNode } from '../types.ts'
 import { walkIR } from './walker.ts'
 import type { ClientJsContext } from './types.ts'
@@ -107,6 +108,7 @@ export function generateClientJsWithSourceMap(
   // unrelated later compile.
   const outerAliases = setActiveImportAliases(buildImportAliasMap(ir.metadata.imports))
   try {
+    collectPlainTextSlots(ir)
     const ctx = createContext(ir, scope, adapterCapabilities, profile)
     const siblingOffsets = computeLoopSiblingOffsets(ir.root)
     collectElements(ir.root, ctx, siblingOffsets)

@@ -2,6 +2,8 @@
  * IR → HTML template string generation and validation.
  */
 
+import { plainTextLeaves } from './plain-text-slots.ts'
+import { withInsertedChildren } from './child-props-object.ts'
 import type { AttrValue, FlatMapCallback, IRAttribute, IRElement, IRExpression, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
 import { bareAttrMarkup, isBooleanAttr } from '../html-constants.ts'
 import { clientPropsAlias } from '../generated-name-spellings.ts'
@@ -1681,6 +1683,34 @@ export function irChildrenToJsExpr(children: readonly IRNode[]): string {
   return `[${exprs.join(', ')}]`
 }
 
+/** A slot's comment `<!--data-->`, as markup the insertion parses. */
+function slotCommentExpr(data: string): string {
+  return `bfMarkup(${codeSafeStringLiteral(`<!--${data}-->`)})`
+}
+
+/**
+ * What a client-created component inserts for its JSX `children`, or null when
+ * the `children` value itself is what it inserts.
+ *
+ * `children` is the value the component reads. A client-created component also
+ * inserts its children into the DOM, where each reactive slot needs the marks
+ * the server and the client template render (`<!--bf:^sN-->`), or the
+ * authoring component's effects have nowhere to write. Children that are only
+ * static and plain text (`plainTextLeaves`) spell their values between those
+ * marks; other children are inserted unmarked.
+ */
+export function insertedChildrenExpr(children: readonly IRNode[]): string | null {
+  const leaves = plainTextLeaves(children)
+  if (!leaves?.some(leaf => leaf.type === 'expression' && leaf.slotId)) return null
+  const exprs = leaves.flatMap(leaf => {
+    const value = irNodeToJsExprs(leaf).filter(Boolean)
+    return leaf.type === 'expression' && leaf.slotId
+      ? [slotCommentExpr(`bf:${leaf.slotId}`), ...value, slotCommentExpr('/')]
+      : value
+  })
+  return `[${exprs.join(', ')}]`
+}
+
 function irNodeToJsExprs(node: IRNode): string[] {
   switch (node.type) {
     case 'component': {
@@ -1711,7 +1741,8 @@ function irNodeToJsExprs(node: IRNode): string[] {
         propsEntries.push(`get children() { return ${childrenExpr} }`)
       }
 
-      const propsExpr = propsEntries.length > 0 ? `{ ${propsEntries.join(', ')} }` : '{}'
+      const literal = propsEntries.length > 0 ? `{ ${propsEntries.join(', ')} }` : '{}'
+      const propsExpr = withInsertedChildren(literal, insertedChildrenExpr(node.children))
       // A slotted child gets the same slot identity SSR stamps on it
       // (`bf-h` = the authoring component, `bf-m` = its slot), so a
       // client-built tree matches the server's and a lookup of content

@@ -33,8 +33,11 @@ export function forwardProps<T extends Record<string, unknown>>(
 
   // Copy overrides preserving getter descriptors
   const descs = Object.getOwnPropertyDescriptors(overrides)
-  for (const key of Object.keys(descs)) {
-    Object.defineProperty(result, key, { ...descs[key], enumerable: true, configurable: true })
+  // `ownKeys`: the children insertion getter is a symbol, and stays hidden.
+  for (const key of Reflect.ownKeys(descs)) {
+    const desc = descs[key as string]!
+    const enumerable = typeof key === 'string' || desc.enumerable
+    Object.defineProperty(result, key, { ...desc, enumerable, configurable: true })
   }
 
   // Forward remaining source props via getters (deferred read = reactive)
@@ -105,14 +108,15 @@ export function spreadChildProps(...parts: ChildPropsPart[]): Record<string, unk
   // Writes made through the result: the top layer.
   const own: Record<PropertyKey, unknown> = {}
   const layers = (): Record<PropertyKey, unknown>[] => [own, ...currentLayers(parts)]
-  const owner = (key: PropertyKey) => layers().find(layer => ownsKey(layer, key))
+  const supplier = (key: PropertyKey) => layers().find(layer => ownsKey(layer, key))
+  const owner = (key: PropertyKey) => key === MOUNT_CHILDREN ? mountChildrenLayer(supplier('children')) : supplier(key)
   return new Proxy({} as Record<string, unknown>, {
     get: (_, key) => owner(key)?.[key as string],
     has: (_, key) => owner(key) !== undefined,
     ownKeys: () => mergedKeys(layers()),
     getOwnPropertyDescriptor: (_, key) => owner(key) === undefined
       ? undefined
-      : { get: () => owner(key)?.[key as string], enumerable: true, configurable: true },
+      : { get: () => owner(key)?.[key as string], enumerable: key !== MOUNT_CHILDREN, configurable: true },
     set: (_, key, value) => Reflect.set(own, key, value),
     defineProperty: (_, key, desc) => Reflect.defineProperty(own, key, { ...desc, configurable: true }),
     deleteProperty: (_, key) => Reflect.deleteProperty(own, key),
@@ -128,6 +132,17 @@ function currentLayers(parts: readonly ChildPropsPart[]): Record<PropertyKey, un
     if (value !== null && value !== undefined) layers.push(Object(value) as Record<PropertyKey, unknown>)
   }
   return layers
+}
+
+/** The key of the getter that spells `children` for insertion (`createComponent`). */
+const MOUNT_CHILDREN = Symbol.for('bf.mountChildren')
+
+/**
+ * The layer that supplies `children`, when it also holds their insertion
+ * getter. Another layer's getter spells children that were overridden.
+ */
+function mountChildrenLayer(layer: Record<PropertyKey, unknown> | undefined): Record<PropertyKey, unknown> | undefined {
+  return layer && Object.getOwnPropertyDescriptor(layer, MOUNT_CHILDREN) ? layer : undefined
 }
 
 /** Whether `layer` supplies `key`: an own enumerable property, as a spread copies. */

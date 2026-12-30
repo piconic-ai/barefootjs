@@ -123,6 +123,8 @@ export function isObjectSpreadProp(prop: ChildPropLike): boolean {
 export interface ChildPropsObjectOptions {
   /** Entries appended after the explicit props (e.g. a row's `children` getter). */
   trailing?: readonly string[]
+  /** `insertedChildrenExpr` of the `children` getter in `trailing`, wrapped like it. */
+  inserted?: string | null
 }
 
 /** Whether a child component call spreads one of the component's own prop bags (`callerBagSpreadOmit`). */
@@ -136,6 +138,17 @@ export { codeSafeStringArray }
 /** An object literal of `entries`, `{}` when there are none. */
 function objectLiteral(entries: readonly string[]): string {
   return entries.length > 0 ? `{ ${entries.join(', ')} }` : '{}'
+}
+
+/**
+ * `object`, a literal holding a `children` getter, with the getter
+ * `createComponent` reads for the insertion in its place. It is not
+ * enumerable, so a `{...props}` spread does not copy it.
+ */
+export function withInsertedChildren(object: string, inserted: string | null | undefined): string {
+  if (!inserted) return object
+  const key = codeSafeStringLiteral('bf.mountChildren')
+  return `Object.defineProperty(${object}, Symbol.for(${key}), { get: () => ${inserted} })`
 }
 
 /** Index of the last object spread (`isObjectSpreadProp`) in a child component call, or -1. */
@@ -216,7 +229,7 @@ export function childPropsObjectExpr<P extends ChildPropLike>(
     }
   })
   entries.push(...(options.trailing ?? []))
-  const object = objectLiteral(entries)
+  const object = withInsertedChildren(objectLiteral(entries), options.inserted)
   if (bagsOmit === null) return object
   const excluded = [...explicitNames, ...bagsOmit.filter(key => !explicitNames.includes(key))]
   return `forwardProps(${PROPS_PARAM}, ${object}, ${codeSafeStringArray(excluded)})`
@@ -262,6 +275,7 @@ function spreadPartsExpr<P extends ChildPropLike>(
     entries.push(explicitEntry(quotePropName(prop.name), value))
   }
   entries.push(...(options.trailing ?? []))
-  flush()
+  // The last part holds `children`, so it holds the insertion getter too.
+  if (entries.length > 0) parts.push(withInsertedChildren(objectLiteral(entries), options.inserted))
   return `spreadChildProps(${parts.join(', ')})`
 }

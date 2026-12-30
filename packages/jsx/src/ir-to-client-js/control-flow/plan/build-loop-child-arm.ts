@@ -25,7 +25,7 @@ import type {
 } from '../../../types.ts'
 import { AttrValueOf, pickAttrMeta } from '../../../types.ts'
 import { wrapLoopParamAsAccessor, attrValueToString, rowBoundNames, unionNames, applyObjectIterationWrap, type ShadowableWrap } from '../../utils.ts'
-import { addCondAttrToTemplate, irChildrenToJsExpr } from '../../html-template.ts'
+import { addCondAttrToTemplate, insertedChildrenExpr, irChildrenToJsExpr } from '../../html-template.ts'
 import type { ReactiveAttrSlot } from './reactive-effects.ts'
 
 /**
@@ -186,6 +186,7 @@ export function buildBranchChildComponentInitsPlan(
     // (text already lives in the rendered HTML).
     const childrenExpr = comp.children?.length ? irChildrenToJsExpr(comp.children) : null
     const trailing = childrenExpr ? [`get children() { return ${wrap(childrenExpr)} }`] : []
+    const marked = childrenExpr ? insertedChildrenExpr(comp.children!) : null
     // A props-object spread merges in source order through the shared door
     // (#3713) instead of becoming a getter named `...`.
     const propsExpr = childPropsObjectExpr(comp.props, (p): ChildPropValue | null => {
@@ -205,7 +206,7 @@ export function buildBranchChildComponentInitsPlan(
         case 'spread':
           return { expr: wrap(attrValueToString(p.value) ?? 'undefined'), getter: true }
       }
-    }, { trailing })
+    }, { trailing, inserted: marked && wrap(marked) })
 
     inits.push({
       name: comp.name,
