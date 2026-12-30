@@ -317,6 +317,16 @@ function optionalLength(receiver: string, optional: boolean): string {
   return optional ? `($bf.is_nullish(${receiver}) ? ${XSLATE_UNDEFINED} : ${read})` : read
 }
 
+/**
+ * The operand of JS `!`: its truthiness test, grouped when the test is the
+ * operand's own infix text, which this language's `!` / `not` would otherwise
+ * bind to only in part (`!(a > b)` read as `(!a) > b`).
+ */
+function negationOperand(argument: ParsedExpr, plan: PrimitivePlan | null, arg: string): string {
+  const test = truthyTest(plan, arg)
+  return test === arg ? groupBinaryOperand(argument, arg) : test
+}
+
 export class XslateFilterEmitter implements ParsedExprEmitter {
   // The component's operand typing and the predicate's scope, which the
   // primitive plans read (#3824); untyped until the adapter calls `typedBy`.
@@ -441,11 +451,7 @@ export class XslateFilterEmitter implements ParsedExprEmitter {
 
   unary(op: string, argument: ParsedExpr, emit: (e: ParsedExpr) => string, plan: PrimitivePlan | null): string {
     const arg = emit(argument)
-    if (op === '!') {
-      const test = truthyTest(plan, arg)
-      const needsParens = test === arg && (argument.kind === 'binary' || argument.kind === 'logical')
-      return needsParens ? `!(${test})` : `!${test}`
-    }
+    if (op === '!') return `!${negationOperand(argument, plan, arg)}`
     if (op === '-') return negate(plan, arg, () => `-${groupUnaryOperand(argument, arg)}`)
     return toNumber(plan, arg)
   }
@@ -784,7 +790,7 @@ export class XslateTopLevelEmitter implements ParsedExprEmitter {
 
   unary(op: string, argument: ParsedExpr, emit: (e: ParsedExpr) => string, plan: PrimitivePlan | null): string {
     const arg = emit(argument)
-    if (op === '!') return `!${truthyTest(plan, arg)}`
+    if (op === '!') return `!${negationOperand(argument, plan, arg)}`
     if (op === '-') {
       // Unary minus applies JS `ToNumber` like binary `-` (#3533).
       const operand = this.coerceUndefinedOperand(op, argument, undefined, arg)

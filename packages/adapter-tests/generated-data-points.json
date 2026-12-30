@@ -17326,6 +17326,342 @@
       }
     }
   ],
+  "negated-compound-condition": [
+    {
+      "name": "gen:a:empty",
+      "props": {
+        "a": "",
+        "b": "y",
+        "one": 1,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:a:markup",
+      "props": {
+        "a": "<b>&\"'</b>",
+        "b": "y",
+        "one": 1,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:a:multibyte",
+      "props": {
+        "a": "日本語",
+        "b": "y",
+        "one": 1,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:b:empty",
+      "props": {
+        "a": "x",
+        "b": "",
+        "one": 1,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:b:markup",
+      "props": {
+        "a": "x",
+        "b": "<b>&\"'</b>",
+        "one": 1,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:b:multibyte",
+      "props": {
+        "a": "x",
+        "b": "日本語",
+        "one": 1,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:one:zero",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": 0,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:one:negative",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": -7,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:one:large",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": 1234567890,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:two:zero",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": 1,
+        "two": 0,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:two:negative",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": 1,
+        "two": -7,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:two:large",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": 1,
+        "two": 1234567890,
+        "yes": true,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:yes:false",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": 1,
+        "two": 2,
+        "yes": false,
+        "no": false,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:no:true",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": 1,
+        "two": 2,
+        "yes": true,
+        "no": true,
+        "rows": [
+          {
+            "name": "x",
+            "size": 1,
+            "on": false
+          },
+          {
+            "name": "y",
+            "size": 2,
+            "on": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "a": "x",
+        "b": "y",
+        "one": 1,
+        "two": 2,
+        "yes": true,
+        "no": false,
+        "rows": []
+      }
+    }
+  ],
   "negated-empty-array-condition": [
     {
       "name": "gen:tags:absent",

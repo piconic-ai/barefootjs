@@ -1408,6 +1408,7 @@ import { fixture as emptyArrayCondition } from './empty-array-condition'
 import { fixture as emptyArrayConditionShapes } from './empty-array-condition-shapes'
 import { fixture as negatedEmptyArrayCondition } from './negated-empty-array-condition'
 import { fixture as negatedEmptyArrayConditionShapes } from './negated-empty-array-condition-shapes'
+import { fixture as negatedCompoundCondition } from './negated-compound-condition'
 import { fixture as queryHref } from './query-href'
 import { fixture as queryHrefSrc } from './query-href-src'
 import { fixture as queryHrefTernary } from './query-href-ternary'
@@ -3593,6 +3594,7 @@ export const jsxFixtures: JSXFixture[] = [
   emptyArrayConditionShapes,
   negatedEmptyArrayCondition,
   negatedEmptyArrayConditionShapes,
+  negatedCompoundCondition,
   queryHref,
   queryHrefSrc,
   queryHrefTernary,
