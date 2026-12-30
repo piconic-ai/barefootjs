@@ -362,6 +362,16 @@ function bladeKeyedRead(
   return isNeverNil(facts) ? bladeMemberAccess(objectExpr, property) : bladeIndexAccess(objectExpr, bladeStringLiteral(property))
 }
 
+/**
+ * The operand of JS `!`: its truthiness test, grouped when the test is the
+ * operand's own infix text, which this language's `!` / `not` would otherwise
+ * bind to only in part (`!(a > b)` read as `(!a) > b`).
+ */
+function negationOperand(argument: ParsedExpr, plan: PrimitivePlan | null, arg: string): string {
+  const test = truthyTest(plan, arg)
+  return test === arg ? groupBinaryOperand(argument, arg) : test
+}
+
 export class BladeFilterEmitter implements ParsedExprEmitter {
   // The component's operand typing and the predicate's scope, which the
   // primitive plans read (#3824); untyped until the adapter calls `typedBy`.
@@ -462,7 +472,7 @@ export class BladeFilterEmitter implements ParsedExprEmitter {
   }
 
   unary(op: string, argument: ParsedExpr, emit: (e: ParsedExpr) => string, plan: PrimitivePlan | null): string {
-    if (op === '!') return `!${truthyTest(plan, emit(argument))}`
+    if (op === '!') return `!${negationOperand(argument, plan, emit(argument))}`
     if (op === '-') {
       const arg = emit(argument)
       return negate(plan, arg, () => `-${groupUnaryOperand(argument, arg)}`)
@@ -770,7 +780,7 @@ export class BladeTopLevelEmitter implements ParsedExprEmitter {
   }
 
   unary(op: string, argument: ParsedExpr, emit: (e: ParsedExpr) => string, plan: PrimitivePlan | null): string {
-    if (op === '!') return `!${truthyTest(plan, emit(argument))}`
+    if (op === '!') return `!${negationOperand(argument, plan, emit(argument))}`
     if (op === '-') {
       // Unary minus applies JS `ToNumber` like binary `-` (#3533).
       const arg = emit(argument)
