@@ -138,3 +138,60 @@ describe.each(adapters)('the restated source of a `?.`-loop (%s adapter)', (kind
     expect(mount(render, name, {}).textContent).toBe('')
   })
 })
+
+/**
+ * Component rows of a `?.`-loop nested in another loop are still initialised:
+ * each button gets its handler. The two `<p>` keep the row container's slot id
+ * apart from the ids inside the child, which its lookup would otherwise match.
+ */
+describe.each(adapters)('component rows of a nested `?.`-loop (%s adapter)', (kind, adapter) => {
+  beforeEach(() => { document.body.innerHTML = '' })
+
+  const sources = {
+    Const: "const L: string[] | null = ['a', 'b']",
+    Signal: "const [sig] = createSignal<string[] | null>(['a', 'b'])",
+  }
+  const outers = {
+    Static: ['const GROUPS = [\'q\', \'r\']', '', 'GROUPS'],
+    Signal: ['', "const [groups] = createSignal(['q', 'r'])", 'groups()'],
+  }
+  for (const [source, inner] of Object.entries(sources)) {
+    for (const [outer, [moduleDecl, initDecl, list]] of Object.entries(outers)) {
+      for (const [chain, call] of [['', ''], ['Filtered', '.filter((i) => i)']]) {
+        test(`${outer} outer loop, ${source} inner ${chain}source`, async () => {
+          const name = `${kind}Rows${outer}${source}${chain}`
+          const row = `${name}Row`
+          const items = source === 'Signal' ? 'sig()' : 'L'
+          const { render } = await load(`
+            'use client'
+            import { createSignal } from '@barefootjs/client'
+            ${moduleDecl}
+            ${source === 'Const' ? inner : ''}
+            function ${row}({ v, onPick }: { v: string; onPick: (v: string) => void }) {
+              return <button onClick={() => onPick(v)}>{v}</button>
+            }
+            export function ${name}() {
+              ${initDecl}
+              ${source === 'Signal' ? inner : ''}
+              const [picked, setPicked] = createSignal('')
+              return (
+                <div>
+                  <p>{picked()}</p>
+                  <p>{picked()}</p>
+                  {${list}.map((q) => <ul key={q}>{${items}?${call}.map((i) => <${row} key={i} v={q + i} onPick={setPicked} />)}</ul>)}
+                </div>
+              )
+            }
+          `, adapter)
+          const host = mount(render, name, {})
+          const buttons = Array.from(host.querySelectorAll('button'))
+          expect(buttons.map((b) => b.textContent)).toEqual(['qa', 'qb', 'ra', 'rb'])
+          for (const button of buttons) {
+            button.click()
+            expect(host.querySelector('p')!.textContent).toBe(button.textContent!)
+          }
+        })
+      }
+    }
+  }
+})

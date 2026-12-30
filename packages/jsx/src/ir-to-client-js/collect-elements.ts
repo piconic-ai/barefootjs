@@ -434,6 +434,7 @@ export function collectInnerLoops(
           kind: 'nested',
           depth: emitDepth,
           array: n.array,
+          authoredArray: authoredArray(n),
           arrayFreeIdentifiers: n.arrayFreeIdentifiers,
           param: n.param,
           paramBindings: rowBindings,

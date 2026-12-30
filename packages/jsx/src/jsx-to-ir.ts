@@ -66,7 +66,7 @@ import { hasStableRenderValue } from './stable-render-binding.ts'
 import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
-import { guardInClientJs, losesOptionalLink, withEmptyFallback } from './optional-loop-source.ts'
+import { authoredArray, guardInClientJs, losesOptionalLink, withEmptyFallback } from './optional-loop-source.ts'
 import { lowerRawTextHosts, refuseChildrenInRawText } from './raw-text-host.ts'
 import { resolveFreeRefs, rebindHelperParamRefs, isNameBound as isNameBoundInEnv, type BindingEnvironment } from './free-refs.ts'
 import { computeFileScope } from './ir-to-client-js/component-scope.ts'
@@ -8517,7 +8517,7 @@ function collectNestedComponents(nodes: IRNode[]): IRLoopChildComponent[] {
       // Reset `insideConditional`: the loop body starts a fresh scope and its
       // own body-level conditionals are tracked by the inner loop's own
       // collection path.
-      node.children.forEach(c => traverse(c, loopDepth + 1, node.array, false))
+      node.children.forEach(c => traverse(c, loopDepth + 1, authoredArray(node), false))
     }
     if (node.type === 'conditional') {
       traverse(node.whenTrue, loopDepth, innerLoopArray, true)

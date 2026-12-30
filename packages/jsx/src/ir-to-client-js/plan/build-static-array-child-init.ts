@@ -77,7 +77,7 @@ export function buildStaticArrayChildInitsPlan(
 
     for (const innerLoop of elem.innerLoops) {
       const innerComps = (elem.nestedComponents ?? []).filter(c =>
-        (c.loopDepth ?? 0) === innerLoop.depth && c.innerLoopArray === innerLoop.array,
+        (c.loopDepth ?? 0) === innerLoop.depth && c.innerLoopArray === (innerLoop.authoredArray ?? innerLoop.array),
       )
 
       if (elem.childComponent) {

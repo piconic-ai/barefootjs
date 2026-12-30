@@ -17,7 +17,7 @@ import type { IRLoop } from './types.ts'
 const clientGuarded = new WeakSet<IRLoop>()
 
 /** The `array` each restated loop had before the restatement. */
-const authoredArrays = new WeakMap<IRLoop, string>()
+const authoredArrays = new WeakMap<IRLoop, IRLoop['array']>()
 
 /**
  * Whether emitting `array` followed by plain member calls loses a short-circuit
@@ -47,7 +47,7 @@ export function withEmptyFallback(loop: IRLoop): IRLoop {
  * The source as the author's chain reads it, restated or not. What asks which
  * prop a loop iterates reads this, so restating never changes the answer.
  */
-export function authoredArray(loop: IRLoop): string {
+export function authoredArray(loop: IRLoop): IRLoop['array'] {
   return authoredArrays.get(loop) ?? loop.array
 }
 

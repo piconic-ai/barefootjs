@@ -340,7 +340,7 @@ export function buildDepthLevels(
     // and double-wires event handlers (#929).
     comps: nestedComps.filter(c =>
       (c.loopDepth ?? 0) === loop.depth
-      && c.innerLoopArray === loop.array
+      && c.innerLoopArray === (loop.authoredArray ?? loop.array)
       && !c.insideConditional
     ),
     events: childEvents.filter(ev => {
