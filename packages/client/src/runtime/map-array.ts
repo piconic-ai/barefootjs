@@ -522,7 +522,10 @@ function createItemScope<T>(
       scopeComments = existingScopeComments ?? null
     } else {
       const stashed = (primaryEl as unknown as { __bfExtras?: HTMLElement[] }).__bfExtras
-      if (stashed && stashed.length > 0) {
+      // Only a multi-root body stashes, and a row of one root (a `null`
+      // second root) still needs its marker: without it that row reads as
+      // part of the one before.
+      if (stashed) {
         extras = stashed
         startMarker = document.createComment(BF_LOOP_ITEM)
       }

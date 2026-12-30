@@ -99,7 +99,7 @@ function emitReactive(lines: string[], inner: InnerLoopPlan, indent: string, pc:
       inner.outerLoopIndex,
     )
   }
-  for (const ev of emit.events) emitRowEventListener(lines, `${indent}  `, `__innerEl${uid}`, ev)
+  for (const ev of emit.events) emitRowEventListener(lines, `${indent}  `, `__innerEl${uid}`, ev, emit.bodyIsMultiRoot)
   if (inner.childLevels.length > 0) {
     stringifyInnerLoops(lines, inner.childLevels, `${indent}  `, pc)
   }
