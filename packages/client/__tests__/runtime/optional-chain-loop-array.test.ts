@@ -118,3 +118,118 @@ describe('a loop over an optional chain that short-circuits', () => {
     expect(texts(ul)).toEqual(['a', 'b'])
   })
 })
+
+/**
+ * A list that goes back to nullish has no rows. `items?.map` restates its
+ * source as `(items ?? [])`; a chain that short-circuits earlier
+ * (`data()?.items.map`) hands the runtime `undefined` itself, which each of
+ * the three reconcilers has to read as an empty list once it owns rows.
+ */
+describe('a loop whose source goes back to nullish', () => {
+  beforeEach(() => { document.body.innerHTML = '' })
+
+  const source = (name: string, initial: string, list: string) => `
+    'use client'
+    import { createSignal } from '@barefootjs/client'
+    export function ${name}() {
+      const [data, setData] = createSignal<{ items: string[] } | null | undefined>(${initial})
+      return (
+        <div>
+          <ul>{${list}}</ul>
+          <button onClick={() => setData(undefined)}>undefined</button>
+          <button onClick={() => setData(null)}>null</button>
+          <button onClick={() => setData({ items: ['a', 'b'] })}>list</button>
+        </div>
+      )
+    }
+  `
+  const loaded = "{ items: ['a', 'b'] }"
+
+  /** list -> undefined -> null -> list, checking the rows after each step. */
+  function cycle(root: ParentNode, rows: string[]) {
+    const ul = root.querySelector('ul')!
+    const [toUndefined, toNull, toList] = Array.from(root.querySelectorAll('button'))
+    expect(texts(ul)).toEqual(rows)
+    toUndefined!.click()
+    expect(texts(ul)).toEqual([])
+    toNull!.click()
+    expect(texts(ul)).toEqual([])
+    toList!.click()
+    expect(texts(ul)).toEqual(rows)
+    toNull!.click()
+    expect(texts(ul)).toEqual([])
+    toList!.click()
+    expect(texts(ul)).toEqual(rows)
+  }
+
+  // One shape per reconciler, with the server rows of one item (`k`).
+  const shapes = [
+    {
+      // mapArrayLazy
+      name: 'Lazy',
+      list: `data()?.items.map(${row})`,
+      server: (k: string) => `<li data-key="${k}"><!--bf:s0-->${k}<!--/--></li>`,
+      rows: ['a', 'b'],
+    },
+    {
+      // mapArrayLazy, source chain ending in a call
+      name: 'Chain',
+      list: `data()?.items.filter(Boolean).map(${row})`,
+      server: (k: string) => `<li data-key="${k}"><!--bf:s0-->${k}<!--/--></li>`,
+      rows: ['a', 'b'],
+    },
+    {
+      // mapArray, multi-root rows
+      name: 'Fragment',
+      list: 'data()?.items.map((i) => <><li key={i}>{i}</li><li>-</li></>)',
+      server: (k: string) => `<!--bf-loop-i--><li data-key="${k}"><!--bf:s0-->${k}<!--/--></li><li>-</li>`,
+      rows: ['a', '-', 'b', '-'],
+    },
+    {
+      // mapArrayAnchored, rows that may render nothing
+      name: 'Anchored',
+      list: 'data()?.items.map((i) => i ? <li key={i}>{i}</li> : null)',
+      server: (k: string) =>
+        `<!--bf-loop-i:${k}--><li bf-c="s0" data-key="${k}"><!--bf:s1-->${k}<!--/--></li>`,
+      rows: ['a', 'b'],
+    },
+  ]
+
+  for (const { name, list, server, rows } of shapes) {
+    // A fragment-root loop's CSR template writes no per-item markers, so a
+    // mount that starts with items is not this file's subject.
+    if (name !== 'Fragment') test(`client mount: ${name}`, async () => {
+      const component = `Mount${name}`
+      const { render } = await load(source(component, loaded, list), component)
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      render(host, component, {})
+      cycle(host, rows)
+    })
+
+    test(`client mount starting nullish: ${name}`, async () => {
+      const component = `Late${name}`
+      const { render } = await load(source(component, 'undefined', list), component)
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      render(host, component, {})
+      host.querySelectorAll('button')[2]!.click()
+      cycle(host, rows)
+    })
+
+    test(`hydration: ${name}`, async () => {
+      const component = `Hydrate${name}`
+      // Slot ids as compiled: the `<ul>`, then the three buttons.
+      const [list0, ...buttons] = name === 'Anchored' ? [2, 3, 4, 5] : [1, 2, 3, 4]
+      document.body.innerHTML =
+        `<div bf-s="${component}_1"><ul bf="s${list0}"><!--bf-loop:l0-->${server('a')}${server('b')}<!--bf-/loop:l0--></ul>` +
+        buttons.map((id) => `<button bf="s${id}"></button>`).join('') +
+        '</div>'
+      const { flushHydration } = await load(source(component, loaded, list), component)
+      const served = document.querySelector('li')
+      flushHydration()
+      expect(document.querySelector('li')).toBe(served)
+      cycle(document, rows)
+    })
+  }
+})
