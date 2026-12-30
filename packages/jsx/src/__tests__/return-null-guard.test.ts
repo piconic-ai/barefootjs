@@ -13,7 +13,7 @@ const source = (body: string) => `
 'use client'
 import { createContext, createEffect, createSignal, onMount } from '@barefootjs/client'
 const Ctx = createContext('')
-export function G(props: { a?: boolean; b?: string; n?: number; header?: unknown; node?: JSX.Element; user?: { name: string }; children?: unknown }) {
+export function G(props: { a?: boolean; c: boolean; b?: string; n?: number; header?: unknown; node?: JSX.Element; user?: { name: string }; children?: unknown; fn?: () => void; list?: string[]; obj?: { n: string }; rec?: Record<string, string>; mix?: string | number }) {
   ${body}
 }
 `
@@ -31,17 +31,29 @@ describe('return-null guards', () => {
 
   test('two guards join into one condition', () => {
     expect(ir(`if (props.a) return null
-  if (!props.b) { return null }
-  return <div />`)).toMatchObject({ children: [{ condition: `(props.a) || (!props.b)` }] })
+  if (!props.c) { return null }
+  return <div />`)).toMatchObject({ children: [{ condition: `(props.a) || (!props.c)` }] })
   })
 
   test.each([
-    'props.a', '!props.a && props.b', 'props.a || !props.n', 'props.user?.name', '!on()', 'from()',
-  ])('a condition of truthiness reads is lowered: %s', (condition) => {
+    'props.a', '!props.a && props.c', 'props.a || !props.c', '!on()', 'from()',
+  ])('a condition of boolean reads is lowered: %s', (condition) => {
     expect(ir(`const [on] = createSignal(false)
   const [from] = createSignal(props.a)
   if (${condition}) return null
   return <div />`)).toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  // Hosts disagree on the truthiness of a value that is not a boolean.
+  test.each([
+    'props.fn', '!props.list', 'props.obj', 'props.rec', 'props.header', 'props.node', 'props.user?.name',
+    'props.a && props.obj', 'list()', 'any()', '!props.b', 'props.n', '!props.mix', 'props.a && props.b', 'text()',
+  ])('a condition not proven boolean is left ignored: %s', (condition) => {
+    expect(ir(`const [list] = createSignal<string[]>([])
+  const [any] = createSignal(props.header)
+  const [text] = createSignal('')
+  if (${condition}) return null
+  return <div />`)).not.toMatchObject({ children: [{ type: 'conditional' }] })
   })
 
   // A comparison reads a host zero value or `null` differently from JS.

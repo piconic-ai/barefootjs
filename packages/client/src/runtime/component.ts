@@ -1459,15 +1459,31 @@ function createComponentFromDef(
 
   // Generate HTML from template
   const unwrappedProps = unwrapPropsForTemplate(props)
-  const html = evalTemplateFn(() => template(unwrappedProps, def.keyRelay ? key : undefined))
+  const name = def.name || def.init.name?.replace(/^init/, '') || 'Component'
+  const scopeId = mintBrowserScopeId(name)
+  // A comment-scoped def names its children after its own scope, as by name.
+  const prevParentScopeId = _parentScopeId
+  if (def.comment) _parentScopeId = scopeId
+  let html: string
+  try {
+    html = evalTemplateFn(() => template(unwrappedProps, def.keyRelay ? key : undefined))
+  } finally {
+    _parentScopeId = prevParentScopeId
+  }
 
   // Create DOM element
-  const name = def.name || def.init.name?.replace(/^init/, '') || 'Component'
   if (isNothingMarkup(html)) {
-    return mountEmptyScope(html, mintBrowserScopeId(name), undefined, key, keyAttrName, mountAt, rowMount,
+    return mountEmptyScope(html, scopeId, undefined, key, keyAttrName, mountAt, rowMount,
       (proxy) => def.init(proxy, props))
   }
-  const element = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount)).firstChild as HTMLElement
+  const parsed = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount))
+  // Conditional content (a `return null` guard, or a wrapper of one) is its
+  // comment pair, as by name: no element of it can carry the scope.
+  if (def.comment && (def.fragmentRoot || wrapsConditionalChild(parsed)) && isConditionalContent(parsed.firstChild, null)) {
+    return mountBareScope(rowMount, mountAt, scopeId, undefined, undefined, Array.from(parsed.childNodes), key, keyAttrName,
+      (proxy) => def.init(proxy, props))!
+  }
+  const element = parsed.firstChild as HTMLElement
 
   if (!element) {
     const el = document.createElement('div')
@@ -1477,7 +1493,6 @@ function createComponentFromDef(
   }
 
   // Set scope ID and key
-  const scopeId = mintBrowserScopeId(name)
   element.setAttribute(BF_SCOPE, scopeId)
   if (key !== undefined) {
     element.setAttribute(keyAttrName, String(key))

@@ -254,16 +254,20 @@ export function App${n}(props: { open: boolean }) {
 
   test('two guards', async () => {
     const name = `Two${suffix}`
+    const row = `const [off, setOff] = createSignal(true)
+  ;(globalThis as any).__guard.toggle = setOff`
     const guard = `if (!props.open) return null
-  if (!props.label) { return null }`
-    await start(mount, name, single(name, guard, '<p>{props.label}</p>'), { open: true, label: '' })
+  if (off()) { return null }`
+    await start(mount, name, single(name, guard, '<p>{props.label}</p>', row), { open: true, label: 'x' })
     expect(q('p')).toBeNull()
-    probe().set({ open: true, label: 'on' })
-    expect(texts('p')).toBe('on')
-    probe().set({ open: false, label: 'on' })
+    ;(probe() as any).toggle(false)
+    expect(texts('p')).toBe('x')
+    probe().set({ open: false, label: 'x' })
     expect(q('p')).toBeNull()
     probe().set({ open: true, label: 'again' })
     expect(texts('p')).toBe('again')
+    ;(probe() as any).toggle(true)
+    expect(q('p')).toBeNull()
   })
 
   test('a condition on the component own signal', async () => {
@@ -349,6 +353,48 @@ export function App${name}(props: { open: boolean; label: string }) {
   })
 })
 
+describe('a guarded component passed as its registered def', () => {
+  const source = (n: string) => `
+'use client'
+export function G${n}(props: { open: boolean; label: string }) {
+  if (!props.open) return null
+  return <p onClick={() => (globalThis as any).__guard.picked.push(props.label)}>{props.label}</p>
+}
+export function W${n}(props: { open: boolean; label: string }) {
+  return <G${n} open={props.open} label={props.label} />
+}
+export function App${n}() { return <div /> }
+`
+  const HOWS = ['render', 'createComponent'] as const
+  const CASES = HOWS.flatMap(how => (['G', 'W'] as const).flatMap(kind => [false, true].map(open => [how, kind, open] as const)))
+
+  test.each(CASES)('%s of %s, starting open=%p', async (how, kind, open) => {
+    const { createComponent, render } = await import(runtimePath)
+    const { getRegisteredDef } = await import('../../src/runtime/hydrate')
+    const { createSignal } = await import('../../src/reactive')
+    const n = `Def${how}${kind}${open}`
+    document.body.innerHTML = ''
+    ;(globalThis as any).__guard = { picked: [], effects: [], inits: 0 }
+    await load(source(n), n)
+    const [isOpen, setOpen] = createSignal(open)
+    const props = { get open() { return isOpen() }, label: 'x' }
+    const host = document.body.appendChild(document.createElement('div'))
+    const def = getRegisteredDef(`${kind}${n}`)!
+    expect(def).toBeDefined()
+    if (how === 'render') render(host, def, props)
+    else host.appendChild(createComponent(def, props))
+    for (const want of [open, !open, open, !open]) {
+      setOpen(want)
+      expect(texts('p')).toBe(want ? 'x' : '')
+      if (want) {
+        probe().picked.length = 0
+        click(q('p')!)
+        expect(probe().picked).toEqual(['x'])
+      }
+    }
+  })
+})
+
 describe('a wrapper whose guarded child is created by its init', () => {
   test.each([false, true])('starting open=%p, the child inits once and follows its prop', async (open) => {
     const { createComponent, rehydrateAll, flushHydration } = await import(runtimePath)
@@ -384,20 +430,20 @@ export function App${n}(props: { open: boolean }) {
   })
 })
 
-describe('a prop the guard narrows', () => {
-  const USER = `(props: { user?: { name: string; admin?: boolean } }) {
-  if (!props.user) return null
+describe('a prop the guard condition stands for', () => {
+  const USER = `(props: { ready: boolean; name?: string; admin?: boolean }) {
+  if (!props.ready) return null
   return (
     <div
-      title={props.user.name}
-      hidden={!props.user.admin}
-      className={'u ' + props.user.name}
-      style={{ width: props.user.name.length + 'px' }}
-      onClick={() => (globalThis as any).__guard.picked.push(props.user!.name)}
-      ref={(el) => { (globalThis as any).__guard.effects.push(props.user!.name + el.localName) }}
+      title={props.name!}
+      hidden={!props.admin}
+      className={'u ' + props.name}
+      style={{ width: props.name!.length + 'px' }}
+      onClick={() => (globalThis as any).__guard.picked.push(props.name!)}
+      ref={(el) => { (globalThis as any).__guard.effects.push(props.name! + el.localName) }}
     >
-      <input value={props.user.name} />
-      <b data-upper={props.user.name.toUpperCase()}>b</b>
+      <input value={props.name} />
+      <b data-upper={props.name!.toUpperCase()}>b</b>
     </div>
   )
 }`
@@ -408,10 +454,10 @@ describe('a prop the guard narrows', () => {
 'use client'
 import { createSignal, createEffect } from '@barefootjs/client'
 export function G${n}${USER}
-export function App${n}(props: { user?: { name: string; admin?: boolean } }) {
-  const [u, set] = createSignal(props.user)
+export function App${n}(props: { name?: string }) {
+  const [u, set] = createSignal<{ name?: string; admin?: boolean }>({ name: props.name })
   createEffect(() => { (globalThis as any).__guard.set = set })
-  return <div id="p"><G${n} user={u()} /></div>
+  return <div id="p"><G${n} ready={u().name !== undefined} name={u().name} admin={u().admin} /></div>
 }
 `
     const errors: unknown[] = []
@@ -425,7 +471,7 @@ export function App${n}(props: { user?: { name: string; admin?: boolean } }) {
         expect(q('#p div')!.getAttribute('title')).toBe(name)
         expect(q('#p b')!.getAttribute('data-upper')).toBe(name.toUpperCase())
         expect((q('#p input') as HTMLInputElement).value).toBe(name)
-        probe().set(undefined)
+        probe().set({})
       }
       expect(q('#p div')).toBeNull()
     } finally {

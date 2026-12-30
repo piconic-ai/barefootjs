@@ -119,8 +119,8 @@ export function render(
 
   // Conditional content (a `return null` guard, or a wrapper of one) is
   // addressed by a stand-in: it can hold no element.
-  const wrapper = typeof nameOrDef === 'string' && getRegisteredDef(name)?.comment === true &&
-    wrapsConditionalChild(tpl.content)
+  const def = typeof nameOrDef === 'string' ? getRegisteredDef(name) : nameOrDef
+  const wrapper = def?.comment === true && wrapsConditionalChild(tpl.content)
   const conditionalOnly = (fragmentRoot || wrapper) && isConditionalContent(tpl.content.firstChild, null)
   if (rootElements.length === 0 && !conditionalOnly) {
     throw new Error('[BarefootJS] render(): template returned empty HTML')

@@ -25574,24 +25574,22 @@
     },
     "return-null-guard": {
       "kinds": [
-        "array-literal",
+        "call",
         "identifier",
         "literal",
         "logical",
         "member",
-        "object-literal",
         "unary"
       ],
       "axes": [
         "literal:boolean",
         "literal:null",
         "literal:number",
-        "literal:string",
+        "logical:&&",
         "logical:||",
         "unary:!"
       ],
       "contexts": [
-        "attribute",
         "condition",
         "text"
       ]

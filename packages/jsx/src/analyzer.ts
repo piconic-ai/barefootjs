@@ -505,6 +505,9 @@ export function analyzeComponent(
   // existing `parsedBlock` fallback.
   foldBlockMemos(ctx)
 
+  // Last: it reads what the stored values are proven to hold.
+  lowerReturnNullGuards(ctx)
+
   return ctx
 }
 
@@ -864,7 +867,6 @@ function analyzeComponentBody(
 
     visitComponentBody(body, ctx)
     foldClosingElse(ctx)
-    lowerReturnNullGuards(ctx)
     // Fold any resolved `const s = createSignal(...); const v = s[0]`
     // pairs into regular SignalInfo entries. Must run after visit so
     // accessors declared later in the body are visible.
@@ -1215,7 +1217,7 @@ function readsOnlyProps(node: ts.Node, ctx: AnalyzerContext): boolean {
  * `init` registers after the guard's early return.
  */
 function guardSkipsCode(ctx: AnalyzerContext, guards: readonly ts.Statement[]): boolean {
-  const statements = ctx.componentBodyBlock!.statements
+  const statements = componentBlock(ctx)!.statements
   const between = statements.slice(statements.indexOf(guards[0]), -1)
   return ctx.effects.length > 0 || ctx.onMounts.length > 0 || between.some(s => !guards.includes(s))
 }
@@ -1245,18 +1247,26 @@ function usesClientDirective(ctx: AnalyzerContext): boolean {
     ctx.importedClientSignalNames.size > 0 || containsClientDirective(ctx.componentNode!.body!, ctx.sourceFile)
 }
 
+/** The primitive types, or nil, the Phase-1 types prove `expr` reads; null when it may be anything else. */
+type PrimitiveReads = (expr: ts.Expression) => ReadonlySet<string> | null
+
+function primitiveReads(ctx: AnalyzerContext): PrimitiveReads {
+  const typing = collectOperandTyping(ctx).at(BindingScope.forComponent(ctx.propsObjectName))
+  return expr => {
+    const { types } = operandFacts(parseExpression(ctx.getJS(expr)), typing)
+    return types.has('object') || types.has('unknown') ? null : types
+  }
+}
+
 /**
  * Whether every `{…}` in child position under `root` is proven a string,
  * number or boolean, or nil. Anything else may hold nodes (JSX passed in a
  * prop, a list, a branch), which a conditional branch renders as text.
  */
-function rendersOnlyPrimitiveText(root: ts.Node, ctx: AnalyzerContext): boolean {
-  const typing = collectOperandTyping(ctx).at(BindingScope.forComponent(ctx.propsObjectName))
-  const isPrimitive = (expr: ts.Expression): boolean =>
-    [...operandFacts(parseExpression(ctx.getJS(expr)), typing).types].every(t => t !== 'object' && t !== 'unknown')
+function rendersOnlyPrimitiveText(root: ts.Node, read: PrimitiveReads): boolean {
   const holds = (n: ts.Node): boolean => {
     if (ts.isJsxExpression(n) && n.expression && (ts.isJsxElement(n.parent) || ts.isJsxFragment(n.parent))) {
-      return !n.dotDotDotToken && isPrimitive(n.expression)
+      return !n.dotDotDotToken && read(n.expression) !== null
     }
     return !ts.forEachChild(n, child => !holds(child) || undefined)
   }
@@ -1269,26 +1279,28 @@ function isIntrinsicTagName(tag: ts.JsxTagNameExpression): boolean {
 
 /**
  * Whether a guard condition reads the same on every host, without throwing:
- * the truthiness of props and of signals that start from a prop or a literal,
- * combined with `!`, `&&` and `||`. The server did not read the condition
- * before, so a call, a global (`window`) or a local could now fail there, and
- * a host's zero value or `null` compares differently from JS.
+ * props, and signals that start from a prop or a literal, each proven boolean,
+ * combined with `!`, `&&` and `||`. Hosts disagree on the truthiness of other
+ * values (an empty object, the string `"0"`), and the server did not read the
+ * condition before.
  */
-function canReadAnywhere(expr: ts.Expression, ctx: AnalyzerContext): boolean {
-  if (ts.isParenthesizedExpression(expr)) return canReadAnywhere(expr.expression, ctx)
+function canReadAnywhere(expr: ts.Expression, ctx: AnalyzerContext, read: PrimitiveReads): boolean {
+  if (ts.isParenthesizedExpression(expr)) return canReadAnywhere(expr.expression, ctx, read)
   if (ts.isPrefixUnaryExpression(expr)) {
-    return expr.operator === ts.SyntaxKind.ExclamationToken && canReadAnywhere(expr.operand, ctx)
+    return expr.operator === ts.SyntaxKind.ExclamationToken && canReadAnywhere(expr.operand, ctx, read)
   }
   if (ts.isBinaryExpression(expr)) {
     const { kind } = expr.operatorToken
     return (kind === ts.SyntaxKind.AmpersandAmpersandToken || kind === ts.SyntaxKind.BarBarToken) &&
-      canReadAnywhere(expr.left, ctx) && canReadAnywhere(expr.right, ctx)
+      canReadAnywhere(expr.left, ctx, read) && canReadAnywhere(expr.right, ctx, read)
   }
-  if (ts.isCallExpression(expr)) {
-    return expr.arguments.length === 0 && ts.isIdentifier(expr.expression) &&
-      startsFromPropOrLiteral(expr.expression.text, ctx)
-  }
-  return isGuardPropRead(expr, ctx)
+  const isRead = ts.isCallExpression(expr)
+    ? expr.arguments.length === 0 && ts.isIdentifier(expr.expression) && startsFromPropOrLiteral(expr.expression.text, ctx)
+    : isGuardPropRead(expr, ctx)
+  if (!isRead) return false
+  // A read proven only nil says nothing about what it holds later.
+  const types = [...(read(expr) ?? [])]
+  return types.includes('boolean') && types.every(type => type === 'boolean' || type === 'nil')
 }
 
 function isConstantValue(expr: ts.Expression): boolean {
@@ -1296,18 +1308,17 @@ function isConstantValue(expr: ts.Expression): boolean {
     (ts.isIdentifier(expr) && expr.text === 'undefined')
 }
 
-/** `props.x` or a destructured prop, and `?.` members of one: a plain member of a member could throw. */
+/** `props.x` or a destructured prop: a member of one is a nested read, which no type proves. */
 function isGuardPropRead(expr: ts.Expression, ctx: AnalyzerContext): boolean {
   if (ts.isPropertyAccessExpression(expr)) {
-    if (ts.isIdentifier(expr.expression) && expr.expression.text === ctx.propsObjectName) return true
-    return !!expr.questionDotToken && isGuardPropRead(expr.expression, ctx)
+    return ts.isIdentifier(expr.expression) && expr.expression.text === ctx.propsObjectName
   }
   return ts.isIdentifier(expr) && !ctx.propsObjectName && ctx.propsParams.some(p => p.name === expr.text)
 }
 
 /** Whether `getter` is a top-level signal whose first value cannot throw. */
 function startsFromPropOrLiteral(getter: string, ctx: AnalyzerContext): boolean {
-  return ctx.componentBodyBlock!.statements.some(statement =>
+  return componentBlock(ctx)!.statements.some(statement =>
     ts.isVariableStatement(statement) && statement.declarationList.declarations.some(decl => {
       if (!ts.isArrayBindingPattern(decl.name) || !isSignalDeclaration(decl, ctx)) return false
       const first = decl.name.elements[0]
@@ -1315,6 +1326,12 @@ function startsFromPropOrLiteral(getter: string, ctx: AnalyzerContext): boolean 
       const initial = (decl.initializer as ts.CallExpression).arguments[0]
       return !initial || isConstantValue(initial) || isGuardPropRead(initial, ctx)
     }))
+}
+
+/** The component's block body, read off its node: the visit that sets `componentBodyBlock` is over. */
+function componentBlock(ctx: AnalyzerContext): ts.Block | null {
+  const body = ctx.componentNode?.body
+  return body && ts.isBlock(body) ? body : null
 }
 
 /** The guard conditions `lowerReturnNullGuards` recorded, read by the IR root builder. */
@@ -1331,7 +1348,8 @@ export const returnNullGuards = new WeakMap<AnalyzerContext, readonly ts.Express
  * `rendersOnlyPrimitiveText`, or a condition that fails `canReadAnywhere`.
  */
 function lowerReturnNullGuards(ctx: AnalyzerContext): void {
-  const { jsxReturn, conditionalReturns, componentBodyBlock: body } = ctx
+  const { jsxReturn, conditionalReturns } = ctx
+  const body = componentBlock(ctx)
   if (!body || !jsxReturn || conditionalReturns.length > 0) return
   if (!(ts.isJsxElement(jsxReturn) || ts.isJsxSelfClosingElement(jsxReturn)) || !hasIntrinsicTag(jsxReturn)) return
   if (!isRenderedOnlyAsComponent(ctx)) return
@@ -1344,7 +1362,8 @@ function lowerReturnNullGuards(ctx: AnalyzerContext): void {
     return ts.isReturnStatement(n) || !!ts.forEachChild(n, child => isOtherReturn(child) || undefined)
   }
   if (body.statements.some(isOtherReturn) || guardSkipsCode(ctx, guards) || needsElementRoot(ctx)) return
-  if (!rendersOnlyPrimitiveText(jsxReturn, ctx) || !guards.every(g => canReadAnywhere(g.expression, ctx))) return
+  const read = primitiveReads(ctx)
+  if (!rendersOnlyPrimitiveText(jsxReturn, read) || !guards.every(g => canReadAnywhere(g.expression, ctx, read))) return
 
   returnNullGuards.set(ctx, guards.map(g => g.expression))
   const starts = guards.map(g => getSourceLocation(g, ctx.sourceFile, ctx.filePath).start)
