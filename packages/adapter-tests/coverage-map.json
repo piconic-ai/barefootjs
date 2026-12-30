@@ -25593,6 +25593,7 @@
         "unary:!"
       ],
       "contexts": [
+        "attribute",
         "condition",
         "text"
       ]

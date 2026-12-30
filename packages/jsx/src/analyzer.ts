@@ -1206,24 +1206,96 @@ function readsOnlyProps(node: ts.Node, ctx: AnalyzerContext): boolean {
 }
 
 /**
+ * Whether the guard skips code at run time, which honouring it in the markup
+ * alone would run: a statement after the first guard (it may rely on what the
+ * guard narrows), or a `createEffect` / `onMount` anywhere, which the client
+ * `init` registers after the guard's early return.
+ */
+function guardSkipsCode(ctx: AnalyzerContext, guards: readonly ts.Statement[]): boolean {
+  const statements = ctx.componentBodyBlock!.statements
+  const between = statements.slice(statements.indexOf(guards[0]), -1)
+  return ctx.effects.length > 0 || ctx.onMounts.length > 0 || between.some(s => !guards.includes(s))
+}
+
+/**
  * Whether the component uses something a conditional branch does not keep
- * working when it is rebuilt: a JSX spread (a props bag's handlers are wired
- * on the root element only), `children` (the caller's nodes are not rebuilt),
- * or a context provider (it is set up after the branch's children start).
+ * working: a JSX spread (a props bag's handlers are wired on the root element
+ * only), `children` (the caller's nodes are not rebuilt), or a component
+ * (a rebuilt one reads context from the wrong provider, and a provider is set
+ * up after the branch's children start).
  */
 function needsElementRoot(ctx: AnalyzerContext): boolean {
   const fn = ctx.componentNode!
+  const jsxNames = [ctx.jsxConstants, ctx.inlineableJsxConsts, ctx.jsxFunctions, ctx.jsxMultiReturnFunctions]
   const uses = (n: ts.Node): boolean => {
     if (ts.isTypeNode(n)) return false
-    if (ts.isJsxSpreadAttribute(n) || (ts.isIdentifier(n) && n.text === 'children')) return true
-    if (ts.isJsxAttributes(n) && isProviderTag(n.parent.tagName)) return true
+    if (ts.isJsxSpreadAttribute(n)) return true
+    if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && !isIntrinsicTagName(n.tagName)) return true
+    if (ts.isIdentifier(n) && (n.text === 'children' || jsxNames.some(names => names.has(n.text)))) return true
     return !!ts.forEachChild(n, child => uses(child) || undefined)
   }
   return uses(fn.body!) || fn.parameters.some(uses)
 }
 
-function isProviderTag(tag: ts.JsxTagNameExpression): boolean {
-  return ts.isPropertyAccessExpression(tag) && tag.name.text === 'Provider'
+function isIntrinsicTagName(tag: ts.JsxTagNameExpression): boolean {
+  return ts.isJsxNamespacedName(tag) || (ts.isIdentifier(tag) && /^[a-z]/.test(tag.text))
+}
+
+/** What a guard condition may combine its reads with. */
+const GUARD_TEST_OPERATORS: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken,
+  ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken,
+  ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken,
+  ts.SyntaxKind.LessThanToken, ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken, ts.SyntaxKind.GreaterThanEqualsToken,
+])
+
+/**
+ * Whether a guard condition can be evaluated wherever the element is rendered,
+ * server included, without throwing: props, signals that start from a prop or
+ * a literal, literals, `!` and `GUARD_TEST_OPERATORS`. The server did not read
+ * it before, so a call, a global (`window`) or a local could now fail there.
+ */
+function canReadAnywhere(expr: ts.Expression, ctx: AnalyzerContext): boolean {
+  if (ts.isParenthesizedExpression(expr)) return canReadAnywhere(expr.expression, ctx)
+  if (ts.isPrefixUnaryExpression(expr)) {
+    return expr.operator === ts.SyntaxKind.ExclamationToken && canReadAnywhere(expr.operand, ctx)
+  }
+  if (ts.isBinaryExpression(expr)) {
+    return GUARD_TEST_OPERATORS.has(expr.operatorToken.kind) &&
+      canReadAnywhere(expr.left, ctx) && canReadAnywhere(expr.right, ctx)
+  }
+  if (ts.isCallExpression(expr)) {
+    return expr.arguments.length === 0 && ts.isIdentifier(expr.expression) &&
+      startsFromPropOrLiteral(expr.expression.text, ctx)
+  }
+  return isConstantValue(expr) || isGuardPropRead(expr, ctx)
+}
+
+function isConstantValue(expr: ts.Expression): boolean {
+  return isScalarLiteral(expr) || expr.kind === ts.SyntaxKind.NullKeyword ||
+    (ts.isIdentifier(expr) && expr.text === 'undefined')
+}
+
+/** `props.x` or a destructured prop, and `?.` members of one: a plain member of a member could throw. */
+function isGuardPropRead(expr: ts.Expression, ctx: AnalyzerContext): boolean {
+  if (ts.isPropertyAccessExpression(expr)) {
+    if (ts.isIdentifier(expr.expression) && expr.expression.text === ctx.propsObjectName) return true
+    return !!expr.questionDotToken && isGuardPropRead(expr.expression, ctx)
+  }
+  return ts.isIdentifier(expr) && !ctx.propsObjectName && ctx.propsParams.some(p => p.name === expr.text)
+}
+
+/** Whether `getter` is a top-level signal whose first value cannot throw. */
+function startsFromPropOrLiteral(getter: string, ctx: AnalyzerContext): boolean {
+  return ctx.componentBodyBlock!.statements.some(statement =>
+    ts.isVariableStatement(statement) && statement.declarationList.declarations.some(decl => {
+      if (!ts.isArrayBindingPattern(decl.name) || !isSignalDeclaration(decl, ctx)) return false
+      const first = decl.name.elements[0]
+      if (!first || !ts.isBindingElement(first) || first.name.getText(ctx.sourceFile) !== getter) return false
+      const initial = (decl.initializer as ts.CallExpression).arguments[0]
+      return !initial || isConstantValue(initial) || isGuardPropRead(initial, ctx)
+    }))
 }
 
 /** The guard conditions `lowerReturnNullGuards` recorded, read by the IR root builder. */
@@ -1236,7 +1308,8 @@ export const returnNullGuards = new WeakMap<AnalyzerContext, readonly ts.Express
  * A recorded guard is markup, so it leaves the init statements. Any other
  * shape records nothing and compiles without a guard: a JSX-returning branch,
  * another `return`, a final return that is not an intrinsic element, or one
- * `needsElementRoot`.
+ * where `guardSkipsCode` or `needsElementRoot`, or a condition that fails
+ * `canReadAnywhere`.
  */
 function lowerReturnNullGuards(ctx: AnalyzerContext): void {
   const { jsxReturn, conditionalReturns, componentBodyBlock: body } = ctx
@@ -1251,7 +1324,8 @@ function lowerReturnNullGuards(ctx: AnalyzerContext): void {
     if (isFunctionScope(n) || (ts.isIfStatement(n) && guards.includes(n)) || n === body.statements.at(-1)) return false
     return ts.isReturnStatement(n) || !!ts.forEachChild(n, child => isOtherReturn(child) || undefined)
   }
-  if (body.statements.some(isOtherReturn) || needsElementRoot(ctx)) return
+  if (body.statements.some(isOtherReturn) || guardSkipsCode(ctx, guards) || needsElementRoot(ctx)) return
+  if (!guards.every(g => canReadAnywhere(g.expression, ctx))) return
 
   returnNullGuards.set(ctx, guards.map(g => g.expression))
   const starts = guards.map(g => getSourceLocation(g, ctx.sourceFile, ctx.filePath).start)

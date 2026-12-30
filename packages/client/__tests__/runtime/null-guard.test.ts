@@ -30,7 +30,6 @@ function single(name: string, guard: string, element: string, row = ''): string 
 'use client'
 import { createSignal, createEffect } from '@barefootjs/client'
 export function G${name}(props: { open: boolean; label: string; onPick: () => void }) {
-  createEffect(() => { (globalThis as any).__guard.effects.push(String(props.open)) })
   ;(globalThis as any).__guard.inits++
   ${row}
   ${guard}
@@ -163,7 +162,6 @@ describe.each(MOUNTS)('a parent toggles a guarded child (%s)', (mountName, mount
       }
     }
     expect(probe().inits).toBe(inits)
-    expect(probe().effects.length).toBe(5)
   })
 
   test('a closed guard is addressed by no other element', async () => {
@@ -176,8 +174,8 @@ describe.each(MOUNTS)('a parent toggles a guarded child (%s)', (mountName, mount
     expect(commentScopeProxy(comment as Comment)).toBe(proxy)
   })
 
-  test('context from a provider around it, and a nested guard', async () => {
-    const name = `Nest${suffix}`
+  test('context from the provider around it, per instance', async () => {
+    const name = `Ctx${suffix}`
     const source = `
 'use client'
 import { createSignal, createEffect, createContext, useContext } from '@barefootjs/client'
@@ -190,17 +188,13 @@ export function Leaf${name}(props: { open: boolean }) {
 export function Frame${name}({ tone, children }: { tone: string; children?: any }) {
   return <Theme${name}.Provider value={tone}><div>{children}</div></Theme${name}.Provider>
 }
-export function Box${name}(props: { open: boolean; inner: boolean }) {
-  if (!props.open) return null
-  return <section><Leaf${name} open={props.inner} /></section>
-}
 export function App${name}(props: { open: boolean }) {
-  const [state, setState] = createSignal({ open: props.open, inner: true })
-  createEffect(() => { (globalThis as any).__guard.set = setState })
+  const [open, set] = createSignal(props.open)
+  createEffect(() => { (globalThis as any).__guard.set = set })
   return (
     <main>
-      <Frame${name} tone="dark"><Box${name} open={state().open} inner={state().inner} /></Frame${name}>
-      <Frame${name} tone="light"><Box${name} open={state().open} inner={state().inner} /></Frame${name}>
+      <Frame${name} tone="dark"><Leaf${name} open={open()} /></Frame${name}>
+      <Frame${name} tone="light"><Leaf${name} open={open()} /></Frame${name}>
     </main>
   )
 }
@@ -208,17 +202,12 @@ export function App${name}(props: { open: boolean }) {
     for (const open of [false, true]) {
       await start(mount, name, source, { open })
       for (let i = 0; i < 2; i++) {
-        probe().set({ open: true, inner: true })
-        // The handler reads the context the leaf's own init found.
+        probe().set(true)
         probe().picked.length = 0
         for (const leaf of document.querySelectorAll('small')) click(leaf)
         expect(probe().picked).toEqual(['dark', 'light'])
-        probe().set({ open: true, inner: false })
+        probe().set(false)
         expect(q('small')).toBeNull()
-        probe().set({ open: true, inner: true })
-        expect(texts('small')).toBe('leaf,leaf')
-        probe().set({ open: false, inner: true })
-        expect(q('section')).toBeNull()
       }
     }
   })
@@ -280,7 +269,7 @@ export function App${n}(props: { open: boolean }) {
   test('a condition on the component own signal', async () => {
     const name = `Own${suffix}`
     const row = `const [on, setOn] = createSignal(false)
-  createEffect(() => { (globalThis as any).__guard.toggle = setOn })`
+  ;(globalThis as any).__guard.toggle = setOn`
     await start(mount, name, single(name, 'if (!on()) return null', '<p>{props.label}</p>', row), { open: true, label: 'x' })
     expect(q('p')).toBeNull()
     ;(probe() as any).toggle(true)
@@ -289,19 +278,16 @@ export function App${n}(props: { open: boolean }) {
     expect(q('p')).toBeNull()
   })
 
-  test('a ref, a child component, a list and an svg root inside the element', async () => {
+  test('a ref, a list and an svg root inside the element', async () => {
     const name = `In${suffix}`
     const source = `
 'use client'
 import { createSignal, createEffect } from '@barefootjs/client'
-export function Kid${name}(props: { text: string }) {
-  return <em>{props.text}</em>
-}
 export function G${name}(props: { open: boolean; label: string }) {
   if (!props.open) return null
   return (
     <section ref={(el) => { (globalThis as any).__guard.effects.push('ref:' + el.localName) }}>
-      <Kid${name} text={props.label} />
+      <em>{props.label}</em>
       <ul>{[props.label, 'z'].map(v => <li key={v} onClick={() => (globalThis as any).__guard.picked.push(v)}>{v}</li>)}</ul>
     </section>
   )
@@ -395,6 +381,61 @@ export function App${n}(props: { open: boolean }) {
       expect(texts('p')).toBe(want ? 'shown' : '')
     }
     expect(probe().inits).toBe(1)
+  })
+})
+
+describe('a prop the guard narrows', () => {
+  const USER = `(props: { user?: { name: string; admin?: boolean; tags: string[] } }) {
+  if (!props.user) return null
+  return (
+    <div
+      title={props.user.name}
+      hidden={!props.user.admin}
+      className={'u ' + props.user.name}
+      style={{ width: props.user.name.length + 'px' }}
+      onClick={() => (globalThis as any).__guard.picked.push(props.user!.name)}
+      ref={(el) => { (globalThis as any).__guard.effects.push(props.user!.name + el.localName) }}
+    >
+      {props.user.name}
+      {props.user.name.toUpperCase()}
+      <input value={props.user.name} />
+      {props.user.admin && <b>{props.user.name}</b>}
+      {props.user.tags.length > 0 ? <i>{props.user.tags.join()}</i> : null}
+      <ul>{props.user.tags.map(t => <li key={t} title={props.user!.name}>{t}{props.user!.name}</li>)}</ul>
+    </div>
+  )
+}`
+
+  test.each(MOUNTS)('is not read while the prop is missing (%s)', async (mountName, mount) => {
+    const n = mountName === 'CSR mount' ? 'MissC' : 'MissH'
+    const source = `
+'use client'
+import { createSignal, createEffect } from '@barefootjs/client'
+export function G${n}${USER}
+export function App${n}(props: { user?: { name: string; admin?: boolean; tags: string[] } }) {
+  const [u, set] = createSignal(props.user)
+  createEffect(() => { (globalThis as any).__guard.set = set })
+  return <div id="p"><G${n} user={u()} /></div>
+}
+`
+    const errors: unknown[] = []
+    const { error } = console
+    console.error = (...args: unknown[]) => { errors.push(args) }
+    try {
+      await start(mount, n, source, {})
+      for (const name of ['ann', 'bob']) {
+        expect(q('#p div')).toBeNull()
+        probe().set({ name, admin: true, tags: ['x'] })
+        expect(q('#p div')!.getAttribute('title')).toBe(name)
+        expect(texts('b')).toBe(name)
+        expect(texts('li')).toBe(`x${name}`)
+        probe().set(undefined)
+      }
+      expect(q('#p div')).toBeNull()
+    } finally {
+      console.error = error
+    }
+    expect(errors).toEqual([])
   })
 })
 

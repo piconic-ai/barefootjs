@@ -11,7 +11,7 @@ import { TestAdapter } from '../adapters/test-adapter'
 
 const source = (body: string) => `
 'use client'
-import { createContext } from '@barefootjs/client'
+import { createContext, createEffect, createSignal, onMount } from '@barefootjs/client'
 const Ctx = createContext('')
 export function G(props: { a?: boolean; b?: string; children?: unknown }) {
   ${body}
@@ -35,6 +35,25 @@ describe('return-null guards', () => {
   return <div />`)).toMatchObject({ children: [{ condition: `(props.a) || (props.b === 'off')` }] })
   })
 
+  test.each([
+    'props.a', '!props.a && props.b === "off"', 'props.user?.name', 'props.n > 0', '!on()', 'from()',
+  ])('a condition that reads anywhere is lowered: %s', (condition) => {
+    expect(ir(`const [on] = createSignal(false)
+  const [from] = createSignal(props.a)
+  if (${condition}) return null
+  return <div />`)).toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  test.each([
+    'window.innerWidth < 600', '!localStorage.getItem("k")', '!props.user.name', 'Math.random()',
+    '!local', '!wide()', 'typeof document', '!Array.isArray(props.a)',
+  ])('a condition the server could fail to evaluate is left ignored: %s', (condition) => {
+    expect(ir(`const local = props.b
+  const [wide] = createSignal(window.innerWidth > 0)
+  if (${condition}) return null
+  return <div />`)).not.toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
   test('the guard is not an init statement', () => {
     const result = compileJSX(source(`if (props.a) return null
   return <div />`), 'G.tsx', { adapter: new TestAdapter() })
@@ -56,7 +75,29 @@ describe('return-null guards', () => {
     ['children', `if (props.a) return null
   return <div>{props.children}</div>`],
     ['a context provider', `if (props.a) return null
-  return <div><Ctx.Provider value="x"><Child /></Ctx.Provider></div>`],
+  return <div><Ctx.Provider value="x"><i /></Ctx.Provider></div>`],
+    ['a child component', `if (props.a) return null
+  return <div><Child n={props.b} /></div>`],
+    ['a child component behind a local', `const row = <Child />
+  if (props.a) return null
+  return <div>{row}</div>`],
+    ['a child component in a list', `if (props.a) return null
+  return <ul>{[1].map(n => <Child key={n} />)}</ul>`],
+    ['a declaration after the guard', `if (props.a) return null
+  const n = props.b!.length
+  return <div>{n}</div>`],
+    ['a statement after the guard', `if (props.a) return null
+  console.log(props.b!.length)
+  return <div />`],
+    ['a signal after the guard', `if (props.a) return null
+  const [n] = createSignal(props.b)
+  return <div>{n()}</div>`],
+    ['an effect, which the guard skips', `createEffect(() => console.log(props.b!.length))
+  if (props.a) return null
+  return <div />`],
+    ['an onMount, which the guard skips', `onMount(() => console.log(props.b!.length))
+  if (props.a) return null
+  return <div />`],
   ])('%s leaves the root as it was', (_name, body) => {
     expect(ir(body)).not.toMatchObject({ children: [{ type: 'conditional' }] })
   })

@@ -551,14 +551,22 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    guards join with `||`). The component is comment-scoped whether or not the
    element is there (`comment: true`, `fragmentRoot: true`), the element
    carries `bf-c`, the other arm is a `bf-cond-start:` / `bf-cond-end:` pair,
-   and the client follows `c` after the first render. The guard is not an
-   init statement: the rest of the body runs whichever way `c` reads. It
-   applies when every guard is a top-level `return null` with no other
-   statement, there is no other `return`, and the final return is an
-   intrinsic element with no JSX spread, no `children` read and no context
-   provider inside (a rebuilt branch does not restore those). Other shapes
-   ignore the `return null` (`lowerReturnNullGuards`,
-   `packages/jsx/src/analyzer.ts`).
+   and the client follows `c` after the first render.
+
+   It applies only where honouring the guard cannot make working code throw
+   (`lowerReturnNullGuards`, `packages/jsx/src/analyzer.ts`); every other
+   shape ignores the `return null`:
+
+   - every guard is a top-level `return null` with no other statement, there
+     is no other `return`, and the final return is an intrinsic element;
+   - nothing but further guards stands between the first guard and the final
+     return, and the component has no `createEffect` or `onMount` (the client
+     `init` registers those after the guard's early return);
+   - each condition reads only props (`props.x`, `x`, `x?.y`), signals that
+     start from a prop or a literal, and literals, combined with `!`, `&&`,
+     `||` and comparisons, so the server can evaluate it;
+   - the element has no child component, JSX spread or `children` read (a
+     rebuilt branch does not restore their context, handlers or nodes).
 
    A scope pair around conditional content only (the shape above, or a
    wrapper's `return <Child/>` of it) is addressed by a detached stand-in

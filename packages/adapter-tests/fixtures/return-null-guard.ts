@@ -4,8 +4,8 @@ import { createFixture } from '../src/types'
  * null` guards"): the component renders the element or nothing inside its
  * scope pair. The values discriminate where a template language's truthiness
  * differs from JS (an empty array renders, `0` does not) and cover a
- * destructuring default, a renamed prop, a comparison and a chain of two
- * guards.
+ * destructuring default, a renamed prop, a comparison, a chain of two guards
+ * and attribute and text reads of a prop that is missing while guarded.
  */
 export const fixture = createFixture({
   id: 'return-null-guard',
@@ -68,9 +68,9 @@ export function B({ items }: { items?: string[] }) {
 `,
     './c.tsx': `
 'use client'
-export function C({ user }: { user?: { n: string } }) {
-  if (!user) return null
-  return <i>{user.n}</i>
+export function C(props: { user?: { n: string } }) {
+  if (!props.user) return null
+  return <i title={props.user.n}>{props.user.n}</i>
 }
 `,
     './d.tsx': `
@@ -102,7 +102,7 @@ export function E({ count: total }: { count?: number }) {
       <span bf-s="test_s2">
         <!--bf-cond-start:s0-->
         <!--bf-cond-end:s0-->
-        <i bf-c="s2" bf="s1"><!--bf:s0-->u<!--/--></i>
+        <i bf-c="s2" bf="s1" title="u"><!--bf:s0-->u<!--/--></i>
         <u bf-c="s0">dflt</u>
         <!--bf-cond-start:s2-->
         <!--bf-cond-end:s2-->

@@ -3,6 +3,6 @@
 "@barefootjs/client": patch
 ---
 
-`if (c) return null` before a single returned element is now honoured, on the server and reactively on the client; it was silently ignored. The guarded component is scoped by a comment pair, its element carries `bf-c` instead of `bf-s`, and the rest of the component body runs whether or not the element is rendered. Guards whose element uses a JSX spread, `children` or a context provider, and components with another `return`, compile as before.
+`if (c) return null` before a single returned element is now honoured, on the server and reactively on the client, where that cannot make working code throw; it was silently ignored. It applies when nothing but further guards stands before the return, there is no `createEffect` or `onMount`, the condition reads props or signals only, and the element has no child component, JSX spread or `children`. Such a component is scoped by a comment pair and its element carries `bf-c` instead of `bf-s`. Every other shape compiles as before.
 
 Also fixes, for fragment-root components: a binding on a conditional's element kept writing to the removed element after the branch came back. A `render()` whose `init` throws is no longer retried without props.
