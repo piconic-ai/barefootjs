@@ -23,6 +23,9 @@ import { isEventHandlerName } from '../event-handler-name.ts'
 import { writesAnyBinding } from '../props-binding.ts'
 import { callerBagSpreadOmit, isObjectSpreadProp, restBagExpr } from './child-props-object.ts'
 
+/** What a component template returns when it renders nothing (spec/compiler.md "Empty scopes"). */
+const EMPTY_SCOPE_SENTINEL = '<!--bf-empty-->'
+
 /** Static HTML is embedded in a JS template literal; dynamic expressions use interp(). */
 function escapeStaticTemplateHtml(text: string): string {
   return escapeForTemplateLiteral(escapeHtml(text))
@@ -2315,7 +2318,7 @@ function irToComponentTemplateWithOpts(node: IRNode, opts: TemplateOptions): str
       // same way; mirror it here so the static-template path agrees
       // with the conditional-template path.
       const consequent = recurse(node.consequent)
-      const alternate = node.alternate ? recurse(node.alternate) : ''
+      const alternate = node.alternate ? recurse(node.alternate) : EMPTY_SCOPE_SENTINEL
       return interp(conditionalMarkup(transformExpr(node.condition, node.templateCondition), consequent, alternate))
     }
 
@@ -3130,7 +3133,7 @@ function generateCsrTemplateWithOpts(node: IRNode, opts: TemplateOptions): strin
 
     case 'if-statement': {
       const consequent = recurse(node.consequent)
-      const alternate = node.alternate ? recurse(node.alternate) : ''
+      const alternate = node.alternate ? recurse(node.alternate) : EMPTY_SCOPE_SENTINEL
       return interp(conditionalMarkup(transformExpr(node.condition, node.templateCondition), consequent, alternate))
     }
 

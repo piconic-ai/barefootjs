@@ -37,22 +37,24 @@ const EMPTY_PROXY_TAG = 'bf-empty'
 /**
  * The end comment of an empty scope: a `bf-scope:` pair that says it rendered
  * nothing with its own `<!--bf-empty-->`, and holds nothing else but
- * whitespace and other empty pairs (a wrapper's child). Null for any other
- * node. A pair without the sentinel is never empty: a fragment root whose
- * children the server moved to a portal outlet holds nothing either, and it
- * rendered.
+ * whitespace and other empty pairs. A child pair (`h=`) that holds only empty
+ * pairs is empty too: it is a wrapper, whose server template cannot tell that
+ * its child rendered nothing. Null for any other node. A bare pair is never
+ * empty: a fragment root whose children the server moved to a portal outlet
+ * holds nothing either, and it rendered.
  */
 export function emptyScopeEnd(start: Node): Comment | null {
   if (start.nodeType !== Node.COMMENT_NODE) return null
   const parsed = parseCommentScope((start as Comment).data)
   if (!parsed) return null
-  let own = false
+  let nothing = false
   for (let node = start.nextSibling; node; node = node.nextSibling) {
     if (node.nodeType === Node.COMMENT_NODE) {
       const { data } = node as Comment
-      if (data === EMPTY_ROOT) own = true
-      else if (data === BF_SCOPE_COMMENT_END_PREFIX + parsed.id) return own ? (node as Comment) : null
+      if (data === EMPTY_ROOT) nothing = true
+      else if (data === BF_SCOPE_COMMENT_END_PREFIX + parsed.id) return nothing ? (node as Comment) : null
       else if (!(node = emptyScopeEnd(node)!)) break
+      else if (parsed.host) nothing = true
     } else if (node.nodeType !== Node.TEXT_NODE || node.textContent!.trim()) {
       break
     }

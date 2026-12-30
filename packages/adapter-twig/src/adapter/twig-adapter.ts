@@ -1142,6 +1142,10 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
         const alternate = this.renderNode(ifStmt.alternate)
         result += `{% else %}\n${alternate}\n`
       }
+    } else {
+      // No alternate: the component renders nothing, as an empty scope pair
+      // (spec/compiler.md "Empty scopes").
+      result += `{% else %}\n${this.wrapComponentRootScopeComment('<!--bf-empty-->')}\n`
     }
 
     result += `{% endif %}`

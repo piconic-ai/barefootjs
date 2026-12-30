@@ -364,6 +364,13 @@ function optionalLength(receiver: string, optional: boolean, read: (receiver: st
   return optional ? `(bf->is_nullish(${receiver}) ? ${MOJO_UNDEFINED} : ${read(receiver)})` : read(receiver)
 }
 
+/** JS `!argument`. A binary or logical operand is grouped: Perl's `!` binds tighter than `eq` and `&&`. */
+function negateTest(argument: ParsedExpr, plan: PrimitivePlan | null, arg: string): string {
+  const test = truthyTest(plan, arg)
+  const needsParens = test === arg && (argument.kind === 'binary' || argument.kind === 'logical')
+  return needsParens ? `!(${test})` : `!${test}`
+}
+
 export class MojoFilterEmitter implements ParsedExprEmitter {
   // The component's operand typing and the predicate's scope, which the
   // primitive plans read (#3824); untyped until the adapter calls `typedBy`.
@@ -492,12 +499,7 @@ export class MojoFilterEmitter implements ParsedExprEmitter {
 
   unary(op: string, argument: ParsedExpr, emit: (e: ParsedExpr) => string, plan: PrimitivePlan | null): string {
     const arg = emit(argument)
-    if (op === '!') {
-      const test = truthyTest(plan, arg)
-      // Wrap binary/logical operands in parens to dodge Perl precedence surprises.
-      const needsParens = test === arg && (argument.kind === 'binary' || argument.kind === 'logical')
-      return needsParens ? `!(${test})` : `!${test}`
-    }
+    if (op === '!') return negateTest(argument, plan, arg)
     if (op === '-') return negate(plan, arg, () => `-${groupUnaryOperand(argument, arg)}`)
     return toNumber(plan, arg)
   }
@@ -884,7 +886,7 @@ export class MojoTopLevelEmitter implements ParsedExprEmitter {
 
   unary(op: string, argument: ParsedExpr, emit: (e: ParsedExpr) => string, plan: PrimitivePlan | null): string {
     const arg = emit(argument)
-    if (op === '!') return `!${truthyTest(plan, arg)}`
+    if (op === '!') return negateTest(argument, plan, arg)
     if (op === '-') {
       // Unary minus applies JS `ToNumber` like binary `-` (#3533).
       const operand = this.coerceUndefinedOperand(op, argument, undefined, arg)

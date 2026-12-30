@@ -523,14 +523,27 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    <!--bf-scope:<scopeId>[|h=<host>|m=<slot>][|<propsJson>]--><!--bf-empty--><!--bf-/scope:<scopeId>-->
    ```
 
-   The child emits it, only when it renders nothing. No compiler or adapter
-   emits it yet; the client runtime accepts it. The sentinel is what says
+   The child emits it, only when it renders nothing. The sentinel is what says
    "nothing": a pair with no content and no sentinel is not empty, and keeps
    its ordinary meaning (a fragment-root provider whose children the server
    moved to its portal outlet is written that way, and it rendered). A pair
    is empty when it holds its own sentinel and otherwise only whitespace and
-   other empty pairs. A wrapper around a child that rendered nothing writes
-   its own sentinel before the child's pair. The end marker is required.
+   other empty pairs. A wrapper around a child that rendered nothing is empty
+   too, but its server template cannot know what its child rendered and writes
+   no sentinel of its own: the client also reads a child pair (one with `h=`)
+   that holds only empty pairs as empty. The end marker is required.
+
+   **Static `return null` guards.** `if (c) return null` compiles to an
+   `IRIfStatement` with condition `!(c)` and no `alternate`. An
+   `IRIfStatement` with no `alternate` renders nothing: every adapter and the
+   client template write the empty pair for it. A guard is lowered this way
+   only when each guard of the component is a top-level `return null` whose
+   condition is a truthiness test or literal comparison of props (combined
+   with `!`, `&&`, `||`), there is no other `return`, and the final return is
+   an intrinsic element (`staticNullGuards`, `packages/jsx/src/analyzer.ts`).
+   Other shapes (a condition on a signal, local or call; a component or
+   fragment final return; guards mixed with JSX-returning branches) still
+   ignore the `return null`.
 
    The component still has a scope and its `init` still runs. Having no
    element, it is handed a detached stand-in, one per pair
@@ -544,6 +557,8 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    A component that is a keyed loop's row is one row when it renders
    nothing: `mapArray` pairs it with its item by position, and moves and
    removes the pair as the row. It has no element to carry `data-key`.
+   A multi-root row whose items are all empty is one row too: its
+   `bf-loop-i` marker and the pairs after it.
 
    On the client, a `template` says "nothing" by returning
    `<!--bf-empty-->` (surrounding whitespace is ignored); the runtime writes

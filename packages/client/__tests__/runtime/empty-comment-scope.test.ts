@@ -458,3 +458,43 @@ describe('client-side creation', () => {
     expect(shape(host).map(c => c.replace(/:.*/, ''))).toEqual(WRAPPED_NOTHING)
   })
 })
+
+describe('server shapes that cannot write their own sentinel', () => {
+  const li = (id: string) => `<li>${id}</li>`
+
+  test('a slot wrapper of an empty child is one empty row', () => {
+    const wrapper = (id: string) =>
+      `<!--bf-scope:${id}|h=List_1|m=s0-->${empty(`${id}_s0`, id, 's0')}<!--bf-/scope:${id}-->`
+    document.body.innerHTML = `<ul><!--bf-loop:l0-->${wrapper('W_a')}${li('b')}<!--bf-/loop:l0--></ul>`
+    const ul = document.querySelector('ul')!
+    const rows: Array<[string, string]> = []
+    const [items, setItems] = createSignal(['a', 'b'])
+    createRoot(() => mapArray(items, ul, x => x, (item, _i, el) => {
+      rows.push([item(), el!.localName])
+      return el!
+    }, 'l0'))
+    expect(rows).toEqual([['a', 'bf-empty'], ['b', 'li']])
+    setItems(['b', 'a'])
+    expect(shape(ul)).toEqual(['bf-loop:l0', 'b', 'bf-scope:W_a', 'bf-scope:W_a_s0', 'bf-empty', 'bf-/scope:W_a_s0', 'bf-/scope:W_a', 'bf-/loop:l0'])
+  })
+
+  test('a multi-root row made only of empty children is one row', () => {
+    const child = (id: string) => empty(id, 'List_1', 's0')
+    document.body.innerHTML =
+      `<ul><!--bf-loop:l0--><!--bf-loop-i-->${child('A_1')}${child('A_2')}` +
+      `<!--bf-loop-i-->${li('b')}<!--bf-/loop:l0--></ul>`
+    const ul = document.querySelector('ul')!
+    const rows: Array<[string, string]> = []
+    const [items, setItems] = createSignal(['a', 'b'])
+    createRoot(() => mapArray(items, ul, x => x, (item, _i, el) => {
+      rows.push([item(), el!.localName])
+      return el!
+    }, 'l0'))
+    expect(rows).toEqual([['a', 'bf-empty'], ['b', 'li']])
+    setItems(['b', 'a'])
+    expect(shape(ul).filter(n => !n.startsWith('bf-/scope'))).toEqual(
+      ['bf-loop:l0', 'bf-loop-i', 'b', 'bf-loop-i', 'bf-scope:A_1', 'bf-empty', 'bf-scope:A_2', 'bf-empty', 'bf-/loop:l0'])
+    setItems(['b'])
+    expect(shape(ul)).toEqual(['bf-loop:l0', 'bf-loop-i', 'b', 'bf-/loop:l0'])
+  })
+})

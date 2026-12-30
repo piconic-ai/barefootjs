@@ -1204,6 +1204,48 @@ function readsOnlyProps(node: ts.Node, ctx: AnalyzerContext): boolean {
   return !ts.forEachChild(node, child => !readsOnlyProps(child, ctx) || undefined)
 }
 
+/**
+ * The conditions of a component's `if (c) return null` guards, when they are
+ * all the ways it can render nothing and each reads props only. The caller
+ * lowers them to a branch that renders nothing (spec/compiler.md "Empty
+ * scopes"). Any other shape returns `[]` and compiles as before: another
+ * `return` in the body, a condition on a signal, local or call (which the
+ * server and the client could answer differently, or which would need a
+ * runtime switch), or a final return that is not an intrinsic element.
+ */
+export function staticNullGuards(ctx: AnalyzerContext): ts.Expression[] {
+  const { jsxReturn, conditionalReturns } = ctx
+  const body = ctx.componentNode?.body
+  if (!body || !ts.isBlock(body) || !jsxReturn || conditionalReturns.length > 0) return []
+  if (!(ts.isJsxElement(jsxReturn) || ts.isJsxSelfClosingElement(jsxReturn)) || !hasIntrinsicTag(jsxReturn)) return []
+  if (!isRenderedOnlyAsComponent(ctx)) return []
+  const guards = body.statements.filter((s): s is ts.IfStatement =>
+    ts.isIfStatement(s) && !s.elseStatement && isReturnNull(s.thenStatement) && isStaticPropTest(s.expression, ctx))
+  if (guards.length === 0) return []
+  const isOtherReturn = (n: ts.Node): boolean => {
+    if (isFunctionScope(n) || (ts.isIfStatement(n) && guards.includes(n)) || n === body.statements.at(-1)) return false
+    return ts.isReturnStatement(n) || !!ts.forEachChild(n, child => isOtherReturn(child) || undefined)
+  }
+  return body.statements.some(isOtherReturn) ? [] : guards.map(g => g.expression)
+}
+
+function isReturnNull(branch: ts.Statement): boolean {
+  return onlyReturnValue(branch, false)?.kind === ts.SyntaxKind.NullKeyword
+}
+
+/** A truthiness test or comparison of props, combined with `!`, `&&` and `||`. */
+function isStaticPropTest(expr: ts.Expression, ctx: AnalyzerContext): boolean {
+  if (ts.isParenthesizedExpression(expr)) return isStaticPropTest(expr.expression, ctx)
+  if (ts.isPrefixUnaryExpression(expr)) {
+    return expr.operator === ts.SyntaxKind.ExclamationToken && isStaticPropTest(expr.operand, ctx)
+  }
+  if (ts.isBinaryExpression(expr) && (expr.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
+      expr.operatorToken.kind === ts.SyntaxKind.BarBarToken)) {
+    return isStaticPropTest(expr.left, ctx) && isStaticPropTest(expr.right, ctx)
+  }
+  return isPropRead(expr, ctx) || isPropComparison(expr, ctx)
+}
+
 /** Whether a `return` in `statements` is not one of the recorded branches, and so would be lost. */
 function hasUnrecordedReturn(statements: readonly ts.Statement[], ctx: AnalyzerContext): boolean {
   const isUnrecorded = (n: ts.Node): boolean => {

@@ -1492,8 +1492,11 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
         )
       }
     } else {
-      // No alternate - return null
-      lines.push(`  return null`)
+      // No alternate: the component renders nothing, as an empty scope pair
+      // (spec/compiler.md "Empty scopes").
+      lines.push(wrap ? '  return wrapWithInlineScripts((' : '  return (')
+      lines.push(`    ${this.wrapWithScopeComment('{bfComment("empty")}')}`)
+      lines.push(closeReturn.slice(2))
     }
 
     return lines.join('\n')

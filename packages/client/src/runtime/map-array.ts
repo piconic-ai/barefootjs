@@ -189,6 +189,8 @@ type PendingRange = {
   primaryEl: HTMLElement | null
   extras: HTMLElement[]
   scopeComments: PendingPair | null
+  /** The span of a marked item's empty pairs: the item, if no element follows. */
+  emptyPairs?: ScopeCommentPair
 }
 
 /** The next root element of a marked item: its first is the primary, the rest extras. */
@@ -201,9 +203,26 @@ function addItemRoot(range: PendingRange, el: HTMLElement, scopeComments: Pendin
   range.scopeComments = scopeComments
 }
 
+/**
+ * An empty pair met between the loop markers. Inside a marked item it is a
+ * child, which is all of the item if no element follows. Inside another row's
+ * own pair it is that row's child. Otherwise it is a row that rendered nothing.
+ */
+function takeEmptyPair(
+  ranges: PendingRange[],
+  marked: PendingRange | null,
+  enclosingRow: PendingPair | Comment | null,
+  start: Comment,
+  end: Comment,
+): void {
+  if (marked) marked.emptyPairs = { start: marked.emptyPairs?.start ?? start, end }
+  else if (!enclosingRow) ranges.push({ startMarker: null, extras: [], ...emptyRow(start, end) })
+}
+
 /** The ranges that found their element, without half-formed scope pairs. */
 function completeRanges(ranges: PendingRange[]) {
   return ranges
+    .map(r => (!r.primaryEl && r.emptyPairs ? { ...r, ...emptyRow(r.emptyPairs.start, r.emptyPairs.end) } : r))
     .filter(
       (r): r is PendingRange & { primaryEl: HTMLElement } => r.primaryEl !== null,
     )
@@ -268,11 +287,7 @@ function findItemRanges(start: Comment, end: Comment): Array<{
   while (node && node !== end) {
     const emptyEnd = emptyScopeEnd(node)
     if (emptyEnd) {
-      // Inside an item marker's range or another row's pair, an empty pair
-      // is a child of that row, not a row.
-      if (!sawItemMarker && !pendingScopeStart && !openScopeComments) {
-        ranges.push(emptyRowRange(node as Comment, emptyEnd))
-      }
+      takeEmptyPair(ranges, sawItemMarker ? current : null, openScopeComments ?? pendingScopeStart, node as Comment, emptyEnd)
       node = emptyEnd.nextSibling
       continue
     }
@@ -310,14 +325,9 @@ function findItemRanges(start: Comment, end: Comment): Array<{
   return completeRanges(ranges)
 }
 
-/** The item range of a row that rendered nothing. */
-function emptyRowRange(start: Comment, end: Comment) {
-  return {
-    startMarker: null,
-    primaryEl: commentScopeProxy(start) as HTMLElement,
-    extras: [] as HTMLElement[],
-    scopeComments: { start, end },
-  }
+/** What stands for a row that rendered nothing: a detached element and the span of its pairs. */
+function emptyRow(start: Comment, end: Comment) {
+  return { primaryEl: commentScopeProxy(start) as HTMLElement, scopeComments: { start, end } }
 }
 
 /**
@@ -388,9 +398,9 @@ export function longestIncreasingSubsequenceIndices(arr: number[]): number[] {
   return result
 }
 
-/** Everything an empty row is in the DOM: its scope pair and what the pair holds. */
-function emptyRowNodes(row: { scopeComments: ScopeCommentPair | null }): ChildNode[] {
-  const nodes: ChildNode[] = []
+/** Everything an empty row is in the DOM: its item marker and its empty pairs. */
+function emptyRowNodes(row: { startMarker: Comment | null; scopeComments: ScopeCommentPair | null }): ChildNode[] {
+  const nodes: ChildNode[] = row.startMarker ? [row.startMarker] : []
   const { start, end } = row.scopeComments!
   for (let node: ChildNode | null = start; node; node = node.nextSibling) {
     nodes.push(node)

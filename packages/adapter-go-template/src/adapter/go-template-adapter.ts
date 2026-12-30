@@ -7271,18 +7271,23 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
         }
         const altConsequent = this.renderNode(altIfStmt.consequent, ctx)
         result += `{{else if ${altCondition}}}${altConsequent}`
-        if (altIfStmt.alternate) {
-          const altElse = this.renderNode(altIfStmt.alternate, ctx)
-          result += `{{else}}${altElse}`
-        }
+        const altElse = altIfStmt.alternate ? this.renderNode(altIfStmt.alternate, ctx) : this.renderEmptyScope()
+        result += `{{else}}${altElse}`
       } else {
         const alternate = this.renderNode(ifStmt.alternate, ctx)
         result += `{{else}}${alternate}`
       }
+    } else {
+      result += `{{else}}${this.renderEmptyScope()}`
     }
 
     result += '{{end}}'
     return result
+  }
+
+  /** A component that renders nothing (spec/compiler.md "Empty scopes"). html/template drops literal comments. */
+  private renderEmptyScope(): string {
+    return this.wrapComponentRootScopeComment('{{bfComment "empty"}}')
   }
 
   renderConditional(cond: IRConditional): string {

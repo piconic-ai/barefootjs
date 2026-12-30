@@ -65,6 +65,7 @@ import { localBindings } from './local-call-body.ts'
 import { hasStableRenderValue } from './stable-render-binding.ts'
 import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
+import { staticNullGuards } from './analyzer.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
 import { authoredArray, guardInClientJs, losesOptionalLink, withEmptyFallback } from './optional-loop-source.ts'
 import { lowerRawTextHosts, refuseChildrenInRawText } from './raw-text-host.ts'
@@ -2213,6 +2214,9 @@ function buildIRRoot(analyzer: AnalyzerContext, ctx: TransformContext): IRNode |
   }
 
   if (!analyzer.jsxReturn) return null
+
+  const nullGuards = staticNullGuards(analyzer)
+  if (nullGuards.length > 0) return buildNullGuardRoot(analyzer, ctx, nullGuards)
 
   const jsxReturn = analyzer.jsxReturn
 
@@ -12272,6 +12276,34 @@ function replaceBranchLocalRefs(
   if (astResult !== null) return astResult
   const pattern = new RegExp(`(?<![\\w$])(${branchNames.join('|')})(?![\\w$])`, 'g')
   return replaceInExprContexts(text, pattern, (_match, name) => resolve(name))
+}
+
+/**
+ * `if (c) return null; return <el/>` as `if (!c) return <el/>` with no
+ * alternate. An `IRIfStatement` without one renders nothing, which every
+ * emitter writes as an empty scope (spec/compiler.md "Empty scopes").
+ */
+function buildNullGuardRoot(
+  analyzer: AnalyzerContext,
+  ctx: TransformContext,
+  guards: readonly ts.Expression[],
+): IRNode | null {
+  const tests = guards.map(guard => markupCondition(guard, ctx))
+  const negate = (exprs: readonly string[]) => exprs.map(e => `!(${e})`).join(' && ')
+  ctx.isRoot = true
+  const consequent = transformNode(analyzer.jsxReturn!, ctx)
+  if (!consequent) return null
+  const condition = negate(tests.map(t => t.expr))
+  const templateCondition = negate(tests.map(t => t.templateExpr ?? t.expr))
+  return {
+    type: 'if-statement',
+    condition,
+    templateCondition: templateCondition === condition ? undefined : templateCondition,
+    consequent,
+    alternate: null,
+    scopeVariables: [],
+    loc: getSourceLocation(analyzer.jsxReturn!, analyzer.sourceFile, analyzer.filePath),
+  }
 }
 
 /**
