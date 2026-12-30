@@ -137,9 +137,14 @@ export function buildStaticArrayDelegationPlan(
   }
 }
 
-/** Set for a loop whose rows are several sibling roots. */
+/**
+ * Set for a loop whose rows are several sibling roots. A listener with events
+ * inside a nested loop is left as for single-root rows (only static arrays
+ * delegate those): each level there is resolved by element position.
+ */
 function multiRootMarker(loop: TopLevelLoop | BranchLoop): { multiRootMarkerId?: string } {
-  return loop.bodyIsMultiRoot ? { multiRootMarkerId: loop.markerId } : {}
+  const nested = loop.bindings.events.some(ev => ev.nestedLoops.length > 0)
+  return loop.bodyIsMultiRoot && !nested ? { multiRootMarkerId: loop.markerId } : {}
 }
 
 /** A row `ref` callback of the loop portals its element out of the row (#3318). */

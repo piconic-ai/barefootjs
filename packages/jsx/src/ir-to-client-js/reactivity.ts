@@ -647,7 +647,6 @@ export function collectLoopChildEventsWithNesting(
             depth: scope.nestingStack.length + 1,
             array: l.array,
             param: l.param,
-            paramBindings: l.paramBindings,
             // Event-delegation metadata only (see the field comment on
             // `NestedLoop.index`) — threaded for type-completeness (#2218)
             // so this record stays a structurally-valid `NestedLoop`, even
@@ -658,7 +657,6 @@ export function collectLoopChildEventsWithNesting(
             iterationShape: l.iterationShape,
             key: l.key,
             markerId: l.markerId,
-            bodyIsMultiRoot: l.bodyIsMultiRoot,
             containerSlotId: scope.lastElementSlotId,
             bindings: emptyLoopChildBindings(),
             // #3240 follow-up: a static-index delegated event resolves each

@@ -68,7 +68,6 @@ const CASES: Record<string, string> = {
   Nested: component('Nested', `<section>{outer().map(g => <ul key={g}>{items().map(x => <><li key={x}>{x}</li>${pick('g + x')}</>)}</ul>)}</section>`, '', `const [outer] = createSignal(['g', 'h'])`),
   // The enclosing row's key equals one of the inner keys: the inner row must win.
   Enclosed: component('Enclosed', `<div data-key="b"><ul>{items().map(x => ${keyedRow})}</ul></div>`),
-  StaticNestedMultiRoot: component('StaticNestedMultiRoot', `<ul>{['g', 'h'].map(g => <><li key={g}>{g}</li>{items().map(x => <><li key={x}>{x}</li>${pick('g + x')}</>)}${pick('g')}</>)}</ul>`),
   Static: component('Static', `<ul>{FIXED.map(x => ${keyedRow})}</ul>`, FIXED),
   StaticOffset: component('StaticOffset', `<ul><li>head</li>{FIXED.map((x, i) => <><li>{x}</li>${pick("x + ':' + i")}</>)}</ul>`, FIXED),
   // A row with a child component binds its listeners per row, not by delegation.
@@ -84,14 +83,6 @@ const CASES: Record<string, string> = {
   BareIndexed: component('BareIndexed', `<ul>{items().map((x, i) => <><li><button className="pick" onClick={() => setPicked(x + ':' + i)}>{x}</button></li>{x === 'c' ? <li>-</li> : null}</>)}</ul>`),
   BareBranch: component('BareBranch', `<section>{show() ? <ul>{items().map(x => <><li><button className="pick" onClick={() => setPicked(x)}>{x}</button></li>{x === 'c' ? <li>-</li> : null}</>)}</ul> : null}</section>`, '', `const [show] = createSignal(true)`),
   Composite: component('Composite', `<ul>{items().map(x => <><Cell key={x} text={x} />${pick('x')}</>)}</ul>`, `function Cell(props: { text: string }) { return <li>{props.text}</li> }`),
-  StaticInnerOnly: component('StaticInnerOnly', `<ul>{FIXED.map(g => <li key={g}><ul>{FIXED.map(x => <><li key={x}>{x}</li>${pick('g + x')}</>)}</ul></li>)}</ul>`, FIXED),
-  StaticSingleAmongRoots: component('StaticSingleAmongRoots', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map(x => <li key={x}><button className="pick" onClick={() => setPicked(g + x)}>{x}</button></li>)}${pick('g')}</>)}</ul>`, FIXED),
-  StaticNestedIndex: component('StaticNestedIndex', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map((x, i) => <><li key={x}>{x}</li><li><button className="pick" onClick={() => setPicked(g + x + i)}>{x}</button></li></>)}</>)}</ul>`, FIXED),
-  StaticSameIndexName: component('StaticSameIndexName', `<ul>{FIXED.map((g, i) => <li key={g}><ul>{FIXED.map((x, i) => <><li key={x}>{x}</li><li><button className="pick" onClick={() => setPicked(g + x + i)}>{x}</button></li></>)}</ul></li>)}</ul>`, FIXED),
-  StaticDeepParamOverIndex: component('StaticDeepParamOverIndex', `<ul>{FIXED.map(g => <li key={g}><ul>{FIXED.map((x, i) => <li key={x}><ul>{FIXED.map(i => <li key={i}><button className="pick" onClick={() => setPicked(g + x + i)}>p</button></li>)}</ul></li>)}</ul></li>)}</ul>`, FIXED),
-  StaticDeepTwoIndices: component('StaticDeepTwoIndices', `<ul>{FIXED.map(g => <li key={g}><ul>{FIXED.map((x, i) => <li key={x}><ul>{FIXED.map((y, i) => <li key={y}><button className="pick" onClick={() => setPicked(g + x + y + i)}>p</button></li>)}</ul></li>)}</ul></li>)}</ul>`, FIXED),
-  StaticDeepShadowedParam: component('StaticDeepShadowedParam', `<ul>{FIXED.map(g => <li key={g}><ul>{FIXED.map((x, i) => <li key={x}><ul>{FIXED.map(({ length: i }) => <li key={{ length: i }}><button className="pick" onClick={() => setPicked(g + x + i)}>p</button></li>)}</ul></li>)}</ul></li>)}</ul>`, FIXED),
-  StaticNested: component('StaticNested', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map(x => <><li key={x}>{x}</li>${pick('g + x')}</>)}</>)}</ul>`, FIXED),
 }
 
 /** Point the compiled module's runtime import at the runtime source. */
@@ -146,22 +137,7 @@ function expected(name: string, xs: string[]): string {
     case 'Siblings':
       return each([...xs.map(x => `1${x}`), ...xs.map(x => `2${x}`)])
     case 'Nested':
-    case 'StaticNestedMultiRoot':
-      return each(['g', 'h'].flatMap(g => [...xs.map(x => g + x), ...(name === 'Nested' ? [] : [g])]))
-    case 'StaticNested':
-    case 'StaticInnerOnly':
-      return each(xs.flatMap(g => xs.map(x => g + x)))
-    case 'StaticNestedIndex':
-    case 'StaticSameIndexName':
-      return each(xs.flatMap(g => xs.map((x, i) => g + x + i)))
-    case 'StaticDeepParamOverIndex':
-      return each(xs.flatMap(g => xs.flatMap(x => xs.map(i => g + x + i))))
-    case 'StaticDeepTwoIndices':
-      return each(xs.flatMap(g => xs.flatMap(x => xs.map((y, i) => g + x + y + i))))
-    case 'StaticDeepShadowedParam':
-      return each(xs.flatMap(g => xs.flatMap(x => xs.map(v => g + x + v.length))))
-    case 'StaticSingleAmongRoots':
-      return each(xs.flatMap(g => [...xs.map(x => g + x), g]))
+      return each(['g', 'h'].flatMap(g => xs.map(x => g + x)))
     default:
       return each(xs)
   }
@@ -258,10 +234,6 @@ describe('events from any root of a multi-root loop row', () => {
   // without the comments, right or wrong.
   const serverOnly: Record<string, string> = {
     Static: 'b b',
-    StaticNested: '   ',
-    StaticNestedMultiRoot: '     ',
-    StaticSingleAmongRoots: '     ',
-    StaticInnerOnly: 'ab aundefined bb bundefined',
   }
   for (const [name, wanted] of Object.entries(serverOnly)) {
     test(`${name}: static rows without item markers`, { timeout: 30_000 }, async () => {
@@ -270,4 +242,13 @@ describe('events from any root of a multi-root loop row', () => {
       expect(picks()).toBe(wanted)
     })
   }
+
+  // Static nested delegation resolves every level by element position, and is
+  // left that way for multi-root rows too.
+  test('a static loop with events in a nested loop keeps the positional lookup', () => {
+    const source = component('StaticNestedPlain', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map(x => <><li key={x}>{x}</li>${pick('g + x')}</>)}${pick('g')}</>)}</ul>`, FIXED)
+    const result = compileJSX(source, 'StaticNestedPlain.tsx', { adapter: new TestAdapter() })
+    expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
+    expect(result.files.find(f => f.type === 'clientJs')!.content).not.toContain('__bfRowOf')
+  })
 })

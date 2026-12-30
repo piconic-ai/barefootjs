@@ -65,24 +65,22 @@ import { codeSafeStringLiteral } from '../../../js-string-literal.ts'
 /**
  * `__bfRowOf(el, box, id)`: the row of loop `id` (rows are direct children of
  * `box`) that `el` is in, as `[firstRoot, index]`, or `null` outside the
- * rows. A row runs from its `bf-loop-i` comment to the next one (with `one`,
- * for single-root rows, each element is a row); markers of loops nested in a
- * row are skipped by depth. A nested loop has one range per enclosing row,
- * and the index restarts in each.
+ * rows. A row runs from its `bf-loop-i` comment to the next one; markers of
+ * loops nested in a row are skipped by depth.
  *
  * Every lookup falls back to its single-root form when this finds no row.
  */
 const ROW_OF_SOURCE = [
-  `const __bfRowOf = (el, box, id, one) => {`,
+  `const __bfRowOf = (el, box, id) => {`,
   `  while (el && el.parentNode !== box) el = el.parentNode`,
   `  let depth = 0, index = -1, root = null`,
   `  for (let n = box.firstChild; el && n; n = n.nextSibling) {`,
   `    const v = n.nodeType === 8 ? n.nodeValue : ''`,
-  `    if (!depth) { if (v === '${BF_LOOP_START}:' + id) { depth = 1; index = -1; root = null } }`,
+  `    if (!depth) depth = v === '${BF_LOOP_START}:' + id ? 1 : 0`,
   `    else if (v.startsWith('${BF_LOOP_START}:')) depth++`,
   `    else if (v.startsWith('${BF_LOOP_END}:')) depth--`,
   `    else if (depth === 1 && v === '${BF_LOOP_ITEM}') { index++; root = null }`,
-  `    else if (depth === 1 && n.nodeType === 1) { root = root || n; if (one) index++ }`,
+  `    else if (depth === 1 && n.nodeType === 1) root = root || n`,
   `    if (n === el) return depth && index >= 0 ? [root, index] : null`,
   `  }`,
   `  return null`,
@@ -114,8 +112,8 @@ function emitBareRows(lines: string[], rows: MultiRootRows | null): void {
 }
 
 /** The row of the listener's own loop that `el` is in, unless the loop is bare. */
-function ownRowCall(el: string, rows: MultiRootRows, box = rows.containerVar): string {
-  return `(${bareVar(rows.markerId)} ? null : ${rowOfCall(el, box, rows.markerId)})`
+function ownRowCall(el: string, rows: MultiRootRows): string {
+  return `(${bareVar(rows.markerId)} ? null : ${rowOfCall(el, rows.containerVar, rows.markerId)})`
 }
 
 function multiRootRows(plan: EventDelegationPlan): MultiRootRows | null {
@@ -123,17 +121,14 @@ function multiRootRows(plan: EventDelegationPlan): MultiRootRows | null {
   return markerId ? { containerVar, markerId } : null
 }
 
-/** Declare `__bfRowOf` in a listener that finds any row by its range. */
-function emitRowOfSource(lines: string[], plan: EventDelegationPlan, evs: readonly LoopChildEvent[]): void {
-  // Only the static lookup resolves nested levels by position.
-  const nestedByRange = plan.itemLookup.kind === 'static-index'
-    && evs.some(ev => ev.nestedLoops.some(n => n.bodyIsMultiRoot))
-  if (!plan.multiRootMarkerId && !nestedByRange) return
+/** Declare `__bfRowOf` in a listener of a multi-root loop. */
+function emitRowOfSource(lines: string[], rows: MultiRootRows | null): void {
+  if (!rows) return
   for (const line of ROW_OF_SOURCE) lines.push(`    ${line}`)
 }
 
-function rowOfCall(el: string, box: string, markerId: string, singleRoot = false): string {
-  return `__bfRowOf(${el}, ${box}, ${codeSafeStringLiteral(markerId)}${singleRoot ? ', true' : ''})`
+function rowOfCall(el: string, box: string, markerId: string): string {
+  return `__bfRowOf(${el}, ${box}, ${codeSafeStringLiteral(markerId)})`
 }
 
 /**
@@ -226,7 +221,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       lines.push(`  if (${containerVar}) ${containerVar}.addEventListener('${listenedName}', (__bfEvt) => {`)
     }
     lines.push(`    const __bfTarget = __bfEvt.target`)
-    emitRowOfSource(lines, plan, evs)
+    emitRowOfSource(lines, rows)
     for (const ev of evs) {
       const childVar = varSlotId(ev.childSlotId)
       // Bound the slot match to the delegating container (#2367). `bf` ids are
@@ -514,24 +509,17 @@ function emitStaticIndexLookup(
   // first; the params themselves are declared just below, once every
   // level's index has resolved (see `emitNestedIndexParams`'s docstring on
   // why the guard is on the indices, not the params).
-  const { guardNames: nestedGuardNames, paramLines: nestedParamLines, indexLines } = emitNestedIndexParams(ls, ev, '__el', '          ', rows)
+  const { guardNames: nestedGuardNames, paramLines: nestedParamLines } = emitNestedIndexParams(ls, ev, '__el', '          ')
   const guarded = nestedGuardNames.length > 0
   if (guarded) ls.push(`          if (${nestedGuardNames.join(' && ')}) {`)
   const bodyIndent = guarded ? '            ' : '          '
   for (const line of nestedParamLines) ls.push(`${bodyIndent}${line}`)
   if (preambleLine) ls.push(`${bodyIndent}${preambleLine}`)
-  if (idxLine && !boundByAny(ev.nestedLoops, indexParam)) ls.push(`${bodyIndent}${idxLine}`)
-  // Inner indices get their own block, so they may shadow an outer name.
-  const call = indexLines.length > 0 ? `{ ${indexLines.join('; ')}; ${handlerCall} }` : `;${handlerCall}`
-  ls.push(`${bodyIndent}${call}`)
+  if (idxLine) ls.push(`${bodyIndent}${idxLine}`)
+  ls.push(`${bodyIndent};${handlerCall}`)
   if (guarded) ls.push(`          }`)
   ls.push(`        }`)
   ls.push(`      }`)
-}
-
-/** Whether one of `loops` declares `name`, as its item or its index. */
-function boundByAny(loops: LoopChildEvent['nestedLoops'], name: string | null): boolean {
-  return loops.some(n => n.index === name || (n.paramBindings?.map(b => b.name) ?? [n.param]).includes(name ?? ''))
 }
 
 /**
@@ -600,43 +588,26 @@ function emitNestedIndexParams(
   ev: LoopChildEvent,
   baseScopeVar: string,
   indent: string,
-  /** Set when the outer rows are multi-root. */
-  rows: MultiRootRows | null,
-): { guardNames: string[]; paramLines: string[]; indexLines: string[] } {
+): { guardNames: string[]; paramLines: string[] } {
   const evVar = varSlotId(ev.childSlotId)
   const guardNames: string[] = []
   const paramLines: string[] = []
-  const indexLines: string[] = []
   let scopeVar = baseScopeVar
-  // Set while the enclosing level's rows are sibling roots: a loop written
-  // directly among them puts its rows in the same parent.
-  let box = rows?.containerVar
-  const bare = rows ? bareVar(rows.markerId) : null
-  for (const [level, nested] of ev.nestedLoops.entries()) {
+  for (const nested of ev.nestedLoops) {
     const containerVarName = `__ic${nested.depth}`
     const rowVarName = `__ir${nested.depth}`
     const idxVarName = `__iidx${nested.depth}`
-    const amongSiblings = !nested.containerSlotId && box !== undefined
     const containerExpr = nested.containerSlotId
       ? `${scopeVar}.querySelector('[bf="${nested.containerSlotId}"]') || ${scopeVar}`
-      : amongSiblings ? `${bare} ? ${scopeVar} : ${box}` : scopeVar
+      : scopeVar
     ls.push(`${indent}const ${containerVarName} = ${containerExpr}`)
     ls.push(`${indent}let ${rowVarName} = ${evVar}El`)
     ls.push(`${indent}while (${rowVarName}.parentElement && ${rowVarName}.parentElement !== ${containerVarName}) ${rowVarName} = ${rowVarName}.parentElement`)
     const offsetSuffix = buildLoopChildIndexSubtraction(nested.offset)
-    const byElement = `${rowVarName}.parentElement === ${containerVarName} ? Array.from(${containerVarName}.children).indexOf(${rowVarName})${offsetSuffix} : -1`
-    const byRange = rowOfCall(rowVarName, containerVarName, nested.markerId, !nested.bodyIsMultiRoot)
-    const idxExpr = nested.bodyIsMultiRoot || amongSiblings
-      ? `${bare ? `(${bare} ? null : ${byRange})` : byRange}?.[1] ?? (${byElement})`
-      : byElement
-    ls.push(`${indent}const ${idxVarName} = ${idxExpr}`)
+    ls.push(`${indent}const ${idxVarName} = ${rowVarName}.parentElement === ${containerVarName} ? Array.from(${containerVarName}.children).indexOf(${rowVarName})${offsetSuffix} : -1`)
     guardNames.push(`${idxVarName} >= 0`)
     paramLines.push(`const ${nested.param} = ${applyObjectIterationWrap(nested, nested.array)}[${idxVarName}]`)
-    // Innermost wins: a deeper level's binding of the same name hides this one.
-    const nestedIdxLine = indexBindingLine(ev.handler, nested.index, idxVarName)
-    if (nestedIdxLine && !boundByAny(ev.nestedLoops.slice(level + 1), nested.index)) indexLines.push(nestedIdxLine)
     scopeVar = rowVarName
-    box = nested.bodyIsMultiRoot ? containerVarName : undefined
   }
-  return { guardNames, paramLines, indexLines }
+  return { guardNames, paramLines }
 }
