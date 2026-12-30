@@ -7,11 +7,11 @@
  */
 
 import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
-import { setParentScopeId } from './component.ts'
+import { mountEmptyScope, setParentScopeId } from './component.ts'
 import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { getComponentInit } from './registry.ts'
-import { commentScopeRegistry } from './scope.ts'
+import { commentScopeRegistry, isNothingMarkup } from './scope.ts'
 import { evalTemplateFn, getTemplate, type TemplateFn } from './template.ts'
 import type { ComponentDef, InitFn } from './types.ts'
 import { mintBrowserScopeId } from './browser-scope-id.ts'
@@ -95,6 +95,14 @@ export function render(
     html = evalTemplateFn(() => template(props)).trim()
   } finally {
     setParentScopeId(null)
+  }
+
+  if (isNothingMarkup(html)) {
+    container.innerHTML = ''
+    // Append-only mount point: the pair is in the container before `init`.
+    mountEmptyScope(html, scopeId, undefined, undefined, undefined, null, { container, anchor: null },
+      (proxy) => init(proxy, props))
+    return
   }
 
   const tpl = document.createElement('template')

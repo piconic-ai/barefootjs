@@ -13,7 +13,7 @@ import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { untrack } from '@barefootjs/client/reactive'
 import { setCurrentScope } from './context.ts'
-import { commentScopeRegistry } from './scope.ts'
+import { commentScopeProxy, commentScopeRegistry, isNothingMarkup, EMPTY_ROOT_MARKUP } from './scope.ts'
 import {
   BF_SCOPE,
   BF_CALL,
@@ -340,26 +340,7 @@ function materializeComponent(
 
   // 3. Evaluate props for template HTML generation, skipping the children getter.
   // Use untrack() so signal reads don't contaminate the caller's effect tracking.
-  const unwrappedProps = untrack(() => {
-    const result: Record<string, unknown> = {}
-    for (const k of Object.keys(props)) {
-      if (k === 'children' && childrenIsGetter) {
-        result.children = '' // Deferred — will be inserted after initFn
-        continue
-      }
-      const descriptor = Object.getOwnPropertyDescriptor(props, k)
-      if (descriptor && typeof descriptor.get === 'function') {
-        result[k] = descriptor.get()
-      } else {
-        result[k] = props[k]
-      }
-    }
-    // A template reads children as one value, not an array.
-    if (Array.isArray(result.children) && !hasDomElements(result.children)) {
-      result.children = joinChildren(result.children)
-    }
-    return result
-  })
+  const unwrappedProps = untrack(() => unwrapPropsForTemplate(props, childrenIsGetter))
 
   // 4. Pre-generate the component's scope ID.
   //
@@ -503,6 +484,11 @@ function materializeComponent(
   // Only `isFragmentRoot` templates can emit more than one top-level node
   // (jsx-to-ir.ts's `transformFragment`), so every other shape keeps
   // exactly the single-node list it always had.
+  if (isNothingMarkup(html)) {
+    const emptyId = scopeId ?? wrapperScopeId ?? derivedScopeId ?? mintBrowserScopeId(def?.name ?? name)
+    return mountEmptyScope(html, emptyId, slot, key, keyAttrName, mountAt, rowMount,
+      (proxy) => initRegistered(name, proxy, props))
+  }
   const parsedFragment = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount))
   const roots: Node[] = isFragmentRoot
     ? Array.from(parsedFragment.childNodes)
@@ -606,51 +592,7 @@ function materializeComponent(
       mountAt.replaceWith(element)
     }
   } else if (rowMount && !rootIsDeferredPlaceholder) {
-    // Loop row: no placeholder exists, so connect at the position `mapArray`
-    // handed down. The reorder step may move the row afterwards; any position
-    // inside the container yields the same ancestor chain, which is all
-    // `useContext`'s parentElement walk needs.
-    if (fragmentComments) {
-      rowMount.container.insertBefore(fragmentComments.start, rowMount.anchor)
-      rowMount.container.insertBefore(element, rowMount.anchor)
-      rowMount.container.insertBefore(fragmentComments.end, rowMount.anchor)
-      // Hand the boundary pair to `mapArray`'s row bookkeeping (map-array.ts's
-      // `ItemScope.scopeComments`, #2733) via the same stash-on-the-element
-      // convention `__bfExtras` uses for a multi-root loop BODY's extra
-      // siblings: `createItemScope` reads and deletes this property right
-      // after `renderItem` returns, since there is no other channel back to
-      // the caller once `element` is the only thing returned below. Without
-      // this, a later reorder/removal of the row moves/removes `element`
-      // and leaves the comments behind, orphaned in the container.
-      ;(element as unknown as { __bfScopeComments?: { start: Comment; end: Comment } }).__bfScopeComments =
-        fragmentComments
-      // Deliberately NOT inserting the other roots here (a fragment-root
-      // component whose OWN render has 2+ top-level nodes, used as a loop
-      // row) — connecting them is a separate gap from the boundary-comment
-      // tracking #2733 fixed above: even with `ItemScope` now able to carry
-      // the row's comments, there is still nowhere on `ItemScope` for a
-      // second or third top-level ELEMENT of the row itself (as opposed to
-      // `extras`, which is the multi-root loop BODY's own, unrelated,
-      // per-item marker convention). Not reachable by any currently tracked
-      // fixture (no fragment-root component with 2+ top-level nodes is used
-      // as a loop row in the mutation corpus), so declared rather than grown
-      // here:
-      // https://github.com/piconic-ai/barefootjs/issues/2733
-      //
-      // Loud, not silent: the whole point of the fix above is that
-      // dropping roots without saying so is the failure mode. A gap that
-      // stays quiet is indistinguishable from correctness at the call
-      // site, so the one shape still dropping them says so.
-      if (roots.length > 1) {
-        console.warn(
-          `[BarefootJS] Fragment-root component ${name} used as a loop row renders ` +
-            `${roots.length} top-level nodes; only the first element is connected here. ` +
-            'See https://github.com/piconic-ai/barefootjs/issues/2733',
-        )
-      }
-    } else {
-      rowMount.container.insertBefore(element, rowMount.anchor)
-    }
+    connectRowRoot(name, rowMount, element, roots, fragmentComments)
   } else if (fragmentComments && !rootIsDeferredPlaceholder) {
     // Neither a placeholder nor an ambient row position: the caller owns
     // connecting the result itself (e.g. the compiler's exported
@@ -683,13 +625,10 @@ function materializeComponent(
   }
 
   // 9. Initialize the component (context providers set up here).
-  const initFn = getComponentInit(name)
-  if (initFn) {
-    // Pass original props (with getters) for reactivity. For a root
-    // deferred placeholder, init's `upsertChild(element, ...)` matches the
-    // placeholder element itself and replaces it inside the wrapper.
-    runChildInit(element, () => initFn(element, props))
-  }
+  // Pass original props (with getters) for reactivity. For a root
+  // deferred placeholder, init's `upsertChild(element, ...)` matches the
+  // placeholder element itself and replaces it inside the wrapper.
+  initRegistered(name, element, props)
 
   if (rootIsDeferredPlaceholder && placeholderWrapper) {
     const materialised = placeholderWrapper.firstElementChild as HTMLElement | null
@@ -706,6 +645,13 @@ function materializeComponent(
       // in the EffectContext tree, not the discarded placeholder element.)
       setCurrentScope(prevScope)
       return materialised
+    }
+    if (isNothingMarkup(placeholderWrapper.innerHTML)) {
+      // The deferred child rendered nothing: only its scope pair is left, and
+      // this wrapper renders nothing around it.
+      setCurrentScope(prevScope)
+      return mountEmptyScope(placeholderWrapper.innerHTML, commentScopeId ?? mintBrowserScopeId(def?.name ?? name),
+        slot, key, keyAttrName, mountAt, rowMount)
     }
     // Placeholder was not replaced (no init / no matching child): fall
     // through with the original placeholder element detached from wrapper.
@@ -732,6 +678,115 @@ function materializeComponent(
   // one shape with no known destination (7b) — everything else returns
   // the real, single element unchanged.
   return bareFragment ?? element
+}
+
+/**
+ * Connect a loop row's root at the position `mapArray` handed down. The
+ * reorder step may move the row afterwards; any position inside the container
+ * yields the same ancestor chain, which is all `useContext`'s parentElement
+ * walk needs.
+ */
+function connectRowRoot(
+  name: string,
+  rowMount: RowMountPoint,
+  element: HTMLElement,
+  roots: Node[],
+  fragmentComments: { start: Comment; end: Comment } | null,
+): void {
+  if (fragmentComments) {
+    rowMount.container.insertBefore(fragmentComments.start, rowMount.anchor)
+    rowMount.container.insertBefore(element, rowMount.anchor)
+    rowMount.container.insertBefore(fragmentComments.end, rowMount.anchor)
+    // Hand the boundary pair to `mapArray`'s row bookkeeping (map-array.ts's
+    // `ItemScope.scopeComments`, #2733) via the same stash-on-the-element
+    // convention `__bfExtras` uses for a multi-root loop BODY's extra
+    // siblings: `createItemScope` reads and deletes this property right
+    // after `renderItem` returns, since there is no other channel back to
+    // the caller once `element` is the only thing returned below. Without
+    // this, a later reorder/removal of the row moves/removes `element`
+    // and leaves the comments behind, orphaned in the container.
+    ;(element as unknown as { __bfScopeComments?: { start: Comment; end: Comment } }).__bfScopeComments =
+      fragmentComments
+    // Deliberately NOT inserting the other roots here (a fragment-root
+    // component whose OWN render has 2+ top-level nodes, used as a loop
+    // row) — connecting them is a separate gap from the boundary-comment
+    // tracking #2733 fixed above: even with `ItemScope` now able to carry
+    // the row's comments, there is still nowhere on `ItemScope` for a
+    // second or third top-level ELEMENT of the row itself (as opposed to
+    // `extras`, which is the multi-root loop BODY's own, unrelated,
+    // per-item marker convention). Not reachable by any currently tracked
+    // fixture (no fragment-root component with 2+ top-level nodes is used
+    // as a loop row in the mutation corpus), so declared rather than grown
+    // here:
+    // https://github.com/piconic-ai/barefootjs/issues/2733
+    //
+    // Loud, not silent: the whole point of the fix above is that
+    // dropping roots without saying so is the failure mode. A gap that
+    // stays quiet is indistinguishable from correctness at the call
+    // site, so the one shape still dropping them says so.
+    if (roots.length > 1) {
+      console.warn(
+        `[BarefootJS] Fragment-root component ${name} used as a loop row renders ` +
+          `${roots.length} top-level nodes; only the first element is connected here. ` +
+          'See https://github.com/piconic-ai/barefootjs/issues/2733',
+      )
+    }
+  } else {
+    rowMount.container.insertBefore(element, rowMount.anchor)
+  }
+}
+
+/** Run the registered `init` of `name`, if any, on `scope`. */
+function initRegistered(name: string, scope: Element, props: Record<string, unknown>): void {
+  const initFn = getComponentInit(name)
+  if (initFn) runChildInit(scope, () => initFn(scope, props))
+}
+
+/**
+ * Mount a component that renders nothing as an empty comment scope
+ * (spec/compiler.md "Empty scopes"), connected where an element would have
+ * been before `init` runs. `html` is what its template rendered.
+ *
+ * Returns the detached proxy, or, with no destination, a fragment holding the
+ * pair (`createComponent`'s shape for a root with no single element). `init`
+ * is omitted when the component has already run.
+ */
+export function mountEmptyScope(
+  html: string,
+  scopeId: string,
+  slot?: CreateComponentSlotInfo,
+  key?: string | number,
+  keyAttrName: string = BF_KEY,
+  mountAt?: Element | null,
+  rowMount?: RowMountPoint | null,
+  init?: (proxy: Element) => void,
+): HTMLElement | DocumentFragment {
+  // Exactly one leading sentinel, whether or not the template wrote its own.
+  const body = html.trim().replace(/>\s+</g, '><').replace(/^<!--bf-empty-->/, '')
+  const host = slot?.parent && slot.mount ? `|h=${slot.parent}|m=${slot.mount}` : ''
+  const fragment = parseHTML(`<!--bf-scope:${scopeId}${host}--><!--bf-empty-->${body}<!--bf-/scope:${scopeId}-->`)
+  const start = fragment.firstChild as Comment
+  const end = fragment.lastChild as Comment
+  const proxy = commentScopeProxy(start) as HTMLElement
+  if (key !== undefined) proxy.setAttribute(keyAttrName, String(key))
+
+  if (mountAt) {
+    mountAt.replaceWith(fragment)
+  } else if (rowMount) {
+    rowMount.container.insertBefore(fragment, rowMount.anchor)
+    ;(proxy as unknown as { __bfScopeComments?: { start: Comment; end: Comment } }).__bfScopeComments = { start, end }
+  }
+
+  if (init) {
+    const prevScope = setCurrentScope(proxy)
+    try {
+      init(proxy)
+    } finally {
+      setCurrentScope(prevScope)
+    }
+  }
+  hydratedScopes.add(proxy)
+  return mountAt || rowMount ? proxy : fragment
 }
 
 /**
@@ -916,23 +971,16 @@ export function renderChild(
     _parentScopeId ? ` bf-s="${_parentScopeId}"` : '',
   )
 
+  // A child that renders nothing is only its scope pair (spec/compiler.md
+  // "Empty scopes"), around the pairs of its own empty children.
   // Fragment-root child (#2722): wrap the whole rendered markup in the
   // SSR/hydrate boundary-comment shape instead of splicing `bf-s`/`bf-h`/
   // `bf-m` into a first element that, structurally, owns none of them —
   // `wrapWithScopeComment`'s CSR mirror, same as `materializeComponent`'s
-  // fix for a top-level mount.
-  if (isFragmentRoot) {
-    const hostSuffix = hasSlot ? `|h=${_parentScopeId}|m=${slotSuffix}` : ''
-    // #2732: `data-key` for a fragment-root loop row lands on the row's own
-    // first element — the same "first element, not first node" convention
-    // `IRElement.keyAttr` uses on the SSR side (jsx-to-ir.ts) — not on the
-    // comment above, which carries scope identity only. This keeps
-    // `mapArray`'s existing `primaryEl.dataset.key` read (map-array.ts)
-    // working unchanged for markup this function pre-builds (the pure-CSR
-    // `materializeComponent` template-string path, used when there is no
-    // SSR content to hydrate against).
-    const keyedHtml = stampedKeyAttr ? spliceAttrsAfterFirstTag(html, stampedKeyAttr) : html
-    return `<!--${BF_SCOPE_COMMENT_PREFIX}${scopeId}${hostSuffix}-->${keyedHtml}<!--${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}-->`
+  // fix for a top-level mount. A child that renders nothing is that pair
+  // alone (spec/compiler.md "Empty scopes").
+  if (isFragmentRoot || isNothingMarkup(html)) {
+    return commentScopedMarkup(html, scopeId, hasSlot ? _parentScopeId : null, slotSuffix, stampedKeyAttr)
   }
 
   // Templates may start with comment markers (e.g. <!--bf-cond-start:...-->)
@@ -962,6 +1010,30 @@ export function renderChild(
 const PLACEHOLDER_ATTR_PATTERN = new RegExp(`\\s+bf-s="${BF_PARENT_SCOPE_PLACEHOLDER}"`, 'g')
 const ROOT_HAS_BFS_PATTERN = /^<\w+[^>]*\sbf-s="/
 
+/** `renderChild`'s output for a child whose scope is a comment pair. */
+function commentScopedMarkup(
+  html: string,
+  scopeId: string,
+  host: string | null | undefined,
+  mount: string | undefined,
+  keyAttr: string,
+): string {
+  // A child that renders nothing says so itself, around its own children's pairs.
+  const content = isNothingMarkup(html)
+    ? (html.startsWith(EMPTY_ROOT_MARKUP) ? html : EMPTY_ROOT_MARKUP + html).replace(/>\s+</g, '><')
+    : html
+  // #2732: `data-key` for a fragment-root loop row lands on the row's own
+  // first element — the same "first element, not first node" convention
+  // `IRElement.keyAttr` uses on the SSR side (jsx-to-ir.ts) — not on the
+  // comment, which carries scope identity only. This keeps `mapArray`'s
+  // `primaryEl` key read (map-array.ts) working for markup `renderChild`
+  // pre-builds (the pure-CSR `materializeComponent` template-string path,
+  // used when there is no SSR content to hydrate against).
+  const keyed = keyAttr ? spliceAttrsAfterFirstTag(content, keyAttr) : content
+  const slot = host && mount ? `|h=${host}|m=${mount}` : ''
+  return `<!--${BF_SCOPE_COMMENT_PREFIX}${scopeId}${slot}-->${keyed}<!--${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}-->`
+}
+
 /**
  * Create a placeholder element when template is not found
  */
@@ -981,12 +1053,21 @@ function createPlaceholder(name: string, key?: string | number, keyAttrName: str
  * Template functions need actual values, not getter functions.
  *
  * @param props - Props object (may contain getters)
+ * @param deferChildren - Leave a `children` getter unread and render `''` for
+ *   it: its value is inserted after `init`
  * @returns Plain object with unwrapped values
  */
-function unwrapPropsForTemplate(props: Record<string, unknown>): Record<string, unknown> {
+function unwrapPropsForTemplate(
+  props: Record<string, unknown>,
+  deferChildren = false,
+): Record<string, unknown> {
   const result: Record<string, unknown> = {}
 
   for (const key of Object.keys(props)) {
+    if (key === 'children' && deferChildren) {
+      result.children = ''
+      continue
+    }
     const descriptor = Object.getOwnPropertyDescriptor(props, key)
 
     if (descriptor && typeof descriptor.get === 'function') {
@@ -1280,7 +1361,7 @@ function createComponentFromDef(
   mountAt?: Element | null,
   rowMount?: { container: Node; anchor: Node | null } | null,
   keyAttrName: string = BF_KEY,
-): HTMLElement {
+): HTMLElement | DocumentFragment {
   const template = def.template
   if (!template) {
     throw new Error('[BarefootJS] createComponent with ComponentDef requires a template function')
@@ -1291,6 +1372,11 @@ function createComponentFromDef(
   const html = evalTemplateFn(() => template(unwrappedProps, def.keyRelay ? key : undefined))
 
   // Create DOM element
+  const name = def.name || def.init.name?.replace(/^init/, '') || 'Component'
+  if (isNothingMarkup(html)) {
+    return mountEmptyScope(html, mintBrowserScopeId(name), undefined, key, keyAttrName, mountAt, rowMount,
+      (proxy) => def.init(proxy, props))
+  }
   const element = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount)).firstChild as HTMLElement
 
   if (!element) {
@@ -1301,7 +1387,6 @@ function createComponentFromDef(
   }
 
   // Set scope ID and key
-  const name = def.name || def.init.name?.replace(/^init/, '') || 'Component'
   const scopeId = mintBrowserScopeId(name)
   element.setAttribute(BF_SCOPE, scopeId)
   if (key !== undefined) {

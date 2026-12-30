@@ -22,6 +22,7 @@ import { createSignal, createEffect, createRoot, batch } from '@barefootjs/clien
 import { hydratedScopes } from './hydration-state.ts'
 import { backfillRowPortalKeys } from './row-portal.ts'
 import { sameLoopItem } from './loop-item.ts'
+import { commentScopeProxy, emptyScopeEnd, isEmptyScopeProxy } from './scope.ts'
 import { setRowMountPoint, type RowMountPoint } from './component.ts'
 import {
   BF_KEY,
@@ -181,6 +182,40 @@ export function findLoopMarkers(
   return { start: null, end: null }
 }
 
+type PendingPair = { start: Comment; end: Comment | null }
+
+type PendingRange = {
+  startMarker: Comment | null
+  primaryEl: HTMLElement | null
+  extras: HTMLElement[]
+  scopeComments: PendingPair | null
+}
+
+/** The next root element of a marked item: its first is the primary, the rest extras. */
+function addItemRoot(range: PendingRange, el: HTMLElement, scopeComments: PendingPair | null): void {
+  if (range.primaryEl) {
+    range.extras.push(el)
+    return
+  }
+  range.primaryEl = el
+  range.scopeComments = scopeComments
+}
+
+/** The ranges that found their element, without half-formed scope pairs. */
+function completeRanges(ranges: PendingRange[]) {
+  return ranges
+    .filter(
+      (r): r is PendingRange & { primaryEl: HTMLElement } => r.primaryEl !== null,
+    )
+    .map(r => ({
+      ...r,
+      // Drop a scope-comment pair whose end was never found (malformed/
+      // truncated DOM) rather than carry a half-formed pair forward — the
+      // row still hydrates correctly, it just won't track the boundary.
+      scopeComments: r.scopeComments?.end ? (r.scopeComments as ScopeCommentPair) : null,
+    }))
+}
+
 /**
  * Partition the nodes between loop boundary markers into one entry per
  * logical item. When `<!--bf-loop-i-->` markers are present, each marker
@@ -205,6 +240,10 @@ export function findLoopMarkers(
  * ever produces and left the pair behind on every reorder — the exact
  * orphaning this field exists to prevent.
  *
+ * An empty pair (a row component that rendered nothing) is a row of its own,
+ * with a detached proxy as `primaryEl`: skipping it would pair every later
+ * item with the wrong row.
+ *
  * The end comment is matched by scope ID rather than by "the next
  * `bf-/scope:` seen", so a sibling root that is itself a fragment-rooted
  * child cannot close this row's pair early.
@@ -215,13 +254,7 @@ function findItemRanges(start: Comment, end: Comment): Array<{
   extras: HTMLElement[]
   scopeComments: ScopeCommentPair | null
 }> {
-  type PendingPair = { start: Comment; end: Comment | null }
-  const ranges: Array<{
-    startMarker: Comment | null
-    primaryEl: HTMLElement | null
-    extras: HTMLElement[]
-    scopeComments: PendingPair | null
-  }> = []
+  const ranges: PendingRange[] = []
   let current: (typeof ranges)[number] | null = null
   let sawItemMarker = false
   // A fragment-root row's own start comment, seen but not yet matched to
@@ -233,6 +266,16 @@ function findItemRanges(start: Comment, end: Comment): Array<{
   let openScopeComments: PendingPair | null = null
   let node: Node | null = start.nextSibling
   while (node && node !== end) {
+    const emptyEnd = emptyScopeEnd(node)
+    if (emptyEnd) {
+      // Inside an item marker's range or another row's pair, an empty pair
+      // is a child of that row, not a row.
+      if (!sawItemMarker && !pendingScopeStart && !openScopeComments) {
+        ranges.push(emptyRowRange(node as Comment, emptyEnd))
+      }
+      node = emptyEnd.nextSibling
+      continue
+    }
     if (node.nodeType === Node.COMMENT_NODE) {
       const value = (node as Comment).nodeValue ?? ''
       if (value === BF_LOOP_ITEM) {
@@ -257,28 +300,24 @@ function findItemRanges(start: Comment, end: Comment): Array<{
         pendingScopeStart = null
       }
       if (sawItemMarker) {
-        if (!current!.primaryEl) {
-          current!.primaryEl = el
-          current!.scopeComments = scopeComments
-        } else current!.extras.push(el)
+        addItemRoot(current!, el, scopeComments)
       } else {
         ranges.push({ startMarker: null, primaryEl: el, extras: [], scopeComments })
       }
     }
     node = node.nextSibling
   }
-  return ranges
-    .filter(
-      (r): r is { startMarker: Comment | null; primaryEl: HTMLElement; extras: HTMLElement[]; scopeComments: PendingPair | null } =>
-        r.primaryEl !== null,
-    )
-    .map(r => ({
-      ...r,
-      // Drop a scope-comment pair whose end was never found (malformed/
-      // truncated DOM) rather than carry a half-formed pair forward — the
-      // row still hydrates correctly, it just won't track the boundary.
-      scopeComments: r.scopeComments?.end ? (r.scopeComments as ScopeCommentPair) : null,
-    }))
+  return completeRanges(ranges)
+}
+
+/** The item range of a row that rendered nothing. */
+function emptyRowRange(start: Comment, end: Comment) {
+  return {
+    startMarker: null,
+    primaryEl: commentScopeProxy(start) as HTMLElement,
+    extras: [] as HTMLElement[],
+    scopeComments: { start, end },
+  }
 }
 
 /**
@@ -293,6 +332,10 @@ function findItemRanges(start: Comment, end: Comment): Array<{
  * reorder in `mapArray`.
  */
 function insertScope<T>(scope: ItemScope<T>, target: Node, anchor: Node | null): void {
+  if (isEmptyScopeProxy(scope.primaryEl)) {
+    for (const node of emptyRowNodes(scope)) target.insertBefore(node, anchor)
+    return
+  }
   if (scope.startMarker) target.insertBefore(scope.startMarker, anchor)
   if (scope.scopeComments) target.insertBefore(scope.scopeComments.start, anchor)
   target.insertBefore(scope.primaryEl, anchor)
@@ -345,8 +388,22 @@ export function longestIncreasingSubsequenceIndices(arr: number[]): number[] {
   return result
 }
 
+/** Everything an empty row is in the DOM: its scope pair and what the pair holds. */
+function emptyRowNodes(row: { scopeComments: ScopeCommentPair | null }): ChildNode[] {
+  const nodes: ChildNode[] = []
+  const { start, end } = row.scopeComments!
+  for (let node: ChildNode | null = start; node; node = node.nextSibling) {
+    nodes.push(node)
+    if (node === end) break
+  }
+  return nodes
+}
+
 /** Detach all of a scope's nodes from the DOM. */
-function removeScope<T>(scope: ItemScope<T>): void {
+function removeScope<T>(
+  scope: Pick<ItemScope<T>, 'startMarker' | 'primaryEl' | 'extras' | 'scopeComments'>,
+): void {
+  if (isEmptyScopeProxy(scope.primaryEl)) return emptyRowNodes(scope).forEach((node) => node.remove())
   if (scope.startMarker?.parentNode) scope.startMarker.remove()
   if (scope.scopeComments?.start.parentNode) scope.scopeComments.start.remove()
   if (scope.primaryEl.parentNode) scope.primaryEl.remove()
@@ -595,14 +652,7 @@ export function mapArray<T>(
 
         // If client has fewer items than SSR rendered, remove orphaned nodes
         for (let i = items.length; i < existingRanges.length; i++) {
-          const range = existingRanges[i]
-          if (range.startMarker?.parentNode) range.startMarker.remove()
-          if (range.scopeComments?.start.parentNode) range.scopeComments.start.remove()
-          if (range.primaryEl.parentNode) range.primaryEl.remove()
-          if (range.scopeComments?.end.parentNode) range.scopeComments.end.remove()
-          for (const ex of range.extras) {
-            if (ex.parentNode) ex.remove()
-          }
+          removeScope(existingRanges[i])
         }
 
         return  // Hydration complete — effects handle future updates
@@ -657,8 +707,9 @@ export function mapArray<T>(
           // doesn't add an asymptotically new cost.
           let expectedNodeCount = 0
           for (const scope of scopes.values()) {
-            expectedNodeCount += 1 + scope.extras.length + (scope.startMarker ? 1 : 0)
-              + (scope.scopeComments ? 2 : 0)
+            expectedNodeCount += isEmptyScopeProxy(scope.primaryEl)
+              ? emptyRowNodes(scope).length
+              : 1 + scope.extras.length + (scope.startMarker ? 1 : 0) + (scope.scopeComments ? 2 : 0)
           }
           let actualNodeCount = 0
           for (let node = container.firstChild; node; node = node.nextSibling) actualNodeCount++
@@ -751,9 +802,11 @@ export function mapArray<T>(
     // focused inputs lose focus (controlled input flicker) — scopes kept
     // stationary by the LIS are provably never detached, so that guarantee
     // still holds for them.
-    const primaryElToDesiredIndex = new Map<HTMLElement, number>()
+    // Each row is located by one node: its element, or an empty row's start comment.
+    const rowNodeToDesiredIndex = new Map<Node, number>()
     for (let i = 0; i < desiredOrder.length; i++) {
-      primaryElToDesiredIndex.set(desiredOrder[i].primaryEl, i)
+      const { primaryEl, scopeComments } = desiredOrder[i]
+      rowNodeToDesiredIndex.set(isEmptyScopeProxy(primaryEl) ? scopeComments!.start : primaryEl, i)
     }
 
     // Old DOM order of currently-attached scopes, expressed as desired-order
@@ -784,8 +837,7 @@ export function mapArray<T>(
       node && node !== anchor;
       node = node.nextSibling
     ) {
-      if (node.nodeType !== Node.ELEMENT_NODE) continue
-      const idx = primaryElToDesiredIndex.get(node as HTMLElement)
+      const idx = rowNodeToDesiredIndex.get(node)
       if (idx !== undefined) domOrderIndices.push(idx)
     }
 

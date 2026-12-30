@@ -44,6 +44,18 @@ export function buildSlotInfo(
 }
 
 /**
+ * The suffix fallback of `findSsrScopeBySlotIn`. A child of `parentBfs` that
+ * rendered nothing is only its comments, so it wins over an element that
+ * merely shares the slot number.
+ */
+function findBySlotSuffix(parent: Element, parentBfs: string, slotId: string, selfMatch: boolean): HTMLElement | null {
+  const selector = `[${BF_SCOPE}$="_${slotId}"]`
+  const found = selfMatch && parent.matches(selector) ? parent : parent.querySelector(selector)
+  if (!found || !parentBfs) return found as HTMLElement | null
+  return (findCommentChildScope(parent, [parentBfs], slotId, /* emptyOnly */ true) ?? found) as HTMLElement
+}
+
+/**
  * Find the SSR scope element for a child component at `slotId` inside
  * `parent`. Primary lookup is `(BF_HOST, BF_AT)`; the suffix fallback
  * covers `renderChild` paths that emit a parent-anchored `bf-s` without
@@ -68,9 +80,7 @@ export function findSsrScopeBySlotIn(
     if (direct) return direct
   }
 
-  const suffixSelector = `[${BF_SCOPE}$="_${slotId}"]`
-  if (selfMatch && parent.matches(suffixSelector)) return parent as HTMLElement
-  const bySuffix = parent.querySelector(suffixSelector) as HTMLElement | null
+  const bySuffix = findBySlotSuffix(parent, parentBfs, slotId, selfMatch)
   if (bySuffix) return bySuffix
 
   // SSR-portal fallback (#3059): a child whose own root the compiler
