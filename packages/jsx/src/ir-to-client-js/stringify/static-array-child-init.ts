@@ -94,9 +94,9 @@ function stringifyOne(lines: string[], plan: StaticArrayChildInitPlan): void {
   }
 }
 
-/** `[...x.entries()]` opening a line would subscript the line above it. */
+/** `[...x.entries()]` or `(x ?? [])` opening a line would subscript or call the line above it. */
 function statementStart(expr: string): string {
-  return expr.startsWith('[') ? `;${expr}` : expr
+  return expr.startsWith('[') || expr.startsWith('(') ? `;${expr}` : expr
 }
 
 /** Spell a `ChildScopesLookup` as the runtime call that finds every scope. */
@@ -296,7 +296,7 @@ function emitComponentRootedInnerLoop(lines: string[], plan: ComponentRootedInne
   })
   // Declared index names are appended to the forEach heads (#2231);
   // index-less loops keep the bare single-param head byte-identical.
-  lines.push(`    ${outerArrayExpr}.forEach((${outerParam}${outerIndexParam ? `, ${outerIndexParam}` : ''}) => {`)
+  lines.push(`    ${statementStart(outerArrayExpr)}.forEach((${outerParam}${outerIndexParam ? `, ${outerIndexParam}` : ''}) => {`)
   for (const stmt of outerPreludeStatements) {
     lines.push(`      ${stmt}`)
   }

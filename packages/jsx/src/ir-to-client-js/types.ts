@@ -744,6 +744,8 @@ export interface LoopChildConditional {
 export interface TopLevelLoop extends LoopCore {
   kind: 'top-level'
   slotId: string
+  /** `array` before an empty fallback was added (`optional-loop-source.ts`), for asking which prop the loop iterates. */
+  authoredArray?: string
   index: string | null
   template: string
   /**

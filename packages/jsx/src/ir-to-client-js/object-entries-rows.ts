@@ -9,7 +9,7 @@
  */
 
 import type { ComponentIR, IRLoop, LoopParamBinding } from '../types.ts'
-import { isGuardedInClientJs, withEmptyFallback } from '../optional-loop-source.ts'
+import { copyAuthoredArray, isGuardedInClientJs, withEmptyFallback } from '../optional-loop-source.ts'
 
 function tupleBinding(name: string, index: number): LoopParamBinding {
   return { name, path: `[${index}]`, segments: [{ kind: 'index', index }] }
@@ -65,7 +65,12 @@ function rewrite(value: unknown): unknown {
   if (node.type !== 'loop') return node
   const loop = node as unknown as IRLoop
   // Asked of `value`, the node Phase 1 built: `node` may be a copy of it.
-  return asDestructuredRow(isGuardedInClientJs(value as IRLoop) ? withEmptyFallback(loop) : loop)
+  // A template-language compile restates here; a JS-runtime one already did in Phase 1.
+  const restated = isGuardedInClientJs(value as IRLoop) ? withEmptyFallback(loop) : loop
+  if (restated === loop) copyAuthoredArray(value as IRLoop, loop)
+  const row = asDestructuredRow(restated)
+  copyAuthoredArray(restated, row)
+  return row
 }
 
 export function withObjectEntriesRows(ir: ComponentIR): ComponentIR {

@@ -2,6 +2,7 @@
  * IR tree traversal → collect elements into ClientJsContext.
  */
 
+import { authoredArray } from '../optional-loop-source.ts'
 import { type AttrValue, type IRNode, type IRAttribute, type IRElement, type IRComponent, type IRConditional, type IRLoop, type IRProp, pickAttrMetaFromIR, mayAwaitLoad } from '../types.ts'
 import type { ClientJsContext, ConditionalBranchChildComponent, ConditionalBranchReactiveAttr, BranchLoop, ConditionalBranchTextEffect, ConditionalElement, LoopChildBindings, LoopChildBranchSummary, LoopChildConditional, LoopOffset, NestedLoop } from './types.ts'
 import { attrValueToString, freeIdsFromRefs, PROPS_PARAM, toHtmlAttrName, rowBoundNames, withRowAccessor, asClientRowLoop, type LoopParamSpec } from './utils.ts'
@@ -996,6 +997,7 @@ export function collectElements(
         kind: 'top-level',
         slotId: l.slotId,
         array: l.array,
+        authoredArray: authoredArray(irLoop),
         arrayFreeIdentifiers: l.arrayFreeIdentifiers,
         param: l.param,
         paramBindings: l.paramBindings,

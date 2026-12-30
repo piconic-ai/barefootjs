@@ -16,6 +16,9 @@ import type { IRLoop } from './types.ts'
 /** Loops of a template-language compile whose client JS needs the restatement. */
 const clientGuarded = new WeakSet<IRLoop>()
 
+/** The `array` each restated loop had before the restatement. */
+const authoredArrays = new WeakMap<IRLoop, string>()
+
 /**
  * Whether emitting `array` followed by plain member calls loses a short-circuit
  * of the source: the call on `array` is optional (`items?.map`,
@@ -31,11 +34,27 @@ export function losesOptionalLink(array: ts.Expression, rereadsIterator: boolean
 /** The loop with its source restated to yield no rows while it is nullish. */
 export function withEmptyFallback(loop: IRLoop): IRLoop {
   const guard = (array: string): string => `(${array} ?? [])`
-  return {
+  const restated: IRLoop = {
     ...loop,
     array: guard(loop.array),
     templateArray: loop.templateArray === undefined ? undefined : guard(loop.templateArray),
   }
+  authoredArrays.set(restated, loop.array)
+  return restated
+}
+
+/**
+ * The source as the author's chain reads it, restated or not. What asks which
+ * prop a loop iterates reads this, so restating never changes the answer.
+ */
+export function authoredArray(loop: IRLoop): string {
+  return authoredArrays.get(loop) ?? loop.array
+}
+
+/** Keep `authoredArray` answering for a copy made of `loop`. */
+export function copyAuthoredArray(loop: IRLoop, copy: IRLoop): void {
+  const array = authoredArrays.get(loop)
+  if (array !== undefined) authoredArrays.set(copy, array)
 }
 
 export function guardInClientJs(loop: IRLoop): void {
