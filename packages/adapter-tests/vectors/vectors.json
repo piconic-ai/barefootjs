@@ -1376,6 +1376,106 @@
       "note": "empty replacement deletes"
     },
     {
+      "fn": "replace",
+      "args": [
+        "a-b-c",
+        "-",
+        "$$"
+      ],
+      "expect": "a$b-c",
+      "note": "$$ is a literal dollar"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "a-b-c",
+        "-",
+        "[$&]"
+      ],
+      "expect": "a[-]b-c",
+      "note": "$& is the matched text"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "a-b-c",
+        "-",
+        "[$`]"
+      ],
+      "expect": "a[a]b-c",
+      "note": "$` is the text before the match"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "a-b-c",
+        "-",
+        "[$']"
+      ],
+      "expect": "a[b-c]b-c",
+      "note": "$' is the text after the match"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "a-b-c",
+        "-",
+        "$0 $1 $12 $<n>"
+      ],
+      "expect": "a$0 $1 $12 $<n>b-c",
+      "note": "$n and $<name> stay literal"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "a-b-c",
+        "-",
+        "$$& $$1 $"
+      ],
+      "expect": "a$& $1 $b-c",
+      "note": "$$ is consumed before what follows; trailing $"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "a-b-c",
+        "-",
+        "\\1 \\0 \\& ${1} #{x}"
+      ],
+      "expect": "a\\1 \\0 \\& ${1} #{x}b-c",
+      "note": "host replacement syntax stays literal"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "abc",
+        "",
+        "[$`|$&|$']"
+      ],
+      "expect": "[||abc]abc",
+      "note": "empty pattern expands around position 0"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "abc",
+        "z",
+        "$&"
+      ],
+      "expect": "abc",
+      "note": "no match, no expansion"
+    },
+    {
+      "fn": "replace",
+      "args": [
+        "日本-語",
+        "-",
+        "$`$'"
+      ],
+      "expect": "日本日本語語",
+      "note": "multibyte prefix and suffix"
+    },
+    {
       "fn": "replace_all",
       "args": [
         "a-b-a",
@@ -1424,6 +1524,76 @@
       ],
       "expect": "ac",
       "note": "empty replacement deletes"
+    },
+    {
+      "fn": "replace_all",
+      "args": [
+        "a-b-c",
+        "-",
+        "$$"
+      ],
+      "expect": "a$b$c",
+      "note": "$$ is a literal dollar"
+    },
+    {
+      "fn": "replace_all",
+      "args": [
+        "a-b-c",
+        "-",
+        "[$&]"
+      ],
+      "expect": "a[-]b[-]c",
+      "note": "$& is the matched text"
+    },
+    {
+      "fn": "replace_all",
+      "args": [
+        "a-b-c",
+        "-",
+        "[$`]"
+      ],
+      "expect": "a[a]b[a-b]c",
+      "note": "$` is relative to each match in the receiver"
+    },
+    {
+      "fn": "replace_all",
+      "args": [
+        "a-b-c",
+        "-",
+        "[$']"
+      ],
+      "expect": "a[b-c]b[c]c",
+      "note": "$' is relative to each match in the receiver"
+    },
+    {
+      "fn": "replace_all",
+      "args": [
+        "a-b-c",
+        "-",
+        "$1 $<n> \\1 $"
+      ],
+      "expect": "a$1 $<n> \\1 $b$1 $<n> \\1 $c",
+      "note": "$n, $<name> and backslashes stay literal"
+    },
+    {
+      "fn": "replace_all",
+      "args": [
+        "abc",
+        "",
+        "[$`|$&|$']"
+      ],
+      "expect": "[||abc]a[a||bc]b[ab||c]c[abc||]",
+      "note": "empty pattern expands at every boundary"
+    },
+    {
+      "fn": "replace_all",
+      "args": [
+        "日-本-語",
+        "-",
+        "($`/$')"
+      ],
+      "expect": "日(日/本-語)本(日-本/語)語",
+      "note": "multibyte prefix and suffix"
     },
     {
       "fn": "repeat",

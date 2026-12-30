@@ -878,6 +878,25 @@ def _dual_accessor(attr: str, default: Any = None) -> Callable:
     return accessor
 
 
+def _expand_replacement(s: str, start: int, end: int, replacement: str) -> str:
+    """JS GetSubstitution for a string pattern that matched `s[start:end]`:
+    `$$`, `$&`, `` $` `` and `$'` expand. A string pattern has no captures,
+    so `$1` and `$<name>` stay literal. A function repl is inserted as is,
+    so nothing in it is read as `re` replacement syntax."""
+
+    def expand(match: re.Match[str]) -> str:
+        token = match.group(1)
+        if token == "$":
+            return "$"
+        if token == "&":
+            return s[start:end]
+        if token == "`":
+            return s[:start]
+        return s[end:]
+
+    return re.sub(r"\$([$&`'])", expand, replacement)
+
+
 class BarefootJS:
     """The `bf` object generated Jinja templates call."""
 
@@ -2535,28 +2554,38 @@ class BarefootJS:
         return s[-len(x) :] == x
 
     def replace(self, recv: Any, pattern: Any, replacement: Any) -> str:
+        """`String.prototype.replace(pattern, replacement)`, string-pattern
+        form only -- the first occurrence. The pattern is literal; the
+        replacement expands the `$` patterns JS does."""
         s = _scalar_or_empty(recv)
         o = _evaluator._to_string(pattern)
         n = _evaluator._to_string(replacement)
-        if o == "":
-            return n + s
         i = s.find(o)
         if i < 0:
             return s
-        return s[:i] + n + s[i + len(o) :]
+        end = i + len(o)
+        return s[:i] + _expand_replacement(s, i, end, n) + s[end:]
 
     def replace_all(self, recv: Any, pattern: Any, replacement: Any) -> str:
         """`String.prototype.replaceAll(pattern, replacement)`, string-pattern
         form only (#2182) -- every occurrence, the all-occurrences sibling of
-        `replace` above. Python's own `str.replace(old, new)` (no count arg)
-        is already global by default, including the empty-pattern-inserts-
-        at-every-boundary edge case (`"abc".replace("", "X")` -> "XaXbXcX"),
-        so it needs no hand-rolled loop the way the other runtimes' first-
-        occurrence-only native replace does."""
+        `replace` above. An empty pattern matches at every boundary."""
         s = _scalar_or_empty(recv)
         o = _evaluator._to_string(pattern)
         n = _evaluator._to_string(replacement)
-        return s.replace(o, n)
+        out: list[str] = []
+        copied = start = 0
+        while start <= len(s):
+            i = s.find(o, start)
+            if i < 0:
+                break
+            end = i + len(o)
+            out.append(s[copied:i])
+            out.append(_expand_replacement(s, i, end, n))
+            copied = end
+            start = end if o else end + 1
+        out.append(s[copied:])
+        return "".join(out)
 
     def query(self, base: Any, *triples: Any) -> str:
         """`queryHref(base, {...})` (#2042) -- build `"$base?k=v&..."` from a

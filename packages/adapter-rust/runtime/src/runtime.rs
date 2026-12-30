@@ -3084,27 +3084,57 @@ pub fn replace(recv: &JsValue, pattern: &JsValue, replacement: &JsValue) -> Stri
     let s = scalar_or_empty(recv);
     let o = evaluator::to_string(pattern);
     let n = evaluator::to_string(replacement);
-    if o.is_empty() {
-        return format!("{n}{s}");
-    }
     match s.find(&o) {
         None => s,
-        Some(byte_idx) => format!("{}{}{}", &s[..byte_idx], n, &s[byte_idx + o.len()..]),
+        Some(start) => {
+            let end = start + o.len();
+            let expanded = expand_replacement(&s, start, end, &n);
+            format!("{}{}{}", &s[..start], expanded, &s[end..])
+        }
     }
 }
 
 /// `String.prototype.replaceAll(pattern, replacement)`, string-pattern
 /// form only (#2182) -- every occurrence, the all-occurrences sibling
-/// of `replace` above. Rust's own `str::replace` (no count arg) is
-/// already global by default, including the empty-pattern-inserts-at-
-/// every-boundary edge case (`"abc".replace("", "X")` -> "XaXbXcX"),
-/// so it needs no hand-rolled loop the way `replace_all` on the
-/// backends whose native replace is first-occurrence-only does.
+/// of `replace` above. `str::match_indices` yields the same matches as
+/// JS, including every boundary for an empty pattern.
 pub fn replace_all(recv: &JsValue, pattern: &JsValue, replacement: &JsValue) -> String {
     let s = scalar_or_empty(recv);
     let o = evaluator::to_string(pattern);
     let n = evaluator::to_string(replacement);
-    s.replace(&o, &n)
+    let mut out = String::new();
+    let mut copied = 0;
+    for (start, matched) in s.match_indices(o.as_str()) {
+        let end = start + matched.len();
+        out.push_str(&s[copied..start]);
+        out.push_str(&expand_replacement(&s, start, end, &n));
+        copied = end;
+    }
+    out.push_str(&s[copied..]);
+    out
+}
+
+/// JS GetSubstitution for a string pattern that matched `s[start..end]`:
+/// `$$`, `$&`, `` $` `` and `$'` expand. A string pattern has no captures,
+/// so `$1` and `$<name>` stay literal.
+fn expand_replacement(s: &str, start: usize, end: usize, replacement: &str) -> String {
+    let mut out = String::new();
+    let mut chars = replacement.chars().peekable();
+    while let Some(c) = chars.next() {
+        let expanded = match (c, chars.peek()) {
+            ('$', Some('$')) => "$",
+            ('$', Some('&')) => &s[start..end],
+            ('$', Some('`')) => &s[..start],
+            ('$', Some('\'')) => &s[end..],
+            _ => {
+                out.push(c);
+                continue;
+            }
+        };
+        out.push_str(expanded);
+        chars.next();
+    }
+    out
 }
 
 /// `queryHref(base, {...})` (#2042) -- build `"$base?k=v&..."` from a flat

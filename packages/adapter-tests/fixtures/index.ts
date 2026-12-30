@@ -1190,6 +1190,7 @@ import { fixture as dangerousInnerHtmlScriptTypeNonAsciiClient } from './dangero
 import { fixture as multilineAttrValue } from './multiline-attr-value'
 import { fixture as stringSlice } from './methods/string-slice'
 import { fixture as stringReplaceAll } from './methods/string-replaceall'
+import { fixture as stringReplacePatterns } from './methods/string-replace-patterns'
 import { fixture as stringTrimSided } from './methods/string-trim-sided'
 // #2212/#2221/#2222: cross-adapter conformance for a `.map()` callback
 // param shadowing an outer destructured prop, with the loop's array
@@ -3453,6 +3454,7 @@ export const jsxFixtures: JSXFixture[] = [
   multilineAttrValue,
   stringSlice,
   stringReplaceAll,
+  stringReplacePatterns,
   stringTrimSided,
   loopParamShadowsOuterName,
   loopParamShadowsConstKey,

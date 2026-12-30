@@ -461,7 +461,7 @@ bf_test('starts_with / ends_with positions', function () use ($bf) {
 bf_test('replace', function () use ($bf) {
     bf_assert_eq($bf->replace('hello world', 'o', '0'), 'hell0 world');
     bf_assert_eq($bf->replace('abc', '', 'X'), 'Xabc');
-    bf_assert_eq($bf->replace('ab', 'a', '$&'), '$&b');
+    bf_assert_eq($bf->replace('ab', 'a', '$&$1'), 'a$1b');
 });
 
 bf_test('repeat', function () use ($bf) {

@@ -372,9 +372,9 @@ func TestReplace(t *testing.T) {
 	if got := Replace("abc", "", "X"); got != "Xabc" {
 		t.Errorf(`Replace("abc", "", "X") = %q, want "Xabc"`, got)
 	}
-	// Replacement is literal — `$1` / `$&` are NOT interpreted.
-	if got := Replace("ab", "a", "$&"); got != "$&b" {
-		t.Errorf(`Replace("ab", "a", "$&") = %q, want "$&b" (literal)`, got)
+	// `$&` expands to the match; `$1` has no capture to read.
+	if got := Replace("ab", "a", "$&$1"); got != "a$1b" {
+		t.Errorf(`Replace("ab", "a", "$&$1") = %q, want "a$1b"`, got)
 	}
 }
 

@@ -1147,28 +1147,66 @@ public final class Bf {
     String s = JsValue.jsString(v);
     String pat = JsValue.jsString(pattern);
     String rep = JsValue.jsString(replacement);
-    int idx = pat.isEmpty() ? 0 : s.indexOf(pat);
-    if (pat.isEmpty()) {
-      return rep + s;
-    }
+    int idx = s.indexOf(pat);
     if (idx < 0) {
       return s;
     }
-    return s.substring(0, idx) + rep + s.substring(idx + pat.length());
+    int end = idx + pat.length();
+    return s.substring(0, idx) + expandReplacement(s, idx, end, rep) + s.substring(end);
   }
 
   public String replace_all(Object v, Object pattern, Object replacement) {
     String s = JsValue.jsString(v);
     String pat = JsValue.jsString(pattern);
     String rep = JsValue.jsString(replacement);
-    if (pat.isEmpty()) {
-      StringBuilder sb = new StringBuilder(rep);
-      for (int i = 0; i < s.length(); i++) {
-        sb.append(s.charAt(i)).append(rep);
+    StringBuilder out = new StringBuilder();
+    int copied = 0;
+    int from = 0;
+    // An empty pattern matches at every boundary; `indexOf` clamps an
+    // out-of-range start to the length, so the bound is checked here.
+    while (from <= s.length()) {
+      int idx = s.indexOf(pat, from);
+      if (idx < 0) {
+        break;
       }
-      return sb.toString();
+      int end = idx + pat.length();
+      out.append(s, copied, idx).append(expandReplacement(s, idx, end, rep));
+      copied = end;
+      from = pat.isEmpty() ? end + 1 : end;
     }
-    return s.replace(pat, rep);
+    return out.append(s.substring(copied)).toString();
+  }
+
+  /**
+   * JS GetSubstitution for a string pattern that matched {@code s} from
+   * {@code start} to {@code end}: {@code $$}, {@code $&}, {@code $`} and
+   * {@code $'} expand. A string pattern has no captures, so {@code $1} and
+   * {@code $<name>} stay literal. Hand-rolled because {@code Matcher} reads
+   * {@code $} and backslashes in its replacements.
+   */
+  private static String expandReplacement(String s, int start, int end, String replacement) {
+    StringBuilder out = new StringBuilder();
+    for (int i = 0; i < replacement.length(); i++) {
+      char c = replacement.charAt(i);
+      char next = i + 1 < replacement.length() ? replacement.charAt(i + 1) : 0;
+      String expanded =
+          c != '$'
+              ? null
+              : switch (next) {
+                case '$' -> "$";
+                case '&' -> s.substring(start, end);
+                case '`' -> s.substring(0, start);
+                case '\'' -> s.substring(end);
+                default -> null;
+              };
+      if (expanded == null) {
+        out.append(c);
+      } else {
+        out.append(expanded);
+        i++;
+      }
+    }
+    return out.toString();
   }
 
   public String repeat(Object v, Object count) {

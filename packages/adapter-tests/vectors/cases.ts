@@ -492,6 +492,18 @@ export const cases: HelperCase[] = [
   { fn: 'replace', args: ['abc', '', 'X'], note: 'empty pattern inserts at the front' },
   { fn: 'replace', args: ['a.b.c', '.', '-'], note: 'pattern is literal, not regex' },
   { fn: 'replace', args: ['abc', 'b', ''], note: 'empty replacement deletes' },
+  // GetSubstitution for a string pattern: `$$`, `$&`, `` $` `` and `$'` expand;
+  // `$n` and `$<name>` have no capture to read, so they stay literal.
+  { fn: 'replace', args: ['a-b-c', '-', '$$'], note: '$$ is a literal dollar' },
+  { fn: 'replace', args: ['a-b-c', '-', '[$&]'], note: '$& is the matched text' },
+  { fn: 'replace', args: ['a-b-c', '-', '[$`]'], note: '$` is the text before the match' },
+  { fn: 'replace', args: ['a-b-c', '-', "[$']"], note: "$' is the text after the match" },
+  { fn: 'replace', args: ['a-b-c', '-', '$0 $1 $12 $<n>'], note: '$n and $<name> stay literal' },
+  { fn: 'replace', args: ['a-b-c', '-', '$$& $$1 $'], note: '$$ is consumed before what follows; trailing $' },
+  { fn: 'replace', args: ['a-b-c', '-', '\\1 \\0 \\& ${1} #{x}'], note: 'host replacement syntax stays literal' },
+  { fn: 'replace', args: ['abc', '', "[$`|$&|$']"], note: 'empty pattern expands around position 0' },
+  { fn: 'replace', args: ['abc', 'z', '$&'], note: 'no match, no expansion' },
+  { fn: 'replace', args: ['日本-語', '-', "$`$'"], note: 'multibyte prefix and suffix' },
 
   // `replace_all` mirrors `replace`'s cases with a MULTI-OCCURRENCE
   // receiver as the flagship: a backend that reuses its first-only
@@ -503,6 +515,13 @@ export const cases: HelperCase[] = [
   { fn: 'replace_all', args: ['abc', '', 'X'], note: 'empty pattern inserts at every boundary' },
   { fn: 'replace_all', args: ['a.b.c', '.', '-'], note: 'pattern is literal, not regex' },
   { fn: 'replace_all', args: ['abc', 'b', ''], note: 'empty replacement deletes' },
+  { fn: 'replace_all', args: ['a-b-c', '-', '$$'], note: '$$ is a literal dollar' },
+  { fn: 'replace_all', args: ['a-b-c', '-', '[$&]'], note: '$& is the matched text' },
+  { fn: 'replace_all', args: ['a-b-c', '-', '[$`]'], note: '$` is relative to each match in the receiver' },
+  { fn: 'replace_all', args: ['a-b-c', '-', "[$']"], note: "$' is relative to each match in the receiver" },
+  { fn: 'replace_all', args: ['a-b-c', '-', '$1 $<n> \\1 $'], note: '$n, $<name> and backslashes stay literal' },
+  { fn: 'replace_all', args: ['abc', '', "[$`|$&|$']"], note: 'empty pattern expands at every boundary' },
+  { fn: 'replace_all', args: ['日-本-語', '-', "($`/$')"], note: 'multibyte prefix and suffix' },
 
   { fn: 'repeat', args: ['ab', 3], note: 'basic repetition' },
   { fn: 'repeat', args: ['x', 0], note: 'zero count is empty' },

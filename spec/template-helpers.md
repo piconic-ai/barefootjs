@@ -221,15 +221,19 @@ count UTF-16 code units, as in JS (`"a😀b".startsWith("b", 3)` is
 ### replace
 
 JS `.replace(pattern, replacement)`, string-pattern form, first
-occurrence; empty pattern inserts at the front. Vectors avoid
-`$`-containing replacements (JS interprets replacement patterns;
-template lowerings treat the replacement literally).
+occurrence; empty pattern inserts at the front. The pattern is literal.
+The replacement expands as in JS: `$$` → `$`, `$&` → the match,
+`` $` `` → the text before it, `$'` → the text after it. A string
+pattern has no captures, so `$1` and `$<name>` stay literal, as does
+every other character (backslashes included). Each runtime helper
+expands at render time, so dynamic replacements behave the same, and a
+host language's own replacement syntax must not apply.
 
 ### replace_all
 
 JS `.replaceAll(pattern, replacement)`, string-pattern form, EVERY
 occurrence — the all-occurrences sibling of `replace` above. Same
-literal-replacement caveat (no `$`-pattern interpretation).
+`$` expansion, computed per match against the original receiver.
 
 ### repeat
 
