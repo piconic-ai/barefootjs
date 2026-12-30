@@ -318,3 +318,47 @@ export function Deep() {
     expect(errors.filter(e => e.severity === 'error')).toEqual([])
   }, 10_000)
 })
+
+describe('static text beside a marked slot is literal', () => {
+  // `&lt;` decodes to `<`; the rest is as typed. U+2028 is a JSX text character.
+  const typed = `it label "d" 's' \\n \\\\ \` \$& &lt;/script&gt; &lt;!-- \u2028 `
+  const literal = `it label "d" 's' \\n \\\\ \` \$& </script> <!-- \u2028 `
+
+  for (const [i, [shape, param, body]] of ([
+    ['a plain row binding', 'it', `<Row key={it.id}>${typed}{it.label}</Row>`],
+    ['a destructured row binding', '{ id, label }', `<Row key={id}>${typed}{label}</Row>`],
+    ['a fragment', 'it', `<Row key={it.id}><>${typed}{it.label}</></Row>`],
+  ] as const).entries()) {
+    test(shape, async () => {
+      const name = `Literal${i}`
+      const source = `'use client'
+import { createSignal } from '@barefootjs/client'
+type Item = { id: number; label: string }
+function Row(p: { children?: any }) { return <li>{p.children}</li> }
+export function ${name}() {
+  const [items, setItems] = createSignal<Item[]>([])
+  return <section>
+    <button className="add" onClick={() => setItems([{ id: 1, label: 'a' }])}>add</button>
+    <button className="edit" onClick={() => setItems([{ id: 1, label: 'A' }])}>edit</button>
+    <ul>{items().map((${param}) => ${body})}</ul>
+  </section>
+}`
+      const { files, errors } = compileJSX(source, `${name}.tsx`, { adapter: new HonoAdapter() })
+      expect(errors.filter(e => e.severity === 'error')).toEqual([])
+      const clientJs = files.find(f => f.type === 'clientJs')!.content
+      expect(clientJs).toContain('bf.mountChildren')
+      const parsed = ts.transpileModule(clientJs, { reportDiagnostics: true, fileName: 'x.js', compilerOptions: { allowJs: true } })
+      expect(parsed.diagnostics).toEqual([])
+      const file = join(dir, `${name}.mjs`)
+      writeFileSync(file, useRuntimeSource(clientJs))
+      await import(file)
+
+      document.body.innerHTML = ''
+      document.body.append(createComponent(name, {}))
+      click('add')
+      expect(rows()).toEqual([`${literal}a`])
+      click('edit')
+      expect(rows()).toEqual([`${literal}A`])
+    })
+  }
+})

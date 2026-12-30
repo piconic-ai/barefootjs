@@ -1674,6 +1674,11 @@ export function irChildrenToJsExpr(children: readonly IRNode[]): string {
   return `[${exprs.join(', ')}]`
 }
 
+/** A slot's comment `<!--data-->`, as markup the insertion parses. */
+function slotCommentExpr(data: string): string {
+  return `bfMarkup(${codeSafeStringLiteral(`<!--${data}-->`)})`
+}
+
 /**
  * What a client-created component inserts for its JSX `children`, or null when
  * the `children` value itself is what it inserts.
@@ -1691,7 +1696,7 @@ export function insertedChildrenExpr(children: readonly IRNode[]): string | null
   const exprs = leaves.flatMap(leaf => {
     const value = irNodeToJsExprs(leaf).filter(Boolean)
     return leaf.type === 'expression' && leaf.slotId
-      ? [`bfMarkup('<!--bf:${leaf.slotId}-->')`, ...value, `bfMarkup('<!--/-->')`]
+      ? [slotCommentExpr(`bf:${leaf.slotId}`), ...value, slotCommentExpr('/')]
       : value
   })
   return `[${exprs.join(', ')}]`

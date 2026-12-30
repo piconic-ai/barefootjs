@@ -147,7 +147,8 @@ function objectLiteral(entries: readonly string[]): string {
  */
 export function withInsertedChildren(object: string, inserted: string | null | undefined): string {
   if (!inserted) return object
-  return `Object.defineProperty(${object}, Symbol.for('bf.mountChildren'), { get: () => ${inserted} })`
+  const key = codeSafeStringLiteral('bf.mountChildren')
+  return `Object.defineProperty(${object}, Symbol.for(${key}), { get: () => ${inserted} })`
 }
 
 /** Index of the last object spread (`isObjectSpreadProp`) in a child component call, or -1. */
