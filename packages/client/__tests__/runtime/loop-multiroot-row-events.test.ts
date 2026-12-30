@@ -88,6 +88,9 @@ const CASES: Record<string, string> = {
   StaticSingleAmongRoots: component('StaticSingleAmongRoots', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map(x => <li key={x}><button className="pick" onClick={() => setPicked(g + x)}>{x}</button></li>)}${pick('g')}</>)}</ul>`, FIXED),
   StaticNestedIndex: component('StaticNestedIndex', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map((x, i) => <><li key={x}>{x}</li><li><button className="pick" onClick={() => setPicked(g + x + i)}>{x}</button></li></>)}</>)}</ul>`, FIXED),
   StaticSameIndexName: component('StaticSameIndexName', `<ul>{FIXED.map((g, i) => <li key={g}><ul>{FIXED.map((x, i) => <><li key={x}>{x}</li><li><button className="pick" onClick={() => setPicked(g + x + i)}>{x}</button></li></>)}</ul></li>)}</ul>`, FIXED),
+  StaticDeepParamOverIndex: component('StaticDeepParamOverIndex', `<ul>{FIXED.map(g => <li key={g}><ul>{FIXED.map((x, i) => <li key={x}><ul>{FIXED.map(i => <li key={i}><button className="pick" onClick={() => setPicked(g + x + i)}>p</button></li>)}</ul></li>)}</ul></li>)}</ul>`, FIXED),
+  StaticDeepTwoIndices: component('StaticDeepTwoIndices', `<ul>{FIXED.map(g => <li key={g}><ul>{FIXED.map((x, i) => <li key={x}><ul>{FIXED.map((y, i) => <li key={y}><button className="pick" onClick={() => setPicked(g + x + y + i)}>p</button></li>)}</ul></li>)}</ul></li>)}</ul>`, FIXED),
+  StaticDeepShadowedParam: component('StaticDeepShadowedParam', `<ul>{FIXED.map(g => <li key={g}><ul>{FIXED.map((x, i) => <li key={x}><ul>{FIXED.map(({ length: i }) => <li key={{ length: i }}><button className="pick" onClick={() => setPicked(g + x + i)}>p</button></li>)}</ul></li>)}</ul></li>)}</ul>`, FIXED),
   StaticNested: component('StaticNested', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map(x => <><li key={x}>{x}</li>${pick('g + x')}</>)}</>)}</ul>`, FIXED),
 }
 
@@ -151,6 +154,12 @@ function expected(name: string, xs: string[]): string {
     case 'StaticNestedIndex':
     case 'StaticSameIndexName':
       return each(xs.flatMap(g => xs.map((x, i) => g + x + i)))
+    case 'StaticDeepParamOverIndex':
+      return each(xs.flatMap(g => xs.flatMap(x => xs.map(i => g + x + i))))
+    case 'StaticDeepTwoIndices':
+      return each(xs.flatMap(g => xs.flatMap(x => xs.map((y, i) => g + x + y + i))))
+    case 'StaticDeepShadowedParam':
+      return each(xs.flatMap(g => xs.flatMap(x => xs.map(v => g + x + v.length))))
     case 'StaticSingleAmongRoots':
       return each(xs.flatMap(g => [...xs.map(x => g + x), g]))
     default:

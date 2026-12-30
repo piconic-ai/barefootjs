@@ -514,18 +514,24 @@ function emitStaticIndexLookup(
   // first; the params themselves are declared just below, once every
   // level's index has resolved (see `emitNestedIndexParams`'s docstring on
   // why the guard is on the indices, not the params).
-  const { guardNames: nestedGuardNames, paramLines: nestedParamLines } = emitNestedIndexParams(ls, ev, '__el', '          ', rows)
+  const { guardNames: nestedGuardNames, paramLines: nestedParamLines, indexLines } = emitNestedIndexParams(ls, ev, '__el', '          ', rows)
   const guarded = nestedGuardNames.length > 0
   if (guarded) ls.push(`          if (${nestedGuardNames.join(' && ')}) {`)
   const bodyIndent = guarded ? '            ' : '          '
   for (const line of nestedParamLines) ls.push(`${bodyIndent}${line}`)
   if (preambleLine) ls.push(`${bodyIndent}${preambleLine}`)
-  // An inner index of the same name shadows the outer one.
-  if (idxLine && !ev.nestedLoops.some(n => n.index === indexParam)) ls.push(`${bodyIndent}${idxLine}`)
-  ls.push(`${bodyIndent};${handlerCall}`)
+  if (idxLine && !boundByAny(ev.nestedLoops, indexParam)) ls.push(`${bodyIndent}${idxLine}`)
+  // Inner indices get their own block, so they may shadow an outer name.
+  const call = indexLines.length > 0 ? `{ ${indexLines.join('; ')}; ${handlerCall} }` : `;${handlerCall}`
+  ls.push(`${bodyIndent}${call}`)
   if (guarded) ls.push(`          }`)
   ls.push(`        }`)
   ls.push(`      }`)
+}
+
+/** Whether one of `loops` declares `name`, as its item or its index. */
+function boundByAny(loops: LoopChildEvent['nestedLoops'], name: string | null): boolean {
+  return loops.some(n => n.index === name || (n.paramBindings?.map(b => b.name) ?? [n.param]).includes(name ?? ''))
 }
 
 /**
@@ -596,16 +602,17 @@ function emitNestedIndexParams(
   indent: string,
   /** Set when the outer rows are multi-root. */
   rows: MultiRootRows | null,
-): { guardNames: string[]; paramLines: string[] } {
+): { guardNames: string[]; paramLines: string[]; indexLines: string[] } {
   const evVar = varSlotId(ev.childSlotId)
   const guardNames: string[] = []
   const paramLines: string[] = []
+  const indexLines: string[] = []
   let scopeVar = baseScopeVar
   // Set while the enclosing level's rows are sibling roots: a loop written
   // directly among them puts its rows in the same parent.
   let box = rows?.containerVar
   const bare = rows ? bareVar(rows.markerId) : null
-  for (const nested of ev.nestedLoops) {
+  for (const [level, nested] of ev.nestedLoops.entries()) {
     const containerVarName = `__ic${nested.depth}`
     const rowVarName = `__ir${nested.depth}`
     const idxVarName = `__iidx${nested.depth}`
@@ -625,10 +632,11 @@ function emitNestedIndexParams(
     ls.push(`${indent}const ${idxVarName} = ${idxExpr}`)
     guardNames.push(`${idxVarName} >= 0`)
     paramLines.push(`const ${nested.param} = ${applyObjectIterationWrap(nested, nested.array)}[${idxVarName}]`)
+    // Innermost wins: a deeper level's binding of the same name hides this one.
     const nestedIdxLine = indexBindingLine(ev.handler, nested.index, idxVarName)
-    if (nestedIdxLine) paramLines.push(nestedIdxLine)
+    if (nestedIdxLine && !boundByAny(ev.nestedLoops.slice(level + 1), nested.index)) indexLines.push(nestedIdxLine)
     scopeVar = rowVarName
     box = nested.bodyIsMultiRoot ? containerVarName : undefined
   }
-  return { guardNames, paramLines }
+  return { guardNames, paramLines, indexLines }
 }
