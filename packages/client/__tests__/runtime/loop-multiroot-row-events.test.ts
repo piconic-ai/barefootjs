@@ -78,9 +78,16 @@ const CASES: Record<string, string> = {
   FirstRootUnkeyed: component('FirstRootUnkeyed', `<ul>{items().map(x => <><li><button className="pick" onClick={() => setPicked(x)}>{x}</button></li><li>-</li></>)}</ul>`),
   FirstRootKeyed: component('FirstRootKeyed', `<ul>{items().map(x => <><li key={x}><button className="pick" onClick={() => setPicked(x)}>{x}</button></li><li>-</li></>)}</ul>`),
   FirstRootStatic: component('FirstRootStatic', `<ul>{FIXED.map(x => <><li><button className="pick" onClick={() => setPicked(x)}>{x}</button></li><li>-</li></>)}</ul>`, FIXED),
+  BareUnkeyed: component('BareUnkeyed', `<ul>{items().map(x => <><li><button className="pick" onClick={() => setPicked(x)}>{x}</button></li>{x === 'c' ? <li>-</li> : null}</>)}</ul>`),
+  BareKeyed: component('BareKeyed', `<ul>{items().map(x => <><li key={x}><button className="pick" onClick={() => setPicked(x)}>{x}</button></li>{x === 'c' ? <li>-</li> : null}</>)}</ul>`),
+  BareIndexKeyed: component('BareIndexKeyed', `<ul>{items().map((x, i) => <><li key={i}><button className="pick" onClick={() => setPicked(x)}>{x}</button></li>{x === 'c' ? <li>-</li> : null}</>)}</ul>`),
+  BareIndexed: component('BareIndexed', `<ul>{items().map((x, i) => <><li><button className="pick" onClick={() => setPicked(x + ':' + i)}>{x}</button></li>{x === 'c' ? <li>-</li> : null}</>)}</ul>`),
+  BareBranch: component('BareBranch', `<section>{show() ? <ul>{items().map(x => <><li><button className="pick" onClick={() => setPicked(x)}>{x}</button></li>{x === 'c' ? <li>-</li> : null}</>)}</ul> : null}</section>`, '', `const [show] = createSignal(true)`),
   Composite: component('Composite', `<ul>{items().map(x => <><Cell key={x} text={x} />${pick('x')}</>)}</ul>`, `function Cell(props: { text: string }) { return <li>{props.text}</li> }`),
   StaticInnerOnly: component('StaticInnerOnly', `<ul>{FIXED.map(g => <li key={g}><ul>{FIXED.map(x => <><li key={x}>{x}</li>${pick('g + x')}</>)}</ul></li>)}</ul>`, FIXED),
   StaticSingleAmongRoots: component('StaticSingleAmongRoots', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map(x => <li key={x}><button className="pick" onClick={() => setPicked(g + x)}>{x}</button></li>)}${pick('g')}</>)}</ul>`, FIXED),
+  StaticNestedIndex: component('StaticNestedIndex', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map((x, i) => <><li key={x}>{x}</li><li><button className="pick" onClick={() => setPicked(g + x + i)}>{x}</button></li></>)}</>)}</ul>`, FIXED),
+  StaticSameIndexName: component('StaticSameIndexName', `<ul>{FIXED.map((g, i) => <li key={g}><ul>{FIXED.map((x, i) => <><li key={x}>{x}</li><li><button className="pick" onClick={() => setPicked(g + x + i)}>{x}</button></li></>)}</ul></li>)}</ul>`, FIXED),
   StaticNested: component('StaticNested', `<ul>{FIXED.map(g => <><li key={g}>{g}</li>{FIXED.map(x => <><li key={x}>{x}</li>${pick('g + x')}</>)}</>)}</ul>`, FIXED),
 }
 
@@ -141,6 +148,9 @@ function expected(name: string, xs: string[]): string {
     case 'StaticNested':
     case 'StaticInnerOnly':
       return each(xs.flatMap(g => xs.map(x => g + x)))
+    case 'StaticNestedIndex':
+    case 'StaticSameIndexName':
+      return each(xs.flatMap(g => xs.map((x, i) => g + x + i)))
     case 'StaticSingleAmongRoots':
       return each(xs.flatMap(g => [...xs.map(x => g + x), g]))
     default:
@@ -159,12 +169,25 @@ function exercise(name: string) {
   expect(picks()).toBe(expected(name, ['c', 'a']))
 }
 
+/** Hydrate `name`'s server output with the item comments taken out. */
+async function hydrateBare(name: string): Promise<void> {
+  const html = await renderHonoComponent({
+    adapter: new HonoAdapter(),
+    source: CASES[name],
+    props: { __instanceId: `${name}_bare` },
+  })
+  document.body.innerHTML = html.replaceAll('<!--bf-loop-i-->', '')
+  const { rehydrateAll, flushHydration } = await import(runtimePath)
+  rehydrateAll()
+  flushHydration()
+}
+
 describe('events from any root of a multi-root loop row', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
   })
 
-  for (const name of Object.keys(CASES)) {
+  for (const name of Object.keys(CASES).filter(n => !n.startsWith('Bare'))) {
     test(`${name}: CSR render()`, async () => {
       await load(name)
       const container = document.createElement('div')
@@ -193,17 +216,49 @@ describe('events from any root of a multi-root loop row', () => {
   for (const name of ['FirstRootUnkeyed', 'FirstRootStatic', 'FirstRootKeyed']) {
     test(`${name}: server output without item markers`, { timeout: 30_000 }, async () => {
       await load(name)
-      const html = await renderHonoComponent({
-        adapter: new HonoAdapter(),
-        source: CASES[name],
-        props: { __instanceId: `${name}_bare` },
-      })
-      document.body.innerHTML = html.replaceAll('<!--bf-loop-i-->', '')
-      const { rehydrateAll, flushHydration } = await import(runtimePath)
-      rehydrateAll()
-      flushHydration()
+      await hydrateBare(name)
       click('button.pick')
       expect(document.querySelector('output')!.textContent).toBe('a')
+    })
+  }
+
+  // Server output without item comments, with rows added on the client (which
+  // do get one). The comments then do not say where the rows are, so the
+  // listener must pick exactly what it picked before it read them.
+  const appended: Record<string, string[]> = {
+    BareUnkeyed: ['a b', 'a b c', 'c b a', 'c a'],
+    BareKeyed: ['a b', 'a b c', 'c b a', 'c a'],
+    BareIndexKeyed: ['a b', 'a b c', 'c b a', 'c a'],
+    BareIndexed: ['a:0 b:1', 'a:0 b:1 c:2', 'c:0 b:1 a:2', 'c:0 a:1'],
+    BareBranch: ['a b', 'a b c', 'c b a', 'c a'],
+  }
+  for (const [name, wanted] of Object.entries(appended)) {
+    test(`${name}: add, reorder, remove without item markers`, { timeout: 30_000 }, async () => {
+      await load(name)
+      await hydrateBare(name)
+      const seen = [picks()]
+      for (const button of ['.add', '.reverse', '.remove']) {
+        click(button)
+        seen.push(picks())
+      }
+      expect(seen).toEqual(wanted)
+    })
+  }
+
+  // Static rows stay as the server wrote them: these are the picks made
+  // without the comments, right or wrong.
+  const serverOnly: Record<string, string> = {
+    Static: 'b b',
+    StaticNested: '   ',
+    StaticNestedMultiRoot: '     ',
+    StaticSingleAmongRoots: '     ',
+    StaticInnerOnly: 'ab aundefined bb bundefined',
+  }
+  for (const [name, wanted] of Object.entries(serverOnly)) {
+    test(`${name}: static rows without item markers`, { timeout: 30_000 }, async () => {
+      await load(name)
+      await hydrateBare(name)
+      expect(picks()).toBe(wanted)
     })
   }
 })
