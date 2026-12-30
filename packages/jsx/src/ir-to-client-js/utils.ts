@@ -28,13 +28,14 @@ import {
   loopStartMarker,
   loopEndMarker,
   loopItemMarker,
+  BF_LOOP_ITEM,
   toHTMLAttrName as toHtmlAttrName,
   keyAttrName as sharedKeyAttrName,
   BF_PORTAL_OWNER,
 } from '@barefootjs/shared'
 import { RUNTIME_IMPORT_CANDIDATES } from './imports.ts'
 
-export { DATA_KEY, DATA_KEY_PREFIX, DATA_BF_PH, BF_LOOP_START, BF_LOOP_END, loopStartMarker, loopEndMarker, loopItemMarker, toHtmlAttrName }
+export { DATA_KEY, DATA_KEY_PREFIX, DATA_BF_PH, BF_LOOP_START, BF_LOOP_END, loopStartMarker, loopEndMarker, loopItemMarker, BF_LOOP_ITEM, toHtmlAttrName }
 
 /**
  * The CSR placeholder a child component's position holds until the client

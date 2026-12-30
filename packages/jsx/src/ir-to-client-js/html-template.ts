@@ -5,7 +5,7 @@
 import type { AttrValue, FlatMapCallback, IRAttribute, IRElement, IRExpression, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
 import { bareAttrMarkup, isBooleanAttr } from '../html-constants.ts'
 import { clientPropsAlias } from '../generated-name-spellings.ts'
-import { codeSafeStringLiteral, toHtmlAttrName, attrValueToString, quotePropName, PROPS_PARAM, keyRelayParam, componentPlaceholderMarkup, keyAttrName, loopStartMarker, loopEndMarker, loopItemMarker, freeIdsFromRefs, setIntersects, wrapExprWithLoopParams, specsInsideRow } from './utils.ts'
+import { codeSafeStringLiteral, toHtmlAttrName, attrValueToString, quotePropName, PROPS_PARAM, keyRelayParam, componentPlaceholderMarkup, keyAttrName, loopStartMarker, loopEndMarker, loopItemMarker, BF_LOOP_ITEM, freeIdsFromRefs, setIntersects, wrapExprWithLoopParams, specsInsideRow } from './utils.ts'
 import type { LoopParamSpec } from './utils.ts'
 import { nameForRegistryRef } from './component-scope.ts'
 import { assertNever } from './walker.ts'
@@ -722,6 +722,15 @@ function itemAnchorTemplate(keyExpr: string): string {
 }
 
 /**
+ * Prefix a multi-root loop row (#1212) with its `<!--bf-loop-i-->` marker, as
+ * SSR does. `mapArray` pairs each key with its sibling roots by that marker;
+ * without it, a client-mounted list adopts every element as a row of its own.
+ */
+function markItemRoots(loop: import('../types.ts').IRLoop, rowTemplate: string): string {
+  return loop.bodyIsMultiRoot ? `<!--${BF_LOOP_ITEM}-->${rowTemplate}` : rowTemplate
+}
+
+/**
  * The ONLY door from a structured `.map()` preamble to emitted text (Stage 3
  * root cure, spec/callback-fidelity.md). `js` segments contribute their JS
  * text (template variant when requested, then the caller's context transform —
@@ -1101,7 +1110,7 @@ export function irToHtmlTemplate(node: IRNode, restSpreadNames?: ReadonlySet<str
       // loop's binding (#3394).
       const rowLoopParams = specsInsideRow(loopParams, node)
       const innerRecurse = (n: IRNode): string => irToHtmlTemplate(n, restSpreadNames, loopDepth + 1, rowLoopParams, branchSlotsVar)
-      let childTemplate = node.children.map(innerRecurse).join('')
+      let childTemplate = markItemRoots(node, node.children.map(innerRecurse).join(''))
       // Whole-item conditional loops (#1665): prepend an always-present
       // `<!--bf-loop-i:KEY-->` anchor before each item's (possibly empty)
       // conditional content. `mapArrayAnchored` tracks items by this anchor,
@@ -1607,7 +1616,7 @@ export function irToPlaceholderTemplate(node: IRNode, restSpreadNames?: Readonly
       // loop's binding (#3394).
       const rowLoopParams = specsInsideRow(loopParams, node)
       const innerRecurse = (n: IRNode): string => irToPlaceholderTemplate(n, restSpreadNames, loopDepth + 1, rowLoopParams)
-      const childTemplate = node.children.map(innerRecurse).join('')
+      const childTemplate = markItemRoots(node, node.children.map(innerRecurse).join(''))
       const indexParam = node.index ? `, ${node.index}` : ''
       // Apply sort / filter chain (#1448 Tier B) — same shape as the
       // `irToHtmlTemplate` loop case above.
@@ -3075,7 +3084,7 @@ function generateCsrTemplateWithOpts(node: IRNode, opts: TemplateOptions): strin
         scope: childScope,
         csrEnv: childEnv,
       })
-      let childTemplate = node.children.map(recurseInLoopBody).join('')
+      let childTemplate = markItemRoots(node, node.children.map(recurseInLoopBody).join(''))
       // Whole-item conditional loops (#1665): prepend the per-item
       // `<!--bf-loop-i:KEY-->` anchor so `mapArrayAnchored` can track items
       // that render no element. Mirrors the `irToHtmlTemplate` loop case.
