@@ -13,7 +13,7 @@ import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { untrack } from '@barefootjs/client/reactive'
 import { setCurrentScope } from './context.ts'
-import { claimRowScope, commentScopeRegistry, isNothingMarkup, rangeRowEnd, EMPTY_ROOT_MARKUP } from './scope.ts'
+import { claimRowScope, commentScopeRegistry, isNothingMarkup, markRowKey, rangeRowEnd, EMPTY_ROOT_MARKUP } from './scope.ts'
 import {
   BF_SCOPE,
   BF_CALL,
@@ -594,7 +594,7 @@ function materializeComponent(
       mountAt.replaceWith(element)
     }
   } else if (rowMount && !rootIsDeferredPlaceholder) {
-    connectRowRoot(rowMount, element, roots, fragmentComments)
+    connectRowRoot(rowMount, element, roots, fragmentComments, key, keyAttrName, childrenIsGetter)
   } else if (fragmentComments && !rootIsDeferredPlaceholder) {
     // Neither a placeholder nor an ambient row position: the caller owns
     // connecting the result itself (e.g. the compiler's exported
@@ -741,6 +741,9 @@ function connectRowRoot(
   element: HTMLElement,
   roots: Node[],
   fragmentComments: { start: Comment; end: Comment } | null,
+  key: string | number | undefined,
+  keyAttrName: string,
+  childrenIsGetter: boolean,
 ): void {
   if (!fragmentComments) {
     rowMount.container.insertBefore(element, rowMount.anchor)
@@ -749,7 +752,12 @@ function connectRowRoot(
   const { start, end } = fragmentComments
   for (const node of [start, ...roots, end]) rowMount.container.insertBefore(node, rowMount.anchor)
   const range = !!rangeRowEnd(start)
-  if (range) claimRowScope(start, end)
+  if (range) {
+    claimRowScope(start, end)
+    // With getter children the key is left unmarked: a conditional's element
+    // must then differ from its branch, which is what renders them.
+    if (key !== undefined && !childrenIsGetter) markRowKey(start, end, keyAttrName, String(key))
+  }
   // Hand the boundary pair to `mapArray`'s row bookkeeping (map-array.ts's
   // `ItemScope.scopeComments`, #2733) via the same stash-on-the-element
   // convention `__bfExtras` uses for a multi-root loop BODY's extra

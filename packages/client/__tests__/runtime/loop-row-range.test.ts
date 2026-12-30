@@ -14,6 +14,7 @@ import { writeFileSync, mkdtempSync } from 'fs'
 import { join } from 'path'
 import { tmpdir } from 'os'
 import ts from 'typescript'
+import { claimRowScope, commentScopeRegistry } from '../../src/runtime/scope'
 
 beforeAll(() => {
   if (typeof window === 'undefined') GlobalRegistrator.register()
@@ -26,13 +27,14 @@ type Probe = { set: (items: Item[]) => void; picked: string[]; effects: string[]
 const probe = (): Probe => (globalThis as any).__rows
 
 /** One row component and the app that maps it over keyed items. */
-function sourceFor(name: string, body: string): string {
+function sourceFor(name: string, body: string, extra: { module?: string; row?: string } = {}): string {
   return `
 'use client'
-import { createSignal, createEffect } from '@barefootjs/client'
-
+import { createSignal, createEffect, createContext, useContext } from '@barefootjs/client'
+${extra.module ?? ''}
 export function Row${name}(props: { open: boolean; label: string; onPick: () => void }) {
   createEffect(() => { (globalThis as any).__rows.effects.push(props.label + ':' + props.open) })
+  ${extra.row ?? ''}
   return ${body}
 }
 
@@ -167,15 +169,18 @@ for (const [mode, mount] of [['client mount', csr], ['hydration', ssr]] as const
       const source = sourceFor(
         name,
         `<><Ctx.Provider value={props.label}><li><ul>{tags().map(t => <Leaf${name} key={t} />)}</ul></li></Ctx.Provider>{props.open && <li>+</li>}</>`,
-      ).replace(
-        'return <>',
-        "const [tags, setTags] = createSignal(['x'])\n  createEffect(() => { (globalThis as any).__rows['tags' + props.label] = setTags })\n  return <>",
-      ).replace(
-        "createEffect } from '@barefootjs/client'\n",
-        `createEffect, createContext, useContext } from '@barefootjs/client'
+        {
+          module: `
 const Ctx = createContext('none')
-export function Leaf${name}() { const v = useContext(Ctx); createEffect(() => { (globalThis as any).__rows.picked.push(v) }); return <li>leaf</li> }
+export function Leaf${name}() {
+  const v = useContext(Ctx)
+  createEffect(() => { (globalThis as any).__rows.picked.push(v) })
+  return <li>leaf</li>
+}
 `,
+          row: `const [tags, setTags] = createSignal(['x'])
+  createEffect(() => { (globalThis as any).__rows['tags' + props.label] = setTags })`,
+        },
       )
       await start(mount, name, source, [])
       probe().set([item('a', false), item('b', false)])
@@ -270,6 +275,26 @@ export function Inner(props: { open: boolean; label: string }) {
 })
 
 describe('client mount: getter children of a row that is its range', () => {
+  test('a conditional element of a new row renders them', async () => {
+    const source = `
+\'use client\'
+import { createSignal, createEffect } from \'@barefootjs/client\'
+
+export function RowOnly(props: { open: boolean; children?: any }) {
+  return <>{props.open && <li>{props.children}</li>}</>
+}
+
+export function AppOnly(props: { items: { id: string; open: boolean }[] }) {
+  const [items, setItems] = createSignal(props.items)
+  createEffect(() => { (globalThis as any).__rows.set = setItems })
+  return <ul>{items().map(it => <RowOnly key={it.id} open={it.open}>{it.id}</RowOnly>)}</ul>
+}
+`
+    await start(csr, 'Only', source, [])
+    probe().set([item('a', true)])
+    expect(document.querySelector('li')!.textContent).toContain('a')
+  })
+
   test('a row added later renders them in its element', async () => {
     document.body.innerHTML = ''
     const source = `
@@ -315,10 +340,7 @@ for (const [mode, mount] of [['client mount', csr], ['hydration', ssr]] as const
     for (const [shape, body] of KEYED) {
       test(shape, async () => {
         const name = `${shape}${mode === 'hydration' ? 'H' : 'C'}`
-        const source = sourceFor(name, body).replace(
-          "createEffect } from '@barefootjs/client'\n",
-          "createEffect, createContext } from '@barefootjs/client'\nconst Ctx = createContext(0)\n",
-        )
+        const source = sourceFor(name, body, { module: 'const Ctx = createContext(0)' })
         document.body.innerHTML = ''
         ;(globalThis as any).__rows = { picked: [], effects: [] }
         await load(source, name)
@@ -398,3 +420,33 @@ for (const [mode, mount] of [['client mount', csr], ['hydration', ssr]] as const
     })
   }
 }
+
+test('a served key the runtime did not stamp still tells two branches apart', async () => {
+  const { insert } = await import(runtimePath)
+  document.body.innerHTML = '<div bf-s="Keyed_1"><span bf-c="s0" data-key="old">Old</span></div>'
+  const branch = (html: string) => ({ template: () => html, bindEvents: () => {} })
+  insert(document.querySelector('div'), 's0', () => false,
+    branch('<span bf-c="s0" data-key="old">Old</span>'), branch('<span bf-c="s0">New</span>'))
+  expect(document.querySelector('span')!.textContent).toBe('New')
+})
+
+test('claiming nested child pairs writes each pair once', () => {
+  const depth = 18
+  const ids = Array.from({ length: depth }, (_, i) => `Nest_${i}`)
+  document.body.innerHTML = ids.map(id => `<!--bf-scope:${id}-->`).join('') + '<li></li>' +
+    [...ids].reverse().map(id => `<!--bf-/scope:${id}-->`).join('')
+  const set = commentScopeRegistry.set
+  let writes = 0
+  commentScopeRegistry.set = function (key, value) {
+    writes++
+    return set.call(commentScopeRegistry, key, value)
+  }
+  try {
+    const li = claimRowScope(document.body.firstChild as Comment, document.body.lastChild as Comment)
+    expect(li.localName).toBe('li')
+    expect(commentScopeRegistry.get(li)!.scopeId).toBe('Nest_0')
+  } finally {
+    commentScopeRegistry.set = set
+  }
+  expect(writes).toBeLessThanOrEqual(depth)
+})

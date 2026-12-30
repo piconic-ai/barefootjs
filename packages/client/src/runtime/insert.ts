@@ -9,9 +9,9 @@
 import { createEffect, createRoot } from '@barefootjs/client/reactive'
 import { find, findCondTarget, findCondStart, findCondEnd } from './query.ts'
 import { setParentScopeId, parseHTML, withAdoptableRoots } from './component.ts'
-import { commentScopeRegistry } from './scope.ts'
+import { commentScopeRegistry, rowKeyAttrOf } from './scope.ts'
 import { evalTemplateFn } from './template.ts'
-import { BF_COND, BF_SCOPE, BF_LOOP_ITEM, BF_ROOT, BF_HOST, BF_KEY } from '@barefootjs/shared'
+import { BF_COND, BF_SCOPE, BF_LOOP_ITEM, BF_ROOT, BF_HOST } from '@barefootjs/shared'
 
 /**
  * Resolved search context for an `insert()` call (#1665).
@@ -462,17 +462,16 @@ function autoFocusConditionalElement(region: CondRegion, id: string): void {
   })
 }
 
-/** ` data-key="…"`, at any loop depth. */
-const ROW_KEY_ATTR = new RegExp(` ${BF_KEY}(-\\d+)?="[^"]*"`, 'g')
-
 /**
- * The served element's opening tag, to compare with the branch's. A loop row's
- * key is stamped on its element, not written by the branch, so it is left out
- * unless the branch writes one.
+ * The served element's opening tag, to compare with the branch's. A list row's
+ * key is on its element, not written by the branch, so it is left out unless
+ * the branch writes one.
  */
 function getElementSignature(element: Element, expected: string | null): string | null {
   const signature = element.outerHTML.match(/^<[^>]+>/)?.[0] ?? null
-  return expected?.includes(` ${BF_KEY}`) ? signature : signature?.replace(ROW_KEY_ATTR, '') ?? null
+  const attr = rowKeyAttrOf(element)
+  if (!attr || !signature || expected?.includes(` ${attr}=`)) return signature
+  return signature.replace(` ${attr}="${element.getAttribute(attr)}"`, '')
 }
 
 /**

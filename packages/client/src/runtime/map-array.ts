@@ -22,7 +22,7 @@ import { createSignal, createEffect, createRoot, batch } from '@barefootjs/clien
 import { hydratedScopes } from './hydration-state.ts'
 import { backfillRowPortalKeys } from './row-portal.ts'
 import { sameLoopItem } from './loop-item.ts'
-import { claimRowScope, emptyScopeEnd, rangeRowEnd } from './scope.ts'
+import { claimRowScope, emptyScopeEnd, markRowKey, rangeRowEnd } from './scope.ts'
 import { setRowMountPoint, type RowMountPoint } from './component.ts'
 import {
   BF_KEY,
@@ -334,6 +334,17 @@ function rangeRow(start: Comment, end: Comment) {
   }
 }
 
+/** Key a served row's element before its `init`, noting a range row's keys. */
+function stampServedRow(
+  row: { primaryEl: Element; scopeComments: ScopeCommentPair | null },
+  attr: string,
+  key: string,
+): void {
+  if (!row.primaryEl.getAttribute(attr)) row.primaryEl.setAttribute(attr, key)
+  const pair = row.scopeComments
+  if (pair?.range) markRowKey(pair.start, pair.end, attr, key)
+}
+
 /**
  * Insert a scope's nodes into `target` in their canonical order
  * (startMarker → scopeComments.start → primaryEl → scopeComments.end →
@@ -631,9 +642,7 @@ export function mapArray<T>(
           // skip the backfill this line exists to make. Reads the SAME name
           // being written (not `dataset.key`, which only ever reads the
           // plain, undepth-suffixed name).
-          if (getKey && !range.primaryEl.getAttribute(keyAttrName)) {
-            range.primaryEl.setAttribute(keyAttrName, key)
-          }
+          if (getKey) stampServedRow(range, keyAttrName, key)
 
           const scope = createItemScope(
             item,

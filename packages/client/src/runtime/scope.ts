@@ -106,19 +106,64 @@ export function rangeRowEnd(start: Node): Comment | null {
  * mounted or hydrated, kept as that even once a conditional removes it, so
  * the row's context and queries stay with it. A row holding no element gets
  * a stand-in. Its child scopes are claimed the same way: an empty child would
- * otherwise borrow the next row's element.
+ * otherwise borrow the next row's element. One walk of the row; a pair is
+ * claimed where it closes, so the outer of two sharing an element wins.
  */
 export function claimRowScope(start: Comment, end: Comment): Element {
-  let first: Element | null = null
+  const open: OpenScope[] = [{ start, first: null }]
   for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
-    const childEnd = closedCommentScopeEnd(node, end) as Comment | null
-    if (childEnd) claimRowScope(node as Comment, childEnd)
-    else if (node.nodeType === Node.ELEMENT_NODE) first ??= node as Element
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      // A pair that has its element already gave it to every pair around it.
+      for (let i = open.length - 1; i >= 0 && !open[i].first; i--) open[i].first = node as Element
+    } else if (node.nodeType === Node.COMMENT_NODE) {
+      claimNested(open, node as Comment)
+    }
   }
+  return claimScope(open[0])
+}
+
+/** A scope pair still open in `claimRowScope`'s walk. */
+type OpenScope = { start: Comment; first: Element | null }
+
+/** Open the child pair `comment` starts, or claim the one it closes. */
+function claimNested(open: OpenScope[], comment: Comment): void {
+  const { data } = comment
+  if (data.startsWith(BF_SCOPE_COMMENT_PREFIX)) {
+    open.push({ start: comment, first: null })
+  } else if (data.startsWith(BF_SCOPE_COMMENT_END_PREFIX)) {
+    const id = data.slice(BF_SCOPE_COMMENT_END_PREFIX.length)
+    let i = open.length - 1
+    while (i > 0 && parseCommentScope(open[i].start.data)!.id !== id) i--
+    // A start with no end of its own inside this pair is left unclaimed.
+    if (i > 0) claimScope(open.splice(i)[0])
+  }
+}
+
+function claimScope({ start, first }: OpenScope): Element {
   if (!first) return scopeStandIn(start)
   ;(start as ScopeComment).__bfE = first
   commentScopeRegistry.set(first, { commentNode: start, scopeId: parseCommentScope(start.data)!.id })
   return first
+}
+
+/** The attribute a row element's key was recognised under, per element. */
+const rowKeyAttrs = new WeakMap<Element, string>()
+
+/**
+ * Note which elements of a range row carry the row's own key, so a branch
+ * comparison can tell it from a `data-key` the markup means.
+ */
+export function markRowKey(start: Comment, end: Comment, attr: string, key: string): void {
+  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
+    if (node.nodeType === Node.ELEMENT_NODE && (node as Element).getAttribute(attr) === key) {
+      rowKeyAttrs.set(node as Element, attr)
+    }
+  }
+}
+
+/** The attribute holding the row key on `el`, if `markRowKey` saw it there. */
+export function rowKeyAttrOf(el: Element): string | undefined {
+  return rowKeyAttrs.get(el)
 }
 
 /**
