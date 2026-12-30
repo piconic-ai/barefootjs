@@ -1277,12 +1277,15 @@ function isIntrinsicTagName(tag: ts.JsxTagNameExpression): boolean {
   return ts.isJsxNamespacedName(tag) || (ts.isIdentifier(tag) && /^[a-z]/.test(tag.text))
 }
 
+/** The types whose truthiness every host tests as JavaScript does. */
+const GUARD_TYPES: readonly string[] = ['boolean', 'string', 'number']
+
 /**
  * Whether a guard condition reads the same on every host, without throwing:
- * props, and signals that start from a prop or a literal, each proven boolean,
- * combined with `!`, `&&` and `||`. Hosts disagree on the truthiness of other
- * values (an empty object, the string `"0"`), and the server did not read the
- * condition before.
+ * props, and signals that start from a prop or a literal, each proven a
+ * boolean, string or number (optionally nullish), combined with `!`, `&&` and
+ * `||`. Hosts disagree on the truthiness of other values (an empty object or
+ * list), and the server did not read the condition before.
  */
 function canReadAnywhere(expr: ts.Expression, ctx: AnalyzerContext, read: PrimitiveReads): boolean {
   if (ts.isParenthesizedExpression(expr)) return canReadAnywhere(expr.expression, ctx, read)
@@ -1299,8 +1302,8 @@ function canReadAnywhere(expr: ts.Expression, ctx: AnalyzerContext, read: Primit
     : isGuardPropRead(expr, ctx)
   if (!isRead) return false
   // A read proven only nil says nothing about what it holds later.
-  const types = [...(read(expr) ?? [])]
-  return types.includes('boolean') && types.every(type => type === 'boolean' || type === 'nil')
+  const types = [...(read(expr) ?? [])].filter(type => type !== 'nil')
+  return types.length === 1 && GUARD_TYPES.includes(types[0])
 }
 
 function isConstantValue(expr: ts.Expression): boolean {

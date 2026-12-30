@@ -44,14 +44,23 @@ describe('return-null guards', () => {
   return <div />`)).toMatchObject({ children: [{ type: 'conditional' }] })
   })
 
-  // Hosts disagree on the truthiness of a value that is not a boolean.
+  // Every host tests these with JavaScript truthiness.
+  test.each([
+    '!props.b', 'props.b', 'props.n', '!props.n', '!on() || !count()', 'props.a && props.b',
+  ])('a condition of string or number reads is lowered: %s', (condition) => {
+    expect(ir(`const [on] = createSignal('')
+  const [count] = createSignal(props.n)
+  if (${condition}) return null
+  return <div />`)).toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  // Hosts disagree on the truthiness of other values.
   test.each([
     'props.fn', '!props.list', 'props.obj', 'props.rec', 'props.header', 'props.node', 'props.user?.name',
-    'props.a && props.obj', 'list()', 'any()', '!props.b', 'props.n', '!props.mix', 'props.a && props.b', 'text()',
-  ])('a condition not proven boolean is left ignored: %s', (condition) => {
+    'props.a && props.obj', 'list()', 'any()', '!props.mix',
+  ])('a condition not proven a scalar is left ignored: %s', (condition) => {
     expect(ir(`const [list] = createSignal<string[]>([])
   const [any] = createSignal(props.header)
-  const [text] = createSignal('')
   if (${condition}) return null
   return <div />`)).not.toMatchObject({ children: [{ type: 'conditional' }] })
   })
