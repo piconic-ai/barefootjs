@@ -13,7 +13,14 @@ import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { untrack } from '@barefootjs/client/reactive'
 import { setCurrentScope } from './context.ts'
-import { commentScopeProxy, commentScopeRegistry, rendersNothing } from './scope.ts'
+import {
+  commentScopeProxy,
+  commentScopeRegistry,
+  emptyScopeContent,
+  isNothingMarkup,
+  rendersNothing,
+  EMPTY_ROOT_MARKUP,
+} from './scope.ts'
 import {
   BF_SCOPE,
   BF_CALL,
@@ -649,7 +656,7 @@ function materializeComponent(
       setCurrentScope(prevScope)
       return materialised
     }
-    if (deferredChildRenderedNothing(element, placeholderWrapper)) {
+    if (rendersNothing(placeholderWrapper.childNodes)) {
       // The deferred child rendered nothing: only its scope pair is left, and
       // this wrapper renders nothing around it.
       setCurrentScope(prevScope)
@@ -748,11 +755,6 @@ function initRegistered(name: string, scope: Element, props: Record<string, unkn
   if (initFn) runChildInit(scope, () => initFn(scope, props))
 }
 
-/** Whether a root placeholder was replaced by no element at all, only an empty child's pair. */
-function deferredChildRenderedNothing(placeholder: Element, wrapper: Element): boolean {
-  return placeholder.parentNode !== wrapper
-}
-
 /** The `<!--bf-scope:-->` / `<!--bf-/scope:-->` pair of a scope, as markup or data. */
 function scopeCommentData(id: string, host?: string | null, mount?: string): { start: string; end: string } {
   const slot = host && mount ? `|h=${host}|m=${mount}` : ''
@@ -762,8 +764,8 @@ function scopeCommentData(id: string, host?: string | null, mount?: string): { s
 /**
  * Mount a component that renders nothing as an empty comment scope
  * (spec/compiler.md "Empty scopes"), connected where an element would have
- * been before `init` runs. `inner` is what its template rendered: the pairs of
- * children that rendered nothing, and the `bf-empty` marker, which is dropped.
+ * been before `init` runs. `inner` is what its template rendered
+ * (`emptyScopeContent`).
  *
  * Returns the detached proxy, or, with no destination, a fragment holding the
  * pair (`createComponent`'s shape for a root with no single element). `init`
@@ -784,9 +786,8 @@ function mountEmptyScope(
   const data = scopeCommentData(scopeId, at.slot?.parent, at.slot?.mount)
   const start = document.createComment(data.start)
   const end = document.createComment(data.end)
-  const children = inner.filter(node => node.nodeType === Node.COMMENT_NODE && node.nodeValue !== 'bf-empty')
   const fragment = document.createDocumentFragment()
-  fragment.append(start, ...children, end)
+  fragment.append(start, ...emptyScopeContent(inner), end)
 
   const proxy = commentScopeProxy(start) as HTMLElement
   if (at.key !== undefined) proxy.setAttribute(at.keyAttrName, String(at.key))
@@ -1031,14 +1032,6 @@ export function renderChild(
 const PLACEHOLDER_ATTR_PATTERN = new RegExp(`\\s+bf-s="${BF_PARENT_SCOPE_PLACEHOLDER}"`, 'g')
 const ROOT_HAS_BFS_PATTERN = /^<\w+[^>]*\sbf-s="/
 
-const EMPTY_ROOT_MARKUP = '<!--bf-empty-->'
-
-/** `rendersNothing` for a rendered string; only comment-led output is parsed. */
-function isNothingMarkup(html: string): boolean {
-  return html === EMPTY_ROOT_MARKUP ||
-    (html.startsWith(`<!--${BF_SCOPE_COMMENT_PREFIX}`) && rendersNothing(parseHTML(html).childNodes))
-}
-
 /** `renderChild`'s output for a child whose scope is a comment pair. */
 function commentScopedMarkup(
   html: string,
@@ -1048,7 +1041,8 @@ function commentScopedMarkup(
   keyAttr: string,
 ): string {
   const data = scopeCommentData(scopeId, host, mount)
-  const content = html === EMPTY_ROOT_MARKUP ? '' : html
+  // A child that renders nothing says so itself, around its own children's pairs.
+  const content = !html.startsWith(EMPTY_ROOT_MARKUP) && isNothingMarkup(html) ? EMPTY_ROOT_MARKUP + html : html
   // #2732: `data-key` for a fragment-root loop row lands on the row's own
   // first element — the same "first element, not first node" convention
   // `IRElement.keyAttr` uses on the SSR side (jsx-to-ir.ts) — not on the

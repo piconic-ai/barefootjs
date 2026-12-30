@@ -11,7 +11,7 @@ import { setParentScopeId } from './component.ts'
 import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { getComponentInit } from './registry.ts'
-import { commentScopeProxy, commentScopeRegistry, rendersNothing } from './scope.ts'
+import { commentScopeProxy, commentScopeRegistry, emptyScopeContent, rendersNothing } from './scope.ts'
 import { evalTemplateFn, getTemplate, type TemplateFn } from './template.ts'
 import type { ComponentDef, InitFn } from './types.ts'
 import { mintBrowserScopeId } from './browser-scope-id.ts'
@@ -104,11 +104,9 @@ export function render(
     // Only its scope pair (spec/compiler.md "Empty scopes"), around the pairs
     // of children that rendered nothing.
     const start = document.createComment(`${BF_SCOPE_COMMENT_PREFIX}${scopeId}`)
-    const children = Array.from(tpl.content.childNodes).filter(
-      (n) => n.nodeType === Node.COMMENT_NODE && n.nodeValue !== 'bf-empty'
-    )
+    const content = emptyScopeContent(tpl.content.childNodes)
     container.innerHTML = ''
-    container.append(start, ...children, document.createComment(`${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}`))
+    container.append(start, ...content, document.createComment(`${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}`))
     const proxy = commentScopeProxy(start)!
     init(proxy, props)
     hydratedScopes.add(proxy)

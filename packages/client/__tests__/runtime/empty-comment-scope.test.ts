@@ -27,8 +27,11 @@ beforeEach(() => {
 /** The server shape of a component that rendered nothing. */
 function empty(id: string, host?: string, mount?: string): string {
   const slot = host ? `|h=${host}|m=${mount}` : ''
-  return `<!--bf-scope:${id}${slot}--><!--bf-/scope:${id}-->`
+  return `<!--bf-scope:${id}${slot}--><!--bf-empty--><!--bf-/scope:${id}-->`
 }
+
+/** A wrapper's pair around its child's, each saying it rendered nothing. */
+const WRAPPED_NOTHING = ['bf-scope', 'bf-empty', 'bf-scope', 'bf-empty', 'bf-/scope', 'bf-/scope']
 
 /** The visible DOM: elements' text and the scope markers, in order. */
 function shape(el: Element): string[] {
@@ -115,7 +118,7 @@ describe('hydration', () => {
       },
     })
     document.body.innerHTML =
-      '<div><!--bf-scope:EmFWrap_1-->' + empty('EmFWrap_1_s0', 'EmFWrap_1', 's0') + '<!--bf-/scope:EmFWrap_1--><p>x</p></div>'
+      '<div><!--bf-scope:EmFWrap_1--><!--bf-empty-->' + empty('EmFWrap_1_s0', 'EmFWrap_1', 's0') + '<!--bf-/scope:EmFWrap_1--><p>x</p></div>'
     flushHydration()
     expect(inits).toEqual(['EmFWrap_1', 'EmFWrap_1_s0'])
   })
@@ -139,6 +142,62 @@ describe('hydration', () => {
   })
 })
 
+describe('a pair without the sentinel is not an empty scope', () => {
+  // `<><Ctx.Provider value={p.name}>{p.children}</Ctx.Provider></>` whose
+  // children the server moved to its portal outlet: the pair holds nothing,
+  // yet the component rendered. HTML as Hono writes it.
+  test('a fragment-root provider with portaled children provides to them', () => {
+    const Ctx = createContext('none')
+    const content = (slot: string, host: string) =>
+      `<div class="content" bf-s="${host}_${slot}" bf-h="${host}" bf-m="${slot}" bf-po="${host}_${slot}"></div>`
+    // Two page instances, each `<main><Modal><Content/></Modal></main>`.
+    const page = (id: string, name: string) =>
+      `<main bf-s="${id}" bf-p='{"name":"${name}"}'>` +
+      `<!--bf-scope:${id}_s1|h=${id}|m=s1--><!--bf-/scope:${id}_s1--></main>`
+    document.body.innerHTML =
+      page('EmPage_1', 'first') + page('EmPage_2', 'second') +
+      content('s0', 'EmPage_1') + content('s0', 'EmPage_2')
+    hydrate('EmPage', {
+      init: (el, p) => {
+        const [c, m] = $c(el, 's0', 's1')
+        initChild('EmModal', m, { name: p.name })
+        initChild('EmContent', c, {})
+      },
+    })
+    registerComponent('EmModal', (_el, p) => provideContext(Ctx, p.name as string))
+    flushHydration()
+    // The consumer's chunk arrives after both providers have run.
+    registerComponent('EmContent', (el) => { el.textContent = useContext(Ctx) })
+
+    expect(Array.from(document.querySelectorAll('.content'), c => c.textContent)).toEqual(['first', 'second'])
+  })
+
+  test('a wrapper pair holding only an empty child stays the wrapper it was', () => {
+    document.body.innerHTML =
+      `<div><!--bf-scope:EmBare_1-->${empty('EmBare_1_s0', 'EmBare_1', 's0')}<!--bf-/scope:EmBare_1--><p>x</p></div>`
+    const seen: Element[] = []
+    hydrate('EmBare', { comment: true, init: (el) => seen.push(el) })
+    flushHydration()
+    expect(seen[0]).toBe(document.querySelector('p')!)
+  })
+
+  test('a CSR template that renders a bare pair is not nothing', () => {
+    registerTemplate('EmBareChild', () => '')
+    registerTemplate('EmBareWrap', () => '<!--bf-scope:x--><!--bf-/scope:x-->')
+    expect(renderChild('EmBareWrap', {})).toBe('<!--bf-scope:x--><!--bf-/scope:x-->')
+  })
+
+  test('renderChild and createComponent read a padded template alike', () => {
+    const template = () => '\n  <!--bf-empty-->\n  <!--bf-empty-->\n'
+    registerTemplate('EmPad', template)
+    const once = /^<!--bf-scope:(EmPad_[^-]+)--><!--bf-empty-->\s*<!--bf-empty--><!--bf-\/scope:\1-->$/
+    expect(renderChild('EmPad', {})).toMatch(once)
+    const host = document.createElement('div')
+    host.appendChild(createComponent('EmPad', {}))
+    expect(shape(host).map(c => c.replace(/:.*/, ''))).toEqual(['bf-scope', 'bf-empty', 'bf-empty', 'bf-/scope'])
+  })
+})
+
 describe('mapArray rows that render nothing', () => {
   type Row = { id: string; hidden: boolean }
   const row = (id: string, hidden = false): Row => ({ id, hidden })
@@ -153,7 +212,7 @@ describe('mapArray rows that render nothing', () => {
 
   function expected(rows: Row[]): string[] {
     return ['head', 'bf-loop:l0',
-      ...rows.flatMap(r => r.hidden ? [`bf-scope:Row_${r.id}`, `bf-/scope:Row_${r.id}`] : [r.id]),
+      ...rows.flatMap(r => r.hidden ? [`bf-scope:Row_${r.id}`, 'bf-empty', `bf-/scope:Row_${r.id}`] : [r.id]),
       'bf-/loop:l0', 'tail']
   }
 
@@ -259,7 +318,7 @@ describe('mapArray rows that render nothing', () => {
     createRoot(() => {
       mapArray(items, ul, r => r.id, (item) => createComponent('EmBare', {}, item().id) as HTMLElement)
     })
-    expect(ul.childNodes).toHaveLength(4)
+    expect(ul.childNodes).toHaveLength(6)
     setItems([])
     expect(ul.childNodes).toHaveLength(0)
   })
@@ -292,7 +351,7 @@ describe('client-side creation', () => {
     document.body.appendChild(createComponent('EmI', {}))
     flushHydration()
     rehydrateScope(document.body)
-    expect(document.body.innerHTML).toMatch(/^<!--bf-scope:(EmI_[^-]+)--><!--bf-\/scope:\1-->$/)
+    expect(document.body.innerHTML).toMatch(/^<!--bf-scope:(EmI_[^-]+)--><!--bf-empty--><!--bf-\/scope:\1-->$/)
     expect(runs).toBe(1)
   })
 
@@ -300,7 +359,7 @@ describe('client-side creation', () => {
     let runs = 0
     const el = createComponent({ name: 'EmJ', init: () => { runs++ }, template: () => '<!--bf-empty-->' }, {})
     document.body.appendChild(el)
-    expect(document.body.innerHTML).toMatch(/^<!--bf-scope:EmJ_[^>]*--><!--bf-\/scope:EmJ_[^>]*-->$/)
+    expect(document.body.innerHTML).toMatch(/^<!--bf-scope:EmJ_[^>]*--><!--bf-empty--><!--bf-\/scope:EmJ_[^>]*-->$/)
     expect(runs).toBe(1)
   })
 
@@ -308,7 +367,7 @@ describe('client-side creation', () => {
     let runs = 0
     const container = document.createElement('div')
     render(container, { name: 'EmK', init: () => { runs++ }, template: () => '<!--bf-empty-->' })
-    expect(container.innerHTML).toMatch(/^<!--bf-scope:(EmK_[^-]+)--><!--bf-\/scope:\1-->$/)
+    expect(container.innerHTML).toMatch(/^<!--bf-scope:(EmK_[^-]+)--><!--bf-empty--><!--bf-\/scope:\1-->$/)
     expect(runs).toBe(1)
   })
 
@@ -316,7 +375,7 @@ describe('client-side creation', () => {
     registerTemplate('EmL', () => '<!--bf-empty-->')
     registerTemplate('EmLOuter', () => `<p>${renderChild('EmL', {}, undefined, 's3')}</p>`)
     const html = renderChild('EmLOuter', {})
-    expect(html).toMatch(/<!--bf-scope:(EmLOuter_[^|]+_s3)\|h=(EmLOuter_[^|]+)\|m=s3--><!--bf-\/scope:\1-->/)
+    expect(html).toMatch(/<!--bf-scope:(EmLOuter_[^|]+_s3)\|h=(EmLOuter_[^|]+)\|m=s3--><!--bf-empty--><!--bf-\/scope:\1-->/)
   })
 
   test('a wrapper whose only child renders nothing', () => {
@@ -334,8 +393,7 @@ describe('client-side creation', () => {
     const host = document.createElement('div')
     host.appendChild(createComponent('EmM', {}))
     expect(inits).toEqual(['wrap', 'child'])
-    expect(host.querySelector('[bf-s]')).toBeNull()
-    expect(Array.from(host.childNodes, n => n.nodeType)).toEqual(Array(4).fill(Node.COMMENT_NODE))
+    expect(shape(host).map(c => c.replace(/:.*/, ''))).toEqual(WRAPPED_NOTHING)
   })
 
   test('a wrapper whose deferred child renders nothing', () => {
@@ -350,6 +408,6 @@ describe('client-side creation', () => {
     const host = document.createElement('div')
     host.appendChild(createComponent('EmN', {}))
     expect(runs).toBe(1)
-    expect(Array.from(host.childNodes, n => n.nodeType)).toEqual(Array(4).fill(Node.COMMENT_NODE))
+    expect(shape(host).map(c => c.replace(/:.*/, ''))).toEqual(WRAPPED_NOTHING)
   })
 })

@@ -22,8 +22,11 @@ export const commentScopeRegistry = new WeakMap<Element, CommentScopeInfo>()
 
 // --- empty scopes (spec/compiler.md "Empty scopes") ---
 
-/** The comment data a CSR template returns for "this component renders nothing". */
+/** The comment data that says "this component renders nothing". */
 const EMPTY_ROOT = 'bf-empty'
+
+/** The same, as the markup a CSR template returns. */
+export const EMPTY_ROOT_MARKUP = `<!--${EMPTY_ROOT}-->`
 
 /** The detached element standing in for an empty scope, by its start comment. */
 type ScopeComment = Comment & { __bfEmptyProxy?: Element }
@@ -31,18 +34,27 @@ type ScopeComment = Comment & { __bfEmptyProxy?: Element }
 const emptyProxies = new WeakSet<Element>()
 
 /**
- * The end comment of an empty scope: a `bf-scope:` pair holding nothing but
- * whitespace and other empty pairs (a wrapper around a child that rendered
- * nothing). Null for any other node, or a scope with content.
+ * The end comment of an empty scope: a `bf-scope:` pair that says it rendered
+ * nothing with its own `<!--bf-empty-->`, and holds nothing else but
+ * whitespace and other empty pairs (a wrapper's child). Null for any other
+ * node. A pair without the sentinel is never empty: a fragment root whose
+ * children the server moved to a portal outlet holds nothing either, and it
+ * rendered.
  */
 export function emptyScopeEnd(start: Node): Comment | null {
   if (start.nodeType !== Node.COMMENT_NODE) return null
   const parsed = parseCommentScope((start as Comment).nodeValue ?? '')
   if (!parsed) return null
   const endValue = BF_SCOPE_COMMENT_END_PREFIX + parsed.id
+  let saysNothing = false
   for (let node = start.nextSibling; node; node = node.nextSibling) {
     if (node.nodeType === Node.COMMENT_NODE) {
-      if ((node as Comment).nodeValue === endValue) return node as Comment
+      const value = (node as Comment).nodeValue
+      if (value === endValue) return saysNothing ? (node as Comment) : null
+      if (value === EMPTY_ROOT) {
+        saysNothing = true
+        continue
+      }
       const nested = emptyScopeEnd(node)
       if (!nested) return null
       node = nested
@@ -55,8 +67,8 @@ export function emptyScopeEnd(start: Node): Comment | null {
 
 /**
  * Whether a CSR template's parsed output says the component renders nothing:
- * the `<!--bf-empty-->` marker, or only empty scope pairs (of children that
- * rendered nothing). An empty string is not: that stays a template error.
+ * the `<!--bf-empty-->` sentinel, or only empty scope pairs (of children that
+ * rendered nothing). An empty string or a bare pair is not.
  */
 export function rendersNothing(nodes: Iterable<Node>): boolean {
   let found = false
@@ -70,6 +82,29 @@ export function rendersNothing(nodes: Iterable<Node>): boolean {
     found = true
   }
   return found
+}
+
+/** `rendersNothing` for rendered markup; only comment-led markup is parsed. */
+export function isNothingMarkup(html: string): boolean {
+  const trimmed = html.trim()
+  if (trimmed === EMPTY_ROOT_MARKUP) return true
+  if (!trimmed.startsWith(EMPTY_ROOT_MARKUP) && !trimmed.startsWith(`<!--${BF_SCOPE_COMMENT_PREFIX}`)) return false
+  const template = document.createElement('template')
+  template.innerHTML = trimmed
+  return rendersNothing(template.content.childNodes)
+}
+
+/**
+ * What goes between the pair of a component that renders nothing, given what
+ * its template rendered: its own sentinel first, then the pairs of the
+ * children that rendered nothing.
+ */
+export function emptyScopeContent(rendered: Iterable<Node>): Node[] {
+  const comments = Array.from(rendered).filter(node => node.nodeType === Node.COMMENT_NODE)
+  if ((comments[0] as Comment | undefined)?.nodeValue !== EMPTY_ROOT) {
+    comments.unshift(document.createComment(EMPTY_ROOT))
+  }
+  return comments
 }
 
 /**

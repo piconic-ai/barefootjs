@@ -515,19 +515,22 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    props JSON and no `h=` segment is a hydration root, the comment
    analogue of `bf-r` + `bf-p`.
 
-   **Empty scopes.** A component that renders nothing is an empty comment
-   pair of the same family, on every root shape, element-rooted components
-   included:
+   **Empty scopes.** A component that renders nothing is a comment pair of
+   the same family around the `<!--bf-empty-->` sentinel, on every root
+   shape, element-rooted components included:
 
    ```
-   <!--bf-scope:<scopeId>[|h=<host>|m=<slot>][|<propsJson>]--><!--bf-/scope:<scopeId>-->
+   <!--bf-scope:<scopeId>[|h=<host>|m=<slot>][|<propsJson>]--><!--bf-empty--><!--bf-/scope:<scopeId>-->
    ```
 
    The child emits it, only when it renders nothing. No compiler or adapter
-   emits it yet; the client runtime accepts it. A pair is empty when nothing
-   lies between its two comments but whitespace and other empty pairs (a
-   wrapper around a child that rendered nothing is empty too). The end marker
-   is required.
+   emits it yet; the client runtime accepts it. The sentinel is what says
+   "nothing": a pair with no content and no sentinel is not empty, and keeps
+   its ordinary meaning (a fragment-root provider whose children the server
+   moved to its portal outlet is written that way, and it rendered). A pair
+   is empty when it holds its own sentinel and otherwise only whitespace and
+   other empty pairs. A wrapper around a child that rendered nothing writes
+   its own sentinel before the child's pair. The end marker is required.
 
    The component still has a scope and its `init` still runs. Having no
    element, it is handed a detached stand-in, one per pair
@@ -542,9 +545,10 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    nothing: `mapArray` pairs it with its item by position, and moves and
    removes the pair as the row. It has no element to carry `data-key`.
 
-   On the client, a `template` says "nothing" by returning exactly
-   `<!--bf-empty-->`; the runtime writes the pair in its place. An empty
-   string stays a template error.
+   On the client, a `template` says "nothing" by returning
+   `<!--bf-empty-->` (surrounding whitespace is ignored); the runtime writes
+   the pair around it, and does the same for a wrapper whose output is only
+   its empty children's pairs. An empty string stays a template error.
 
    **CSR mirror + the two `comment: true` shapes (#2722).** The client JS
    `ComponentDef` passed to `hydrate()` carries `comment: true` whenever
