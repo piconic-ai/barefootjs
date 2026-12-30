@@ -688,7 +688,9 @@ function materializeComponent(
  * (`childrenGetterEntries` in the compiler).
  */
 function insertedChildren(props: object, children: PropertyDescriptor): unknown {
-  return (Object.getOwnPropertyDescriptor(props, Symbol.for('bf.mountChildren')) ?? children).get!()
+  const inserted = Object.getOwnPropertyDescriptor(props, Symbol.for('bf.mountChildren'))
+  // A spread copies the getter's value, stale once `children` is overridden.
+  return (inserted?.get ? inserted : children).get!()
 }
 
 /**

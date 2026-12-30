@@ -2,6 +2,7 @@
  * IR → HTML template string generation and validation.
  */
 
+import { childSlotsArePlainText } from './plain-text-slots.ts'
 import type { AttrValue, FlatMapCallback, IRAttribute, IRElement, IRExpression, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
 import { bareAttrMarkup, isBooleanAttr } from '../html-constants.ts'
 import { clientPropsAlias } from '../generated-name-spellings.ts'
@@ -1678,38 +1679,22 @@ export function irChildrenToJsExpr(children: readonly IRNode[], marked = false):
  *
  * `children` is the value the component reads. A client-created component also
  * inserts its children into the DOM, where each reactive slot needs the marks
- * the server and the client template render (`<!--bf:^sN-->`,
- * `<!--bf-cond-start:^sN-->`), or the authoring component's effects have
- * nowhere to write. When the children hold such a slot, a second getter spells
- * the same values between those marks; `createComponent` reads it in place of
- * `children`, for the insertion only.
+ * the server and the client template render (`<!--bf:^sN-->`), or the
+ * authoring component's effects have nowhere to write. When every reactive
+ * slot is proven plain text, a second getter spells the same values between
+ * those marks; `createComponent` reads it in place of `children`, for the
+ * insertion only. Other children are inserted unmarked.
  */
 export function childrenGetterEntries(
   children: readonly IRNode[],
   wrap: (expr: string) => string = expr => expr,
 ): string[] {
   const value = irChildrenToJsExpr(children)
-  const inserted = irChildrenToJsExpr(children, true)
   const entries = [`get children() { return ${wrap(value)} }`]
+  if (!childSlotsArePlainText(children)) return entries
+  const inserted = irChildrenToJsExpr(children, true)
   if (inserted !== value) entries.push(`get [Symbol.for('bf.mountChildren')]() { return ${wrap(inserted)} }`)
   return entries
-}
-
-/** `expr` between the two comments of a slot, as one more child list. */
-function betweenMarks(open: string, close: string, expr: string): string[] {
-  return [`bfMarkup('<!--${open}-->')`, expr, `bfMarkup('<!--${close}-->')`]
-}
-
-/**
- * One arm of a reactive conditional child as `insert()` looks for it, the
- * shape `addCondAttrToTemplate` gives the templates: `bf-c` on a single
- * element, a comment pair around anything else.
- */
-function markedArm(arm: IRNode, condId: string, clientOnly?: boolean): string {
-  if (arm.type === 'element') {
-    return `bfMarkup(\`${addCondAttrToTemplate(irToHtmlTemplate(arm), condId, clientOnly)}\`)`
-  }
-  return `[${betweenMarks(`bf-cond-start:${condId}`, `bf-cond-end:${condId}`, irChildrenToJsExpr([arm], true)).join(', ')}]`
 }
 
 function irNodeToJsExprs(node: IRNode, marked: boolean): string[] {
@@ -1753,7 +1738,9 @@ function irNodeToJsExprs(node: IRNode, marked: boolean): string[] {
 
     case 'expression':
       if (node.expr === 'null' || node.expr === 'undefined') return []
-      return marked && node.slotId ? betweenMarks(`bf:${node.slotId}`, '/', node.expr) : [node.expr]
+      return marked && node.slotId
+        ? [`bfMarkup('<!--bf:${node.slotId}-->')`, node.expr, `bfMarkup('<!--/-->')`]
+        : [node.expr]
 
     case 'text':
       if (!node.value.trim()) return []
@@ -1766,12 +1753,8 @@ function irNodeToJsExprs(node: IRNode, marked: boolean): string[] {
     case 'fragment':
       return node.children.flatMap(child => irNodeToJsExprs(child, marked))
 
-    case 'conditional': {
-      const { slotId, clientOnly } = node
-      const arm = (child: IRNode) =>
-        marked && slotId ? markedArm(child, slotId, clientOnly) : irChildrenToJsExpr([child], marked)
-      return [`${node.condition} ? ${arm(node.whenTrue)} : ${arm(node.whenFalse)}`]
-    }
+    case 'conditional':
+      return [`${node.condition} ? ${irChildrenToJsExpr([node.whenTrue])} : ${irChildrenToJsExpr([node.whenFalse])}`]
 
     // The kinds below previously fell through to `default: return []` and so
     // were silently dropped when used as a component child. The explicit

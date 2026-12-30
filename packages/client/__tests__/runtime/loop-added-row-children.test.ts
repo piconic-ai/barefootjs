@@ -1,8 +1,9 @@
 /**
- * Reactive content passed as a component's children keeps updating in a row
+ * A string or number passed as a component's children keeps updating in a row
  * the client creates. The server and the client template mark each such slot
- * (`<!--bf:^sN-->`, `<!--bf-cond-start:^sN-->`), which the parent's effect
- * writes through; a `createComponent`-built child must carry the same marks.
+ * (`<!--bf:^sN-->`), which the parent's effect writes through; a
+ * `createComponent`-built child carries the same marks when the types prove
+ * every slot among its children plain text.
  *
  * Each case compiles a `Host`, then mounts it on the client and hydrates the
  * server's HTML. It appends a row with `.add` and relabels every row under the
@@ -18,7 +19,7 @@ import ts from 'typescript'
 import { compileJSX } from '../../../jsx/src/compiler'
 import { HonoAdapter } from '../../../adapter-hono/src/adapter'
 import { renderHonoComponent } from '../../../adapter-hono/src/test-render'
-import { createComponent, flushHydration, rehydrateAll } from '../../src/runtime'
+import { createComponent, flushHydration, rehydrateAll, spreadChildProps } from '../../src/runtime'
 
 const runtimePath = join(__dirname, '../../src/runtime/index.ts')
 const dir = mkdtempSync(join(tmpdir(), 'bf-added-row-'))
@@ -34,9 +35,10 @@ function Wrap(p: { children?: any }) { return <Row>{p.children}</Row> }
 function Pass(p: { children?: any; 'data-n'?: string }) { return <Row {...p} /> }`
 
 /** `body` is the row for `it`, a `{ id, label }`. */
-const host = (body: string) => `${ROW}
+const host = (body: string) => `type Item = { id: number; label: string }
+${ROW}
 export function Host() {
-  const [items, setItems] = createSignal([{ id: 1, label: 'a' }])
+  const [items, setItems] = createSignal<Item[]>([{ id: 1, label: 'a' }])
   const [mark, setMark] = createSignal('.')
   return <section>
     <button className="add" onClick={() => setItems([...items(), { id: 2, label: 'b' }])}>add</button>
@@ -61,26 +63,6 @@ const cases: { name: string; body: string; text: [string[], string[], string[]] 
     name: 'an outer signal alone',
     body: `<Row key={it.id}>{mark()}</Row>`,
     text: [['.'], ['.', '.'], ['!', '!']],
-  },
-  {
-    name: 'a text conditional',
-    body: `<Row key={it.id}>{mark() === '!' ? it.label : 'x'}</Row>`,
-    text: [['x'], ['x', 'x'], ['A', 'B']],
-  },
-  {
-    name: 'an element conditional',
-    body: `<Row key={it.id}>{mark() === '!' ? <b>{it.label}</b> : <i>x</i>}</Row>`,
-    text: [['x'], ['x', 'x'], ['A', 'B']],
-  },
-  {
-    name: 'a conditional inside a conditional',
-    body: `<Row key={it.id}>{mark() === '!' ? (it.id > 1 ? it.label : <b>{it.label}</b>) : null}</Row>`,
-    text: [[''], ['', ''], ['A', 'B']],
-  },
-  {
-    name: 'a conditional component child',
-    body: `<Row key={it.id}>{mark() === '!' ? <Box>{it.label}</Box> : 'x'}</Row>`,
-    text: [['x'], ['x', 'x'], ['A', 'B']],
   },
   {
     name: 'a wrapper that forwards its children',
@@ -171,4 +153,96 @@ describe('reactive children of a row added on the client', () => {
       check(c.text)
     })
   }
+})
+
+/**
+ * Only a slot the types prove to be a string or a number is marked. These
+ * shapes keep the DOM and the component instances they had without marks: an
+ * added row does not follow later writes.
+ */
+const unmarked: { name: string; body: string; rows: [string[], string[]]; boxes: [number, number] }[] = [
+  {
+    name: 'an array',
+    body: `<Row key={it.id}>{it.tags}</Row>`,
+    rows: [['pq', 'pq'], ['PQ', 'pq']],
+    boxes: [0, 0],
+  },
+  {
+    name: 'a value of unknown type',
+    body: `<Row key={it.id}>{it.extra}</Row>`,
+    rows: [['a', 'b'], ['A', 'b']],
+    boxes: [0, 0],
+  },
+  {
+    name: 'a conditional holding a component',
+    body: `<Row key={it.id}>{mark() !== '?' ? <Box>{it.label}</Box> : 'x'}</Row>`,
+    rows: [['a', 'b'], ['A', 'b']],
+    boxes: [1, 1],
+  },
+]
+
+describe('children that are not proven text are inserted unmarked', () => {
+  for (const [i, c] of unmarked.entries()) {
+    test(c.name, async () => {
+      const name = `Plain${i}`
+      const source = `'use client'
+import { createSignal } from '@barefootjs/client'
+type Item = { id: number; label: string; tags: string[]; extra: unknown }
+function Row(p: { children?: any }) { return <li>{p.children}</li> }
+function Box(p: { children?: any }) {
+  ;(globalThis as any).__boxInits++
+  return <em>{p.children}</em>
+}
+const item = (id: number, label: string): Item => ({ id, label, tags: ['p', 'q'], extra: label })
+export function ${name}() {
+  const [items, setItems] = createSignal<Item[]>([item(1, 'a')])
+  const [mark] = createSignal('.')
+  return <section>
+    <button className="add" onClick={() => setItems([...items(), item(2, 'b')])}>add</button>
+    <button className="edit" onClick={() => setItems(items().map(it => ({ ...it, label: it.label.toUpperCase(), extra: it.label.toUpperCase(), tags: ['P', 'Q'] })))}>edit</button>
+    <ul>{items().map(it => ${c.body})}</ul>
+  </section>
+}`
+      const { files, errors } = compileJSX(source, `${name}.tsx`, { adapter: new HonoAdapter() })
+      expect(errors.filter(e => e.severity === 'error')).toEqual([])
+      const file = join(dir, `${name}.mjs`)
+      writeFileSync(file, useRuntimeSource(files.find(f => f.type === 'clientJs')!.content))
+      await import(file)
+
+      document.body.innerHTML = ''
+      document.body.append(createComponent(name, {}))
+      ;(globalThis as any).__boxInits = 0
+      click('add')
+      expect(rows()).toEqual(c.rows[0])
+      const added = (globalThis as any).__boxInits
+      click('edit')
+      expect(rows()).toEqual(c.rows[1])
+      expect([added, (globalThis as any).__boxInits]).toEqual(c.boxes)
+    })
+  }
+
+  test('the insertion getter comes from the layer that supplies children', () => {
+    const file = `'use client'\nexport function Holder(props: { children?: any }) { return <p>{props.children}</p> }`
+    const { files } = compileJSX(file, 'Holder.tsx', { adapter: new HonoAdapter() })
+    const path = join(dir, 'Holder.mjs')
+    writeFileSync(path, useRuntimeSource(files.find(f => f.type === 'clientJs')!.content))
+    return import(path).then(() => {
+      const forwarded = {
+        get children() { return 'OLD' },
+        get [Symbol.for('bf.mountChildren')]() { return 'OLD' },
+      }
+      const overridden = [
+        spreadChildProps(() => forwarded, { get children() { return 'NEW' } }),
+        // A spread copies the getter's value, not the getter.
+        spreadChildProps(() => ({ ...forwarded, children: 'NEW' })),
+        { ...forwarded, get children() { return 'NEW' } },
+      ]
+      document.body.innerHTML = ''
+      for (const props of overridden) document.body.append(createComponent('Holder', props))
+      expect(document.body.textContent).toBe('NEWNEWNEW')
+      document.body.innerHTML = ''
+      document.body.append(createComponent('Holder', spreadChildProps(() => forwarded)))
+      expect(document.body.textContent).toBe('OLD')
+    })
+  })
 })

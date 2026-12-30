@@ -106,7 +106,8 @@ export function spreadChildProps(...parts: ChildPropsPart[]): Record<string, unk
   // Writes made through the result: the top layer.
   const own: Record<PropertyKey, unknown> = {}
   const layers = (): Record<PropertyKey, unknown>[] => [own, ...currentLayers(parts)]
-  const owner = (key: PropertyKey) => layers().find(layer => ownsKey(layer, key))
+  const supplier = (key: PropertyKey) => layers().find(layer => ownsKey(layer, key))
+  const owner = (key: PropertyKey) => key === MOUNT_CHILDREN ? mountChildrenLayer(supplier('children')) : supplier(key)
   return new Proxy({} as Record<string, unknown>, {
     get: (_, key) => owner(key)?.[key as string],
     has: (_, key) => owner(key) !== undefined,
@@ -129,6 +130,17 @@ function currentLayers(parts: readonly ChildPropsPart[]): Record<PropertyKey, un
     if (value !== null && value !== undefined) layers.push(Object(value) as Record<PropertyKey, unknown>)
   }
   return layers
+}
+
+/** The key of the getter that spells `children` for insertion (`createComponent`). */
+const MOUNT_CHILDREN = Symbol.for('bf.mountChildren')
+
+/**
+ * The layer that supplies `children`, when it also holds their insertion
+ * getter. Another layer's getter spells children that were overridden.
+ */
+function mountChildrenLayer(layer: Record<PropertyKey, unknown> | undefined): Record<PropertyKey, unknown> | undefined {
+  return layer && Object.getOwnPropertyDescriptor(layer, MOUNT_CHILDREN)?.get ? layer : undefined
 }
 
 /** Whether `layer` supplies `key`: an own enumerable property, as a spread copies. */
