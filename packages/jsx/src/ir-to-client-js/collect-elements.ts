@@ -3,6 +3,7 @@
  */
 
 import { authoredArray } from '../optional-loop-source.ts'
+import { collectNestedComponents } from '../jsx-to-ir.ts'
 import { type AttrValue, type IRNode, type IRAttribute, type IRElement, type IRComponent, type IRConditional, type IRLoop, type IRProp, pickAttrMetaFromIR, mayAwaitLoad } from '../types.ts'
 import type { ClientJsContext, ConditionalBranchChildComponent, ConditionalBranchReactiveAttr, BranchLoop, ConditionalBranchTextEffect, ConditionalElement, LoopChildBindings, LoopChildBranchSummary, LoopChildConditional, LoopOffset, NestedLoop } from './types.ts'
 import { attrValueToString, freeIdsFromRefs, PROPS_PARAM, toHtmlAttrName, rowBoundNames, withRowAccessor, asClientRowLoop, type LoopParamSpec } from './utils.ts'
@@ -450,6 +451,9 @@ export function collectInnerLoops(
           template,
           preamble: n.preamble,
           childComponents,
+          componentSlotIds: new Set(
+            collectNestedComponents(n.children).filter(c => !c.loopDepth).map(c => c.slotId),
+          ),
           insideConditional: !flat && scope.insideCond ? true : undefined,
           offset: flat ? undefined : resolveLoopOffset(siblingOffsets.get(n)),
           filterPredicate: n.filterPredicate ? { param: n.filterPredicate.param, raw: n.filterPredicate.raw } : undefined,

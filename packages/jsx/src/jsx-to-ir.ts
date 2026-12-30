@@ -8481,7 +8481,7 @@ function buildPreambleSegments(
  * Tracks loop nesting depth so composite element reconciliation knows
  * which components are inside inner loops (loopDepth > 0).
  */
-function collectNestedComponents(nodes: IRNode[]): IRLoopChildComponent[] {
+export function collectNestedComponents(nodes: IRNode[]): IRLoopChildComponent[] {
   const result: IRLoopChildComponent[] = []
 
   function traverse(node: IRNode, loopDepth: number, innerLoopArray: string | undefined, insideConditional: boolean): void {

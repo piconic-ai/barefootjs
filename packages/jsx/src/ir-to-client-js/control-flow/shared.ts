@@ -15,7 +15,7 @@
 import type { LoopChildBindings, LoopChildEvent, LoopChildRef, TopLevelLoop, NestedLoop, CollectedLoop } from '../types.ts'
 import type { IRLoopChildComponent, IRExpression, IRNode, LoopParamBinding } from '../../types.ts'
 import { preambleAnalysisText } from '../../types.ts'
-import { wrapLoopParamAsAccessor, irChildrenFreeIds, attrValueToString } from '../utils.ts'
+import { wrapLoopParamAsAccessor, irChildrenFreeIds, attrValueToString, isComponentOfInnerLoop } from '../utils.ts'
 import { irChildrenToJsExpr } from '../html-template.ts'
 import { spliceChildValue } from '../safe-html.ts'
 import { childPropsObjectExpr, type ChildPropValue } from '../child-props-object.ts'
@@ -338,11 +338,7 @@ export function buildDepthLevels(
     // body. Those are handled by the conditional's `insert()` bindEvents
     // and must not be re-initialized here, otherwise `initChild` runs twice
     // and double-wires event handlers (#929).
-    comps: nestedComps.filter(c =>
-      (c.loopDepth ?? 0) === loop.depth
-      && c.innerLoopArray === (loop.authoredArray ?? loop.array)
-      && !c.insideConditional
-    ),
+    comps: nestedComps.filter(c => isComponentOfInnerLoop(c, loop) && !c.insideConditional),
     events: childEvents.filter(ev => {
       if (ev.nestedLoops.length === 0) return false
       const innermost = ev.nestedLoops[ev.nestedLoops.length - 1]

@@ -17,10 +17,9 @@
  * stringifier never inspects raw IR.
  */
 
-import { applyObjectIterationWrap } from '../utils.ts'
 import type { IRLoopChildComponent, MapCallbackPreamble } from '../../types.ts'
 import type { ClientJsContext, LoopChildReactiveAttr, NestedLoop, TopLevelLoop } from '../types.ts'
-import { varSlotId, attrValueToString, buildLoopChildIndexExpr } from '../utils.ts'
+import { applyObjectIterationWrap, varSlotId, attrValueToString, buildLoopChildIndexExpr, buildChainedArrayExpr, isComponentOfInnerLoop } from '../utils.ts'
 import { childPropsObjectExpr, type ChildPropValue } from '../child-props-object.ts'
 import { irChildrenToJsExpr, renderPreamble, irToHtmlTemplate } from '../html-template.ts'
 
@@ -76,9 +75,7 @@ export function buildStaticArrayChildInitsPlan(
     if (!elem.innerLoops) continue
 
     for (const innerLoop of elem.innerLoops) {
-      const innerComps = (elem.nestedComponents ?? []).filter(c =>
-        (c.loopDepth ?? 0) === innerLoop.depth && c.innerLoopArray === (innerLoop.authoredArray ?? innerLoop.array),
-      )
+      const innerComps = (elem.nestedComponents ?? []).filter(c => isComponentOfInnerLoop(c, innerLoop))
 
       if (elem.childComponent) {
         // Component-rooted outer item (#1725): the inner `.map()` lives
@@ -228,7 +225,7 @@ function buildInnerLoopNestedPlan(
     outerOffsetExpr: buildLoopChildIndexExpr(outerIndexParam, elem.offset),
     outerPreludeStatements: staticPreludeStatements(elem.preamble),
     innerContainerSlotId: innerLoop.containerSlotId ?? null,
-    innerArrayExpr: applyObjectIterationWrap(innerLoop, innerLoop.array),
+    innerArrayExpr: buildChainedArrayExpr(innerLoop),
     innerParam: innerLoop.param,
     innerIndexParam,
     innerOffsetExpr: buildLoopChildIndexExpr(innerIndexParam, innerLoop.offset),
@@ -245,16 +242,10 @@ function buildInnerLoopNestedPlan(
  * Build the document-order-zip plan for an inner `.map()` of components living
  * inside a component-rooted loop item (#1725).
  *
- * Known limitation (shared with `inner-loop-nested`): the emitted `forEach`
- * iterates `innerLoop.array` — the *base* inner array. `NestedLoop` doesn't
- * carry `filterPredicate` / `sortComparator`, so a `.filter()` / `.sort()` on
- * the inner `.map()` makes the iteration order diverge from the SSR render
- * order. `inner-loop-nested` masks this per-group (each group re-indexes
- * `__ic.children` from 0, so a trailing filtered-out item just reads
- * `undefined`); the zip's single document-order cursor instead misaligns every
- * later group. Both are wrong for non-trailing filtered items — filter/sort on
- * a nested static-array loop is unsupported across this family, not a
- * regression introduced here.
+ * At depth 1 the `forEach` iterates the inner `.map()`'s `.filter()` /
+ * `.toSorted()` chain, as the template did, so the cursor stays on the
+ * rendered rows. Deeper, the middle loops' bindings are not in scope here and
+ * the chain may read them, so the base array is iterated.
  */
 function buildComponentRootedInnerLoopPlan(
   elem: TopLevelLoop,
@@ -277,7 +268,9 @@ function buildComponentRootedInnerLoopPlan(
     // byte-identical output.
     outerIndexParam: elem.index,
     outerPreludeStatements: staticPreludeStatements(elem.preamble),
-    innerArrayExpr: applyObjectIterationWrap(innerLoop, innerLoop.array),
+    innerArrayExpr: innerLoop.depth === 1
+      ? buildChainedArrayExpr(innerLoop)
+      : applyObjectIterationWrap(innerLoop, innerLoop.array),
     innerParam: innerLoop.param,
     innerIndexParam: innerLoop.index,
     innerPreludeStatements: staticPreludeStatements(innerLoop.preamble),
