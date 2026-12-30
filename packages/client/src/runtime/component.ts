@@ -13,7 +13,7 @@ import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { untrack } from '@barefootjs/client/reactive'
 import { setCurrentScope } from './context.ts'
-import { commentScopeProxy, commentScopeRegistry, isNothingMarkup, EMPTY_ROOT_MARKUP } from './scope.ts'
+import { commentScopeRegistry, isNothingMarkup, rangeRowEnd, scopeStandIn, EMPTY_ROOT_MARKUP } from './scope.ts'
 import {
   BF_SCOPE,
   BF_CALL,
@@ -24,6 +24,7 @@ import {
   BF_PLACEHOLDER,
   BF_SCOPE_COMMENT_PREFIX,
   BF_SCOPE_COMMENT_END_PREFIX,
+  BF_COND,
 } from '@barefootjs/shared'
 import type { ComponentDef } from './types.ts'
 import { childText } from './child-text.ts'
@@ -484,11 +485,11 @@ function materializeComponent(
   // Only `isFragmentRoot` templates can emit more than one top-level node
   // (jsx-to-ir.ts's `transformFragment`), so every other shape keeps
   // exactly the single-node list it always had.
-  if (isNothingMarkup(html)) {
-    const emptyId = scopeId ?? wrapperScopeId ?? derivedScopeId ?? mintBrowserScopeId(def?.name ?? name)
-    return mountEmptyScope(html, emptyId, slot, key, keyAttrName, mountAt, rowMount,
-      (proxy) => initRegistered(name, proxy, props))
-  }
+  const paired = mountAsScopePair(name, html, props, childrenIsGetter, slot, key, keyAttrName, mountAt, rowMount,
+    isFragmentRoot ? scopeId : wrapperScopeId,
+    () => scopeId ?? wrapperScopeId ?? derivedScopeId ?? mintBrowserScopeId(def?.name ?? name))
+  if (paired) return paired
+
   const parsedFragment = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount))
   const roots: Node[] = isFragmentRoot
     ? Array.from(parsedFragment.childNodes)
@@ -681,6 +682,47 @@ function materializeComponent(
 }
 
 /**
+ * Mount the component as a scope pair alone when no element can identify it:
+ * it renders nothing, or it is a loop row that can render other than one
+ * element over time (`rangeRowEnd`). `init` runs on the pair's stand-in.
+ * Null for any other component.
+ */
+function mountAsScopePair(
+  name: string,
+  html: string,
+  props: Record<string, unknown>,
+  childrenIsGetter: boolean,
+  slot: CreateComponentSlotInfo | undefined,
+  key: string | number | undefined,
+  keyAttrName: string,
+  mountAt: Element | null | undefined,
+  rowMount: RowMountPoint | null | undefined,
+  rowScopeId: string | null,
+  emptyScopeId: () => string,
+): HTMLElement | DocumentFragment | null {
+  const init = (proxy: Element) => initRegistered(name, proxy, props)
+  if (isNothingMarkup(html)) {
+    return mountEmptyScope(html, emptyScopeId(), slot, key, keyAttrName, mountAt, rowMount, init)
+  }
+  if (!rowMount || !rowScopeId) return null
+  const pair = parseHTML(
+    `<!--${BF_SCOPE_COMMENT_PREFIX}${rowScopeId}-->${html.trim()}<!--${BF_SCOPE_COMMENT_END_PREFIX}${rowScopeId}-->`,
+    mountNamespaceParent(mountAt, rowMount),
+  )
+  if (!rangeRowEnd(pair.firstChild!)) return null
+  const first = pair.firstElementChild as HTMLElement | null
+  return mountStandIn(pair, slot, key, keyAttrName, mountAt, rowMount, (proxy) => {
+    init(proxy)
+    // Getter children go into the element the row keeps, as for an element
+    // root. A conditional's element (`bf-c`) renders them itself.
+    if (childrenIsGetter && first && !first.hasAttribute(BF_COND)) {
+      const children = untrack(() => props.children)
+      if (children != null) insertGetterChildren(first, children)
+    }
+  })
+}
+
+/**
  * Connect a loop row's root at the position `mapArray` handed down. The
  * reorder step may move the row afterwards; any position inside the container
  * yields the same ancestor chain, which is all `useContext`'s parentElement
@@ -707,23 +749,10 @@ function connectRowRoot(
     // and leaves the comments behind, orphaned in the container.
     ;(element as unknown as { __bfScopeComments?: { start: Comment; end: Comment } }).__bfScopeComments =
       fragmentComments
-    // Deliberately NOT inserting the other roots here (a fragment-root
-    // component whose OWN render has 2+ top-level nodes, used as a loop
-    // row) — connecting them is a separate gap from the boundary-comment
-    // tracking #2733 fixed above: even with `ItemScope` now able to carry
-    // the row's comments, there is still nowhere on `ItemScope` for a
-    // second or third top-level ELEMENT of the row itself (as opposed to
-    // `extras`, which is the multi-root loop BODY's own, unrelated,
-    // per-item marker convention). Not reachable by any currently tracked
-    // fixture (no fragment-root component with 2+ top-level nodes is used
-    // as a loop row in the mutation corpus), so declared rather than grown
-    // here:
+    // A row with several elements is mounted as its range instead
+    // (`rangeRowEnd`), so the only other roots left here are bare text
+    // nodes, which are not connected. Loud, not silent:
     // https://github.com/piconic-ai/barefootjs/issues/2733
-    //
-    // Loud, not silent: the whole point of the fix above is that
-    // dropping roots without saying so is the failure mode. A gap that
-    // stays quiet is indistinguishable from correctness at the call
-    // site, so the one shape still dropping them says so.
     if (roots.length > 1) {
       console.warn(
         `[BarefootJS] Fragment-root component ${name} used as a loop row renders ` +
@@ -765,16 +794,33 @@ export function mountEmptyScope(
   const body = html.trim().replace(/>\s+</g, '><').replace(/^<!--bf-empty-->/, '')
   const host = slot?.parent && slot.mount ? `|h=${slot.parent}|m=${slot.mount}` : ''
   const fragment = parseHTML(`<!--bf-scope:${scopeId}${host}--><!--bf-empty-->${body}<!--bf-/scope:${scopeId}-->`)
+  return mountStandIn(fragment, slot, key, keyAttrName, mountAt, rowMount, init)
+}
+
+/**
+ * Connect a scope pair that no element identifies, and run `init` on its
+ * stand-in. Returns the stand-in, or the pair's fragment with no destination.
+ */
+function mountStandIn(
+  fragment: DocumentFragment,
+  slot: CreateComponentSlotInfo | undefined,
+  key: string | number | undefined,
+  keyAttrName: string,
+  mountAt: Element | null | undefined,
+  rowMount: RowMountPoint | null | undefined,
+  init?: (proxy: Element) => void,
+): HTMLElement | DocumentFragment {
   const start = fragment.firstChild as Comment
   const end = fragment.lastChild as Comment
-  const proxy = commentScopeProxy(start) as HTMLElement
+  const proxy = scopeStandIn(start) as HTMLElement
   if (key !== undefined) proxy.setAttribute(keyAttrName, String(key))
 
   if (mountAt) {
     mountAt.replaceWith(fragment)
   } else if (rowMount) {
     rowMount.container.insertBefore(fragment, rowMount.anchor)
-    ;(proxy as unknown as { __bfScopeComments?: { start: Comment; end: Comment } }).__bfScopeComments = { start, end }
+    ;(proxy as unknown as { __bfScopeComments?: { start: Comment; end: Comment; range: true } })
+      .__bfScopeComments = { start, end, range: true }
   }
 
   if (init) {

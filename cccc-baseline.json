@@ -267,7 +267,7 @@
     },
     "packages/client/src/runtime/component.ts": {
       "materializeComponent": [
-        63
+        62
       ]
     },
     "packages/client/src/runtime/loop-markers.ts": {

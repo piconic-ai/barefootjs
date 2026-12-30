@@ -5,7 +5,7 @@
  * Maps an element to its comment node and the sibling range boundary.
  */
 
-import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_END, BF_HOST, BF_AT, BF_PORTAL_OWNER } from '@barefootjs/shared'
+import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_START, BF_LOOP_END, BF_COND, BF_HOST, BF_AT, BF_PORTAL_OWNER } from '@barefootjs/shared'
 
 /**
  * Information about a comment-based scope.
@@ -31,8 +31,8 @@ export const EMPTY_ROOT_MARKUP = `<!--${EMPTY_ROOT}-->`
 /** A start comment, with the stand-in made for it. */
 type ScopeComment = Comment & { __bfE?: Element }
 
-/** The tag of the detached element standing in for an empty scope. */
-const EMPTY_PROXY_TAG = 'bf-empty'
+/** The tag of the detached element standing in for a comment scope. */
+const STAND_IN_TAG = 'bf-empty'
 
 /**
  * The end comment of an empty scope: a `bf-scope:` pair that says it rendered
@@ -75,18 +75,39 @@ export function isNothingMarkup(html: string): boolean {
 }
 
 /**
- * The element a comment scope is addressed by: the first element after its
- * start comment, else the comment's parent. An empty scope has no element of
- * its own, and borrowing a sibling or the parent would hand it another
- * component's identity, so it gets one detached element, the same on every
- * lookup, carrying the comment's `bf-h` / `bf-m` slot identity.
+ * The end comment of a loop row's scope pair when the row can render other
+ * than one element over its lifetime, so it is its comment range and no
+ * element identifies it: the pair holds no element or several, or holds a
+ * conditional, a loop or a reactive slot at its own level. Null for a row
+ * that is its one element, and for any other node.
  */
-export function commentScopeProxy(comment: Comment): Element | null {
-  if (!emptyScopeEnd(comment)) return comment.nextElementSibling ?? comment.parentElement
+export function rangeRowEnd(start: Node): Comment | null {
+  const end = closedCommentScopeEnd(start, null) as Comment | null
+  if (!end) return null
+  let elements = 0
+  for (let node = start.nextSibling!; node !== end; node = node.nextSibling!) {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      if ((node as Element).hasAttribute(BF_COND)) return end
+      elements++
+    } else if (node.nodeType === Node.COMMENT_NODE) {
+      const { data } = node as Comment
+      // `bf:` opens a reactive slot.
+      if (data.startsWith('bf-cond-start:') || data.startsWith(BF_LOOP_START) || data.startsWith('bf:')) return end
+    }
+  }
+  return elements === 1 ? null : end
+}
+
+/**
+ * The detached element standing in for a comment scope no element can
+ * identify, the same on every lookup, carrying the comment's `bf-h` / `bf-m`
+ * slot identity.
+ */
+export function scopeStandIn(comment: Comment): Element {
   let proxy = (comment as ScopeComment).__bfE
   if (!proxy) {
     const { id, host, mount } = parseCommentScope(comment.data)!
-    proxy = (comment as ScopeComment).__bfE = document.createElement(EMPTY_PROXY_TAG)
+    proxy = (comment as ScopeComment).__bfE = document.createElement(STAND_IN_TAG)
     if (host) proxy.setAttribute(BF_HOST, host)
     if (mount) proxy.setAttribute(BF_AT, mount)
     commentScopeRegistry.set(proxy, { commentNode: comment, scopeId: id })
@@ -94,14 +115,26 @@ export function commentScopeProxy(comment: Comment): Element | null {
   return proxy
 }
 
+/**
+ * The element a comment scope is addressed by: its stand-in when it has one,
+ * else the first element after its start comment, else the comment's parent.
+ * An empty scope has no element of its own, and borrowing a sibling or the
+ * parent would hand it another component's identity, so it gets a stand-in.
+ */
+export function commentScopeProxy(comment: Comment): Element | null {
+  const made = (comment as ScopeComment).__bfE
+  if (made) return made
+  return emptyScopeEnd(comment) ? scopeStandIn(comment) : (comment.nextElementSibling ?? comment.parentElement)
+}
+
 /** The proxy `commentScopeProxy` already made for this comment, if any. */
 export function emptyProxyOf(comment: Comment): Element | undefined {
   return (comment as ScopeComment).__bfE
 }
 
-/** Whether `el` stands in for an empty scope, so is never in the DOM. */
-export function isEmptyScopeProxy(el: Element): boolean {
-  return el.localName === EMPTY_PROXY_TAG
+/** Whether `el` is a comment scope's stand-in, so is never in the DOM. */
+export function isScopeStandIn(el: Element): boolean {
+  return el.localName === STAND_IN_TAG
 }
 
 /**
@@ -376,7 +409,7 @@ export function logicalHost(el: Element): Element | null {
   const host = id ? resolveScopeElement(id) : null
   if (host && host !== el) return host
   // A detached proxy has no `parentElement`: continue from where its comments sit.
-  return isEmptyScopeProxy(el) ? commentScopeRegistry.get(el)!.commentNode.parentElement : null
+  return isScopeStandIn(el) ? commentScopeRegistry.get(el)!.commentNode.parentElement : null
 }
 
 /**

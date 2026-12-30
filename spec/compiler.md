@@ -545,6 +545,17 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    nothing: `mapArray` pairs it with its item by position, and moves and
    removes the pair as the row. It has no element to carry `data-key`.
 
+   **Row ranges.** A loop row whose component is scoped by a comment pair is
+   the whole pair, not an element, when it can render other than one element
+   over time (`rangeRowEnd`, `packages/client/src/runtime/scope.ts`): the
+   pair holds no element or several, or holds at its own level (nested pairs
+   included) a `bf-c` element, a `bf-cond-start:` or `bf-loop:` comment, or a
+   `bf:` slot. It needs no marker of its own. `mapArray` handles it like an
+   empty row: paired by position, moved and removed with everything between
+   the pair's comments, and initialised on the pair's stand-in, so its
+   identity survives the content being added and removed. A row that is one
+   element with none of these is still addressed by that element.
+
    On the client, a `template` says "nothing" by returning
    `<!--bf-empty-->` (surrounding whitespace is ignored); the runtime writes
    the pair around it, and does the same for a wrapper whose output is only
