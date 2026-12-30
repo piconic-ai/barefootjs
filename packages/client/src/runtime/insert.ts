@@ -9,7 +9,7 @@
 import { createEffect, createRoot } from '@barefootjs/client/reactive'
 import { find, findCondTarget, findCondStart, findCondEnd } from './query.ts'
 import { setParentScopeId, parseHTML, withAdoptableRoots } from './component.ts'
-import { commentScopeRegistry } from './scope.ts'
+import { commentScopeRegistry, rowKeyAttrOf } from './scope.ts'
 import { evalTemplateFn } from './template.ts'
 import { BF_COND, BF_SCOPE, BF_LOOP_ITEM, BF_ROOT, BF_HOST } from '@barefootjs/shared'
 
@@ -368,7 +368,7 @@ export function insert(
         // Compare full opening tag signatures to detect branch mismatch.
         // Tag-name-only comparison fails when both branches use the same tag (e.g., <div>).
         const expectedSig = getTemplateRootSignature(result.html)
-        const existingSig = existingEl.outerHTML.match(/^<[^>]+>/)?.[0] ?? null
+        const existingSig = getElementSignature(existingEl, expectedSig)
 
         if (isFragmentCond && (!expectedSig || existingSig !== expectedSig)) {
           // Fragment conditional template but element conditional in DOM:
@@ -460,6 +460,18 @@ function autoFocusConditionalElement(region: CondRegion, id: string): void {
       }
     }
   })
+}
+
+/**
+ * The served element's opening tag, to compare with the branch's. A list row's
+ * key is on its element, not written by the branch, so it is left out unless
+ * the branch writes one.
+ */
+function getElementSignature(element: Element, expected: string | null): string | null {
+  const signature = element.outerHTML.match(/^<[^>]+>/)?.[0] ?? null
+  const attr = rowKeyAttrOf(element)
+  if (!attr || !signature || expected?.includes(` ${attr}=`)) return signature
+  return signature.replace(` ${attr}="${element.getAttribute(attr)}"`, '')
 }
 
 /**

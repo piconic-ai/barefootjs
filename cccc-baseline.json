@@ -267,7 +267,7 @@
     },
     "packages/client/src/runtime/component.ts": {
       "materializeComponent": [
-        63
+        62
       ]
     },
     "packages/client/src/runtime/loop-markers.ts": {
@@ -285,7 +285,7 @@
         27
       ],
       "mapArray/<anonymous>": [
-        142
+        141
       ],
       "mapArrayAnchored/<anonymous>": [
         51

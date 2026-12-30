@@ -5,7 +5,7 @@
  * Maps an element to its comment node and the sibling range boundary.
  */
 
-import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_END, BF_HOST, BF_AT, BF_PORTAL_OWNER } from '@barefootjs/shared'
+import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_START, BF_LOOP_END, BF_COND, BF_HOST, BF_AT, BF_PORTAL_OWNER } from '@barefootjs/shared'
 
 /**
  * Information about a comment-based scope.
@@ -28,11 +28,11 @@ const EMPTY_ROOT = 'bf-empty'
 /** The same, as the markup a CSR template returns. */
 export const EMPTY_ROOT_MARKUP = `<!--${EMPTY_ROOT}-->`
 
-/** A start comment, with the stand-in made for it. */
+/** A start comment, with the element claimed for it. */
 type ScopeComment = Comment & { __bfE?: Element }
 
-/** The tag of the detached element standing in for an empty scope. */
-const EMPTY_PROXY_TAG = 'bf-empty'
+/** The tag of the detached element standing in for a comment scope. */
+const STAND_IN_TAG = 'bf-empty'
 
 /**
  * The end comment of an empty scope: a `bf-scope:` pair that says it rendered
@@ -75,18 +75,107 @@ export function isNothingMarkup(html: string): boolean {
 }
 
 /**
- * The element a comment scope is addressed by: the first element after its
- * start comment, else the comment's parent. An empty scope has no element of
- * its own, and borrowing a sibling or the parent would hand it another
- * component's identity, so it gets one detached element, the same on every
- * lookup, carrying the comment's `bf-h` / `bf-m` slot identity.
+ * The end comment of a loop row's scope pair when the row can be other than
+ * one element over its lifetime, so it is moved and removed as its whole
+ * range: the pair holds no element or several, text or a nested scope pair,
+ * or a conditional, a loop or a reactive slot at its own level. Null for a
+ * row that is its one element, and for any other node.
  */
-export function commentScopeProxy(comment: Comment): Element | null {
-  if (!emptyScopeEnd(comment)) return comment.nextElementSibling ?? comment.parentElement
+export function rangeRowEnd(start: Node): Comment | null {
+  const end = closedCommentScopeEnd(start, null) as Comment | null
+  if (!end) return null
+  let elements = 0
+  for (let node = start.nextSibling!; node !== end; node = node.nextSibling!) {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      if ((node as Element).hasAttribute(BF_COND)) return end
+      elements++
+    } else if (node.nodeType === Node.COMMENT_NODE) {
+      const { data } = node as Comment
+      // `bf:` opens a reactive slot.
+      if (data.startsWith('bf-cond-start:') || data.startsWith(BF_LOOP_START) || data.startsWith('bf:') ||
+        data.startsWith(BF_SCOPE_COMMENT_PREFIX)) return end
+    } else if (node.textContent!.trim()) {
+      return end
+    }
+  }
+  return elements === 1 ? null : end
+}
+
+/**
+ * The scope element of a range row: the first element it holds when it is
+ * mounted or hydrated, kept as that even once a conditional removes it, so
+ * the row's context and queries stay with it. A row holding no element gets
+ * a stand-in. Its child scopes are claimed the same way: an empty child would
+ * otherwise borrow the next row's element. One walk of the row; a pair is
+ * claimed where it closes, so the outer of two sharing an element wins.
+ */
+export function claimRowScope(start: Comment, end: Comment): Element {
+  const open: OpenScope[] = [{ start, first: null }]
+  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      // A pair that has its element already gave it to every pair around it.
+      for (let i = open.length - 1; i >= 0 && !open[i].first; i--) open[i].first = node as Element
+    } else if (node.nodeType === Node.COMMENT_NODE) {
+      claimNested(open, node as Comment)
+    }
+  }
+  return claimScope(open[0])
+}
+
+/** A scope pair still open in `claimRowScope`'s walk. */
+type OpenScope = { start: Comment; first: Element | null }
+
+/** Open the child pair `comment` starts, or claim the one it closes. */
+function claimNested(open: OpenScope[], comment: Comment): void {
+  const { data } = comment
+  if (data.startsWith(BF_SCOPE_COMMENT_PREFIX)) {
+    open.push({ start: comment, first: null })
+  } else if (data.startsWith(BF_SCOPE_COMMENT_END_PREFIX)) {
+    const id = data.slice(BF_SCOPE_COMMENT_END_PREFIX.length)
+    let i = open.length - 1
+    while (i > 0 && parseCommentScope(open[i].start.data)!.id !== id) i--
+    // A start with no end of its own inside this pair is left unclaimed.
+    if (i > 0) claimScope(open.splice(i)[0])
+  }
+}
+
+function claimScope({ start, first }: OpenScope): Element {
+  if (!first) return scopeStandIn(start)
+  ;(start as ScopeComment).__bfE = first
+  commentScopeRegistry.set(first, { commentNode: start, scopeId: parseCommentScope(start.data)!.id })
+  return first
+}
+
+/** The attribute a row element's key was recognised under, per element. */
+const rowKeyAttrs = new WeakMap<Element, string>()
+
+/**
+ * Note which elements of a range row carry the row's own key, so a branch
+ * comparison can tell it from a `data-key` the markup means.
+ */
+export function markRowKey(start: Comment, end: Comment, attr: string, key: string): void {
+  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
+    if (node.nodeType === Node.ELEMENT_NODE && (node as Element).getAttribute(attr) === key) {
+      rowKeyAttrs.set(node as Element, attr)
+    }
+  }
+}
+
+/** The attribute holding the row key on `el`, if `markRowKey` saw it there. */
+export function rowKeyAttrOf(el: Element): string | undefined {
+  return rowKeyAttrs.get(el)
+}
+
+/**
+ * The detached element standing in for a comment scope no element can
+ * identify, the same on every lookup, carrying the comment's `bf-h` / `bf-m`
+ * slot identity.
+ */
+export function scopeStandIn(comment: Comment): Element {
   let proxy = (comment as ScopeComment).__bfE
   if (!proxy) {
     const { id, host, mount } = parseCommentScope(comment.data)!
-    proxy = (comment as ScopeComment).__bfE = document.createElement(EMPTY_PROXY_TAG)
+    proxy = (comment as ScopeComment).__bfE = document.createElement(STAND_IN_TAG)
     if (host) proxy.setAttribute(BF_HOST, host)
     if (mount) proxy.setAttribute(BF_AT, mount)
     commentScopeRegistry.set(proxy, { commentNode: comment, scopeId: id })
@@ -94,14 +183,27 @@ export function commentScopeProxy(comment: Comment): Element | null {
   return proxy
 }
 
+/**
+ * The element a comment scope is addressed by: the one claimed for it (a
+ * stand-in or a range row's element), else the first element after its start
+ * comment, else the comment's parent.
+ * An empty scope has no element of its own, and borrowing a sibling or the
+ * parent would hand it another component's identity, so it gets a stand-in.
+ */
+export function commentScopeProxy(comment: Comment): Element | null {
+  const made = (comment as ScopeComment).__bfE
+  if (made) return made
+  return emptyScopeEnd(comment) ? scopeStandIn(comment) : (comment.nextElementSibling ?? comment.parentElement)
+}
+
 /** The proxy `commentScopeProxy` already made for this comment, if any. */
 export function emptyProxyOf(comment: Comment): Element | undefined {
   return (comment as ScopeComment).__bfE
 }
 
-/** Whether `el` stands in for an empty scope, so is never in the DOM. */
-export function isEmptyScopeProxy(el: Element): boolean {
-  return el.localName === EMPTY_PROXY_TAG
+/** Whether `el` is a comment scope's stand-in, so is never in the DOM. */
+export function isScopeStandIn(el: Element): boolean {
+  return el.localName === STAND_IN_TAG
 }
 
 /**
@@ -376,7 +478,7 @@ export function logicalHost(el: Element): Element | null {
   const host = id ? resolveScopeElement(id) : null
   if (host && host !== el) return host
   // A detached proxy has no `parentElement`: continue from where its comments sit.
-  return isEmptyScopeProxy(el) ? commentScopeRegistry.get(el)!.commentNode.parentElement : null
+  return isScopeStandIn(el) ? commentScopeRegistry.get(el)!.commentNode.parentElement : null
 }
 
 /**
