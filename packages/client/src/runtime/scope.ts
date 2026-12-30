@@ -5,7 +5,7 @@
  * Maps an element to its comment node and the sibling range boundary.
  */
 
-import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_START, BF_LOOP_END, BF_COND, BF_HOST, BF_AT, BF_KEY, BF_PORTAL_OWNER } from '@barefootjs/shared'
+import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, BF_LOOP_ITEM, BF_LOOP_START, BF_LOOP_END, BF_COND, BF_HOST, BF_AT, BF_PORTAL_OWNER } from '@barefootjs/shared'
 
 /**
  * Information about a comment-based scope.
@@ -28,7 +28,7 @@ const EMPTY_ROOT = 'bf-empty'
 /** The same, as the markup a CSR template returns. */
 export const EMPTY_ROOT_MARKUP = `<!--${EMPTY_ROOT}-->`
 
-/** A start comment, with the stand-in made for it. */
+/** A start comment, with the element claimed for it. */
 type ScopeComment = Comment & { __bfE?: Element }
 
 /** The tag of the detached element standing in for a comment scope. */
@@ -75,11 +75,11 @@ export function isNothingMarkup(html: string): boolean {
 }
 
 /**
- * The end comment of a loop row's scope pair when the row can render other
- * than one element over its lifetime, so it is its comment range and no
- * element identifies it: the pair holds no element or several, or holds a
- * conditional, a loop or a reactive slot at its own level. Null for a row
- * that is its one element, and for any other node.
+ * The end comment of a loop row's scope pair when the row can be other than
+ * one element over its lifetime, so it is moved and removed as its whole
+ * range: the pair holds no element or several, text or a nested scope pair,
+ * or a conditional, a loop or a reactive slot at its own level. Null for a
+ * row that is its one element, and for any other node.
  */
 export function rangeRowEnd(start: Node): Comment | null {
   const end = closedCommentScopeEnd(start, null) as Comment | null
@@ -92,10 +92,33 @@ export function rangeRowEnd(start: Node): Comment | null {
     } else if (node.nodeType === Node.COMMENT_NODE) {
       const { data } = node as Comment
       // `bf:` opens a reactive slot.
-      if (data.startsWith('bf-cond-start:') || data.startsWith(BF_LOOP_START) || data.startsWith('bf:')) return end
+      if (data.startsWith('bf-cond-start:') || data.startsWith(BF_LOOP_START) || data.startsWith('bf:') ||
+        data.startsWith(BF_SCOPE_COMMENT_PREFIX)) return end
+    } else if (node.textContent!.trim()) {
+      return end
     }
   }
   return elements === 1 ? null : end
+}
+
+/**
+ * The scope element of a range row: the first element it holds when it is
+ * mounted or hydrated, kept as that even once a conditional removes it, so
+ * the row's context and queries stay with it. A row holding no element gets
+ * a stand-in. Its child scopes are claimed the same way: an empty child would
+ * otherwise borrow the next row's element.
+ */
+export function claimRowScope(start: Comment, end: Comment): Element {
+  let first: Element | null = null
+  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
+    const childEnd = closedCommentScopeEnd(node, end) as Comment | null
+    if (childEnd) claimRowScope(node as Comment, childEnd)
+    else if (node.nodeType === Node.ELEMENT_NODE) first ??= node as Element
+  }
+  if (!first) return scopeStandIn(start)
+  ;(start as ScopeComment).__bfE = first
+  commentScopeRegistry.set(first, { commentNode: start, scopeId: parseCommentScope(start.data)!.id })
+  return first
 }
 
 /**
@@ -116,8 +139,9 @@ export function scopeStandIn(comment: Comment): Element {
 }
 
 /**
- * The element a comment scope is addressed by: its stand-in when it has one,
- * else the first element after its start comment, else the comment's parent.
+ * The element a comment scope is addressed by: the one claimed for it (a
+ * stand-in or a range row's element), else the first element after its start
+ * comment, else the comment's parent.
  * An empty scope has no element of its own, and borrowing a sibling or the
  * parent would hand it another component's identity, so it gets a stand-in.
  */
@@ -135,26 +159,6 @@ export function emptyProxyOf(comment: Comment): Element | undefined {
 /** Whether `el` is a comment scope's stand-in, so is never in the DOM. */
 export function isScopeStandIn(el: Element): boolean {
   return el.localName === STAND_IN_TAG
-}
-
-/**
- * Copy a range row's key from its stand-in to the first element in its pair,
- * where missing: the stand-in is never in the DOM. Returns that element, or
- * `el` itself when there is none or `el` is no stand-in.
- */
-export function keyFirstElement(el: Element): Element {
-  if (!isScopeStandIn(el)) return el
-  const start = commentScopeRegistry.get(el)!.commentNode
-  const end = getCommentScopeBoundary(start)
-  for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) {
-    if (node.nodeType !== Node.ELEMENT_NODE) continue
-    const first = node as Element
-    for (const { name, value } of el.attributes) {
-      if (name.startsWith(BF_KEY) && !first.getAttribute(name)) first.setAttribute(name, value)
-    }
-    return first
-  }
-  return el
 }
 
 /**

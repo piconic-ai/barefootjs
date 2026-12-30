@@ -545,16 +545,18 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    nothing: `mapArray` pairs it with its item by position, and moves and
    removes the pair as the row. It has no element to carry `data-key`.
 
-   **Row ranges.** A loop row whose component is scoped by a comment pair is
-   the whole pair, not an element, when it can render other than one element
-   over time (`rangeRowEnd`, `packages/client/src/runtime/scope.ts`): the
-   pair holds no element or several, or holds at its own level (nested pairs
-   included) a `bf-c` element, a `bf-cond-start:` or `bf-loop:` comment, or a
-   `bf:` slot. It needs no marker of its own. `mapArray` handles it like an
-   empty row: paired by position, moved and removed with everything between
-   the pair's comments, and initialised on the pair's stand-in, so its
-   identity survives the content being added and removed. A row that is one
-   element with none of these is still addressed by that element.
+   **Row ranges.** A loop row whose component is scoped by a comment pair can
+   be other than one element over time (`rangeRowEnd`,
+   `packages/client/src/runtime/scope.ts`): the pair holds no element or
+   several, text or a nested scope pair, or holds at its own level a `bf-c`
+   element, a `bf-cond-start:` or `bf-loop:` comment, or a `bf:` slot. It
+   needs no marker of its own. `mapArray` pairs, moves and removes such a row
+   as everything between the pair's comments. Its scope stays the first
+   element it held when mounted or hydrated, even once a conditional removes
+   it, and a detached stand-in when it held none; nested child pairs are
+   claimed the same way (`claimRowScope`). The key is on the scope element,
+   so an element a later toggle brings in has none. A row that is one element
+   with none of these keeps that element as before.
 
    On the client, a `template` says "nothing" by returning
    `<!--bf-empty-->` (surrounding whitespace is ignored); the runtime writes

@@ -22,7 +22,7 @@ import { createSignal, createEffect, createRoot, batch } from '@barefootjs/clien
 import { hydratedScopes } from './hydration-state.ts'
 import { backfillRowPortalKeys } from './row-portal.ts'
 import { sameLoopItem } from './loop-item.ts'
-import { emptyScopeEnd, keyFirstElement, rangeRowEnd, scopeStandIn } from './scope.ts'
+import { claimRowScope, emptyScopeEnd, rangeRowEnd } from './scope.ts'
 import { setRowMountPoint, type RowMountPoint } from './component.ts'
 import {
   BF_KEY,
@@ -50,7 +50,7 @@ import {
 type ScopeCommentPair = {
   start: Comment
   end: Comment
-  /** The pair is the row (`rangeRowEnd`): `primaryEl` is its stand-in. */
+  /** The whole pair moves as the row (`rangeRowEnd`), not `primaryEl`. */
   range?: boolean
 }
 
@@ -245,10 +245,10 @@ function completeRanges(ranges: PendingRange[]) {
  * ever produces and left the pair behind on every reorder — the exact
  * orphaning this field exists to prevent.
  *
- * A row whose component can render zero or several elements over time
- * (`rangeRowEnd`), and an empty pair (one that rendered nothing), is a row of
- * its own, with a detached stand-in as `primaryEl`: skipping it would pair
- * every later item with the wrong row.
+ * A row that can be other than one element over time (`rangeRowEnd`), and an
+ * empty pair (one that rendered nothing), is taken as its whole pair: skipping
+ * it would pair every later item with the wrong row. `claimRowScope` picks its
+ * `primaryEl`.
  *
  * The end comment is matched by scope ID rather than by "the next
  * `bf-/scope:` seen", so a sibling root that is itself a fragment-rooted
@@ -324,23 +324,14 @@ function takeRowPair(ranges: PendingRange[], node: Node, atRowLevel: boolean): C
   return end
 }
 
-/** The item range of a row that is its scope pair. */
+/** The item range of a row that is moved and removed as its scope pair. */
 function rangeRow(start: Comment, end: Comment) {
   return {
     startMarker: null,
-    primaryEl: scopeStandIn(start) as HTMLElement,
+    primaryEl: claimRowScope(start, end) as HTMLElement,
     extras: [] as HTMLElement[],
     scopeComments: { start, end, range: true },
   }
-}
-
-/**
- * Stamp a row's key on its `primaryEl` where missing, and on a range row's
- * first element. Returns the row's element in the DOM.
- */
-function stampRowKey(el: Element, attr: string, key: string): Element {
-  if (!el.getAttribute(attr)) el.setAttribute(attr, key)
-  return keyFirstElement(el)
 }
 
 /**
@@ -640,7 +631,9 @@ export function mapArray<T>(
           // skip the backfill this line exists to make. Reads the SAME name
           // being written (not `dataset.key`, which only ever reads the
           // plain, undepth-suffixed name).
-          if (getKey) stampRowKey(range.primaryEl, keyAttrName, key)
+          if (getKey && !range.primaryEl.getAttribute(keyAttrName)) {
+            range.primaryEl.setAttribute(keyAttrName, key)
+          }
 
           const scope = createItemScope(
             item,
@@ -653,8 +646,7 @@ export function mapArray<T>(
           )
           // The row's portaled elements were adopted by its render; a
           // template clone gives them the same empty key placeholder.
-          // Stamped again: a range row's init can bring in its first element.
-          if (getKey) backfillRowPortalKeys(stampRowKey(scope.primaryEl, keyAttrName, key), keyAttrName, key)
+          if (getKey) backfillRowPortalKeys(range.primaryEl, keyAttrName, key)
           scopes.set(key, scope)
           hydratedScopes.add(range.primaryEl)
         }
@@ -666,7 +658,8 @@ export function mapArray<T>(
           // Final position is known here (append before the loop's trailing
           // anchor), so the row can be mounted at it before its init runs.
           const scope = createItemScope(item, i, renderItem, undefined, undefined, undefined, undefined, { container, anchor })
-          if (getKey) backfillRowPortalKeys(stampRowKey(scope.primaryEl, keyAttrName, key), keyAttrName, key)
+          if (getKey && !scope.primaryEl.getAttribute(keyAttrName)) scope.primaryEl.setAttribute(keyAttrName, key)
+          if (getKey) backfillRowPortalKeys(scope.primaryEl, keyAttrName, key)
           scopes.set(key, scope)
           insertScope(scope, container, anchor)
         }
@@ -788,7 +781,8 @@ export function mapArray<T>(
         // to its final position (it participates in the walk like any other
         // attached scope, so the resulting order is unchanged).
         const scope = createItemScope(item, i, renderItem, undefined, undefined, undefined, undefined, { container, anchor })
-        if (getKey) backfillRowPortalKeys(stampRowKey(scope.primaryEl, keyAttrName, key), keyAttrName, key)
+        if (getKey && !scope.primaryEl.getAttribute(keyAttrName)) scope.primaryEl.setAttribute(keyAttrName, key)
+        if (getKey) backfillRowPortalKeys(scope.primaryEl, keyAttrName, key)
         scopes.set(key, scope)
         desiredOrder.push(scope)
       }

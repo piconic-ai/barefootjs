@@ -13,6 +13,7 @@ import { HonoAdapter } from '../../../adapter-hono/src/adapter/hono-adapter'
 import { writeFileSync, mkdtempSync } from 'fs'
 import { join } from 'path'
 import { tmpdir } from 'os'
+import ts from 'typescript'
 
 beforeAll(() => {
   if (typeof window === 'undefined') GlobalRegistrator.register()
@@ -49,12 +50,25 @@ export function App${name}(props: { items: { id: string; open: boolean }[] }) {
 `
 }
 
+/** Point the module's runtime import at the runtime source. */
+function useRuntimeSource(clientJs: string): string {
+  const sf = ts.createSourceFile('client.mjs', clientJs, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
+  let out = clientJs
+  for (const stmt of [...sf.statements].reverse()) {
+    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue
+    const spec = stmt.moduleSpecifier
+    if (spec.text !== '@barefootjs/client/runtime') continue
+    out = out.slice(0, spec.getStart(sf)) + JSON.stringify(runtimePath) + out.slice(spec.getEnd())
+  }
+  return out
+}
+
 async function load(source: string, name: string): Promise<void> {
   const result = compileJSX(source, `App${name}.tsx`, { adapter: new TestAdapter() })
   expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
   const clientJs = result.files.find(f => f.type === 'clientJs')!.content
   const file = join(mkdtempSync(join(tmpdir(), 'bf-row-range-')), `${name}.mjs`)
-  writeFileSync(file, clientJs.replace(/from\s+['"]@barefootjs\/client\/runtime['"]/g, `from '${runtimePath}'`))
+  writeFileSync(file, useRuntimeSource(clientJs))
   await import(file)
 }
 
@@ -100,6 +114,140 @@ const SHAPES: Array<[string, string, (id: string) => string]> = [
     id => id,
   ],
 ]
+
+/** Compile, mount and return the list, with fresh probes. */
+async function start(mount: typeof csr, name: string, source: string, items: Item[]): Promise<HTMLElement> {
+  document.body.innerHTML = ''
+  ;(globalThis as any).__rows = { picked: [], effects: [] }
+  await load(source, name)
+  await mount(source, name, items)
+  return document.querySelector('ul')!
+}
+
+describe('hydration keeps the server nodes of a row', () => {
+  const SERVED: Array<[string, string]> = [
+    ['Served', '<>{props.open && <li><input /></li>}</>'],
+    ['ServedLead', '<>{props.open && <li><input /></li>}<li>{props.label}</li></>'],
+    ['ServedTail', '<><li><input /></li>{props.open && <li>+</li>}</>'],
+  ]
+  for (const [name, body] of SERVED) {
+    test(name, async () => {
+      const source = sourceFor(name, body)
+      document.body.innerHTML = ''
+      ;(globalThis as any).__rows = { picked: [], effects: [] }
+      await load(source, name)
+      const { rehydrateAll, flushHydration } = await import(runtimePath)
+      document.body.innerHTML = await renderHonoComponent({
+        adapter: new HonoAdapter(),
+        source,
+        componentName: `App${name}`,
+        props: { __instanceId: `App${name}_test`, items: [item('a', true), item('b', true)] },
+      })
+      const before = Array.from(document.querySelectorAll('li'))
+      const input = document.querySelector('input')!
+      input.value = 'typed'
+      rehydrateAll()
+      flushHydration()
+      expect(Array.from(document.querySelectorAll('li')).every((li, i) => li === before[i])).toBe(true)
+      expect(document.querySelector('input')).toBe(input)
+      expect(input.value).toBe('typed')
+      probe().set([item('b', true), item('a', true)])
+      expect(document.querySelectorAll('input')[1]).toBe(input)
+      expect(input.value).toBe('typed')
+    })
+  }
+})
+
+for (const [mode, mount] of [['client mount', csr], ['hydration', ssr]] as const) {
+  const suffix = mode === 'hydration' ? 'H' : 'C'
+
+  describe(`${mode}: rows next to a conditional`, () => {
+    test('a list inside a row reads that row\'s context', async () => {
+      const name = `Scoped${suffix}`
+      const source = sourceFor(
+        name,
+        `<><Ctx.Provider value={props.label}><li><ul>{tags().map(t => <Leaf${name} key={t} />)}</ul></li></Ctx.Provider>{props.open && <li>+</li>}</>`,
+      ).replace(
+        'return <>',
+        "const [tags, setTags] = createSignal(['x'])\n  createEffect(() => { (globalThis as any).__rows['tags' + props.label] = setTags })\n  return <>",
+      ).replace(
+        "createEffect } from '@barefootjs/client'\n",
+        `createEffect, createContext, useContext } from '@barefootjs/client'
+const Ctx = createContext('none')
+export function Leaf${name}() { const v = useContext(Ctx); createEffect(() => { (globalThis as any).__rows.picked.push(v) }); return <li>leaf</li> }
+`,
+      )
+      await start(mount, name, source, [])
+      probe().set([item('a', false), item('b', false)])
+      expect(probe().picked).toEqual(['a', 'b'])
+      ;(probe() as any).tagsa(['x', 'y'])
+      expect(probe().picked).toEqual(['a', 'b', 'a'])
+    })
+
+    test('getter children reach their element when a conditional precedes it', async () => {
+      const name = `Lead${suffix}`
+      const source = `
+'use client'
+import { createSignal, createEffect } from '@barefootjs/client'
+
+export function Row${name}(props: { open: boolean; children?: any }) {
+  return <>{props.open && <li>+</li>}<li>{props.children}</li></>
+}
+
+export function App${name}(props: { items: { id: string; open: boolean }[] }) {
+  const [items, setItems] = createSignal(props.items)
+  createEffect(() => { (globalThis as any).__rows.set = setItems })
+  return <ul>{items().map(it => <Row${name} key={it.id} open={it.open}>{it.id}</Row${name}>)}</ul>
+}
+`
+      await start(mount, name, source, [item('a', true), item('b', false)])
+      expect(shown()).toBe('+,a,b')
+      probe().set([])
+      probe().set([item('a', true), item('b', false)])
+      expect(shown()).toBe('+,a,b')
+    })
+
+    test('closing and reopening a leading conditional keeps one keyed element per row', async () => {
+      const name = `Reopen${suffix}`
+      const source = sourceFor(name, '<>{props.open && <li>+</li>}<li>{props.label}</li></>')
+      await start(mount, name, source, [item('a', true)])
+      probe().set([item('a', false)])
+      probe().set([item('a', true)])
+      expect(document.querySelectorAll('li[data-key]').length).toBeLessThanOrEqual(1)
+    })
+
+    test('each row toggles its own forwarded child', async () => {
+      const name = `Forwarded${suffix}`
+      const source = sourceFor(name, `<><Inner${name} open={props.open} label={props.label} /></>`) + `
+export function Inner${name}(props: { open: boolean; label: string }) {
+  return <>{props.open && <li>{props.label}</li>}</>
+}
+`
+      await start(mount, name, source, [item('a', false), item('b', true)])
+      probe().set([item('a', true), item('b', false)])
+      expect(shown()).toBe('a')
+      probe().set([item('b', true), item('a', true)])
+      expect(shown()).toBe('b,a')
+    })
+
+    test('a row forwarding to a fragment root moves all of it', async () => {
+      const name = `Wrapped${suffix}`
+      const source = sourceFor(name, `<Inner${name} label={props.label} />`) + `
+export function Inner${name}(props: { label: string }) {
+  return <><li>{props.label}</li></>
+}
+`
+      const list = await start(mount, name, source, [item('a', true), item('b', true)])
+      const nodes = list.childNodes.length
+      probe().set([item('b', true), item('a', true)])
+      expect(shown()).toBe('b,a')
+      expect(list.childNodes.length).toBe(nodes)
+      probe().set([item('a', true)])
+      expect(list.childNodes.length).toBe(2 + (nodes - 2) / 2)
+      expect(shown()).toBe('a')
+    })
+  })
+}
 
 describe('client mount: a row that only forwards to a component with such a row', () => {
   test('toggles, reorders and removes', async () => {
@@ -181,11 +329,6 @@ for (const [mode, mount] of [['client mount', csr], ['hydration', ssr]] as const
         // Rows created on the client.
         probe().set([])
         probe().set(items)
-        expect(keys()).toEqual(['a', 'b'])
-
-        // An element that appears when the row's item changes.
-        probe().set([item('a', false), item('b', false)])
-        probe().set([item('a', true), item('b', true)])
         expect(keys()).toEqual(['a', 'b'])
       })
     }
