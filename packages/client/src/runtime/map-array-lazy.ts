@@ -112,8 +112,8 @@
  * them), so the mark would only spend per-row memory this design exists to
  * eliminate.
  *
- * Shared helpers: `findLoopMarkers` and `longestIncreasingSubsequenceIndices`
- * are imported from `./map-array.ts` (now exported for internal reuse)
+ * Shared helpers: `findLoopMarkers`, `loopItems` and
+ * `longestIncreasingSubsequenceIndices` are imported from `./map-array.ts` (now exported for internal reuse)
  * rather than duplicated or extracted into a third module — they are pure,
  * behavior-identical for both reconcilers, and importing keeps exactly one
  * copy without churning `map-array.ts`'s structure. The loop-shaped logic
@@ -129,7 +129,7 @@
 
 import { createEffect, createSignal, untrack } from '@barefootjs/client/reactive'
 import { BF_KEY } from '@barefootjs/shared'
-import { findLoopMarkers, longestIncreasingSubsequenceIndices } from './map-array.ts'
+import { findLoopMarkers, longestIncreasingSubsequenceIndices, loopItems } from './map-array.ts'
 import { sameLoopItem } from './loop-item.ts'
 import { backfillRowPortalKeys } from './row-portal.ts'
 
@@ -312,7 +312,7 @@ export function mapArrayLazy<T>(
   }
 
   createEffect(() => {
-    const items = accessor()
+    const items = loopItems(accessor(), hydrated)
     if (!items) return
 
     const { start: startMarker, end: endMarker } = resolveMarkers()

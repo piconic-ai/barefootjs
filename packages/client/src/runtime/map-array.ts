@@ -369,6 +369,18 @@ function insertScope<T>(scope: ItemScope<T>, target: Node, anchor: Node | null):
 }
 
 /**
+ * What a list reconciler renders for its source's value, or `null` to leave
+ * the DOM alone. A nullish source (`data()?.items`) is an empty list once the
+ * loop has run on a list. Before that, the rows in the container are the
+ * server's and stay until a list arrives to adopt them.
+ *
+ * Exported for `./map-array-lazy.ts` (internal reuse only).
+ */
+export function loopItems<T>(source: T[], hydrated: boolean): T[] | null {
+  return source || (hydrated ? [] : null)
+}
+
+/**
  * Longest increasing subsequence, returned as ascending indices into `arr`.
  * O(n log n) patience sorting with predecessor backtracking.
  *
@@ -590,7 +602,7 @@ export function mapArray<T>(
   }
 
   createEffect(() => {
-    const items = accessor()
+    const items = loopItems(accessor(), hydrated)
     if (!items) return
 
     const { start: startMarker, end: endMarker } = resolveMarkers()
@@ -1039,7 +1051,7 @@ export function mapArrayAnchored<T>(
   let hydrated = false
 
   createEffect(() => {
-    const items = accessor()
+    const items = loopItems(accessor(), hydrated)
     if (!items) return
 
     const { start, end } = findLoopMarkers(container, markerId)
