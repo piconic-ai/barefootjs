@@ -419,6 +419,7 @@ import { fixture as logicalAndAbsentOptionalAttrDestructured } from './logical-a
 import { fixture as jsonStringifyBooleanLiteral } from './json-stringify-boolean-literal'
 import { fixture as jsonStringifyBooleanLiteralDestructured } from './json-stringify-boolean-literal-destructured'
 import { fixture as unaryMinusCompoundOperand } from './unary-minus-compound-operand'
+import { fixture as unaryPlusCompoundOperand } from './unary-plus-compound-operand'
 import { fixture as omittedOptionalNumberNegation } from './omitted-optional-number-negation'
 import { fixture as omittedOptionalNullableNumberArithmetic } from './omitted-optional-nullable-number-arithmetic'
 import { fixture as omittedOptionalNullableNumberRelational } from './omitted-optional-nullable-number-relational'
@@ -2800,6 +2801,7 @@ export const jsxFixtures: JSXFixture[] = [
   jsonStringifyBooleanLiteral,
   jsonStringifyBooleanLiteralDestructured,
   unaryMinusCompoundOperand,
+  unaryPlusCompoundOperand,
   omittedOptionalNumberNegation,
   omittedOptionalNullableNumberArithmetic,
   omittedOptionalNullableNumberRelational,

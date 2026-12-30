@@ -490,7 +490,7 @@ export class TwigFilterEmitter implements ParsedExprEmitter {
       const arg = emit(argument)
       return negate(plan, arg, () => `-${groupUnaryOperand(argument, arg)}`)
     }
-    return toNumber(plan, emit(argument))
+    return toNumber(plan, argument, emit(argument))
   }
 
   binary(op: string, left: ParsedExpr, right: ParsedExpr, emit: (e: ParsedExpr) => string, plan: PrimitivePlan | null): string {
@@ -811,7 +811,7 @@ export class TwigTopLevelEmitter implements ParsedExprEmitter {
       return negate(plan, operand, () => (operand === arg ? `-${groupUnaryOperand(argument, arg)}` : `-(${operand})`))
     }
     // Unary plus applies JS `ToNumber` too (#3824 step 3).
-    return toNumber(plan, this.coerceUndefinedOperand(op, argument, undefined, emit(argument)))
+    return toNumber(plan, argument, this.coerceUndefinedOperand(op, argument, undefined, emit(argument)))
   }
 
   /** Spell `arithmeticOperandCoercion` (#3474): an `undefined` operand goes
@@ -1027,8 +1027,9 @@ function negate(plan: PrimitivePlan | null, operand: string, native: () => strin
 /**
  * Spell a unary-`+` plan over `operand` (#3824 step 3): the operand itself
  * when the plan proves it a number, the runtime's JS ToNumber (`to_number`)
- * otherwise.
+ * otherwise. A bare compound operand keeps its grouping, since the parent
+ * sees only a `unary` node (`a * +(a - b)`).
  */
-function toNumber(plan: PrimitivePlan | null, operand: string): string {
-  return isNativeToNumber(plan) ? operand : `bf.to_number(${operand})`
+function toNumber(plan: PrimitivePlan | null, argument: ParsedExpr, operand: string): string {
+  return isNativeToNumber(plan) ? groupBinaryOperand(argument, operand) : `bf.to_number(${operand})`
 }

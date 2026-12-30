@@ -34780,6 +34780,25 @@
         "text"
       ]
     },
+    "unary-plus-compound-operand": {
+      "kinds": [
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "unary"
+      ],
+      "axes": [
+        "binary:*",
+        "binary:-",
+        "literal:number",
+        "unary:+"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "undef-array-element-signal-seed": {
       "kinds": [
         "array-literal",

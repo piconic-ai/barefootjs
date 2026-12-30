@@ -476,7 +476,7 @@ export class ErbFilterEmitter implements ParsedExprEmitter {
     // JS `!x` tests JS truthiness, not Ruby's — wrap. See file docstring.
     if (op === '!') return `!${truthyTest(plan, arg)}`
     if (op === '-') return negate(plan, arg, () => `-(${arg})`)
-    return toNumber(plan, arg)
+    return toNumber(plan, argument, arg)
   }
 
   binary(op: string, left: ParsedExpr, right: ParsedExpr, emit: (e: ParsedExpr) => string, plan: PrimitivePlan | null): string {
@@ -841,7 +841,7 @@ export class ErbTopLevelEmitter implements ParsedExprEmitter {
       return negate(plan, operand, () => `-(${operand})`)
     }
     // Unary plus applies JS `ToNumber` too (#3824 step 3).
-    return toNumber(plan, this.coerceNullishOperand(op, argument, undefined, arg))
+    return toNumber(plan, argument, this.coerceNullishOperand(op, argument, undefined, arg))
   }
 
   /** Spell `arithmeticOperandCoercion` (#3474): a `null` operand reads as
@@ -1060,10 +1060,11 @@ function negate(plan: PrimitivePlan | null, operand: string, native: () => strin
 /**
  * Spell a unary-`+` plan over `operand` (#3824 step 3): the operand itself
  * when the plan proves it a number, the runtime's JS ToNumber (`to_number`)
- * otherwise.
+ * otherwise. A bare compound operand keeps its grouping, since the parent
+ * sees only a `unary` node (`a * +(a - b)`).
  */
-function toNumber(plan: PrimitivePlan | null, operand: string): string {
-  return isNativeToNumber(plan) ? operand : `bf.to_number(${operand})`
+function toNumber(plan: PrimitivePlan | null, argument: ParsedExpr, operand: string): string {
+  return isNativeToNumber(plan) ? groupBinaryOperand(argument, operand) : `bf.to_number(${operand})`
 }
 
 /**
