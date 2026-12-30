@@ -403,10 +403,7 @@ function emptyRowNodes(row: { scopeComments: ScopeCommentPair | null }): ChildNo
 function removeScope<T>(
   scope: Pick<ItemScope<T>, 'startMarker' | 'primaryEl' | 'extras' | 'scopeComments'>,
 ): void {
-  if (isEmptyScopeProxy(scope.primaryEl)) {
-    for (const node of emptyRowNodes(scope)) node.remove()
-    return
-  }
+  if (isEmptyScopeProxy(scope.primaryEl)) return emptyRowNodes(scope).forEach((node) => node.remove())
   if (scope.startMarker?.parentNode) scope.startMarker.remove()
   if (scope.scopeComments?.start.parentNode) scope.scopeComments.start.remove()
   if (scope.primaryEl.parentNode) scope.primaryEl.remove()

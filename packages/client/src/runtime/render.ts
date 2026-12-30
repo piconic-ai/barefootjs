@@ -7,11 +7,11 @@
  */
 
 import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
-import { setParentScopeId } from './component.ts'
+import { mountEmptyScope, setParentScopeId } from './component.ts'
 import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { getComponentInit } from './registry.ts'
-import { commentScopeProxy, commentScopeRegistry, emptyScopeContent, rendersNothing } from './scope.ts'
+import { commentScopeRegistry, isNothingMarkup } from './scope.ts'
 import { evalTemplateFn, getTemplate, type TemplateFn } from './template.ts'
 import type { ComponentDef, InitFn } from './types.ts'
 import { mintBrowserScopeId } from './browser-scope-id.ts'
@@ -97,21 +97,15 @@ export function render(
     setParentScopeId(null)
   }
 
-  const tpl = document.createElement('template')
-  tpl.innerHTML = html
-
-  if (rendersNothing(tpl.content.childNodes)) {
-    // Only its scope pair (spec/compiler.md "Empty scopes"), around the pairs
-    // of children that rendered nothing.
-    const start = document.createComment(`${BF_SCOPE_COMMENT_PREFIX}${scopeId}`)
-    const content = emptyScopeContent(tpl.content.childNodes)
+  if (isNothingMarkup(html)) {
     container.innerHTML = ''
-    container.append(start, ...content, document.createComment(`${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}`))
-    const proxy = commentScopeProxy(start)!
-    init(proxy, props)
-    hydratedScopes.add(proxy)
+    container.append(mountEmptyScope(html, scopeId, undefined, undefined, undefined, null, null,
+      (proxy) => init(proxy, props)))
     return
   }
+
+  const tpl = document.createElement('template')
+  tpl.innerHTML = html
 
   const rootElements = Array.from(tpl.content.childNodes).filter(
     (n): n is HTMLElement => n.nodeType === Node.ELEMENT_NODE

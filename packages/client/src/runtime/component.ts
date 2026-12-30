@@ -13,14 +13,7 @@ import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { untrack } from '@barefootjs/client/reactive'
 import { setCurrentScope } from './context.ts'
-import {
-  commentScopeProxy,
-  commentScopeRegistry,
-  emptyScopeContent,
-  isNothingMarkup,
-  rendersNothing,
-  EMPTY_ROOT_MARKUP,
-} from './scope.ts'
+import { commentScopeProxy, commentScopeRegistry, isNothingMarkup, EMPTY_ROOT_MARKUP } from './scope.ts'
 import {
   BF_SCOPE,
   BF_CALL,
@@ -491,15 +484,12 @@ function materializeComponent(
   // Only `isFragmentRoot` templates can emit more than one top-level node
   // (jsx-to-ir.ts's `transformFragment`), so every other shape keeps
   // exactly the single-node list it always had.
-  const parsedFragment = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount))
-  if (rendersNothing(parsedFragment.childNodes)) {
-    return mountEmptyScope(
-      scopeId ?? wrapperScopeId ?? derivedScopeId ?? mintBrowserScopeId(def?.name ?? name),
-      Array.from(parsedFragment.childNodes),
-      { slot, key, keyAttrName, mountAt, rowMount },
-      (proxy) => initRegistered(name, proxy, props),
-    )
+  if (isNothingMarkup(html)) {
+    const emptyId = scopeId ?? wrapperScopeId ?? derivedScopeId ?? mintBrowserScopeId(def?.name ?? name)
+    return mountEmptyScope(html, emptyId, slot, key, keyAttrName, mountAt, rowMount,
+      (proxy) => initRegistered(name, proxy, props))
   }
+  const parsedFragment = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount))
   const roots: Node[] = isFragmentRoot
     ? Array.from(parsedFragment.childNodes)
     : parsedFragment.firstChild
@@ -656,15 +646,12 @@ function materializeComponent(
       setCurrentScope(prevScope)
       return materialised
     }
-    if (rendersNothing(placeholderWrapper.childNodes)) {
+    if (isNothingMarkup(placeholderWrapper.innerHTML)) {
       // The deferred child rendered nothing: only its scope pair is left, and
       // this wrapper renders nothing around it.
       setCurrentScope(prevScope)
-      return mountEmptyScope(
-        commentScopeId ?? mintBrowserScopeId(def?.name ?? name),
-        Array.from(placeholderWrapper.childNodes),
-        { slot, key, keyAttrName, mountAt, rowMount },
-      )
+      return mountEmptyScope(placeholderWrapper.innerHTML, commentScopeId ?? mintBrowserScopeId(def?.name ?? name),
+        slot, key, keyAttrName, mountAt, rowMount)
     }
     // Placeholder was not replaced (no init / no matching child): fall
     // through with the original placeholder element detached from wrapper.
@@ -755,60 +742,48 @@ function initRegistered(name: string, scope: Element, props: Record<string, unkn
   if (initFn) runChildInit(scope, () => initFn(scope, props))
 }
 
-/** The `<!--bf-scope:-->` / `<!--bf-/scope:-->` pair of a scope, as markup or data. */
-function scopeCommentData(id: string, host?: string | null, mount?: string): { start: string; end: string } {
-  const slot = host && mount ? `|h=${host}|m=${mount}` : ''
-  return { start: `${BF_SCOPE_COMMENT_PREFIX}${id}${slot}`, end: `${BF_SCOPE_COMMENT_END_PREFIX}${id}` }
-}
-
 /**
  * Mount a component that renders nothing as an empty comment scope
  * (spec/compiler.md "Empty scopes"), connected where an element would have
- * been before `init` runs. `inner` is what its template rendered
- * (`emptyScopeContent`).
+ * been before `init` runs. `html` is what its template rendered.
  *
  * Returns the detached proxy, or, with no destination, a fragment holding the
  * pair (`createComponent`'s shape for a root with no single element). `init`
  * is omitted when the component has already run.
  */
-function mountEmptyScope(
+export function mountEmptyScope(
+  html: string,
   scopeId: string,
-  inner: Node[],
-  at: {
-    slot?: CreateComponentSlotInfo
-    key?: string | number
-    keyAttrName: string
-    mountAt?: Element | null
-    rowMount?: RowMountPoint | null
-  },
+  slot?: CreateComponentSlotInfo,
+  key?: string | number,
+  keyAttrName: string = BF_KEY,
+  mountAt?: Element | null,
+  rowMount?: RowMountPoint | null,
   init?: (proxy: Element) => void,
 ): HTMLElement | DocumentFragment {
-  const data = scopeCommentData(scopeId, at.slot?.parent, at.slot?.mount)
-  const start = document.createComment(data.start)
-  const end = document.createComment(data.end)
-  const fragment = document.createDocumentFragment()
-  fragment.append(start, ...emptyScopeContent(inner), end)
-
+  // Exactly one leading sentinel, whether or not the template wrote its own.
+  const body = html.trim().replace(/>\s+</g, '><').replace(/^<!--bf-empty-->/, '')
+  const host = slot?.parent && slot.mount ? `|h=${slot.parent}|m=${slot.mount}` : ''
+  const fragment = parseHTML(`<!--bf-scope:${scopeId}${host}--><!--bf-empty-->${body}<!--bf-/scope:${scopeId}-->`)
+  const start = fragment.firstChild as Comment
+  const end = fragment.lastChild as Comment
   const proxy = commentScopeProxy(start) as HTMLElement
-  if (at.key !== undefined) proxy.setAttribute(at.keyAttrName, String(at.key))
+  if (key !== undefined) proxy.setAttribute(keyAttrName, String(key))
 
-  if (at.mountAt) {
-    at.mountAt.replaceWith(fragment)
-  } else if (at.rowMount) {
-    at.rowMount.container.insertBefore(fragment, at.rowMount.anchor)
+  if (mountAt) {
+    mountAt.replaceWith(fragment)
+  } else if (rowMount) {
+    rowMount.container.insertBefore(fragment, rowMount.anchor)
     ;(proxy as unknown as { __bfScopeComments?: { start: Comment; end: Comment } }).__bfScopeComments = { start, end }
   }
 
   if (init) {
     const prevScope = setCurrentScope(proxy)
-    try {
-      init(proxy)
-    } finally {
-      setCurrentScope(prevScope)
-    }
+    init(proxy)
+    setCurrentScope(prevScope)
   }
   hydratedScopes.add(proxy)
-  return at.mountAt || at.rowMount ? proxy : fragment
+  return mountAt || rowMount ? proxy : fragment
 }
 
 /**
@@ -1036,13 +1011,14 @@ const ROOT_HAS_BFS_PATTERN = /^<\w+[^>]*\sbf-s="/
 function commentScopedMarkup(
   html: string,
   scopeId: string,
-  host: string | null,
+  host: string | null | undefined,
   mount: string | undefined,
   keyAttr: string,
 ): string {
-  const data = scopeCommentData(scopeId, host, mount)
   // A child that renders nothing says so itself, around its own children's pairs.
-  const content = !html.startsWith(EMPTY_ROOT_MARKUP) && isNothingMarkup(html) ? EMPTY_ROOT_MARKUP + html : html
+  const content = isNothingMarkup(html)
+    ? (html.startsWith(EMPTY_ROOT_MARKUP) ? html : EMPTY_ROOT_MARKUP + html).replace(/>\s+</g, '><')
+    : html
   // #2732: `data-key` for a fragment-root loop row lands on the row's own
   // first element — the same "first element, not first node" convention
   // `IRElement.keyAttr` uses on the SSR side (jsx-to-ir.ts) — not on the
@@ -1051,7 +1027,8 @@ function commentScopedMarkup(
   // pre-builds (the pure-CSR `materializeComponent` template-string path,
   // used when there is no SSR content to hydrate against).
   const keyed = keyAttr ? spliceAttrsAfterFirstTag(content, keyAttr) : content
-  return `<!--${data.start}-->${keyed}<!--${data.end}-->`
+  const slot = host && mount ? `|h=${host}|m=${mount}` : ''
+  return `<!--${BF_SCOPE_COMMENT_PREFIX}${scopeId}${slot}-->${keyed}<!--${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}-->`
 }
 
 /**
@@ -1392,17 +1369,12 @@ function createComponentFromDef(
   const html = evalTemplateFn(() => template(unwrappedProps, def.keyRelay ? key : undefined))
 
   // Create DOM element
-  const parsed = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount))
   const name = def.name || def.init.name?.replace(/^init/, '') || 'Component'
-  if (rendersNothing(parsed.childNodes)) {
-    return mountEmptyScope(
-      mintBrowserScopeId(name),
-      Array.from(parsed.childNodes),
-      { key, keyAttrName, mountAt, rowMount },
-      (proxy) => def.init(proxy, props),
-    )
+  if (isNothingMarkup(html)) {
+    return mountEmptyScope(html, mintBrowserScopeId(name), undefined, key, keyAttrName, mountAt, rowMount,
+      (proxy) => def.init(proxy, props))
   }
-  const element = parsed.firstChild as HTMLElement
+  const element = parseHTML(html.trim(), mountNamespaceParent(mountAt, rowMount)).firstChild as HTMLElement
 
   if (!element) {
     const el = document.createElement('div')

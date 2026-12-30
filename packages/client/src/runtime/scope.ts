@@ -28,10 +28,11 @@ const EMPTY_ROOT = 'bf-empty'
 /** The same, as the markup a CSR template returns. */
 export const EMPTY_ROOT_MARKUP = `<!--${EMPTY_ROOT}-->`
 
-/** The detached element standing in for an empty scope, by its start comment. */
-type ScopeComment = Comment & { __bfEmptyProxy?: Element }
+/** A start comment, with the stand-in made for it. */
+type ScopeComment = Comment & { __bfE?: Element }
 
-const emptyProxies = new WeakSet<Element>()
+/** The tag of the detached element standing in for an empty scope. */
+const EMPTY_PROXY_TAG = 'bf-empty'
 
 /**
  * The end comment of an empty scope: a `bf-scope:` pair that says it rendered
@@ -43,68 +44,34 @@ const emptyProxies = new WeakSet<Element>()
  */
 export function emptyScopeEnd(start: Node): Comment | null {
   if (start.nodeType !== Node.COMMENT_NODE) return null
-  const parsed = parseCommentScope((start as Comment).nodeValue ?? '')
+  const parsed = parseCommentScope((start as Comment).data)
   if (!parsed) return null
-  const endValue = BF_SCOPE_COMMENT_END_PREFIX + parsed.id
-  let saysNothing = false
+  let own = false
   for (let node = start.nextSibling; node; node = node.nextSibling) {
     if (node.nodeType === Node.COMMENT_NODE) {
-      const value = (node as Comment).nodeValue
-      if (value === endValue) return saysNothing ? (node as Comment) : null
-      if (value === EMPTY_ROOT) {
-        saysNothing = true
-        continue
-      }
-      const nested = emptyScopeEnd(node)
-      if (!nested) return null
-      node = nested
-    } else if (node.nodeType !== Node.TEXT_NODE || node.nodeValue?.trim()) {
-      return null
+      const { data } = node as Comment
+      if (data === EMPTY_ROOT) own = true
+      else if (data === BF_SCOPE_COMMENT_END_PREFIX + parsed.id) return own ? (node as Comment) : null
+      else if (!(node = emptyScopeEnd(node)!)) break
+    } else if (node.nodeType !== Node.TEXT_NODE || node.textContent!.trim()) {
+      break
     }
   }
   return null
 }
 
 /**
- * Whether a CSR template's parsed output says the component renders nothing:
- * the `<!--bf-empty-->` sentinel, or only empty scope pairs (of children that
- * rendered nothing). An empty string or a bare pair is not.
+ * Whether rendered markup says the component renders nothing: the sentinel,
+ * or only empty scope pairs (of children that rendered nothing). An empty
+ * string or a bare pair is not. Only markup that opens like one is parsed, as
+ * the inside of a pair that says nothing itself.
  */
-export function rendersNothing(nodes: Iterable<Node>): boolean {
-  let found = false
-  const list = Array.from(nodes)
-  for (let i = 0; i < list.length; i++) {
-    const node = list[i]
-    if (node.nodeType === Node.TEXT_NODE && !node.nodeValue?.trim()) continue
-    const end = emptyScopeEnd(node)
-    if (end) i = list.indexOf(end)
-    else if (node.nodeType !== Node.COMMENT_NODE || node.nodeValue !== EMPTY_ROOT) return false
-    found = true
-  }
-  return found
-}
-
-/** `rendersNothing` for rendered markup; only comment-led markup is parsed. */
 export function isNothingMarkup(html: string): boolean {
   const trimmed = html.trim()
-  if (trimmed === EMPTY_ROOT_MARKUP) return true
-  if (!trimmed.startsWith(EMPTY_ROOT_MARKUP) && !trimmed.startsWith(`<!--${BF_SCOPE_COMMENT_PREFIX}`)) return false
+  if (!/^<!--bf-(empty-|scope:)/.test(trimmed)) return false
   const template = document.createElement('template')
-  template.innerHTML = trimmed
-  return rendersNothing(template.content.childNodes)
-}
-
-/**
- * What goes between the pair of a component that renders nothing, given what
- * its template rendered: its own sentinel first, then the pairs of the
- * children that rendered nothing.
- */
-export function emptyScopeContent(rendered: Iterable<Node>): Node[] {
-  const comments = Array.from(rendered).filter(node => node.nodeType === Node.COMMENT_NODE)
-  if ((comments[0] as Comment | undefined)?.nodeValue !== EMPTY_ROOT) {
-    comments.unshift(document.createComment(EMPTY_ROOT))
-  }
-  return comments
+  template.innerHTML = `<!--bf-scope:_--><!--bf-empty-->${trimmed}<!--bf-/scope:_-->`
+  return emptyScopeEnd(template.content.firstChild!) === template.content.lastChild
 }
 
 /**
@@ -115,31 +82,26 @@ export function emptyScopeContent(rendered: Iterable<Node>): Node[] {
  * lookup, carrying the comment's `bf-h` / `bf-m` slot identity.
  */
 export function commentScopeProxy(comment: Comment): Element | null {
-  if (!emptyScopeEnd(comment)) {
-    let sibling: Node | null = comment.nextSibling
-    while (sibling && sibling.nodeType !== Node.ELEMENT_NODE) sibling = sibling.nextSibling
-    return (sibling as Element | null) ?? comment.parentElement
+  if (!emptyScopeEnd(comment)) return comment.nextElementSibling ?? comment.parentElement
+  let proxy = (comment as ScopeComment).__bfE
+  if (!proxy) {
+    const { id, host, mount } = parseCommentScope(comment.data)!
+    proxy = (comment as ScopeComment).__bfE = document.createElement(EMPTY_PROXY_TAG)
+    if (host) proxy.setAttribute(BF_HOST, host)
+    if (mount) proxy.setAttribute(BF_AT, mount)
+    commentScopeRegistry.set(proxy, { commentNode: comment, scopeId: id })
   }
-  const cached = (comment as ScopeComment).__bfEmptyProxy
-  if (cached) return cached
-  const { id, host, mount } = parseCommentScope(comment.nodeValue!)!
-  const proxy = document.createElement('bf-empty-scope')
-  if (host !== null) proxy.setAttribute(BF_HOST, host)
-  if (mount !== null) proxy.setAttribute(BF_AT, mount)
-  emptyProxies.add(proxy)
-  commentScopeRegistry.set(proxy, { commentNode: comment, scopeId: id })
-  ;(comment as ScopeComment).__bfEmptyProxy = proxy
   return proxy
 }
 
 /** The proxy `commentScopeProxy` already made for this comment, if any. */
-export function emptyProxyOf(comment: Comment): Element | null {
-  return (comment as ScopeComment).__bfEmptyProxy ?? null
+export function emptyProxyOf(comment: Comment): Element | undefined {
+  return (comment as ScopeComment).__bfE
 }
 
 /** Whether `el` stands in for an empty scope, so is never in the DOM. */
 export function isEmptyScopeProxy(el: Element): boolean {
-  return emptyProxies.has(el)
+  return el.localName === EMPTY_PROXY_TAG
 }
 
 /**
