@@ -33,8 +33,9 @@ export function forwardProps<T extends Record<string, unknown>>(
 
   // Copy overrides preserving getter descriptors
   const descs = Object.getOwnPropertyDescriptors(overrides)
-  for (const key of Object.keys(descs)) {
-    Object.defineProperty(result, key, { ...descs[key], enumerable: true, configurable: true })
+  // `ownKeys`, not `keys`: the children insertion getter is keyed by a symbol.
+  for (const key of Reflect.ownKeys(descs)) {
+    Object.defineProperty(result, key, { ...descs[key as string], enumerable: true, configurable: true })
   }
 
   // Forward remaining source props via getters (deferred read = reactive)

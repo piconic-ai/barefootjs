@@ -16,7 +16,7 @@ import type { LoopChildBindings, LoopChildEvent, LoopChildRef, TopLevelLoop, Nes
 import type { IRLoopChildComponent, IRExpression, IRNode, LoopParamBinding } from '../../types.ts'
 import { preambleAnalysisText } from '../../types.ts'
 import { wrapLoopParamAsAccessor, irChildrenFreeIds, attrValueToString, isComponentOfInnerLoop } from '../utils.ts'
-import { irChildrenToJsExpr } from '../html-template.ts'
+import { childrenGetterEntries, irChildrenToJsExpr } from '../html-template.ts'
 import { spliceChildValue } from '../safe-html.ts'
 import { childPropsObjectExpr, type ChildPropValue } from '../child-props-object.ts'
 import { emitListenerBlock } from './stringify/event-listener.ts'
@@ -291,9 +291,7 @@ export function buildComponentPropsExpr(
   const trailing: string[] = []
   if ('children' in comp && Array.isArray(comp.children) && comp.children.length > 0) {
     const childrenExpr = irChildrenToJsExpr(comp.children)
-    if (childrenExpr && childrenExpr !== "''") {
-      trailing.push(`get children() { return ${wrap(childrenExpr)} }`)
-    }
+    if (childrenExpr && childrenExpr !== "''") trailing.push(...childrenGetterEntries(comp.children, wrap))
   }
   return childPropsObjectExpr(comp.props, (p): ChildPropValue => {
     if (p.isEventHandler) {

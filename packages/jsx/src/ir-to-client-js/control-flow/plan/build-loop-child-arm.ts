@@ -25,7 +25,7 @@ import type {
 } from '../../../types.ts'
 import { AttrValueOf, pickAttrMeta } from '../../../types.ts'
 import { wrapLoopParamAsAccessor, attrValueToString, rowBoundNames, unionNames, applyObjectIterationWrap, type ShadowableWrap } from '../../utils.ts'
-import { addCondAttrToTemplate, irChildrenToJsExpr } from '../../html-template.ts'
+import { addCondAttrToTemplate, childrenGetterEntries, irChildrenToJsExpr } from '../../html-template.ts'
 import type { ReactiveAttrSlot } from './reactive-effects.ts'
 
 /**
@@ -185,7 +185,7 @@ export function buildBranchChildComponentInitsPlan(
     // Children are needed for CSR createComponent; SSR initChild ignores them
     // (text already lives in the rendered HTML).
     const childrenExpr = comp.children?.length ? irChildrenToJsExpr(comp.children) : null
-    const trailing = childrenExpr ? [`get children() { return ${wrap(childrenExpr)} }`] : []
+    const trailing = childrenExpr ? childrenGetterEntries(comp.children!, wrap) : []
     // A props-object spread merges in source order through the shared door
     // (#3713) instead of becoming a getter named `...`.
     const propsExpr = childPropsObjectExpr(comp.props, (p): ChildPropValue | null => {

@@ -1664,15 +1664,55 @@ export function irToPlaceholderTemplate(node: IRNode, restSpreadNames?: Readonly
  * or sibling that is text or an arbitrary expression (`cond ? <a/> :
  * label()`) stays a value the runtime renders as text (`childMarkup`).
  */
-export function irChildrenToJsExpr(children: readonly IRNode[]): string {
+export function irChildrenToJsExpr(children: readonly IRNode[], marked = false): string {
   // Flatten fragments and filter empty text nodes
-  const exprs = children.flatMap(irNodeToJsExprs).filter(Boolean)
+  const exprs = children.flatMap(child => irNodeToJsExprs(child, marked)).filter(Boolean)
   if (exprs.length === 0) return "''"
   if (exprs.length === 1) return exprs[0]
   return `[${exprs.join(', ')}]`
 }
 
-function irNodeToJsExprs(node: IRNode): string[] {
+/**
+ * The entries a `createComponent` / `initChild` / `upsertChild` props object
+ * carries for a component's JSX children.
+ *
+ * `children` is the value the component reads. A client-created component also
+ * inserts its children into the DOM, where each reactive slot needs the marks
+ * the server and the client template render (`<!--bf:^sN-->`,
+ * `<!--bf-cond-start:^sN-->`), or the authoring component's effects have
+ * nowhere to write. When the children hold such a slot, a second getter spells
+ * the same values between those marks; `createComponent` reads it in place of
+ * `children`, for the insertion only.
+ */
+export function childrenGetterEntries(
+  children: readonly IRNode[],
+  wrap: (expr: string) => string = expr => expr,
+): string[] {
+  const value = irChildrenToJsExpr(children)
+  const inserted = irChildrenToJsExpr(children, true)
+  const entries = [`get children() { return ${wrap(value)} }`]
+  if (inserted !== value) entries.push(`get [Symbol.for('bf.mountChildren')]() { return ${wrap(inserted)} }`)
+  return entries
+}
+
+/** `expr` between the two comments of a slot, as one more child list. */
+function betweenMarks(open: string, close: string, expr: string): string[] {
+  return [`bfMarkup('<!--${open}-->')`, expr, `bfMarkup('<!--${close}-->')`]
+}
+
+/**
+ * One arm of a reactive conditional child as `insert()` looks for it, the
+ * shape `addCondAttrToTemplate` gives the templates: `bf-c` on a single
+ * element, a comment pair around anything else.
+ */
+function markedArm(arm: IRNode, condId: string, clientOnly?: boolean): string {
+  if (arm.type === 'element') {
+    return `bfMarkup(\`${addCondAttrToTemplate(irToHtmlTemplate(arm), condId, clientOnly)}\`)`
+  }
+  return `[${betweenMarks(`bf-cond-start:${condId}`, `bf-cond-end:${condId}`, irChildrenToJsExpr([arm], true)).join(', ')}]`
+}
+
+function irNodeToJsExprs(node: IRNode, marked: boolean): string[] {
   switch (node.type) {
     case 'component': {
       const propsEntries: string[] = node.props
@@ -1697,10 +1737,7 @@ function irNodeToJsExprs(node: IRNode): string[] {
           }
         })
 
-      if (node.children.length > 0) {
-        const childrenExpr = irChildrenToJsExpr(node.children)
-        propsEntries.push(`get children() { return ${childrenExpr} }`)
-      }
+      if (node.children.length > 0) propsEntries.push(...childrenGetterEntries(node.children))
 
       const propsExpr = propsEntries.length > 0 ? `{ ${propsEntries.join(', ')} }` : '{}'
       // A slotted child gets the same slot identity SSR stamps on it
@@ -1716,7 +1753,7 @@ function irNodeToJsExprs(node: IRNode): string[] {
 
     case 'expression':
       if (node.expr === 'null' || node.expr === 'undefined') return []
-      return [node.expr]
+      return marked && node.slotId ? betweenMarks(`bf:${node.slotId}`, '/', node.expr) : [node.expr]
 
     case 'text':
       if (!node.value.trim()) return []
@@ -1727,10 +1764,14 @@ function irNodeToJsExprs(node: IRNode): string[] {
     }
 
     case 'fragment':
-      return node.children.flatMap(irNodeToJsExprs)
+      return node.children.flatMap(child => irNodeToJsExprs(child, marked))
 
-    case 'conditional':
-      return [`${node.condition} ? ${irChildrenToJsExpr([node.whenTrue])} : ${irChildrenToJsExpr([node.whenFalse])}`]
+    case 'conditional': {
+      const { slotId, clientOnly } = node
+      const arm = (child: IRNode) =>
+        marked && slotId ? markedArm(child, slotId, clientOnly) : irChildrenToJsExpr([child], marked)
+      return [`${node.condition} ? ${arm(node.whenTrue)} : ${arm(node.whenFalse)}`]
+    }
 
     // The kinds below previously fell through to `default: return []` and so
     // were silently dropped when used as a component child. The explicit
