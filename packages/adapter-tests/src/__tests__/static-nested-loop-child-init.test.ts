@@ -41,6 +41,8 @@ import { createSignal } from '@barefootjs/client'
 const GROUPS = ['x', 'y']
 const L = ['b', 'a', 'c']
 const SKIP = 'a'
+const P = ['p']
+const M = ['m', 'n']
 
 function Box${id}(props: { children?: any }) {
   return <div>{props.children}</div>
@@ -136,6 +138,13 @@ const shapes: [string, string, string[]][] = [
     'sibling loops of wrapped rows',
     `<div key={q}>{L.map(i => <p key={i}><Row v={q + i} /></p>)}{L.map(j => <p key={'2' + j}><Row v={q + '2' + j} /></p>)}</div>`,
     ['xb', 'xa', 'xc', 'x2b', 'x2a', 'x2c', 'yb', 'ya', 'yc', 'y2b', 'y2a', 'y2c'],
+  ],
+  // Two loops deep under a component row, the initialiser has no binding for
+  // the middle loop, so a chain that reads it must not be restated there.
+  [
+    'depth-2 filter reading the middle loop under a component row',
+    `<Box key={q}>{P.map(i => <p key={i}>{M.filter(m => m !== i).map(m => <Row key={m} v={q + m} />)}</p>)}</Box>`,
+    ['xm', 'xn', 'ym', 'yn'],
   ],
 ]
 

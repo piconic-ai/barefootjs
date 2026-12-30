@@ -19,7 +19,7 @@
 
 import type { IRLoopChildComponent, MapCallbackPreamble } from '../../types.ts'
 import type { ClientJsContext, LoopChildReactiveAttr, NestedLoop, TopLevelLoop } from '../types.ts'
-import { varSlotId, attrValueToString, buildLoopChildIndexExpr, buildChainedArrayExpr, isComponentOfInnerLoop } from '../utils.ts'
+import { applyObjectIterationWrap, varSlotId, attrValueToString, buildLoopChildIndexExpr, buildChainedArrayExpr, isComponentOfInnerLoop } from '../utils.ts'
 import { childPropsObjectExpr, type ChildPropValue } from '../child-props-object.ts'
 import { irChildrenToJsExpr, renderPreamble, irToHtmlTemplate } from '../html-template.ts'
 
@@ -242,8 +242,10 @@ function buildInnerLoopNestedPlan(
  * Build the document-order-zip plan for an inner `.map()` of components living
  * inside a component-rooted loop item (#1725).
  *
- * The `forEach` iterates the inner `.map()`'s `.filter()` / `.toSorted()`
- * chain, as the template did, so the cursor stays on the rendered rows.
+ * At depth 1 the `forEach` iterates the inner `.map()`'s `.filter()` /
+ * `.toSorted()` chain, as the template did, so the cursor stays on the
+ * rendered rows. Deeper, the middle loops' bindings are not in scope here and
+ * the chain may read them, so the base array is iterated.
  */
 function buildComponentRootedInnerLoopPlan(
   elem: TopLevelLoop,
@@ -266,7 +268,9 @@ function buildComponentRootedInnerLoopPlan(
     // byte-identical output.
     outerIndexParam: elem.index,
     outerPreludeStatements: staticPreludeStatements(elem.preamble),
-    innerArrayExpr: buildChainedArrayExpr(innerLoop),
+    innerArrayExpr: innerLoop.depth === 1
+      ? buildChainedArrayExpr(innerLoop)
+      : applyObjectIterationWrap(innerLoop, innerLoop.array),
     innerParam: innerLoop.param,
     innerIndexParam: innerLoop.index,
     innerPreludeStatements: staticPreludeStatements(innerLoop.preamble),
