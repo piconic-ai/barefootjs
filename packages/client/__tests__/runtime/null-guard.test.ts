@@ -255,8 +255,8 @@ export function App${n}(props: { open: boolean }) {
   test('two guards', async () => {
     const name = `Two${suffix}`
     const guard = `if (!props.open) return null
-  if (props.label === 'off') { return null }`
-    await start(mount, name, single(name, guard, '<p>{props.label}</p>'), { open: true, label: 'off' })
+  if (!props.label) { return null }`
+    await start(mount, name, single(name, guard, '<p>{props.label}</p>'), { open: true, label: '' })
     expect(q('p')).toBeNull()
     probe().set({ open: true, label: 'on' })
     expect(texts('p')).toBe('on')
@@ -278,7 +278,7 @@ export function App${n}(props: { open: boolean }) {
     expect(q('p')).toBeNull()
   })
 
-  test('a ref, a list and an svg root inside the element', async () => {
+  test('a ref, a handler and an svg root inside the element', async () => {
     const name = `In${suffix}`
     const source = `
 'use client'
@@ -288,7 +288,7 @@ export function G${name}(props: { open: boolean; label: string }) {
   return (
     <section ref={(el) => { (globalThis as any).__guard.effects.push('ref:' + el.localName) }}>
       <em>{props.label}</em>
-      <ul>{[props.label, 'z'].map(v => <li key={v} onClick={() => (globalThis as any).__guard.picked.push(v)}>{v}</li>)}</ul>
+      <u onClick={() => (globalThis as any).__guard.picked.push(props.label)}>{props.label + ',z'}</u>
     </section>
   )
 }
@@ -311,9 +311,9 @@ export function App${name}(props: { open: boolean; label: string }) {
     for (const label of ['b', 'c']) {
       probe().set({ open: true, label })
       expect(texts('em')).toBe(label)
-      expect(texts('li')).toBe(`${label},z`)
+      expect(texts('u')).toBe(`${label},z`)
       expect(q('circle')!.namespaceURI).toBe('http://www.w3.org/2000/svg')
-      click(q('li')!)
+      click(q('u')!)
       expect(probe().picked.at(-1)).toBe(label)
       probe().set({ open: true, label: `${label}2` })
       expect(texts('em')).toBe(`${label}2`)
@@ -385,7 +385,7 @@ export function App${n}(props: { open: boolean }) {
 })
 
 describe('a prop the guard narrows', () => {
-  const USER = `(props: { user?: { name: string; admin?: boolean; tags: string[] } }) {
+  const USER = `(props: { user?: { name: string; admin?: boolean } }) {
   if (!props.user) return null
   return (
     <div
@@ -396,12 +396,8 @@ describe('a prop the guard narrows', () => {
       onClick={() => (globalThis as any).__guard.picked.push(props.user!.name)}
       ref={(el) => { (globalThis as any).__guard.effects.push(props.user!.name + el.localName) }}
     >
-      {props.user.name}
-      {props.user.name.toUpperCase()}
       <input value={props.user.name} />
-      {props.user.admin && <b>{props.user.name}</b>}
-      {props.user.tags.length > 0 ? <i>{props.user.tags.join()}</i> : null}
-      <ul>{props.user.tags.map(t => <li key={t} title={props.user!.name}>{t}{props.user!.name}</li>)}</ul>
+      <b data-upper={props.user.name.toUpperCase()}>b</b>
     </div>
   )
 }`
@@ -412,7 +408,7 @@ describe('a prop the guard narrows', () => {
 'use client'
 import { createSignal, createEffect } from '@barefootjs/client'
 export function G${n}${USER}
-export function App${n}(props: { user?: { name: string; admin?: boolean; tags: string[] } }) {
+export function App${n}(props: { user?: { name: string; admin?: boolean } }) {
   const [u, set] = createSignal(props.user)
   createEffect(() => { (globalThis as any).__guard.set = set })
   return <div id="p"><G${n} user={u()} /></div>
@@ -425,10 +421,10 @@ export function App${n}(props: { user?: { name: string; admin?: boolean; tags: s
       await start(mount, n, source, {})
       for (const name of ['ann', 'bob']) {
         expect(q('#p div')).toBeNull()
-        probe().set({ name, admin: true, tags: ['x'] })
+        probe().set({ name, admin: true })
         expect(q('#p div')!.getAttribute('title')).toBe(name)
-        expect(texts('b')).toBe(name)
-        expect(texts('li')).toBe(`x${name}`)
+        expect(q('#p b')!.getAttribute('data-upper')).toBe(name.toUpperCase())
+        expect((q('#p input') as HTMLInputElement).value).toBe(name)
         probe().set(undefined)
       }
       expect(q('#p div')).toBeNull()

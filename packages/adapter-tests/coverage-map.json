@@ -25575,7 +25575,6 @@
     "return-null-guard": {
       "kinds": [
         "array-literal",
-        "binary",
         "identifier",
         "literal",
         "logical",
@@ -25584,7 +25583,6 @@
         "unary"
       ],
       "axes": [
-        "binary:===",
         "literal:boolean",
         "literal:null",
         "literal:number",

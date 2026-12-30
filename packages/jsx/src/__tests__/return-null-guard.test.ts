@@ -13,7 +13,7 @@ const source = (body: string) => `
 'use client'
 import { createContext, createEffect, createSignal, onMount } from '@barefootjs/client'
 const Ctx = createContext('')
-export function G(props: { a?: boolean; b?: string; children?: unknown }) {
+export function G(props: { a?: boolean; b?: string; n?: number; header?: unknown; node?: JSX.Element; user?: { name: string }; children?: unknown }) {
   ${body}
 }
 `
@@ -31,27 +31,60 @@ describe('return-null guards', () => {
 
   test('two guards join into one condition', () => {
     expect(ir(`if (props.a) return null
-  if (props.b === 'off') { return null }
-  return <div />`)).toMatchObject({ children: [{ condition: `(props.a) || (props.b === 'off')` }] })
+  if (!props.b) { return null }
+  return <div />`)).toMatchObject({ children: [{ condition: `(props.a) || (!props.b)` }] })
   })
 
   test.each([
-    'props.a', '!props.a && props.b === "off"', 'props.user?.name', 'props.n > 0', '!on()', 'from()',
-  ])('a condition that reads anywhere is lowered: %s', (condition) => {
+    'props.a', '!props.a && props.b', 'props.a || !props.n', 'props.user?.name', '!on()', 'from()',
+  ])('a condition of truthiness reads is lowered: %s', (condition) => {
     expect(ir(`const [on] = createSignal(false)
   const [from] = createSignal(props.a)
   if (${condition}) return null
   return <div />`)).toMatchObject({ children: [{ type: 'conditional' }] })
   })
 
+  // A comparison reads a host zero value or `null` differently from JS.
   test.each([
+    'props.b === "off"', 'props.n > 0', 'props.b !== undefined', 'props.b == null', 'true',
     'window.innerWidth < 600', '!localStorage.getItem("k")', '!props.user.name', 'Math.random()',
     '!local', '!wide()', 'typeof document', '!Array.isArray(props.a)',
-  ])('a condition the server could fail to evaluate is left ignored: %s', (condition) => {
+  ])('any other condition is left ignored: %s', (condition) => {
     expect(ir(`const local = props.b
   const [wide] = createSignal(window.innerWidth > 0)
   if (${condition}) return null
   return <div />`)).not.toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  test.each([
+    'props.b', 'props.n', 'props.a', '`x ${props.b}`', 'props.b ?? "none"', 'count()', '"lit"',
+  ])('primitive text is lowered: {%s}', (text) => {
+    expect(ir(`const [count] = createSignal(0)
+  if (props.a) return null
+  return <div><em>{${text}}</em></div>`)).toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  // Text that may hold nodes is not rebuilt as nodes by a conditional branch.
+  test.each([
+    'props.header', 'props.node', 'props["children"]', 'props["header"]', 'props.user', 'props.user.name',
+    'local', 'render()', 'props.a && <b />', 'props.a ? <b /> : null', '[1].map(n => <li key={n} />)',
+  ])('text not proven primitive is left ignored: {%s}', (text) => {
+    // Declare a local only for the case that reads it, so it excludes no other.
+    const local = text === 'local' ? 'const local = props.header'
+      : text === 'render()' ? 'const render = () => props.header' : ''
+    expect(ir(`${local}
+  if (props.a) return null
+  return <div><em>{${text}}</em></div>`)).not.toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  // A `@client` expression gets its own effect, outside the branch.
+  test.each([
+    '<div>{/* @client */ props.b}</div>',
+    '<div title={/* @client */ props.b} />',
+    '<div><p>{/* @client */ props.b}</p></div>',
+  ])('a @client expression is left ignored: %s', (element) => {
+    expect(ir(`if (props.a) return null
+  return ${element}`)).not.toMatchObject({ children: [{ type: 'conditional' }] })
   })
 
   test('the guard is not an init statement', () => {

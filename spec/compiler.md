@@ -562,11 +562,17 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    - nothing but further guards stands between the first guard and the final
      return, and the component has no `createEffect` or `onMount` (the client
      `init` registers those after the guard's early return);
-   - each condition reads only props (`props.x`, `x`, `x?.y`), signals that
-     start from a prop or a literal, and literals, combined with `!`, `&&`,
-     `||` and comparisons, so the server can evaluate it;
-   - the element has no child component, JSX spread or `children` read (a
-     rebuilt branch does not restore their context, handlers or nodes).
+   - each condition is the truthiness of props (`props.x`, `x`, `x?.y`) and of
+     signals that start from a prop or a literal, combined with `!`, `&&` and
+     `||`. No comparison: a host's zero value or `null` compares differently
+     from JS;
+   - every `{…}` in child position is proven a string, number or boolean, or
+     nil, by the Phase-1 types (`operandFacts`). JSX passed in a prop, a list
+     or a branch inside the element would be rebuilt as text;
+   - the component has no `@client` expression, signal or memo (its effect is
+     emitted outside the branch), and the element has no child component, JSX
+     spread or `children` read (a rebuilt branch does not restore their
+     context, handlers or nodes).
 
    A scope pair around conditional content only (the shape above, or a
    wrapper's `return <Child/>` of it) is addressed by a detached stand-in

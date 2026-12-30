@@ -25,8 +25,9 @@ export function ReturnNullGuard() {
       <A name="renamed" kind="x" />
       <A name="zero" count={0} />
       <Note text="kept" kind="info" />
+      <A name="off" show={false} />
       <Note text="" kind="info" />
-      <Note text="muted" kind="off" />
+      <Note text="muted" kind="info" muted />
     </div>
   )
 }
@@ -34,11 +35,11 @@ export function ReturnNullGuard() {
   components: {
     './note.tsx': `
 'use client'
-export function Note(props: { text: string; kind: string }) {
+export function Note(props: { text: string; kind: string; muted?: boolean }) {
   if (!props.text) {
     return null
   }
-  if (props.kind === 'off') return null
+  if (props.muted) return null
   return <em>{props.text}</em>
 }
 `,
@@ -48,12 +49,12 @@ import { B } from './b'
 import { C } from './c'
 import { D } from './d'
 import { E } from './e'
-export function A(props: { name: string; items?: string[]; user?: { n: string }; kind?: string; count?: number }) {
+export function A(props: { name: string; items?: string[]; user?: { n: string }; kind?: string; count?: number; show?: boolean }) {
   return (
     <span>
       <B items={props.items} />
       <C user={props.user} />
-      <D />
+      <D show={props.show} />
       <E count={props.count} />
     </span>
   )
@@ -70,7 +71,7 @@ export function B({ items }: { items?: string[] }) {
 'use client'
 export function C(props: { user?: { n: string } }) {
   if (!props.user) return null
-  return <i title={props.user.n}>{props.user.n}</i>
+  return <i title={props.user.n}>obj</i>
 }
 `,
     './d.tsx': `
@@ -92,25 +93,26 @@ export function E({ count: total }: { count?: number }) {
     <div bf-s="test">
       <span bf-s="test_s0">
         <b bf-c="s0">items</b>
-        <!--bf-cond-start:s2-->
-        <!--bf-cond-end:s2-->
+        <!--bf-cond-start:s1-->
+        <!--bf-cond-end:s1-->
         <u bf-c="s0">dflt</u>
         <!--bf-cond-start:s2-->
         <!--bf-cond-end:s2-->
       </span>
-      <span bf-s="test_s1"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s2--><!--bf-cond-end:s2--><u bf-c="s0">dflt</u><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
+      <span bf-s="test_s1"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s1--><!--bf-cond-end:s1--><u bf-c="s0">dflt</u><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
       <span bf-s="test_s2">
         <!--bf-cond-start:s0-->
         <!--bf-cond-end:s0-->
-        <i bf-c="s2" bf="s1" title="u"><!--bf:s0-->u<!--/--></i>
+        <i bf-c="s1" bf="s0" title="u">obj</i>
         <u bf-c="s0">dflt</u>
         <!--bf-cond-start:s2-->
         <!--bf-cond-end:s2-->
       </span>
-      <span bf-s="test_s3"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s2--><!--bf-cond-end:s2--><u bf-c="s0">dflt</u><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
-      <span bf-s="test_s4"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s2--><!--bf-cond-end:s2--><u bf-c="s0">dflt</u><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
-      <span bf-s="test_s5"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s2--><!--bf-cond-end:s2--><u bf-c="s0">dflt</u><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
+      <span bf-s="test_s3"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s1--><!--bf-cond-end:s1--><u bf-c="s0">dflt</u><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
+      <span bf-s="test_s4"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s1--><!--bf-cond-end:s1--><u bf-c="s0">dflt</u><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
+      <span bf-s="test_s5"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s1--><!--bf-cond-end:s1--><u bf-c="s0">dflt</u><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
       <em bf-c="s2" bf="s1"><!--bf:s0-->kept<!--/--></em>
+      <span bf-s="test_s7"><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s1--><!--bf-cond-end:s1--><!--bf-cond-start:s0--><!--bf-cond-end:s0--><!--bf-cond-start:s2--><!--bf-cond-end:s2--></span>
       <!--bf-cond-start:s2-->
       <!--bf-cond-end:s2-->
       <!--bf-cond-start:s2-->
