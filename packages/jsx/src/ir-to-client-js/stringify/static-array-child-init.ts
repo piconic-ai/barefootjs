@@ -187,7 +187,10 @@ function emitInnerLoopNested(lines: string[], plan: InnerLoopNestedInitPlan): vo
     lines.push(`      ${stmt}`)
   }
   if (innerContainerSlotId) {
-    lines.push(`      const __ic = __outerEl.querySelector('[bf="${innerContainerSlotId}"]') || __outerEl`)
+    // The row root itself first: a row component's own element can carry the
+    // same slot id below it, and `querySelector` only looks below.
+    const selector = `'[bf="${innerContainerSlotId}"]'`
+    lines.push(`      const __ic = __outerEl.matches(${selector}) ? __outerEl : __outerEl.querySelector(${selector}) || __outerEl`)
   } else {
     lines.push(`      const __ic = __outerEl`)
   }

@@ -6,7 +6,8 @@
 import { TEMPLATE_PROPS_PARAM } from '../generated-name-spellings.ts'
 import ts from 'typescript'
 import type { AttrValue, IRTemplatePart, LoopParamBinding, FreeReference, IRNode, IRLoop, IRFragment, ComponentIR, JsSourceText } from '../types.ts'
-import type { TopLevelLoop, BranchLoop, LoopOffset } from './types.ts'
+import type { TopLevelLoop, BranchLoop, LoopOffset, NestedLoop } from './types.ts'
+import type { IRLoopChildComponent } from '../types.ts'
 import { isNonReferenceIdentifierPosition } from '../value-references.ts'
 import { walkWithScope } from '../scope/lexical-scope-walk.ts'
 import { BindingScope, type LoopBindingSource } from '../scope/binding-scope.ts'
@@ -427,7 +428,7 @@ export function applyObjectIterationWrap(
  * / `chainOrder` fields so a chained `.map()` inside a conditional
  * branch preserves the chain (#1434).
  */
-export function buildChainedArrayExpr(elem: TopLevelLoop | BranchLoop): string {
+export function buildChainedArrayExpr(elem: TopLevelLoop | BranchLoop | NestedLoop): string {
   const chained = buildLoopChainExpr({
     base: elem.array,
     sortComparator: elem.sortComparator,
@@ -435,6 +436,18 @@ export function buildChainedArrayExpr(elem: TopLevelLoop | BranchLoop): string {
     chainOrder: elem.chainOrder,
   })
   return applyObjectIterationWrap(elem, chained)
+}
+
+/**
+ * Whether one of a top-level loop's `nestedComponents` belongs to the row of
+ * `loop`, one of its inner loops. Depth and array text alone also match a
+ * sibling loop over the same array, whose callback names this row's prop
+ * expressions can't resolve, so the slot decides between them.
+ */
+export function isComponentOfInnerLoop(comp: IRLoopChildComponent, loop: NestedLoop): boolean {
+  return (comp.loopDepth ?? 0) === loop.depth
+    && comp.innerLoopArray === (loop.authoredArray ?? loop.array)
+    && (comp.slotId === null || loop.componentSlotIds?.has(comp.slotId) !== false)
 }
 
 /**

@@ -558,6 +558,11 @@ export interface NestedLoop extends LoopCore {
   preamble?: MapCallbackPreamble
   /** Child components inside inner loop items (for initChild/createComponent) */
   childComponents?: import('../types.ts').IRLoopChildComponent[]
+  /**
+   * Slot ids of the components in this loop's own row, deeper loops'
+   * excluded. Read through `isComponentOfInnerLoop`.
+   */
+  componentSlotIds?: ReadonlySet<string | null>
   /** True when this loop is inside a conditional branch (handled by insert() bindEvents instead) */
   insideConditional?: boolean
   /** Offset of this loop's items past its preceding container siblings (#1693). */
