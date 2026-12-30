@@ -30,6 +30,7 @@ export function buildDynamicLoopDelegationPlan(
     profileComponentName,
     ownHandlers,
     ...(hasRowPortalRef(elem) && { relayRowPortals: true }),
+    ...multiRootMarker(elem),
     itemLookup: buildKeyedOrIndexLookup({
       // Chain `.filter()` / `.toSorted()` so the index-based lookup walks
       // the same array shape mapArray reconciled into the DOM (#1434).
@@ -71,6 +72,7 @@ export function buildBranchLoopDelegationPlan(
     events: loop.bindings.events,
     profileComponentName,
     ...(hasRowPortalRef(loop) && { relayRowPortals: true }),
+    ...multiRootMarker(loop),
     itemLookup: buildKeyedOrIndexLookup({
       // See note on `buildDynamicLoopDelegationPlan` above (#1434).
       array: buildChainedArrayExpr(loop),
@@ -113,6 +115,7 @@ export function buildStaticArrayDelegationPlan(
     events: elem.bindings.events,
     profileComponentName,
     ownHandlers,
+    ...multiRootMarker(elem),
     itemLookup: {
       kind: 'static-index',
       // Static arrays render through the same `.filter()`/`.toSorted()`
@@ -132,6 +135,11 @@ export function buildStaticArrayDelegationPlan(
       indexParam: elem.index ?? null,
     },
   }
+}
+
+/** Set for a loop whose rows are several sibling roots. */
+function multiRootMarker(loop: TopLevelLoop | BranchLoop): { multiRootMarkerId?: string } {
+  return loop.bodyIsMultiRoot ? { multiRootMarkerId: loop.markerId } : {}
 }
 
 /** A row `ref` callback of the loop portals its element out of the row (#3318). */

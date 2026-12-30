@@ -657,6 +657,7 @@ export function collectLoopChildEventsWithNesting(
             iterationShape: l.iterationShape,
             key: l.key,
             markerId: l.markerId,
+            bodyIsMultiRoot: l.bodyIsMultiRoot,
             containerSlotId: scope.lastElementSlotId,
             bindings: emptyLoopChildBindings(),
             // #3240 follow-up: a static-index delegated event resolves each

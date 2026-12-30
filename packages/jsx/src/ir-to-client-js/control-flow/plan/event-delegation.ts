@@ -53,6 +53,13 @@ export interface EventDelegationPlan {
    * (`isRowPortalOf`). `undefined` keeps the emitted listener unchanged.
    */
   relayRowPortals?: boolean
+  /**
+   * The loop's marker id, set only when its rows are several sibling roots.
+   * A row is then found from any of them by the range markers, since only its
+   * first root carries the row key and its position is not an element index.
+   * `undefined` keeps the single-root lookups unchanged.
+   */
+  multiRootMarkerId?: string
 }
 
 /**

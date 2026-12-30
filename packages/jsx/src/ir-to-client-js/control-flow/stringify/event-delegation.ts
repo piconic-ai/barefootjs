@@ -49,6 +49,7 @@
  */
 
 import { applyObjectIterationWrap } from '../../utils.ts'
+import { BF_LOOP_START, BF_LOOP_END, BF_LOOP_ITEM } from '@barefootjs/shared'
 import { toDomEventName, varSlotId, buildLoopChildIndexSubtraction, DATA_KEY, keyAttrName, NON_BUBBLING_EVENTS } from '../../utils.ts'
 import { extractFreeIdentifiersFromText } from '../../csr-substitute.ts'
 import type {
@@ -60,6 +61,67 @@ import type {
 } from '../plan/types.ts'
 import type { JsSourceText } from '../../../types.ts'
 import { codeSafeStringLiteral } from '../../../js-string-literal.ts'
+
+/**
+ * `__bfRowOf(el, box, id)`: the row of loop `id` (rows are direct children of
+ * `box`) that `el` is in, as `[firstRoot, index]`, or `null` outside the
+ * rows. A row runs from its `bf-loop-i` comment to the next one (with `one`,
+ * for single-root rows, each element is a row); markers of loops nested in a
+ * row are skipped by depth. A nested loop has one range per enclosing row,
+ * and the index restarts in each.
+ *
+ * Every lookup falls back to its single-root form when this finds no row.
+ * That happens only in DOM without the `bf-loop-i` comments (server output of
+ * an adapter that does not write them), which then behaves as it did before.
+ */
+const ROW_OF_SOURCE = [
+  `const __bfRowOf = (el, box, id, one) => {`,
+  `  while (el && el.parentNode !== box) el = el.parentNode`,
+  `  let depth = 0, index = -1, root = null`,
+  `  for (let n = box.firstChild; el && n; n = n.nextSibling) {`,
+  `    const v = n.nodeType === 8 ? n.nodeValue : ''`,
+  `    if (!depth) { if (v === '${BF_LOOP_START}:' + id) { depth = 1; index = -1; root = null } }`,
+  `    else if (v.startsWith('${BF_LOOP_START}:')) depth++`,
+  `    else if (v.startsWith('${BF_LOOP_END}:')) depth--`,
+  `    else if (depth === 1 && v === '${BF_LOOP_ITEM}') { index++; root = null }`,
+  `    else if (depth === 1 && n.nodeType === 1) { root = root || n; if (one) index++ }`,
+  `    if (n === el) return depth && index >= 0 ? [root, index] : null`,
+  `  }`,
+  `  return null`,
+  `}`,
+]
+
+/** How an emitted listener finds the row of a multi-root loop. */
+type MultiRootRows = { containerVar: string; markerId: string }
+
+function multiRootRows(plan: EventDelegationPlan): MultiRootRows | null {
+  const { containerVar, multiRootMarkerId: markerId } = plan
+  return markerId ? { containerVar, markerId } : null
+}
+
+/** Declare `__bfRowOf` in a listener that finds any row by its range. */
+function emitRowOfSource(lines: string[], plan: EventDelegationPlan, evs: readonly LoopChildEvent[]): void {
+  // Only the static lookup resolves nested levels by position.
+  const nestedByRange = plan.itemLookup.kind === 'static-index'
+    && evs.some(ev => ev.nestedLoops.some(n => n.bodyIsMultiRoot))
+  if (!plan.multiRootMarkerId && !nestedByRange) return
+  for (const line of ROW_OF_SOURCE) lines.push(`    ${line}`)
+}
+
+function rowOfCall(el: string, box: string, markerId: string, singleRoot = false): string {
+  return `__bfRowOf(${el}, ${box}, ${codeSafeStringLiteral(markerId)}${singleRoot ? ', true' : ''})`
+}
+
+/**
+ * The element a keyed lookup reads the row key from. A single-root row is the
+ * nearest keyed ancestor. A multi-root row is found by its range; an element
+ * portaled out of the row is in no range and carries the key itself (#3318).
+ */
+function keyedRowExpr(evEl: string, rows: MultiRootRows | null): string {
+  const closest = `${evEl}.closest('[${DATA_KEY}]')`
+  if (!rows) return closest
+  return `${rowOfCall(evEl, rows.containerVar, rows.markerId)}?.[0] ?? ${closest}`
+}
 
 /**
  * Profile mode (#1690, SR3): bracket a delegated handler call with turn
@@ -108,6 +170,7 @@ function preambleLineForHandler(
 
 export function stringifyEventDelegation(lines: string[], plan: EventDelegationPlan): void {
   const { containerVar, events, itemLookup, profileComponentName, ownHandlers, relayRowPortals } = plan
+  const rows = multiRootRows(plan)
   const eventsByName = new Map<string, LoopChildEvent[]>()
   for (const ev of events) {
     if (!eventsByName.has(ev.eventName)) eventsByName.set(ev.eventName, [])
@@ -137,6 +200,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       lines.push(`  if (${containerVar}) ${containerVar}.addEventListener('${listenedName}', (__bfEvt) => {`)
     }
     lines.push(`    const __bfTarget = __bfEvt.target`)
+    emitRowOfSource(lines, plan, evs)
     for (const ev of evs) {
       const childVar = varSlotId(ev.childSlotId)
       // Bound the slot match to the delegating container (#2367). `bf` ids are
@@ -156,13 +220,13 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       const handlerCall = withTurn(`(${ev.handler.trim()})(__bfEvt)`, profileComponentName, ev.childSlotId, ev.eventName)
       switch (itemLookup.kind) {
         case 'keyed':
-          emitKeyedRowLookup(lines, ev, handlerCall, itemLookup)
+          emitKeyedRowLookup(lines, ev, handlerCall, itemLookup, rows)
           break
         case 'dynamic-index':
-          emitDynamicIndexLookup(lines, ev, handlerCall, itemLookup)
+          emitDynamicIndexLookup(lines, ev, handlerCall, itemLookup, rows)
           break
         case 'static-index':
-          emitStaticIndexLookup(lines, ev, handlerCall, itemLookup, containerVar)
+          emitStaticIndexLookup(lines, ev, handlerCall, itemLookup, containerVar, rows)
           break
       }
       // Row `stopPropagation()`/`stopImmediatePropagation()` blocks the
@@ -219,12 +283,13 @@ function emitKeyedRowLookup(
   ev: LoopChildEvent,
   handlerCall: string,
   lookup: KeyedItemLookup,
+  rows: MultiRootRows | null,
 ): void {
   const { keyReadsIndex, indexParam } = lookup
   if (keyReadsIndex && indexParam && ev.nestedLoops.length === 0) {
-    emitIndexKeyedLookup(ls, ev, handlerCall, lookup, indexParam)
+    emitIndexKeyedLookup(ls, ev, handlerCall, lookup, indexParam, rows)
   } else {
-    emitKeyedLookup(ls, ev, handlerCall, lookup)
+    emitKeyedLookup(ls, ev, handlerCall, lookup, rows)
   }
 }
 
@@ -238,10 +303,11 @@ function emitIndexKeyedLookup(
   handlerCall: string,
   lookup: KeyedItemLookup,
   keyIndex: string,
+  rows: MultiRootRows | null,
 ): void {
   const { arrayExpr, param, key, mapPreamble, mapPreambleDeclaredNames } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
-  ls.push(`      const __bfLi = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
+  ls.push(`      const __bfLi = ${keyedRowExpr(`${varSlotId(ev.childSlotId)}El`, rows)}`)
   ls.push(`      if (__bfLi) {`)
   ls.push(`        const __bfKey = __bfLi.getAttribute('${DATA_KEY}')`)
   ls.push(`        const __bfRows = ${arrayExpr}`)
@@ -260,6 +326,7 @@ function emitKeyedLookup(
   ev: LoopChildEvent,
   handlerCall: string,
   lookup: KeyedItemLookup,
+  rows: MultiRootRows | null,
 ): void {
   const { arrayExpr, param, key, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
@@ -270,7 +337,7 @@ function emitKeyedLookup(
     // it), so no text is rewritten and no name in it can be captured.
     const matchesRow = `(${param}) => String(${key}) === __bfKey`
     const idxLine = indexBindingLine(ev.handler, indexParam, `${arrayExpr}.findIndex(${matchesRow})`)
-    ls.push(`      const __bfLi = ${varSlotId(ev.childSlotId)}El.closest('[${DATA_KEY}]')`)
+    ls.push(`      const __bfLi = ${keyedRowExpr(`${varSlotId(ev.childSlotId)}El`, rows)}`)
     ls.push(`      if (__bfLi) {`)
     ls.push(`        const __bfKey = __bfLi.getAttribute('${DATA_KEY}')`)
     if (hasBindings) {
@@ -314,7 +381,7 @@ function emitKeyedLookup(
     ls.push(`      const __bfInnerLi${nested.depth} = ${evVar}El.closest('[${dataAttr}]')`)
     ls.push(`      const __bfInnerKey${nested.depth} = __bfInnerLi${nested.depth}?.getAttribute('${dataAttr}')`)
   }
-  ls.push(`      const __bfOuterLi = ${evVar}El.closest('[${DATA_KEY}]')`)
+  ls.push(`      const __bfOuterLi = ${keyedRowExpr(`${evVar}El`, rows)}`)
   ls.push(`      const __bfOuterKey = __bfOuterLi?.getAttribute('${DATA_KEY}')`)
   const matchesOuterRow = `(${param}) => String(${key}) === __bfOuterKey`
   if (hasBindings) {
@@ -347,13 +414,23 @@ function emitDynamicIndexLookup(
   ev: LoopChildEvent,
   handlerCall: string,
   lookup: DynamicIndexItemLookup,
+  rows: MultiRootRows | null,
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
   const idxLine = indexBindingLine(ev.handler, indexParam, '__bfIdx')
-  ls.push(`      const __bfLi = ${varSlotId(ev.childSlotId)}El.closest('li, [bf-i]')`)
-  ls.push(`      if (__bfLi && __bfLi.parentElement) {`)
-  ls.push(`        const __bfIdx = Array.from(__bfLi.parentElement.children).indexOf(__bfLi)`)
+  const evEl = `${varSlotId(ev.childSlotId)}El`
+  const byElement = 'Array.from(__bfLi.parentElement.children).indexOf(__bfLi)'
+  if (rows) {
+    ls.push(`      const __bfRow = ${rowOfCall(evEl, rows.containerVar, rows.markerId)}`)
+    ls.push(`      const __bfLi = __bfRow ? null : ${evEl}.closest('li, [bf-i]')`)
+    ls.push(`      if (__bfRow || __bfLi?.parentElement) {`)
+    ls.push(`        const __bfIdx = __bfRow ? __bfRow[1] : ${byElement}`)
+  } else {
+    ls.push(`      const __bfLi = ${evEl}.closest('li, [bf-i]')`)
+    ls.push(`      if (__bfLi && __bfLi.parentElement) {`)
+    ls.push(`        const __bfIdx = ${byElement}`)
+  }
   if (hasBindings) {
     ls.push(`        const __bfLoopItem = ${arrayExpr}[__bfIdx]`)
     ls.push(`        if (__bfLoopItem !== undefined) {`)
@@ -381,6 +458,7 @@ function emitStaticIndexLookup(
   handlerCall: string,
   lookup: StaticIndexItemLookup,
   containerVar: string,
+  rows: MultiRootRows | null,
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, offset, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
@@ -389,7 +467,10 @@ function emitStaticIndexLookup(
   ls.push(`      while (__el.parentElement && __el.parentElement !== ${containerVar}) __el = __el.parentElement`)
   ls.push(`      if (__el.parentElement === ${containerVar}) {`)
   const idxOffset = buildLoopChildIndexSubtraction(offset ?? undefined)
-  ls.push(`        const __idx = Array.from(${containerVar}.children).indexOf(__el)${idxOffset}`)
+  // A multi-root row's position is counted in rows, not elements.
+  const byElement = `Array.from(${containerVar}.children).indexOf(__el)${idxOffset}`
+  const idxExpr = rows ? `${rowOfCall('__el', containerVar, rows.markerId)}?.[1] ?? ${byElement}` : byElement
+  ls.push(`        const __idx = ${idxExpr}`)
   ls.push(`        const ${param} = ${arrayExpr}[__idx]`)
   // Preamble and idx binding run INSIDE the item null guard (BUG-4) — an
   // out-of-range index (stale-DOM race) must short-circuit first.
@@ -407,7 +488,7 @@ function emitStaticIndexLookup(
   // first; the params themselves are declared just below, once every
   // level's index has resolved (see `emitNestedIndexParams`'s docstring on
   // why the guard is on the indices, not the params).
-  const { guardNames: nestedGuardNames, paramLines: nestedParamLines } = emitNestedIndexParams(ls, ev, '__el', '          ')
+  const { guardNames: nestedGuardNames, paramLines: nestedParamLines } = emitNestedIndexParams(ls, ev, '__el', '          ', rows?.containerVar)
   const guarded = nestedGuardNames.length > 0
   if (guarded) ls.push(`          if (${nestedGuardNames.join(' && ')}) {`)
   const bodyIndent = guarded ? '            ' : '          '
@@ -486,26 +567,37 @@ function emitNestedIndexParams(
   ev: LoopChildEvent,
   baseScopeVar: string,
   indent: string,
+  /** The element whose children are the outer rows, when those are multi-root. */
+  siblingBox?: string,
 ): { guardNames: string[]; paramLines: string[] } {
   const evVar = varSlotId(ev.childSlotId)
   const guardNames: string[] = []
   const paramLines: string[] = []
   let scopeVar = baseScopeVar
+  // Set while the enclosing level's rows are sibling roots: a loop written
+  // directly among them puts its rows in the same parent.
+  let box = siblingBox
   for (const nested of ev.nestedLoops) {
     const containerVarName = `__ic${nested.depth}`
     const rowVarName = `__ir${nested.depth}`
     const idxVarName = `__iidx${nested.depth}`
+    const amongSiblings = !nested.containerSlotId && box !== undefined
     const containerExpr = nested.containerSlotId
       ? `${scopeVar}.querySelector('[bf="${nested.containerSlotId}"]') || ${scopeVar}`
-      : scopeVar
+      : box ?? scopeVar
     ls.push(`${indent}const ${containerVarName} = ${containerExpr}`)
     ls.push(`${indent}let ${rowVarName} = ${evVar}El`)
     ls.push(`${indent}while (${rowVarName}.parentElement && ${rowVarName}.parentElement !== ${containerVarName}) ${rowVarName} = ${rowVarName}.parentElement`)
     const offsetSuffix = buildLoopChildIndexSubtraction(nested.offset)
-    ls.push(`${indent}const ${idxVarName} = ${rowVarName}.parentElement === ${containerVarName} ? Array.from(${containerVarName}.children).indexOf(${rowVarName})${offsetSuffix} : -1`)
+    const byElement = `${rowVarName}.parentElement === ${containerVarName} ? Array.from(${containerVarName}.children).indexOf(${rowVarName})${offsetSuffix} : -1`
+    const idxExpr = nested.bodyIsMultiRoot || amongSiblings
+      ? `${rowOfCall(rowVarName, containerVarName, nested.markerId, !nested.bodyIsMultiRoot)}?.[1] ?? (${byElement})`
+      : byElement
+    ls.push(`${indent}const ${idxVarName} = ${idxExpr}`)
     guardNames.push(`${idxVarName} >= 0`)
     paramLines.push(`const ${nested.param} = ${applyObjectIterationWrap(nested, nested.array)}[${idxVarName}]`)
     scopeVar = rowVarName
+    box = nested.bodyIsMultiRoot ? containerVarName : undefined
   }
   return { guardNames, paramLines }
 }
