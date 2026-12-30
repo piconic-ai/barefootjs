@@ -8,10 +8,11 @@
 
 import { BF_SCOPE, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX } from '@barefootjs/shared'
 import { mountEmptyScope, setParentScopeId } from './component.ts'
+import { setCurrentScope } from './context.ts'
 import { getRegisteredDef } from './hydrate.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { getComponentInit } from './registry.ts'
-import { commentScopeRegistry, isNothingMarkup } from './scope.ts'
+import { commentScopeRegistry, isConditionalContent, isNothingMarkup, scopeStandIn, wrapsConditionalChild } from './scope.ts'
 import { evalTemplateFn, getTemplate, type TemplateFn } from './template.ts'
 import type { ComponentDef, InitFn } from './types.ts'
 import { mintBrowserScopeId } from './browser-scope-id.ts'
@@ -101,7 +102,11 @@ export function render(
     container.innerHTML = ''
     // Append-only mount point: the pair is in the container before `init`.
     mountEmptyScope(html, scopeId, undefined, undefined, undefined, null, { container, anchor: null },
-      (proxy) => init(proxy, props))
+      (proxy) => {
+        // Claimed before `init`: a failed one is not retried without props.
+        hydratedScopes.add(proxy)
+        init(proxy, props)
+      })
     return
   }
 
@@ -112,7 +117,12 @@ export function render(
     (n): n is HTMLElement => n.nodeType === Node.ELEMENT_NODE
   )
 
-  if (rootElements.length === 0) {
+  // Conditional content (a `return null` guard, or a wrapper of one) is
+  // addressed by a stand-in: it can hold no element.
+  const wrapper = typeof nameOrDef === 'string' && getRegisteredDef(name)?.comment === true &&
+    wrapsConditionalChild(tpl.content)
+  const conditionalOnly = (fragmentRoot || wrapper) && isConditionalContent(tpl.content.firstChild, null)
+  if (rootElements.length === 0 && !conditionalOnly) {
     throw new Error('[BarefootJS] render(): template returned empty HTML')
   }
 
@@ -122,14 +132,14 @@ export function render(
   // element: its other top-level nodes (a conditional's `bf-cond-start` /
   // `bf-cond-end` markers for a branch absent at mount) are part of the
   // component and must stay in the DOM, or the branch can never be entered.
-  if (rootElements.length === 1 && !fragmentRoot) {
+  if (rootElements.length === 1 && !fragmentRoot && !conditionalOnly) {
     const element = rootElements[0]
     if (!element.getAttribute(BF_SCOPE)) {
       element.setAttribute(BF_SCOPE, scopeId)
     }
     container.appendChild(element)
-    init(element, props)
     hydratedScopes.add(element)
+    init(element, props)
     return
   }
 
@@ -147,8 +157,13 @@ export function render(
   // root (mirrors the SSR end marker, #2289).
   container.appendChild(document.createComment(`${BF_SCOPE_COMMENT_END_PREFIX}${scopeId}`))
 
-  const proxyEl = rootElements[0]
+  const proxyEl = conditionalOnly ? scopeStandIn(commentNode) as HTMLElement : rootElements[0]
   commentScopeRegistry.set(proxyEl, { commentNode, scopeId })
-  init(proxyEl, props)
   hydratedScopes.add(proxyEl)
+  const prevScope = conditionalOnly ? setCurrentScope(proxyEl) : null
+  try {
+    init(proxyEl, props)
+  } finally {
+    if (conditionalOnly) setCurrentScope(prevScope)
+  }
 }

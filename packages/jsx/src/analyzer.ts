@@ -861,6 +861,7 @@ function analyzeComponentBody(
 
     visitComponentBody(body, ctx)
     foldClosingElse(ctx)
+    lowerReturnNullGuards(ctx)
     // Fold any resolved `const s = createSignal(...); const v = s[0]`
     // pairs into regular SignalInfo entries. Must run after visit so
     // accessors declared later in the body are visible.
@@ -1202,6 +1203,60 @@ function readsOnlyProps(node: ts.Node, ctx: AnalyzerContext): boolean {
   }
   if (ts.isPropertyAccessExpression(node)) return readsOnlyProps(node.expression, ctx)
   return !ts.forEachChild(node, child => !readsOnlyProps(child, ctx) || undefined)
+}
+
+/**
+ * Whether the component uses something a conditional branch does not keep
+ * working when it is rebuilt: a JSX spread (a props bag's handlers are wired
+ * on the root element only), `children` (the caller's nodes are not rebuilt),
+ * or a context provider (it is set up after the branch's children start).
+ */
+function needsElementRoot(ctx: AnalyzerContext): boolean {
+  const fn = ctx.componentNode!
+  const uses = (n: ts.Node): boolean => {
+    if (ts.isTypeNode(n)) return false
+    if (ts.isJsxSpreadAttribute(n) || (ts.isIdentifier(n) && n.text === 'children')) return true
+    if (ts.isJsxAttributes(n) && isProviderTag(n.parent.tagName)) return true
+    return !!ts.forEachChild(n, child => uses(child) || undefined)
+  }
+  return uses(fn.body!) || fn.parameters.some(uses)
+}
+
+function isProviderTag(tag: ts.JsxTagNameExpression): boolean {
+  return ts.isPropertyAccessExpression(tag) && tag.name.text === 'Provider'
+}
+
+/** The guard conditions `lowerReturnNullGuards` recorded, read by the IR root builder. */
+export const returnNullGuards = new WeakMap<AnalyzerContext, readonly ts.Expression[]>()
+
+/**
+ * Record the component's `if (c) return null` guards when they are all the
+ * ways it can return anything but the single element it ends with, so that
+ * element renders conditionally (spec/compiler.md "`return null` guards").
+ * A recorded guard is markup, so it leaves the init statements. Any other
+ * shape records nothing and compiles without a guard: a JSX-returning branch,
+ * another `return`, a final return that is not an intrinsic element, or one
+ * `needsElementRoot`.
+ */
+function lowerReturnNullGuards(ctx: AnalyzerContext): void {
+  const { jsxReturn, conditionalReturns, componentBodyBlock: body } = ctx
+  if (!body || !jsxReturn || conditionalReturns.length > 0) return
+  if (!(ts.isJsxElement(jsxReturn) || ts.isJsxSelfClosingElement(jsxReturn)) || !hasIntrinsicTag(jsxReturn)) return
+  if (!isRenderedOnlyAsComponent(ctx)) return
+  const guards = body.statements.filter((s): s is ts.IfStatement =>
+    ts.isIfStatement(s) && !s.elseStatement &&
+    onlyReturnValue(s.thenStatement, false)?.kind === ts.SyntaxKind.NullKeyword)
+  if (guards.length === 0) return
+  const isOtherReturn = (n: ts.Node): boolean => {
+    if (isFunctionScope(n) || (ts.isIfStatement(n) && guards.includes(n)) || n === body.statements.at(-1)) return false
+    return ts.isReturnStatement(n) || !!ts.forEachChild(n, child => isOtherReturn(child) || undefined)
+  }
+  if (body.statements.some(isOtherReturn) || needsElementRoot(ctx)) return
+
+  returnNullGuards.set(ctx, guards.map(g => g.expression))
+  const starts = guards.map(g => getSourceLocation(g, ctx.sourceFile, ctx.filePath).start)
+  ctx.initStatements = ctx.initStatements.filter(({ loc }) =>
+    !starts.some(at => at.line === loc.start.line && at.column === loc.start.column))
 }
 
 /** Whether a `return` in `statements` is not one of the recorded branches, and so would be lost. */

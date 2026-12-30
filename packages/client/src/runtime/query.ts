@@ -627,7 +627,9 @@ export function qsa(
   if (SLOT_SUFFIX_SELECTOR.test(selector)) {
     return qsaChildScope(el, selector)
   }
-  const hit = qsaFromRoot(el, selector, receiverSlotIds, hostScopeId)
+  const commentInfo = commentScopeRegistry.get(el)
+  // A comment scope's element that a conditional removed is not part of it.
+  const hit = commentInfo && !el.parentNode ? null : qsaFromRoot(el, selector, receiverSlotIds, hostScopeId)
   if (hit) return hit
   // A comment-scope proxy (a fragment-root component's first element, or a
   // whole-item loop conditional's detached proxy) owns every top-level node
@@ -636,7 +638,6 @@ export function qsa(
   // proxy, so a branch binding looked up from the proxy (a reactive
   // attribute's `qsa(__branchScope, '[bf="sN"]')`) has to search those
   // siblings too, or the binding is silently never wired.
-  const commentInfo = commentScopeRegistry.get(el)
   if (!commentInfo) return null
   return qsaCommentRangeSiblings(el, commentInfo, selector, receiverSlotIds, hostScopeId ?? (commentInfo.scopeId || null))
 }

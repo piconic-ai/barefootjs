@@ -25,6 +25,6 @@ export function ConditionalReturnNull(props: { hidden?: boolean }) {
 `,
   props: {},
   expectedHtml: `
-    <div bf-s="test" bf="s1">visible:<!--bf:s0-->1<!--/--></div>
+    <div bf-c="s2" bf="s1">visible:<!--bf:s0-->1<!--/--></div>
   `,
 })

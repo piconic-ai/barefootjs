@@ -5765,12 +5765,15 @@
       "kinds": [
         "call",
         "identifier",
-        "literal"
+        "literal",
+        "member"
       ],
       "axes": [
+        "literal:null",
         "literal:number"
       ],
       "contexts": [
+        "condition",
         "text"
       ]
     },
@@ -25565,6 +25568,53 @@
       ],
       "contexts": [
         "attribute",
+        "loop",
+        "text"
+      ]
+    },
+    "return-null-guard": {
+      "kinds": [
+        "array-literal",
+        "binary",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "binary:===",
+        "literal:boolean",
+        "literal:null",
+        "literal:number",
+        "literal:string",
+        "logical:||",
+        "unary:!"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
+    "return-null-guard-loop": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:null",
+        "literal:string",
+        "unary:!"
+      ],
+      "contexts": [
+        "condition",
         "loop",
         "text"
       ]

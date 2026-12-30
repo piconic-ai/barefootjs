@@ -545,6 +545,29 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    nothing: `mapArray` pairs it with its item by position, and moves and
    removes the pair as the row. It has no element to carry `data-key`.
 
+   **`return null` guards.** `if (c) return null` before a single returned
+   element compiles to that element rendered conditionally inside the
+   component's scope comments, as `<>{c ? null : <el/>}</>` would (several
+   guards join with `||`). The component is comment-scoped whether or not the
+   element is there (`comment: true`, `fragmentRoot: true`), the element
+   carries `bf-c`, the other arm is a `bf-cond-start:` / `bf-cond-end:` pair,
+   and the client follows `c` after the first render. The guard is not an
+   init statement: the rest of the body runs whichever way `c` reads. It
+   applies when every guard is a top-level `return null` with no other
+   statement, there is no other `return`, and the final return is an
+   intrinsic element with no JSX spread, no `children` read and no context
+   provider inside (a rebuilt branch does not restore those). Other shapes
+   ignore the `return null` (`lowerReturnNullGuards`,
+   `packages/jsx/src/analyzer.ts`).
+
+   A scope pair around conditional content only (the shape above, or a
+   wrapper's `return <Child/>` of it) is addressed by a detached stand-in
+   outside a list row, as an empty scope is, so it never borrows another
+   element (`isConditionalContent`, `packages/client/src/runtime/scope.ts`).
+   A wrapper hands its root child that child's own stand-in
+   (`wrappedChildScope`), and `useContext` walks up from where the comments
+   are.
+
    **Row ranges.** A loop row whose component is scoped by a comment pair can
    be other than one element over time (`rangeRowEnd`,
    `packages/client/src/runtime/scope.ts`): the pair holds no element or
