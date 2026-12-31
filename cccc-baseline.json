@@ -671,7 +671,7 @@
         28
       ],
       "tryResolveTemplateSpanFromConst": [
-        43
+        42
       ]
     },
     "packages/jsx/src/module-exports.ts": {

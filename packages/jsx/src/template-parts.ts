@@ -31,6 +31,13 @@ export interface TemplatePartsToJsOptions {
 }
 
 /**
+ * The as-written key of a `lookup` part whose `key` had type syntax stripped
+ * (`props.v as V`, `props.v!`). Only the typed (`.tsx`) form reads it: without
+ * the assertion the index is `string | undefined` or `unknown` (TS2538).
+ */
+export const typedLookupKeys = new WeakMap<object, string>()
+
+/**
  * Render one `lookup` part — `${MAP[KEY]}` structurally captured at IR time
  * so DSL adapters can emit a switch — as the equivalent runtime indexed
  * access against the resolved cases.
@@ -53,7 +60,8 @@ export function lookupPartToJsExpr(
   part: Extract<IRTemplatePart, { type: 'lookup' }>,
   opts?: TemplatePartsToJsOptions,
 ): string {
-  const key = (opts?.useTemplate && part.templateKey) ? part.templateKey : part.key
+  const typedKey = opts?.typed ? typedLookupKeys.get(part) : undefined
+  const key = typedKey ?? ((opts?.useTemplate && part.templateKey) ? part.templateKey : part.key)
   const obj = '{' + Object.entries(part.cases).map(
     ([k, v]) => `${codeSafeStringLiteral(k)}: ${codeSafeStringLiteral(v)}`
   ).join(', ') + '}'

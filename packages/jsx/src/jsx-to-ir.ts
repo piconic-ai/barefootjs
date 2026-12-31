@@ -82,7 +82,7 @@ import { isJsxMarkupName } from './free-identifiers.ts'
 import { hasLexicalBinding } from './applied-arrow.ts'
 import { iterateJsTokens } from './scanner/js-scanner.ts'
 import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts'
-import { templatePartsToJsExpr } from './template-parts.ts'
+import { templatePartsToJsExpr, typedLookupKeys } from './template-parts.ts'
 import { toHTMLAttrName, toSpreadAttrName, spreadKeysRenamedTo, spreadKeysInOtherCase, spreadKeysAliasingAttr, foldAttrName, jsxAttrKey, isBooleanAttr, decodeEntities, BF_KEY, keyAttrName, isValidRegionId } from '@barefootjs/shared'
 import { BindingScope, propsObjectIdentifier } from './scope/binding-scope.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
@@ -10581,14 +10581,7 @@ function tryResolveTemplateSpanFromConst(
         return null
       }
     }
-    // The key expression's AST lives in the synthetic source created
-    // by `parseConstInitializer` (the const we just resolved was the
-    // *outer* template literal, and this elementAccess sits inside
-    // it). `ctx.getJS` would index into `ctx.sourceFile` and read
-    // the wrong bytes — go through the node's own source file
-    // instead. Type annotations don't appear in const initializers
-    // for our supported patterns, so plain text extraction is fine.
-    const key = astText(expr.argumentExpression)
+    const key = typeFreeText(expr.argumentExpression, ctx)
     // For client-side template rewriting, rewrite bare prop refs
     // (e.g. `size` → `_p.size ?? 'sm'`) using the original AST node
     // identity. `rewriteBarePropRefs` operates on the text plus the
@@ -10597,7 +10590,7 @@ function tryResolveTemplateSpanFromConst(
     // safe (worst case, no rewrite happens and the original text is
     // used).
     const templateKey = rewriteBarePropRefs(key, expr.argumentExpression, ctx)
-    return [{ type: 'lookup', cases, key, templateKey: templateKey ?? undefined }]
+    return [lookupPart(cases, key, templateKey, expr.argumentExpression)]
   }
 
   return null
@@ -10864,6 +10857,32 @@ function parseConstInitializerImpl(c: { value?: string }): ts.Expression | null 
   return ts.isParenthesizedExpression(decl.initializer)
     ? decl.initializer.expression
     : decl.initializer
+}
+
+/** A `lookup` part, remembering the as-written key when `key` had types stripped. */
+function lookupPart(
+  cases: Record<string, string>,
+  key: string,
+  templateKey: string | null | undefined,
+  keyNode: ts.Node,
+): IRTemplatePart {
+  const part: IRTemplatePart = { type: 'lookup', cases, key, templateKey: templateKey ?? undefined }
+  const asWritten = astText(keyNode)
+  if (asWritten !== key) typedLookupKeys.set(part, asWritten)
+  return part
+}
+
+/**
+ * JS text of a node that is either live JSX (`class={cls[v as V]}`) or comes
+ * from a synthetic source built from a const's already type-free text.
+ * `ctx.getJS` indexes into `ctx.sourceFile`, so it can read neither safely:
+ * slice the node's own file, and strip type syntax when that file is the
+ * live one.
+ */
+function typeFreeText(node: ts.Node, ctx: TransformContext): string {
+  return node.getSourceFile() === ctx.sourceFile
+    ? reconstructWithoutTypes(node, ctx.sourceFile, ctx.analyzer.typeExcludeRanges)
+    : astText(node)
 }
 
 /** Get text for a node living in any source file (synthetic or otherwise). */

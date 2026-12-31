@@ -447,6 +447,20 @@ describe('consumer program type-check', () => {
     expect(diagnostics).toEqual([])
   })
 
+  test('an asserted optional or unknown lookup key still type-checks', () => {
+    const source = `
+type V = 'a' | 'b'
+const cls: Record<V, string> = { a: 'A', b: 'B' }
+export function Badge(props: { v?: string; u?: unknown }) {
+  return <div class={cls[props.v as V]} title={cls[props.u as V]} id={cls[props.v! as V]}>x</div>
+}
+`
+    const result = compileJSX(source, 'Badge.tsx', { adapter: new HonoAdapter() })
+    expect(result.errors).toEqual([])
+    const template = result.files.find(f => f.type === 'markedTemplate')!.content
+    expect(typeCheckConsumer('Badge', template, `import { Badge } from './components/Badge'\nexport const b = <Badge v="a" />`)).toEqual([])
+  })
+
   test('a collapsed component-prop lookup is annotated too (#2565)', () => {
     const result = compileJSX(BOX_SOURCE, '/virtual/Box.tsx', {
       adapter: new HonoAdapter(),
