@@ -48,7 +48,7 @@ const cases = [
     seed: '[]Entry{Entry{N: 3}, Entry{N: 5}}',
     reads: ['bf_get (bf_get .Items "0") "n"', 'bf_get (bf_get .First "0") "n"', 'bf_get (bf_get .Second "0") "n"'],
     range: [':= .Items}}', ':= .Second}}', 'bf_text .N'],
-    child: 'Value: []Entry{Entry{N: 3}, Entry{N: 5}},',
+    child: 'Value: bf.Coerce(ChildInput{}.Value, []Entry{Entry{N: 3}, Entry{N: 5}}),',
   },
 ]
 
