@@ -13,7 +13,7 @@
  * binding — every branch's closure resolves to that one value.
  *
  * Fix: in `collectFunction`, walk the function's ancestor chain for any
- * enclosing conditional-return `if`-block and text-substitute its
+ * enclosing conditional-return `if`-block and substitute its
  * `scopeVariables` references in the captured body. Mirrors the existing
  * `_branchScopeVars` route in `jsx-to-ir.ts` that handles JSX-return
  * raw-text capture (ref callbacks, event handlers, `{local()}` child
@@ -146,8 +146,7 @@ describe('same-name branch-local const referenced from nested function decl (#14
       }
     `
     const result = compileJSX(source, 'MixedKinds.tsx', { adapter })
-    // `value` is also substituted inside 'string-value', so the client JS does not parse.
-    expect(result.errors.filter(e => e.severity === 'error').map(e => e.code)).toEqual(['BF021'])
+    expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
     const content = clientJsContent(result)
 
     const attachABody = content.match(/attachA\s*=\s*\([^)]*\)\s*=>\s*\{[\s\S]*?\}/)?.[0] ?? ''

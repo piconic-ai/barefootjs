@@ -7,6 +7,8 @@
 import { describe, test, expect } from 'bun:test'
 import { compileJSX } from '../compiler'
 import { TestAdapter } from '../adapters/test-adapter'
+import { checkEmittedClientJs } from '../emitted-client-js-check'
+import type { CompilerError, ComponentIR } from '../types'
 
 function diagnostics(body: string, adapter = new TestAdapter(), prelude = `'use client'`) {
   const source = `
@@ -65,40 +67,13 @@ describe('client JS that keeps JSX is reported', () => {
   })
 
   test('client JS that does not parse even as JSX is an error', () => {
-    // The branch-local `value` is also substituted inside 'string-value'.
-    const result = compileJSX(
-      `
-      'use client'
-
-      interface Props { mode: 'a' | 'b' | 'c' }
-
-      export function MixedKinds(props: Props) {
-        if (props.mode === 'a') {
-          const value = 'string-value'
-          function attachA(el: HTMLElement) {
-            el.dataset.value = String(value)
-          }
-          return <div ref={attachA} data-value="string-value">A</div>
-        }
-        if (props.mode === 'b') {
-          const value = 42
-          function attachB(el: HTMLElement) {
-            el.dataset.value = String(value)
-          }
-          return <div ref={attachB} data-value="42">B</div>
-        }
-        const value = true
-        function attachC(el: HTMLElement) {
-          el.dataset.value = String(value)
-        }
-        return <div ref={attachC} data-value="true">C</div>
-      }
-    `,
-      'Demo.tsx',
-      { adapter: new TestAdapter() },
-    )
-    expect(result.errors.map(e => `${e.severity} ${e.code}`)).toEqual(['error BF021'])
-    expect(result.errors[0]!.message).toContain('is not valid JavaScript')
+    // Fed to the check directly: it guards against emitter bugs, so no source
+    // is meant to produce this.
+    const ir = { metadata: { componentName: 'Demo' }, root: { loc: undefined } } as unknown as ComponentIR
+    const errors: CompilerError[] = []
+    checkEmittedClientJs(`el.dataset.value = ('a-('b')')`, ir, { emitsTemplates: false }, errors)
+    expect(errors.map(e => `${e.severity} ${e.code}`)).toEqual(['error BF021'])
+    expect(errors[0]!.message).toContain('is not valid JavaScript')
   })
 
   test.each([

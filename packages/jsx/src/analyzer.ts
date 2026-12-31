@@ -14,7 +14,7 @@ import { tsxSourceText } from './types.ts'
 import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo, ObjectAccessor } from './types.ts'
 import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToExpr, tsNodeToParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
-import { collectAssignmentTargets, rewriteBarePropRefs, splitScopedValueRefs } from './prop-rewrite.ts'
+import { collectAssignmentTargets, rewriteBarePropRefs, rewriteScopedValueRefs, splitScopedValueRefs } from './prop-rewrite.ts'
 import { destructureDefaultWrites } from './destructure-default-writes.ts'
 import { isEventHandlerName } from './event-handler-name.ts'
 import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
@@ -3672,6 +3672,34 @@ export function isMultiReturnJsxFunctionBody(body: ts.Block): boolean {
   return returnCount > 1 && hasJsxReturn && allReturnsAreJsxOrNull
 }
 
+/**
+ * `body` with each value reference to a branch local replaced by that local's
+ * initializer. The walk is scope-aware, so a parameter or an inner binding of
+ * the same name keeps its own references, and nothing inside a string,
+ * template text, regex or comment is touched.
+ */
+function inlineBranchLocals(
+  body: string,
+  node: ts.FunctionDeclaration,
+  branchVars: ReadonlyMap<string, string>,
+): string {
+  // Destructured params (`({ size })`) shadow too.
+  const paramNames = collectParamBindingNames(node.parameters)
+  const names = new Set([...branchVars.keys()].filter(name => !paramNames.has(name)))
+  if (names.size === 0) return body
+  // The body parses only inside a function of its own kind (`await`, `yield`).
+  const isAsync = node.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)
+  const header = `${isAsync ? 'async ' : ''}function${node.asteriskToken ? '*' : ''} () `
+  let text = header + body
+  // An initializer may itself read an earlier local; the chain is at most `names.size` long.
+  for (let i = 0; i <= names.size; i++) {
+    const next = rewriteScopedValueRefs(text, names, name => `(${branchVars.get(name)!})`, { jsx: true })
+    if (next === null || next === text) break
+    text = next
+  }
+  return text.slice(header.length)
+}
+
 function collectFunction(
   node: ts.FunctionDeclaration,
   ctx: AnalyzerContext,
@@ -3730,60 +3758,10 @@ function collectFunction(
   // handlers, `{local()}` child positions) but doesn't reach function
   // declarations because they're collected in this analyzer pass before
   // Phase 1 runs. Substitute branch-local references in the body here
-  // — same trade-off as #547 / #1410 / #1412 / #1415: text-level
-  // substitution duplicates the initializer per use site.
+  // — same trade-off as #547 / #1410 / #1412 / #1415: substitution
+  // duplicates the initializer per use site.
   if (node.body && ctx.conditionalReturns.length > 0) {
-    const branchVars = collectEnclosingBranchVars(node, ctx)
-    if (branchVars.size > 0) {
-      const paramNames = collectParamBindingNames(node.parameters)
-      const branchNames: string[] = []
-      const branchSubs = new Map<string, string>()
-      for (const [varName, initText] of branchVars) {
-        // Params shadow outer names inside the function body. This
-        // handles destructured params (`({ size })`, `([size])`) via
-        // the recursive BindingName walk, not just bare identifiers.
-        if (paramNames.has(varName)) continue
-        branchNames.push(varName)
-        branchSubs.set(varName, initText)
-      }
-      if (branchNames.length > 0) {
-        // Identifier-aware boundaries: `\b` treats `$` as a word
-        // separator, which both breaks substitution for valid JS
-        // identifiers containing `$` and lets `foo$bar` partial-match
-        // a `foo` branch name. Use `(?<![\w$])` / `(?![\w$])` to
-        // anchor at true identifier boundaries. The leading guard also
-        // excludes member-access tails (`el.dataset.size`) — `.` is
-        // not in `[\w$]`, but the previous char before `.` is, so the
-        // identifier after `.` still has a `\w` before it once you
-        // step past the dot. We add `(?<![.\w$])` explicitly to skip
-        // the member-access case.
-        //
-        // Branch names are JS identifiers so they have no regex
-        // metacharacters except `$`, which is escaped here for safety
-        // (regex `$` means end-of-input).
-        const escaped = branchNames.map(n => n.replace(/\$/g, '\\$'))
-        const re = new RegExp(`(?<![.\\w$])(${escaped.join('|')})(?![\\w$])`, 'g')
-        // NOTE: this is text-level replacement and so will also rewrite
-        // occurrences inside string literals / comments inside the
-        // captured body. Same trade-off as the existing
-        // `_branchScopeVars` regex in `jsx-to-ir.ts`; users who need
-        // single-evaluation or string-literal-safe semantics should
-        // hoist the local to outer init scope themselves.
-        //
-        // Fixpoint iteration: a branch-local initializer can itself
-        // reference an earlier branch-local (e.g.
-        // `const a = 1; const b = a + 1; function f() { return b }`
-        // → first pass rewrites `b` to `(a + 1)`, leaving a fresh `a`
-        // that the next pass rewrites to `(1)`). Bound by
-        // `branchNames.length + 1` — the worst-case chain length.
-        const maxIter = branchNames.length + 1
-        for (let i = 0; i < maxIter; i++) {
-          const next = body.replace(re, (_m, n) => `(${branchSubs.get(n)!})`)
-          if (next === body) break
-          body = next
-        }
-      }
-    }
+    body = inlineBranchLocals(body, node, collectEnclosingBranchVars(node, ctx))
   }
 
   // Read from the tree: markup-looking text in a string, template or regex

@@ -20,6 +20,7 @@
  */
 
 import ts from 'typescript'
+import { isNonReferenceIdentifierPosition } from './value-references.ts'
 import { PROPS_PARAM } from './ir-to-client-js/utils.ts'
 import { createTemplateAwareStringProtector } from './ir-to-client-js/html-template.ts'
 import { isAssignmentTargetIdentifier } from './assignment-target.ts'
@@ -58,7 +59,8 @@ function isNonValuePosition(n: ts.Identifier, parent: ts.Node | undefined): bool
     parent.name === n
   ) return true
   if ((ts.isPropertySignature(parent) || ts.isPropertyDeclaration(parent)) && parent.name === n) return true
-  return false
+  // JSX attribute / intrinsic tag names and statement labels.
+  return isNonReferenceIdentifierPosition(n)
 }
 
 /**
@@ -130,16 +132,18 @@ export function rewriteScopedValueRefs(
   text: string,
   names: ReadonlySet<string>,
   replacementFor: (name: string, ref: ts.Identifier) => string,
-  opts?: { allowStatements?: boolean },
+  opts?: { allowStatements?: boolean; jsx?: boolean },
 ): string | null {
   // Wrap in parens so object literals and arrows parse as expressions.
   const prefix = '('
-  let sf = ts.createSourceFile('__bf_scoped_rewrite.ts', `${prefix}${text}\n)`, ts.ScriptTarget.Latest, true)
+  // `.tsx` only on request: it reads JSX, and rejects `<T>x` casts.
+  const fileName = opts?.jsx ? '__bf_scoped_rewrite.tsx' : '__bf_scoped_rewrite.ts'
+  let sf = ts.createSourceFile(fileName, `${prefix}${text}\n)`, ts.ScriptTarget.Latest, true)
   let parseDiagnostics = (sf as unknown as { parseDiagnostics?: unknown[] }).parseDiagnostics
   let usedPrefix = prefix
   if (parseDiagnostics && parseDiagnostics.length > 0) {
     if (!opts?.allowStatements) return null
-    sf = ts.createSourceFile('__bf_scoped_rewrite.ts', text, ts.ScriptTarget.Latest, true)
+    sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true)
     parseDiagnostics = (sf as unknown as { parseDiagnostics?: unknown[] }).parseDiagnostics
     if (parseDiagnostics && parseDiagnostics.length > 0) return null
     usedPrefix = ''
