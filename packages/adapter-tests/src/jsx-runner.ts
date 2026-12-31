@@ -12,7 +12,7 @@ import { renderTest } from './render-test'
 import { acceptWitnessRenderError, canSkipRenderError } from './render-error-policy'
 import type { CompilerError, TemplateAdapter } from '@barefootjs/jsx'
 import { compileFixtureJSX, registerFixtureSiblingShapes } from './harness-program'
-import { jsxFixtures } from '../fixtures'
+import { shardFixtures } from './conformance-shard'
 import type { ExpectedDiagnostic, JSXFixture } from './types'
 import { normalizeHTML, stripConditionalMarkersForCrossAdapter } from './html-normalize'
 import { exposureViolations } from './exposure-conformance'
@@ -181,7 +181,7 @@ export function runJSXConformanceTests(options: RunJSXConformanceOptions): void 
   const skipSet = new Set(options.skip)
 
   describe('JSX Conformance Tests', () => {
-    for (const fixture of jsxFixtures) {
+    for (const fixture of shardFixtures) {
       const skipped = skipSet.has(fixture.id)
       if (skipped && (!serverValueWitnesses.has(fixture.id) || options.expectedDiagnostics?.[fixture.id])) continue
       const description = skipped ? 'declared divergence still diverges from the reference' : fixture.description

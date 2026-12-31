@@ -33,6 +33,7 @@ import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { renderHonoComponent } from '@barefootjs/hono/test-render'
 import type { TemplateAdapter } from '../../jsx/src/types'
 import { jsxFixtures } from '../fixtures'
+import { shardFixtures } from './conformance-shard'
 import type { JSXFixture, JSXDataPoint } from './types'
 import {
   compareReferenceHtml,
@@ -213,7 +214,7 @@ export function runDataPointConformance(opts: RunDataPointConformanceOptions): v
     }
   }
 
-  const fixtures = jsxFixtures.filter(
+  const fixtures = shardFixtures.filter(
     f => allPointsForFixture(f).length > 0 && !opts.skipFixtures.has(f.id),
   )
   if (fixtures.length === 0) return

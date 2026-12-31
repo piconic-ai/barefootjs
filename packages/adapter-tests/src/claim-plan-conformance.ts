@@ -46,7 +46,7 @@ import { compileFixtureJSX } from './harness-program'
 import type { TemplateAdapter } from '@barefootjs/jsx'
 import { Window, type Node as HappyNode, type Element as HappyElement, type Comment as HappyComment } from 'happy-dom'
 import { BF_SCOPE } from '@barefootjs/shared'
-import { jsxFixtures } from '../fixtures'
+import { shardFixtures } from './conformance-shard'
 import type { RenderOptions } from './jsx-runner'
 
 const BF_SCOPE_ATTR = BF_SCOPE
@@ -205,7 +205,7 @@ export interface RunClaimPlanConformanceOptions {
 
 export function runClaimPlanConformance(opts: RunClaimPlanConformanceOptions): void {
   describe(`[${opts.name}] claim-plan conformance (slot unification Step B, spec item (d))`, () => {
-    for (const fixture of jsxFixtures) {
+    for (const fixture of shardFixtures) {
       const skipped = opts.skipFixtures?.has(fixture.id) ?? false
       const t = skipped ? test.skip : renderTest
       t(`${fixture.id}: claim-plan paths resolve against real SSR DOM`, async () => {
