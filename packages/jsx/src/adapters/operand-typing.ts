@@ -37,6 +37,12 @@ export interface OperandFacts {
   readonly types: ReadonlySet<OperandType>
   /** Which JS value a nil stands for, when `types` has `nil`. */
   readonly nil?: NilReading
+  /**
+   * `string` here is a backend's fallback guess for an undeclared prop
+   * (`augmentInheritedPropAccesses`), not proof: `+` and template literals
+   * still convert the value with `to_string`.
+   */
+  readonly guessed?: boolean
   /** A non-negative integer (a loop index binding). */
   readonly index?: boolean
   /**
@@ -102,6 +108,7 @@ export function unionFacts(a: OperandFacts, b: OperandFacts): OperandFacts {
     ...(a.array && b.array ? { array: true } : {}),
     ...(element ? { element } : {}),
     ...(namedObjects ? { namedObjects } : {}),
+    ...(a.guessed || b.guessed ? { guessed: true } : {}),
   }
 }
 
@@ -138,6 +145,7 @@ export function withoutNil(facts: OperandFacts): OperandFacts {
     ...(facts.array ? { array: true } : {}),
     ...(facts.element ? { element: facts.element } : {}),
     ...(facts.namedObjects ? { namedObjects: facts.namedObjects } : {}),
+    ...(facts.guessed ? { guessed: true } : {}),
   }
 }
 
@@ -382,9 +390,18 @@ function bothFacts(a: ParsedExpr, b: ParsedExpr, typed: TypedNames): OperandFact
   return fa && fb ? unionFacts(fa, fb) : null
 }
 
+/** Params whose `string` type is a fallback guess, not a declaration. */
+const GUESSED_PROP_TYPES = new WeakSet<TypingMetadata['propsParams'][number]>()
+
+/** Record that `param`'s type proves nothing about the value a caller passes. */
+export function markGuessedPropType(param: TypingMetadata['propsParams'][number]): void {
+  GUESSED_PROP_TYPES.add(param)
+}
+
 /** A prop's declared facts: its declared type, and `undefined` when it may be omitted. */
 function declaredPropFacts(param: TypingMetadata['propsParams'][number]): OperandFacts {
-  const declared = factsOfType(param.declaredType ?? param.type)
+  const type = factsOfType(param.declaredType ?? param.type)
+  const declared = GUESSED_PROP_TYPES.has(param) ? { ...type, guessed: true } : type
   return param.optional ? withNil(declared, 'undefined') : declared
 }
 

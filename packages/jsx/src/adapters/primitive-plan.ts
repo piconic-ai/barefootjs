@@ -393,6 +393,11 @@ export function strictEqSpelling(op: string, left: ParsedExpr, right: ParsedExpr
   return { kind: 'helper', negated }
 }
 
+/** Whether a `+` or template part may take the value as a string as is. */
+function isProvenString(facts: OperandFacts): boolean {
+  return isExactly(facts, 'string') && !facts.guessed
+}
+
 /**
  * A binary `+` (#3824 step 4): the host's `+` over two proven non-nil
  * numbers (`add` on a target that does not claim it); the host's
@@ -403,8 +408,8 @@ export function strictEqSpelling(op: string, left: ParsedExpr, right: ParsedExpr
  */
 function planPlus(left: OperandFacts, right: OperandFacts, target: NativeSafeTable): PrimitivePlan {
   if (isExactly(left, 'number') && isExactly(right, 'number')) return decide('plus', 'number-pair', target, 'add')
-  const ls = isExactly(left, 'string')
-  const rs = isExactly(right, 'string')
+  const ls = isProvenString(left)
+  const rs = isProvenString(right)
   if (ls || rs) {
     const plan = decide('plus', 'string', target, 'plus')
     return plan.mode === 'native' ? { ...plan, stringify: [!ls, !rs] } : plan
@@ -445,7 +450,7 @@ export function plusSpelling(plan: PrimitivePlan | null): PlusSpelling {
  * non-nil one.
  */
 export function planToString(part: ParsedExpr, typing: ScopedOperandTyping, target: NativeSafeTable): PrimitivePlan {
-  return decide('to-string', isExactly(operandFacts(part, typing), 'string') ? 'string' : 'unproven', target, 'to_string')
+  return decide('to-string', isProvenString(operandFacts(part, typing)) ? 'string' : 'unproven', target, 'to_string')
 }
 
 /** Whether a ToString plan names the runtime's `to_string`; a null plan does. */

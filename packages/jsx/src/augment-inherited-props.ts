@@ -10,6 +10,7 @@
  * client codegen, etc.) is unaffected.
  */
 
+import { markGuessedPropType } from './adapters/operand-typing.ts'
 import ts from 'typescript'
 
 import type { ComponentIR, IRMetadata, IRNode, IRElement, IRTemplatePart, ExpressionAttr, TypeInfo } from './types.ts'
@@ -422,7 +423,11 @@ export function augmentInheritedPropAccesses(ir: ComponentIR): void {
       raw === 'unknown'
         ? { kind: 'unknown', raw: 'unknown' }
         : { kind: 'primitive', raw, primitive: raw as 'string' | 'number' | 'boolean' }
-    ir.metadata.propsParams.push({ name, type, optional: true })
+    const param = { name, type, optional: true }
+    // A guessed `string` (fallback or `?? '…'` pin) is what a typed backend
+    // declares, not evidence about the value: `props.ok` can be a boolean.
+    if (raw === 'string') markGuessedPropType(param)
+    ir.metadata.propsParams.push(param)
     existing.add(name)
   }
 }
