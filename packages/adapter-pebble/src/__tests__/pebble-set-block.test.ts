@@ -1,5 +1,9 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, test, setDefaultTimeout } from 'bun:test'
 import { isJavaToolchainAvailable, renderPebbleTemplate } from '../test-render.ts'
+
+// The first render builds the runtime jar with Gradle, which takes longer than
+// the 5 s default; timing out kills the build and fails every test after it.
+setDefaultTimeout(180_000)
 
 /**
  * Phase 3b end-to-end smoke tests (#2101): the custom `{% set NAME %}...
