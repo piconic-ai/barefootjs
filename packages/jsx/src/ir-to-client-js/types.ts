@@ -567,6 +567,8 @@ export interface NestedLoop extends LoopCore {
   insideConditional?: boolean
   /** Offset of this loop's items past its preceding container siblings (#1693). */
   offset?: LoopOffset
+  /** Elements each item renders; above 1 for a multi-root fragment row. */
+  rowElementCount?: number
   /**
    * The inner `.map()`'s `.filter()` / `.toSorted()` chain (#3694), so a
    * reactive inner `mapArray` reconciles the rows the template rendered
@@ -816,6 +818,8 @@ export interface TopLevelLoop extends LoopCore {
   innerLoops?: NestedLoop[]
   /** Offset of this loop's items past its preceding container siblings (#1693). */
   offset?: LoopOffset
+  /** Elements each item renders; above 1 for a multi-root fragment row. */
+  rowElementCount?: number
   filterPredicate?: {
     param: string
     raw: string  // Original filter predicate expression or block body

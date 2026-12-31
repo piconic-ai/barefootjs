@@ -40,6 +40,7 @@ import { claimPlanLiteral, claimWriterVarName, rowTextSlotKind, rowTextSlotValue
 import { stringifyLazyRowLoop } from './lazy-row.ts'
 import type { LoopChildRefBinding, LoopPlan, PlainLoopPlan, StaticLoopPlan } from '../plan/types.ts'
 import { codeSafeStringLiteral, codeSafeStringArray } from '../../../js-string-literal.ts'
+import { BF_LOOP_ITEM } from '@barefootjs/shared'
 
 /**
  * Emit `(callback)(__rf)` for each ref on a per-item slot, looking up the
@@ -473,6 +474,8 @@ export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void
       lines.push(`        __mtpl.innerHTML = withParentScope(__scopeId, () => \`${itemHtml}\`)`)
       lines.push(`        const __anchor = ${containerVar}.children[${childIndexExpr}] ?? null`)
       lines.push(`        let __first = null`)
+      // The row marker SSR writes: it bounds this row's sibling lookups.
+      lines.push(`        ${containerVar}.insertBefore(document.createComment('${BF_LOOP_ITEM}'), __anchor)`)
       lines.push(`        let __sib = __mtpl.content${childPath}.firstElementChild`)
       lines.push(`        while (__sib) {`)
       lines.push(`          const __next = __sib.nextElementSibling`)

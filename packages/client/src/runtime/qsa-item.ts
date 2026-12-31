@@ -40,50 +40,10 @@
  * neighbouring one, it stopped correctly and then gave up too early.
  */
 
-import { BF_LOOP_ITEM, BF_LOOP_START, BF_LOOP_END } from '@barefootjs/shared'
 import { initChild } from './registry.ts'
 import { createComponent } from './component.ts'
 import { findSsrScopeBySlotIn, buildSlotInfo } from './slot-resolver.ts'
-import { relocatedRowElements } from './row-portal.ts'
-
-/** Iterate the elements that belong to an item — primary, in-tree siblings within bounds, any pre-insertion extras stash, then any portaled-out elements. */
-function* itemRootElements(primaryEl: Element): Iterable<Element> {
-  yield primaryEl
-  const startPrefix = `${BF_LOOP_START}:`
-  const endPrefix = `${BF_LOOP_END}:`
-  let n: Node | null = primaryEl.nextSibling
-  while (n) {
-    if (n.nodeType === Node.COMMENT_NODE) {
-      const v = (n as Comment).nodeValue ?? ''
-      // Hard stops: another item starts, or the loop range ends. The
-      // BF_LOOP_START check defends against a sibling loop block whose
-      // start marker happens to follow ours.
-      // `break`, not `return`: stop the SIBLING walk, but still fall through
-      // to the `__bfExtras` stash below. A `return` ends the generator, and
-      // the stash is the only way to reach extras that are not siblings yet.
-      // That difference is invisible while the primary is detached — then
-      // `nextSibling` is `null`, this loop never runs, and control reaches the
-      // stash anyway — and decides the outcome the moment it is attached.
-      if (v === BF_LOOP_ITEM
-          || v === BF_LOOP_START || v.startsWith(startPrefix)
-          || v === BF_LOOP_END || v.startsWith(endPrefix)) {
-        break
-      }
-    } else if (n.nodeType === Node.ELEMENT_NODE) {
-      yield n as Element
-    }
-    n = n.nextSibling
-  }
-  // CSR pre-insertion path: extras are not yet siblings in the DOM, but
-  // the compiler stashed them on the primary so the renderItem body can
-  // still reach them during setup.
-  const stashed = (primaryEl as unknown as { __bfExtras?: HTMLElement[] }).__bfExtras
-  if (stashed) {
-    for (const ex of stashed) yield ex
-  }
-  // Elements portaled out of the row (#3318): registered, not positional.
-  yield* relocatedRowElements(primaryEl)
-}
+import { itemRootElements } from './row-roots.ts'
 
 /**
  * Find an element matching `selector` within an item's range. Searches

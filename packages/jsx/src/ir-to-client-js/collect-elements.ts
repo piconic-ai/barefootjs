@@ -61,12 +61,14 @@ function domElementCount(node: IRNode): number | string | null {
       // A per-item-conditional body (#1665) or flatMap renders a
       // runtime-variable element count per item, not `array.length`.
       if (node.bodyIsItemConditional || node.method === 'flatMap') return null
-      return `(${buildLoopChainExpr({
+      const items = `(${buildLoopChainExpr({
         base: node.array,
         sortComparator: node.sortComparator,
         filterPredicate: node.filterPredicate,
         chainOrder: node.chainOrder,
       })}).length`
+      const perItem = loopRowElementCount(node)
+      return perItem > 1 ? `${items} * ${perItem}` : items
     case 'conditional': {
       const t = domElementCount(node.whenTrue)
       const f = domElementCount(node.whenFalse)
@@ -100,6 +102,17 @@ function sumElementCounts(nodes: readonly IRNode[]): number | string | null {
   if (dynamic.length === 0) return staticCount
   const parts = staticCount > 0 ? [String(staticCount), ...dynamic] : dynamic
   return parts.length === 1 ? parts[0] : `(${parts.join(' + ')})`
+}
+
+/**
+ * Elements each item of `loop` renders: 1, or the number of roots of a
+ * multi-root fragment row. A row whose root count varies at runtime (a
+ * conditional or nested loop as a root) is not counted and stays 1.
+ */
+function loopRowElementCount(loop: IRLoop): number {
+  if (!loop.bodyIsMultiRoot) return 1
+  const count = sumElementCounts(loop.children)
+  return typeof count === 'number' && count > 1 ? count : 1
 }
 
 /**
@@ -456,6 +469,7 @@ export function collectInnerLoops(
           ),
           insideConditional: !flat && scope.insideCond ? true : undefined,
           offset: flat ? undefined : resolveLoopOffset(siblingOffsets.get(n)),
+          rowElementCount: loopRowElementCount(n),
           filterPredicate: n.filterPredicate ? { param: n.filterPredicate.param, raw: n.filterPredicate.raw } : undefined,
           sortComparator: n.sortComparator
             ? { paramA: n.sortComparator.paramA, paramB: n.sortComparator.paramB, raw: n.sortComparator.raw }
@@ -1027,6 +1041,7 @@ export function collectElements(
         useElementReconciliation,
         innerLoops: keepsInnerLoops(l, useElementReconciliation, innerLoops) ? innerLoops : undefined,
         offset: resolveLoopOffset(siblingOffsets.get(irLoop)),
+        rowElementCount: loopRowElementCount(l),
         filterPredicate: l.filterPredicate ? {
           param: l.filterPredicate.param,
           raw: l.filterPredicate.raw,

@@ -78,10 +78,11 @@ function relinkRuntime(clientJs: string): string {
   )
 }
 
+const SOURCES: Record<string, string> = { ...CASES }
 const loaded = new Set<string>()
 async function load(name: string): Promise<void> {
   if (loaded.has(name)) return
-  const result = compileJSX(CASES[name], `${name}.tsx`, { adapter: new TestAdapter() })
+  const result = compileJSX(SOURCES[name], `${name}.tsx`, { adapter: new TestAdapter() })
   const errors = result.errors.filter(e => e.severity === 'error')
   if (errors.length > 0) throw new Error(errors.map(e => `${e.code}: ${e.message}`).join('\n'))
   const file = join(mkdtempSync(join(tmpdir(), 'bf-multiroot-')), `${name}.mjs`)
@@ -92,8 +93,8 @@ async function load(name: string): Promise<void> {
 
 const rows = (name: string) =>
   Array.from(document.querySelectorAll('li'), li => li.textContent).slice(name === 'NestedMultiRoot' ? 1 : 0).join(',')
-const click = (selector: string) =>
-  document.querySelector(selector)!.dispatchEvent(new window.Event('click', { bubbles: true }))
+const click = (target: string | Element) =>
+  (typeof target === 'string' ? document.querySelector(target)! : target).dispatchEvent(new window.Event('click', { bubbles: true }))
 
 function exercise(name: string) {
   expect(rows(name)).toBe('a,-,b,-')
@@ -158,4 +159,119 @@ describe('multi-root loop rows', () => {
     click('.reverse')
     expect(rows('Branch')).toBe('b,-,a,-')
   })
+})
+
+/**
+ * A row's reactive slots in its second or later root. They are siblings of the
+ * row's first element, so a lookup confined to that element never bound them:
+ * the text kept the value it was rendered with.
+ */
+function updating(name: string, list: string, extra = ''): string {
+  return `'use client'
+import { createSignal } from '@barefootjs/client'
+${extra}
+export function ${name}() {
+  const [rows, setRows] = createSignal([{ id: 'a', v: 'A', on: true }, { id: 'b', v: 'B', on: true }])
+  const [mark, setMark] = createSignal('')
+  return (
+    <div>
+      <button className="edit" onClick={() => { setRows(rows().map(r => ({ ...r, v: r.v + '!' }))); setMark('!') }}>edit</button>
+      <button className="add" onClick={() => setRows([...rows(), { id: 'c', v: 'C', on: true }])}>add</button>
+      <button className="reverse" onClick={() => setRows([...rows()].reverse())}>reverse</button>
+      <button className="off" onClick={() => setRows(rows().map(r => ({ ...r, on: false })))}>off</button>
+      ${list}
+    </div>
+  )
+}`
+}
+
+const UPDATES: Record<string, string> = {
+  LaterText: updating('LaterText', `<dl>{rows().map(r => <><dt key={r.id}>{r.id}</dt><dd>{r.v}</dd></>)}</dl>`),
+  LaterDeep: updating('LaterDeep', `<dl>{rows().map(r => <><dt key={r.id}>{r.id}</dt><dd><b><i>{r.v}</i></b></dd></>)}</dl>`),
+  LaterBranch: updating('LaterBranch', `<dl>{rows().map(r => <><dt key={r.id}>{r.id}</dt><dd>{r.on ? <b>{r.v}</b> : <i>-</i>}</dd></>)}</dl>`),
+  LaterInnerLoop: updating('LaterInnerLoop', `<dl>{rows().map(r => <><dt key={r.id}>{r.id}</dt><dd>{[r.v].map(v => <i key={v}>{v}</i>)}</dd></>)}</dl>`),
+  LaterPreamble: updating('LaterPreamble', `<dl>{rows().map(r => { const label = r.v; return <><dt key={r.id}>{r.id}</dt><dd>{label}</dd></> })}</dl>`),
+}
+
+const STATIC_ROWS = updating(
+  'StaticRows',
+  `<dl>{FIXED.map(r => <><dt key={r.id}>{r.id}</dt><dd>{r.v}{mark()}</dd></>)}</dl>`,
+  `const FIXED = [{ id: 'a', v: 'A' }, { id: 'b', v: 'B' }]`,
+)
+/** Sources `load` can compile beyond `CASES`, which the tests above iterate. */
+Object.assign(SOURCES, UPDATES, { StaticRows: STATIC_ROWS })
+
+const STATIC_CHILD = `'use client'
+import { createSignal } from '@barefootjs/client'
+function Pick(props: { text: string; onPick: (t: string) => void }) {
+  return <dd><button onClick={() => props.onPick(props.text)}>{props.text}</button></dd>
+}
+const FIXED = ['A', 'B', 'C']
+export function StaticChild() {
+  const [log, setLog] = createSignal('')
+  return <div><p>{log()}</p><dl>{FIXED.map(v => <><dt key={v}>{v}</dt><Pick text={v} onPick={t => setLog(log() + t)} /></>)}</dl></div>
+}`
+SOURCES.StaticChild = STATIC_CHILD
+
+const cells = () => Array.from(document.querySelectorAll('dt, dd'), e => e.textContent).join(',')
+
+describe('multi-root loop rows: slots outside the first root', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  async function mountAs(name: string, mode: 'csr' | 'hydrate') {
+    await load(name)
+    const { render, rehydrateAll, flushHydration } = await import(runtimePath)
+    if (mode === 'csr') {
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      render(container, name)
+      return
+    }
+    document.body.innerHTML = await renderHonoComponent({
+      adapter: new HonoAdapter(),
+      source: SOURCES[name],
+      props: { __instanceId: `${name}_updates` },
+    })
+    rehydrateAll()
+    flushHydration()
+  }
+
+  for (const mode of ['csr', 'hydrate'] as const) {
+    for (const name of Object.keys(UPDATES)) {
+      test(`${name}: ${mode}`, { timeout: 30_000 }, async () => {
+        await mountAs(name, mode)
+        expect(cells()).toBe('a,A,b,B')
+        click('.edit')
+        expect(cells()).toBe('a,A!,b,B!')
+        click('.add')
+        click('.edit')
+        expect(cells()).toBe('a,A!!,b,B!!,c,C!')
+        click('.reverse')
+        expect(cells()).toBe('c,C!,b,B!!,a,A!!')
+      })
+    }
+
+    test(`a branch in a later root swaps: ${mode}`, { timeout: 30_000 }, async () => {
+      await mountAs('LaterBranch', mode)
+      click('.off')
+      expect(cells()).toBe('a,-,b,-')
+    })
+
+    // Each row of a static list is found by position among the container's
+    // elements, two per row here.
+    test(`a static list writes each row its own text: ${mode}`, { timeout: 30_000 }, async () => {
+      await mountAs('StaticRows', mode)
+      expect(cells()).toBe('a,A,b,B')
+      click('.edit')
+      expect(cells()).toBe('a,A!,b,B!')
+    })
+
+    test(`a static list's child in a later root gets its own row's props: ${mode}`, { timeout: 30_000 }, async () => {
+      await mountAs('StaticChild', mode)
+      for (const button of document.querySelectorAll('button')) click(button)
+      expect(document.querySelector('p')!.textContent).toBe('ABC')
+    })
+  }
 })

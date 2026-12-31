@@ -477,8 +477,9 @@ function loopOffsetTerms(offset: LoopOffset | undefined): string[] {
  *   - one preceding `.map()`     → `__idx + (arr).length`
  *   - static sibling + 2 `.map()`→ `__idx + 1 + (a).length + (b).length`
  */
-export function buildLoopChildIndexExpr(indexParam: string, offset: LoopOffset | undefined): string {
-  return [indexParam, ...loopOffsetTerms(offset)].join(' + ')
+export function buildLoopChildIndexExpr(indexParam: string, offset: LoopOffset | undefined, rowElementCount = 1): string {
+  const row = rowElementCount > 1 ? `${indexParam} * ${rowElementCount}` : indexParam
+  return [row, ...loopOffsetTerms(offset)].join(' + ')
 }
 
 /**

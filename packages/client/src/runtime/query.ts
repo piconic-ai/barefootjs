@@ -8,6 +8,7 @@
 
 import { closedCommentScopeEnd, commentScopeProxy, commentScopeRegistry, emptyScopeEnd, getCommentScopeBoundary, parseCommentScope, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
+import { laterRowRoots } from './row-roots.ts'
 import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, isSlotDerivedScopeId } from '@barefootjs/shared'
 
 /** CSS attribute-value escape with a fallback for environments lacking CSS.escape. */
@@ -489,9 +490,20 @@ function findCondNode(scope: Element, id: string, match: (node: Node) => boolean
   // the same carve-out as `find()`'s `ignoreScope`, `$t` and `claim-slots.ts`.
   const prune = !id.startsWith(BF_PARENT_OWNED_PREFIX)
   const info = commentScopeRegistry.get(scope)
-  return info
-    ? findOwnedCondNode(info.commentNode.nextSibling, getCommentScopeBoundary(info.commentNode), scope, prune, match)
-    : findOwnedCondNode(scope.firstChild, null, scope, prune, match)
+  if (info) {
+    return findOwnedCondNode(info.commentNode.nextSibling, getCommentScopeBoundary(info.commentNode), scope, prune, match)
+  }
+  const found = findOwnedCondNode(scope.firstChild, null, scope, prune, match)
+  if (found) return found
+  // A multi-root loop row: the conditional may sit inside a later root. A
+  // conditional that IS a later root is left out: `mapArray` holds a row's
+  // root nodes, so swapping one would break the next reorder of the list.
+  for (const root of laterRowRoots(scope)) {
+    if (prune && root.hasAttribute(BF_SCOPE)) continue
+    const inRoot = findOwnedCondNode(root.firstChild, null, scope, prune, match)
+    if (inRoot) return inRoot
+  }
+  return null
 }
 
 /**
@@ -584,6 +596,22 @@ function findInPortals(scope: Element, selector: string, ignoreScope?: boolean):
 
 // --- shorthand finders ---
 
+/** `qsa`'s miss on a multi-root row's first root: search the later roots. */
+function qsaInLaterRowRoots(
+  el: Element,
+  selector: string,
+  receiverSlotIds?: readonly string[],
+  hostScopeId?: string | null,
+): Element | null {
+  for (const root of laterRowRoots(el)) {
+    if (root.matches(selector)) return root
+    // A later root that is a child component owns its own descendants.
+    const hit = root.hasAttribute(BF_SCOPE) ? null : qsaFromRoot(root, selector, receiverSlotIds, hostScopeId)
+    if (hit) return hit
+  }
+  return null
+}
+
 /**
  * Find an element matching a selector, checking the element itself first,
  * then its descendants. Unlike querySelector() which only searches descendants,
@@ -638,7 +666,7 @@ export function qsa(
   // proxy, so a branch binding looked up from the proxy (a reactive
   // attribute's `qsa(__branchScope, '[bf="sN"]')`) has to search those
   // siblings too, or the binding is silently never wired.
-  if (!commentInfo) return null
+  if (!commentInfo) return qsaInLaterRowRoots(el, selector, receiverSlotIds, hostScopeId)
   return qsaCommentRangeSiblings(el, commentInfo, selector, receiverSlotIds, hostScopeId ?? (commentInfo.scopeId || null))
 }
 
@@ -952,6 +980,11 @@ export function childScopesBySlot(container: Element, hostScopeId: string | null
 export function childScopeBySlot(scope: Element, hostScopeId: string | null, slotId: string): Element | null {
   if (isSlotElementScope(scope, hostScopeId, slotId)) return scope
   for (const el of slotChildScopes(scope, hostScopeId, slotId)) return el
+  // A multi-root row's child may be, or sit inside, a later root.
+  for (const root of laterRowRoots(scope)) {
+    if (isSlotElementScope(root, hostScopeId, slotId)) return root
+    for (const el of slotChildScopes(root, hostScopeId, slotId)) return el
+  }
   return null
 }
 

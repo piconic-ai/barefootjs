@@ -241,7 +241,7 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
   }
 
   const indexParam = elem.index || '__idx'
-  const childIndexExpr = buildLoopChildIndexExpr(indexParam, elem.offset)
+  const childIndexExpr = buildLoopChildIndexExpr(indexParam, elem.offset, elem.rowElementCount)
 
   return {
     kind: 'static',
