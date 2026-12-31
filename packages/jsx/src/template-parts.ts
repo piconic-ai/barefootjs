@@ -48,6 +48,10 @@ export interface TemplatePartsToJsOptions {
  * the emitted template never declares (`keyof typeof strokePaths` where
  * `strokePaths` was localised into a component body). Purely a type-level
  * annotation — the runtime expression is identical either way.
+ *
+ * The key is cast too: the assertion that made it a valid index
+ * (`props.v as V`, `props.v!`) is stripped with the rest, which would leave
+ * `string | undefined` or `unknown` indexing the record (TS2538).
  */
 export function lookupPartToJsExpr(
   part: Extract<IRTemplatePart, { type: 'lookup' }>,
@@ -57,8 +61,8 @@ export function lookupPartToJsExpr(
   const obj = '{' + Object.entries(part.cases).map(
     ([k, v]) => `${codeSafeStringLiteral(k)}: ${codeSafeStringLiteral(v)}`
   ).join(', ') + '}'
-  const typed = opts?.typed ? ' as Record<string, string>' : ''
-  return `(${obj}${typed})[${key}]`
+  if (!opts?.typed) return `(${obj})[${key}]`
+  return `(${obj} as Record<string, string>)[(${key}) as any]`
 }
 
 /**
