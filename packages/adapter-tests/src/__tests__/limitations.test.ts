@@ -80,8 +80,6 @@ describe('limitation registry', () => {
   // is refused for both reasons, and cites each entry.
   // A const handed to a child (a shorthand method call, a callback-computed
   // value) is refused on Go's constructor and renders empty elsewhere.
-  // A found element read as text is refused where the render would fail
-  // (go-template, mojolicious) and renders empty elsewhere.
   // A member read of a seed holding the props object is refused on the stash
   // adapters and renders empty on Go.
   // The compat suite checks that an adapter never declares both outcomes.
@@ -98,8 +96,6 @@ describe('limitation registry', () => {
       ['destructure-default-spread-inline-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
       ['destructure-default-spread-const-child-prop', ['array-literal-element-spread', 'go-constructor-child-prop']],
       ['literal-const-method-shorthand-child-prop', ['child-prop-literal-const-method-call', 'unbound-const-read-handed-on']],
-      ['component-const-callback-find-read', ['component-const-callback-element-read', 'component-const-callback-method-read']],
-      ['component-const-filter-read', ['component-const-callback-element-read', 'component-const-callback-method-read']],
       ['module-const-inherited-key-child-prop', ['const-literal-inherited-key', 'go-constructor-child-prop']],
       ['module-let-pushed-array-loop', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],
       ['module-let-reassigned-array-loop', ['csr-module-initialization-write', 'module-let-reassigned-const-read']],

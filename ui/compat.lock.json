@@ -7446,16 +7446,30 @@
       },
       "component-const-callback-find-read": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
         },
         "go-template": {
           "kind": "refusal",
@@ -7471,16 +7485,30 @@
           }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
         },
         "mojolicious": {
           "kind": "refusal",
@@ -7496,22 +7524,43 @@
           }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-callback-find-read-client"
+          }
         }
       },
       "component-const-callback-position-reads": {
@@ -7691,16 +7740,30 @@
       },
       "component-const-filter-read": {
         "blade": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
         },
         "erb": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
         },
         "go-template": {
           "kind": "refusal",
@@ -7716,16 +7779,30 @@
           }
         },
         "jinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
         },
         "minijinja": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
         },
         "mojolicious": {
           "kind": "refusal",
@@ -7741,22 +7818,43 @@
           }
         },
         "pebble": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
         },
         "twig": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
         },
         "xslate": {
-          "kind": "render",
+          "kind": "refusal",
+          "codes": [
+            "BF101"
+          ],
           "limitations": [
-            "component-const-callback-element-read"
-          ]
+            "component-const-callback-method-read"
+          ],
+          "escape": {
+            "state": "escapable",
+            "twin": "component-const-filter-read-client"
+          }
         }
       },
       "component-const-iife-block-body": {
@@ -40274,15 +40372,13 @@
       ]
     },
     "component-const-callback-element-read": {
-      "title": "A component const holding a found element, read as text",
+      "title": "A component const array holding a found element, read as text",
       "kind": "silent",
-      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`, `const tags = xs.filter(x => x)`), or an array const holding such a result (`[b.find(s => s)]`), read as text",
+      "given": "an array const holding an element an array method with a callback finds (`const tags = ['a', b.find(s => s !== '')]`), or a found element whose declarations do not say it is a string or a number, read as text",
       "expected": "the found value renders (`y`)",
       "actual": "renders the read empty with no diagnostic, or fails the server render",
       "fixtures": [
-        "array-const-callback-item",
-        "component-const-callback-find-read",
-        "component-const-filter-read"
+        "array-const-callback-item"
       ],
       "adapters": [
         "blade",
