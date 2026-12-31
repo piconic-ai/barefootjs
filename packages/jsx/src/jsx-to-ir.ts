@@ -3726,7 +3726,7 @@ function transformExpressionInner(
     // leaves the identifier in the emitted client JS at outer init
     // scope where `aLocal` doesn't exist — runtime
     // `ReferenceError: aLocal is not defined`.
-    const branchInit = branchLocalInit(expr.text, ctx)
+    const branchInit = ctx._branchScopeVars?.get(expr.text)
     if (branchInit) {
       return transformExpressionInner(branchInit, ctx, node, isClientOnly)
     }
@@ -10265,7 +10265,7 @@ function getAttributeValue(attr: ts.JsxAttribute, ctx: TransformContext): AttrVa
     // can't host JSX, so the substitution would produce invalid
     // output; the JSX-child-position fix (#1410) covers those.
     if (ts.isIdentifier(expr)) {
-      const branchInit = branchLocalInit(expr.text, ctx)
+      const branchInit = ctx._branchScopeVars?.get(expr.text)
       if (branchInit && !initializerShapeContainsJsx(branchInit)) {
         expr = branchInit
       }
@@ -12288,14 +12288,6 @@ function inferExpressionType(
 // =============================================================================
 
 /**
- * The initializer a reference to `name` at this position is replaced by:
- * a branch local's, unless a loop or callback binding shadows the name.
- */
-function branchLocalInit(name: string, ctx: TransformContext): ts.Expression | undefined {
-  return ctx.scope.isBound(name) ? undefined : ctx._branchScopeVars?.get(name)
-}
-
-/**
  * Substitute branch-local identifier references in `text` with the value
  * returned by `resolve(name)`, via `rewriteScopedValueRefs`
  * (`prop-rewrite.ts`): only value references are replaced, never the same
@@ -12522,9 +12514,7 @@ function buildIfStatementChain(
     if (branchNames.length > 0) {
       const substitutedGetJS = (n: ts.Node): string => {
         const text = baseGetJS(n)
-        // A loop or callback binding around `n` keeps its own references.
-        const visible = branchNames.filter(name => !ctx.scope.isBound(name))
-        return replaceBranchLocalRefs(text, visible, (name) => `(${branchSubs.get(name)!})`)
+        return replaceBranchLocalRefs(text, branchNames, (name) => `(${branchSubs.get(name)!})`)
       }
       ctx.getJS = substitutedGetJS
       ctx.analyzer.getJS = substitutedGetJS

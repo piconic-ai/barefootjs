@@ -94,18 +94,21 @@ describe('branch locals in a hoisted function body', () => {
   })
 })
 
-describe('branch locals shadowed by a loop binding', () => {
+// A name inside a local's initializer means what it meant where the local was
+// declared, whatever binds that name where the local is read.
+describe('names inside an initializer resolve where the local is declared', () => {
   test.each([
-    ['item param', `{[size].map(size => <li key={size} data-v={size}>{size}</li>)}`],
-    ['preamble local', `{props.items.map(it => { const size = it; return <li key={it} data-v={size}>{size}</li> })}`],
-  ])('%s', (_name, rows) => {
+    ['a string local', `const k = size + '!'`, `<li key={size} title={k}>{k}</li>`, `('box')`],
+    ['a JSX local', `const icon = <b title={size}>{size}</b>`, `<li key={size}>{icon}</li>`, `'box'`],
+  ])('read in a row whose param has the same name: %s', (_name, local, row, value) => {
     const source = `
       'use client'
       interface Props { mode: 'a' | 'b'; items: string[] }
       export function C(props: Props) {
         if (props.mode === 'a') {
-          const size = 'box-size'
-          return <ul>${rows}</ul>
+          const size = 'box'
+          ${local}
+          return <ul>{props.items.map(size => ${row})}</ul>
         }
         return <div>B</div>
       }
@@ -113,8 +116,33 @@ describe('branch locals shadowed by a loop binding', () => {
     const result = compileJSX(source, 'C.tsx', { adapter })
     expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
     const js = result.files.find(f => f.type === 'clientJs')!.content
-    expect(js).not.toContain(`escapeText('box-size')`)
-    expect(js).not.toContain(`escapeAttr('box-size')`)
-    expect(js).toContain('escapeText(size')
+    expect(js).toContain(`escapeText(${value}`)
+    expect(js).not.toContain(`escapeText(size`)
+    expect(js).not.toContain(`(size) + '!'`)
+  })
+
+  test('read in a function body under a callback param of the same name', () => {
+    const locals = `const size = 'box'\n const k = size + '!'`
+    for (const content of compile(`el.a = [1].map((size) => k + size)`, locals)) {
+      expect(emitted(content)).toContain(`el.a = [1].map((size) => (('box') + '!') + size)`)
+    }
+  })
+
+  test('read in a function whose own param has the same name', () => {
+    const source = `
+      'use client'
+      interface Props { mode: 'a' | 'b' }
+      export function C(props: Props) {
+        if (props.mode === 'a') {
+          const size = 'box'
+          const k = size + '!'
+          function attach(size: any) { size.a = k }
+          return <div ref={attach}>A</div>
+        }
+        return <div>B</div>
+      }
+    `
+    const js = compileJSX(source, 'C.tsx', { adapter }).files.find(f => f.type === 'clientJs')!.content
+    expect(js).toContain(`size.a = (('box') + '!')`)
   })
 })

@@ -3676,7 +3676,9 @@ export function isMultiReturnJsxFunctionBody(body: ts.Block): boolean {
  * `body` with each value reference to a branch local replaced by that local's
  * initializer. The walk is scope-aware, so a parameter or an inner binding of
  * the same name keeps its own references, and nothing inside a string,
- * template text, regex or comment is touched.
+ * template text, regex or comment is touched. A name inside an initializer
+ * means what it meant at the declaration, so the locals are expanded among
+ * themselves first, out of reach of the body's bindings.
  */
 function inlineBranchLocals(
   body: string,
@@ -3687,17 +3689,25 @@ function inlineBranchLocals(
   const paramNames = collectParamBindingNames(node.parameters)
   const names = new Set([...branchVars.keys()].filter(name => !paramNames.has(name)))
   if (names.size === 0) return body
+  const locals = expandBranchLocals(branchVars)
   // The body parses only inside a function of its own kind (`await`, `yield`).
   const isAsync = node.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)
   const header = `${isAsync ? 'async ' : ''}function${node.asteriskToken ? '*' : ''} () `
-  let text = header + body
-  // An initializer may itself read an earlier local; the chain is at most `names.size` long.
-  for (let i = 0; i <= names.size; i++) {
-    const next = rewriteScopedValueRefs(text, names, name => `(${branchVars.get(name)!})`, { jsx: true })
-    if (next === null || next === text) break
-    text = next
+  const inlined = rewriteScopedValueRefs(header + body, names, name => `(${locals.get(name)!})`, { jsx: true })
+  return inlined === null ? body : inlined.slice(header.length)
+}
+
+/** Each branch local's initializer with the other branch locals it reads expanded. */
+function expandBranchLocals(branchVars: ReadonlyMap<string, string>): ReadonlyMap<string, string> {
+  const names = new Set(branchVars.keys())
+  const expanded = new Map(branchVars)
+  // A chain of locals is at most `names.size` long.
+  for (let i = 1; i < names.size; i++) {
+    for (const [name, text] of expanded) {
+      expanded.set(name, rewriteScopedValueRefs(text, names, ref => `(${expanded.get(ref)!})`) ?? text)
+    }
   }
-  return text.slice(header.length)
+  return expanded
 }
 
 function collectFunction(
