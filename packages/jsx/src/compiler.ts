@@ -549,7 +549,7 @@ function compileMultipleComponents(
       adapterTypes: adapterOutput.types || undefined,
     })
     errors.push(...componentIR.errors)
-    if (clientJs) checkEmittedClientJs(clientJs, componentIR, adapter, errors)
+    checkEmittedClientJs(clientJs, componentIR, adapter, errors)
   }
   } finally {
     setActiveComponentScope(outerScope)

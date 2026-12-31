@@ -48,12 +48,12 @@ function excerptAt(code: string, position: number): string {
  * authored JSX.
  */
 export function checkEmittedClientJs(
-  code: string,
+  code: string | undefined,
   ir: ComponentIR,
   adapter: Pick<TemplateAdapter, 'emitsTemplates'>,
   errors: CompilerError[],
 ): void {
-  if (errors.some(e => e.severity === 'error')) return
+  if (code === undefined || errors.some(e => e.severity === 'error')) return
   if (adapter.emitsTemplates !== false && isServerComponent(ir)) return
   const found = firstNonJavaScript(code)
   if (found === null) return
