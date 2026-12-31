@@ -900,7 +900,8 @@ describe('children as an array', () => {
         )
       }
     `
-    expectNoFatalErrors(compile(src))
+    // Not lowered yet: the JSX array reaches the client JS.
+    expectUnparsedClientJsRefusal(compile(src))
   })
 })
 
@@ -1783,7 +1784,8 @@ describe('JSX construction in an event-handler callback', () => {
         )
       }
     `
-    expectNoFatalErrors(compile(src))
+    // Not lowered yet, so refused loudly.
+    expectUnparsedClientJsRefusal(compile(src))
   })
 })
 
