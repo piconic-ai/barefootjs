@@ -10581,14 +10581,7 @@ function tryResolveTemplateSpanFromConst(
         return null
       }
     }
-    // The key expression's AST lives in the synthetic source created
-    // by `parseConstInitializer` (the const we just resolved was the
-    // *outer* template literal, and this elementAccess sits inside
-    // it). `ctx.getJS` would index into `ctx.sourceFile` and read
-    // the wrong bytes — go through the node's own source file
-    // instead. Type annotations don't appear in const initializers
-    // for our supported patterns, so plain text extraction is fine.
-    const key = astText(expr.argumentExpression)
+    const key = typeFreeText(expr.argumentExpression, ctx)
     // For client-side template rewriting, rewrite bare prop refs
     // (e.g. `size` → `_p.size ?? 'sm'`) using the original AST node
     // identity. `rewriteBarePropRefs` operates on the text plus the
@@ -10864,6 +10857,19 @@ function parseConstInitializerImpl(c: { value?: string }): ts.Expression | null 
   return ts.isParenthesizedExpression(decl.initializer)
     ? decl.initializer.expression
     : decl.initializer
+}
+
+/**
+ * JS text of a node that is either live JSX (`class={cls[v as V]}`) or comes
+ * from a synthetic source built from a const's already type-free text.
+ * `ctx.getJS` indexes into `ctx.sourceFile`, so it can read neither safely:
+ * slice the node's own file, and strip type syntax when that file is the
+ * live one.
+ */
+function typeFreeText(node: ts.Node, ctx: TransformContext): string {
+  return node.getSourceFile() === ctx.sourceFile
+    ? reconstructWithoutTypes(node, ctx.sourceFile, ctx.analyzer.typeExcludeRanges)
+    : astText(node)
 }
 
 /** Get text for a node living in any source file (synthetic or otherwise). */
