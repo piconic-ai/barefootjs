@@ -1680,12 +1680,6 @@
               ]
             },
             {
-              "fixture": "module-const-object-array-child-prop",
-              "limitations": [
-                "object-array-literal-child-prop"
-              ]
-            },
-            {
               "fixture": "module-const-object-spread-unresolved-array",
               "limitations": [
                 "const-object-spread-unresolved"
@@ -34359,12 +34353,6 @@
               ]
             },
             {
-              "fixture": "module-const-object-array-child-prop",
-              "limitations": [
-                "object-array-literal-child-prop"
-              ]
-            },
-            {
               "fixture": "module-const-object-spread-unresolved-array",
               "limitations": [
                 "const-object-spread-unresolved"
@@ -50492,12 +50480,6 @@
               "fixture": "module-const-member-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-object-array-child-prop",
-              "limitations": [
-                "object-array-literal-child-prop"
               ]
             },
             {
@@ -66657,12 +66639,6 @@
               ]
             },
             {
-              "fixture": "module-const-object-array-child-prop",
-              "limitations": [
-                "object-array-literal-child-prop"
-              ]
-            },
-            {
               "fixture": "module-const-object-spread-unresolved-array",
               "limitations": [
                 "const-object-spread-unresolved"
@@ -77515,12 +77491,6 @@
               "fixture": "module-const-member-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-object-array-child-prop",
-              "limitations": [
-                "object-array-literal-child-prop"
               ]
             },
             {
@@ -104723,12 +104693,6 @@
               "fixture": "module-const-member-alias-identity",
               "limitations": [
                 "array-self-equality"
-              ]
-            },
-            {
-              "fixture": "module-const-object-array-child-prop",
-              "limitations": [
-                "object-array-literal-child-prop"
               ]
             },
             {

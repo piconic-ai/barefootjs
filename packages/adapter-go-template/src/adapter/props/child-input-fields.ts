@@ -231,7 +231,7 @@ function emitChildField(
   // A synthesized-struct field (an anonymous object type, #2674) is the
   // child's own Go type, which a whole value of this caller's (its own
   // synthesized struct, or an `interface{}`) is not: `bf.Coerce` converts it.
-  if (coerce || objectBakeTargetFor(childShape, jsxName)?.kind === 'struct') {
+  if (coerce || objectBakeTargetFor(childShape, jsxName)?.kind === 'struct' || childShape?.structShapedParamNames.has(jsxName)) {
     fields.push({ goField: fieldName, goValue, coerce: true })
     return
   }

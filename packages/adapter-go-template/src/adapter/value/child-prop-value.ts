@@ -178,7 +178,12 @@ export function evaluateChildPropValue(
   if (restRead !== null) return restRead
   const evaluated = evaluateUntypedChildPropValue(ctx, value, ir, propFallbackVars)
   if (evaluated === null) return null
-  if (routesToRestBag(childShape, propName) || childShape?.nillableParamNames.has(propName)) return evaluated
+  // A struct-shaped param takes the value as is: the field's `bf.Coerce`
+  // (`structShapedParamNames`) rebuilds it as the child's own type.
+  if (
+    routesToRestBag(childShape, propName) || childShape?.nillableParamNames.has(propName) ||
+    childShape?.structShapedParamNames.has(propName)
+  ) return evaluated
   const goType = childShape?.paramGoTypes.get(propName)
   return goType === undefined ? null : evaluatedAsGoType(evaluated, goType)
 }

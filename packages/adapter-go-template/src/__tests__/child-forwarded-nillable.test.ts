@@ -77,13 +77,7 @@ function PropsObject(props: { count?: number; rows: { count?: number }[] }) {
 export function Page() {
   return <div><Destructured rows={[1]} /><PropsObject rows={[{}]} /></div>
 }
-`, [
-      // An array of object literals has no Go Input spelling: the constructor
-      // used to leave `Rows` empty, so the row never rendered (Hono renders
-      // one `<i>none</i>`). It is refused (`object-array-literal-child-prop`);
-      // the Input types below are emitted all the same.
-      "BF101: Prop 'rows' on <PropsObject> is a literal the Go template adapter can't build as the child's Input field",
-    ])
+`)
     // The prop itself is optional, so a `bf.Opt[float64]` either way; the
     // row's value is what reaches the child.
     expect(inputFieldType(types, 'Destructured', 'Count')).toBe('bf.Opt[float64]')

@@ -475,7 +475,6 @@
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
-              "object-array-literal-child-prop",
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
@@ -1107,7 +1106,6 @@
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
-              "object-array-literal-child-prop",
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
@@ -1867,7 +1865,6 @@
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
-              "object-array-literal-child-prop",
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
@@ -3645,7 +3642,6 @@
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
-              "object-array-literal-child-prop",
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
@@ -4259,7 +4255,6 @@
               "module-scope-helper-call",
               "nested-callback-in-filter-predicate",
               "nested-loop-row-child-own-child-no-rebuild",
-              "object-array-literal-child-prop",
               "object-equality-by-contents",
               "object-spread-onto-child-component",
               "off-subset-callback-body",
@@ -22150,18 +22145,6 @@
           }
         },
         "erb": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "object-array-literal-child-prop"
-          ],
-          "escape": {
-            "state": "debt"
-          }
-        },
-        "go-template": {
           "kind": "refusal",
           "codes": [
             "BF101"
@@ -41873,7 +41856,6 @@
       "adapters": [
         "blade",
         "erb",
-        "go-template",
         "jinja",
         "minijinja",
         "mojolicious",
