@@ -38,6 +38,7 @@ import ts from 'typescript'
 export function isNonReferenceIdentifierPosition(id: ts.Identifier): boolean {
   const p = id.parent
   if (ts.isPropertyAccessExpression(p) && p.name === id) return true // obj.name tail (incl. ?. chains)
+  if (ts.isMetaProperty(p) && p.name === id) return true // `import.meta`, `new.target`
   if (ts.isPropertyAssignment(p) && p.name === id) return true // { name: v } key
   if (ts.isBindingElement(p) && p.propertyName === id) return true // { name: local } pattern key
   if ((ts.isMethodDeclaration(p) || ts.isGetAccessorDeclaration(p) ||

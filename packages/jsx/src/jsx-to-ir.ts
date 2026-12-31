@@ -80,7 +80,7 @@ import { unclaimedLocaleCallReason } from './adapters/callback-method.ts'
 import { extractFreeIdentifiersFromNode, initializerShapeContainsJsx, extractMultiReturnJsxBranches, rootIdentifierOf, type MultiReturnJsxBranches } from './analyzer.ts'
 import { isJsxMarkupName } from './free-identifiers.ts'
 import { hasLexicalBinding } from './applied-arrow.ts'
-import { iterateJsTokens, replaceInExprContexts } from './scanner/js-scanner.ts'
+import { iterateJsTokens } from './scanner/js-scanner.ts'
 import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts'
 import { templatePartsToJsExpr } from './template-parts.ts'
 import { toHTMLAttrName, toSpreadAttrName, spreadKeysRenamedTo, spreadKeysInOtherCase, spreadKeysAliasingAttr, foldAttrName, jsxAttrKey, isBooleanAttr, decodeEntities, BF_KEY, keyAttrName, isValidRegionId } from '@barefootjs/shared'
@@ -12288,25 +12288,15 @@ function inferExpressionType(
 // =============================================================================
 
 /**
- * Substitute branch-local identifier references in `text` with the
- * value returned by `resolve(name)`. Tries the AST-based, scope-aware
- * `rewriteScopedValueRefs` (`prop-rewrite.ts`) first — it correctly
- * expands an object-literal shorthand property (`{ local }`) to
- * `{ local: <resolved> }` instead of corrupting it to `{ (<resolved>) }`
- * (#2856), and understands inner-scope shadowing. `allowStatements`
- * covers raw-captured text that isn't guaranteed to be a bare
- * expression (e.g. a `.map()`-callback preamble statement).
- *
- * Falls back to the legacy `replaceInExprContexts` scanner — which
- * skips occurrences inside string / regex / template-body / comment
- * tokens, so a string like `'mergedClass'` never gets rewritten into
- * invalid JS, but has no notion of AST position — only when `text`
- * doesn't parse under either attempt. Identifier boundaries use
- * `[\w$]` lookarounds rather than `\b`, since JS regex's word-char
- * class excludes `$` — a bare `\b` would mis-match the `foo` inside
- * `$foo`. Branch-local names are syntactically `[A-Za-z_$][A-Za-z0-9_$]*`
- * (no regex-meta characters), so direct interpolation into the
- * alternation is safe without escaping.
+ * Substitute branch-local identifier references in `text` with the value
+ * returned by `resolve(name)`, via `rewriteScopedValueRefs`
+ * (`prop-rewrite.ts`): only value references are replaced, never the same
+ * word in a string, template text, regex or comment, a key, a property name
+ * or an inner binding of the name, and an object-literal shorthand property
+ * (`{ local }`) expands to `{ local: <resolved> }` (#2856).
+ * `allowStatements` covers raw-captured text that isn't a bare expression
+ * (e.g. a `.map()`-callback preamble statement), `jsx` a callback whose text
+ * still holds markup. Text that parses as neither is left as written.
  *
  * Used twice in `buildIfStatementChain`:
  *   1. Pre-resolving nested branch-local refs in `branchSubs` (so a
@@ -12320,10 +12310,7 @@ function replaceBranchLocalRefs(
   resolve: (name: string) => string,
 ): string {
   if (branchNames.length === 0) return text
-  const astResult = rewriteScopedValueRefs(text, new Set(branchNames), resolve, { allowStatements: true })
-  if (astResult !== null) return astResult
-  const pattern = new RegExp(`(?<![\\w$])(${branchNames.join('|')})(?![\\w$])`, 'g')
-  return replaceInExprContexts(text, pattern, (_match, name) => resolve(name))
+  return rewriteScopedValueRefs(text, new Set(branchNames), resolve, { allowStatements: true, jsx: true }) ?? text
 }
 
 /**
