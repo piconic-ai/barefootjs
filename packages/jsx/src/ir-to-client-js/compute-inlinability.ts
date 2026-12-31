@@ -30,7 +30,7 @@ import { extractIdentifiers, extractTemplateIdentifiers } from './identifiers.ts
 import { isInlinableInTemplate, buildRelocateEnvFromIR, PICKING_METHODS } from '../relocate.ts'
 import type { RelocateEnv, RelocateDecision } from '../relocate.ts'
 import { createError, ErrorCodes } from '../errors.ts'
-import { asCallbackMethodCall, isFilterCount, zeroArgCallBody, type ParsedExpr } from '../expression-parser.ts'
+import { asCallbackMethodCall, isFilterCount, zeroArgCallBody } from '../expression-parser.ts'
 import { attrValueToString } from './utils.ts'
 import { walkIR, type IRVisitor } from './walker.ts'
 import { buildSignalMemoEnv, csrSubstitute, resolveGetterAliases, type CsrEnv, type CsrSubstitution } from './csr-substitute.ts'
@@ -286,6 +286,8 @@ export function computeInlinability(
   // flow through so a registered call escapes the bridged-arg / zero-arg
   // rejections during classification.
   const env = buildEnvFromCtx(ctx)
+  const callbackConsts = templateCallbackConsts(ctx.localConstants, env, c =>
+    unavailableConstantRead(c.freeIdentifiers, graph.declaredNames, signalGetters, signalSetters, memoNames) === null)
 
   // #2988: single producer for "is this module-level constant safe to
   // reference by bare name from the template lambda" — reuses
@@ -316,6 +318,7 @@ export function computeInlinability(
         env,
         getterAliases,
         constantScope,
+        callbackConsts,
       )
       constants.set(c.name, status)
       decisionsByName.set(c.name, decisions)
@@ -343,7 +346,7 @@ export function computeInlinability(
   const refused = new Set<string>()
   for (;;) {
     classifyAll(refused)
-    populateCsrInlinable(ctx, env, getterAliases, constantScope)
+    populateCsrInlinable(ctx, env, getterAliases, constantScope, callbackConsts)
     const withdrawn = [...inlinableLocals].filter(name => ctx.csrInlinable.get(name) === null)
     if (withdrawn.length === 0) break
     for (const name of withdrawn) refused.add(name)
@@ -388,6 +391,7 @@ function populateCsrInlinable(
   relocateEnv: RelocateEnv,
   getterAliases: ReadonlyMap<string, string>,
   constantScope: ReadonlyMap<string, DeclarationScope>,
+  callbackConsts: ReadonlySet<string>,
 ): void {
   if (ctx.localConstants.length === 0) return
 
@@ -450,7 +454,7 @@ function populateCsrInlinable(
     // reads `(() => props.mode === 'wide')()` in template scope, so a seed
     // or attribute that calls it renders its value instead of the empty
     // fallback (#3562).
-    if (hasNoCsrSubstitute(c) || getterAliases.has(c.name)) {
+    if (hasNoCsrSubstitute(c, callbackConsts) || getterAliases.has(c.name)) {
       ctx.csrInlinable.set(c.name, null)
       finalised.add(c.name)
     }
@@ -549,23 +553,36 @@ function isZeroParamArrowHelper(c: ConstantInfo): boolean {
 }
 
 /** A const with no value this pass can substitute (see `populateCsrInlinable`). */
-function hasNoCsrSubstitute(c: ConstantInfo): boolean {
-  const containsUnsplicedArrow = cannotInlineArrow(c) && !isZeroParamArrowHelper(c)
+function hasNoCsrSubstitute(c: ConstantInfo, callbackConsts: ReadonlySet<string>): boolean {
+  const containsUnsplicedArrow = cannotInlineArrow(c, callbackConsts) && !isZeroParamArrowHelper(c)
   return Boolean(c.isJsx || !c.value || containsUnsplicedArrow || c.systemConstructKind || c.mutatedAfterDeclaration)
 }
 
-function cannotInlineArrow(c: ConstantInfo): boolean {
-  return c.containsArrow === true && (c.isModule === true || !consumesCallbacks(c.parsed))
+function cannotInlineArrow(c: ConstantInfo, callbackConsts: ReadonlySet<string>): boolean {
+  return c.containsArrow === true && !callbackConsts.has(c.name)
 }
 
 /**
- * A filter count or picking call (`find`, `some`) runs its callback and keeps
- * none of it, so the callback's per-instance identity can't be observed and
- * the template may evaluate it. Relocate still vets receiver and callback.
+ * The consts whose arrow the template may evaluate: a filter count, or a
+ * picking call (`find`, `some`) that relocate accepts outright. Both run their
+ * callback and keep none of it, so its per-instance identity can't be observed.
+ * A picking call relocate rejects keeps the plain arrow classification, which
+ * stays in init without a diagnostic.
  */
-function consumesCallbacks(expr: ParsedExpr | undefined): boolean {
-  if (!expr) return false
-  return isFilterCount(expr) || PICKING_METHODS.has(asCallbackMethodCall(expr)?.method ?? '')
+function templateCallbackConsts(
+  constants: readonly ConstantInfo[],
+  env: RelocateEnv,
+  isAvailable: (c: ConstantInfo) => boolean,
+): ReadonlySet<string> {
+  const admits = (c: ConstantInfo): boolean => {
+    if (!c.containsArrow || c.isModule === true || !c.value) return false
+    if (isFilterCount(c.parsed)) return true
+    const method = c.parsed && asCallbackMethodCall(c.parsed)?.method
+    if (!PICKING_METHODS.has(method ?? '') || !isAvailable(c)) return false
+    const { ok, decisions } = isInlinableInTemplate(c.value, env)
+    return ok && !decisions.some(decision => decision.action === 'fallback')
+  }
+  return new Set(constants.filter(admits).map(c => c.name))
 }
 
 /**
@@ -823,11 +840,12 @@ function classifyConstantInitial(
   env: RelocateEnv,
   getterAliases: ReadonlyMap<string, string>,
   constantScope: ReadonlyMap<string, DeclarationScope>,
+  callbackConsts: ReadonlySet<string>,
 ): { status: ConstantInlinability; decisions: RelocateDecision[] } {
   if (c.isJsx) return { status: { kind: 'jsx-inline' }, decisions: [] }
   if (!c.value) return { status: { kind: 'placeholder-let' }, decisions: [] }
   if (c.mutatedAfterDeclaration) return { status: { kind: 'mutated-after-declaration' }, decisions: [] }
-  if (cannotInlineArrow(c)) {
+  if (cannotInlineArrow(c, callbackConsts)) {
     // #2988: `compute-scope.ts`'s fixpoint already answered "is this
     // safe to reference by bare name at module scope" for arrow-valued
     // module constants — read it instead of unconditionally treating
@@ -877,7 +895,7 @@ function classifyConstantInitial(
   if (!ok) return { status: { kind: 'external-name' }, decisions }
 
   // Keep the same hygienic prop reads in the static and CSR template paths.
-  const needsPropsAlias = env.templatePropsAlias && c.containsArrow === true && consumesCallbacks(c.parsed)
+  const needsPropsAlias = env.templatePropsAlias && callbackConsts.has(c.name)
   if (needsPropsAlias && decisions.some(decision => decision.action === 'fallback')) {
     return { status: { kind: 'external-name' }, decisions }
   }
