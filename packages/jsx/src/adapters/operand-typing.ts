@@ -65,6 +65,25 @@ export interface OperandFacts {
   readonly namedObjects?: readonly string[]
 }
 
+/**
+ * Facts whose `string` is a backend's fallback guess for an undeclared prop
+ * (`augmentInheritedPropAccesses`), not proof: `+` and template literals still
+ * convert the value with `to_string`. Held beside `OperandFacts` so the
+ * public type does not change.
+ */
+const GUESSED_FACTS = new WeakSet<OperandFacts>()
+
+/** Whether `facts` rest on a guessed prop type. */
+export function isGuessed(facts: OperandFacts): boolean {
+  return GUESSED_FACTS.has(facts)
+}
+
+/** `facts`, marked as a guess when any of `from` is one. */
+function keepGuess(facts: OperandFacts, ...from: OperandFacts[]): OperandFacts {
+  if (from.some(isGuessed)) GUESSED_FACTS.add(facts)
+  return facts
+}
+
 /** Facts proving nothing. */
 export const UNKNOWN_FACTS: OperandFacts = { types: new Set<OperandType>(['unknown']) }
 
@@ -95,7 +114,7 @@ export function unionFacts(a: OperandFacts, b: OperandFacts): OperandFacts {
   const nil = mergeNil(a.nil, b.nil)
   const namedObjects = mergeNamedObjects(a, b)
   const element = mergeElement(a.element, b.element)
-  return {
+  const union: OperandFacts = {
     types,
     ...(nil !== undefined ? { nil } : {}),
     ...(a.index && b.index ? { index: true } : {}),
@@ -103,6 +122,7 @@ export function unionFacts(a: OperandFacts, b: OperandFacts): OperandFacts {
     ...(element ? { element } : {}),
     ...(namedObjects ? { namedObjects } : {}),
   }
+  return keepGuess(union, a, b)
 }
 
 /**
@@ -132,13 +152,14 @@ export function withoutNil(facts: OperandFacts): OperandFacts {
   const types = new Set(facts.types)
   types.delete('nil')
   if (types.size === 0) return UNKNOWN_FACTS
-  return {
+  const present: OperandFacts = {
     types,
     ...(facts.index ? { index: true } : {}),
     ...(facts.array ? { array: true } : {}),
     ...(facts.element ? { element: facts.element } : {}),
     ...(facts.namedObjects ? { namedObjects: facts.namedObjects } : {}),
   }
+  return keepGuess(present, facts)
 }
 
 /** `facts` that may also be nil read as `reading`. */
@@ -382,9 +403,20 @@ function bothFacts(a: ParsedExpr, b: ParsedExpr, typed: TypedNames): OperandFact
   return fa && fb ? unionFacts(fa, fb) : null
 }
 
+/** Params whose `string` type is a fallback guess, not a declaration. */
+const GUESSED_PROP_TYPES = new WeakSet<TypingMetadata['propsParams'][number]>()
+
+/** Record that `param`'s type proves nothing about the value a caller passes. */
+export function markGuessedPropType(param: TypingMetadata['propsParams'][number]): void {
+  GUESSED_PROP_TYPES.add(param)
+}
+
 /** A prop's declared facts: its declared type, and `undefined` when it may be omitted. */
 function declaredPropFacts(param: TypingMetadata['propsParams'][number]): OperandFacts {
-  const declared = factsOfType(param.declaredType ?? param.type)
+  const type = factsOfType(param.declaredType ?? param.type)
+  // A fresh copy: the mark must not land on a shared facts object.
+  const declared = GUESSED_PROP_TYPES.has(param) ? { ...type } : type
+  if (declared !== type) GUESSED_FACTS.add(declared)
   return param.optional ? withNil(declared, 'undefined') : declared
 }
 
