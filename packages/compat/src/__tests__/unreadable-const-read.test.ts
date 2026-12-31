@@ -50,6 +50,12 @@ const REFUSED: Record<string, string> = {
   getter: 'return <p>{api.size}</p>',
   "a child's children": 'return <Card><p>{joined}</p></Card>',
   'a returned fragment': 'return <>{has && <p>y</p>}</>',
+  'a found string of an optional list':
+    "const f = props.items?.find(s => s === 'a')\n  return <p>{f}</p>",
+  'a found string as text': "const f = props.items.find(s => s === 'a')\n  return <p>{f}</p>",
+  'a findLast string as text': "const f = props.items.findLast(s => s === 'a')\n  return <p>{f}</p>",
+  'a filtered list as text': "const f = props.items.filter(s => s !== 'a')\n  return <p>{f}</p>",
+  'a found string in a ternary arm': "const f = props.items.find(s => s === 'a')\n  return <p>{props.show ? f : null}</p>",
   'a loop row element': 'return <ul>{props.items.map(s => <li key={s} title={joined}>{s}</li>)}</ul>',
   'an attribute on a component row\'s child': 'return <ul>{props.items.map(s => <Card key={s}><em title={joined}>e</em></Card>)}</ul>',
   'text in a conditional element': 'return <div>{props.show && <p>{joined}</p>}</div>',
@@ -59,6 +65,7 @@ const REFUSED: Record<string, string> = {
 
 const COMPILES: Record<string, string> = {
   'text that prints nothing for any value': 'return <p>{has}</p>',
+  'a find written in the JSX': "return <p>{props.items.find(s => s === 'a')}</p>",
   'a comparison as text': 'return <p>{kept.length > 1}</p>',
   '@client': 'return <p title={/* @client */ joined}>{/* @client */ api.count()}</p>',
   'a child prop': 'return <Card label={joined} />',

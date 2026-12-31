@@ -25,6 +25,9 @@ import { asCallbackMethodCall, isFilterCount, mapParsedExpr, type ParsedExpr } f
 import { collectContextConsumers } from '../augment-inherited-props.ts'
 import { isEventHandlerName } from '../event-handler-name.ts'
 import { BindingScope } from '../scope/binding-scope.ts'
+import { mayBeChildOf } from './child-array.ts'
+import { operandFacts } from './primitive-plan.ts'
+import { collectOperandTyping, type ScopedOperandTyping } from './operand-typing.ts'
 import { isServerComponent } from '../server-component.ts'
 import { hasStableRenderValue } from '../stable-render-binding.ts'
 import { staticIndexKey } from '../static-const-member.ts'
@@ -34,13 +37,19 @@ import type { CompilerError, ComponentIR, ConstantInfo, IRNode, ObjectAccessor, 
 
 /** A read of an unbound const, and whether its value shows as text. */
 interface UnboundRead {
+  name: string
   subject: string
   visible: boolean
 }
 
+/** The call a {@link UnboundConsts.found} const holds, as a read of one element of its receiver. */
+type FoundElement = ParsedExpr
+
 type ReadOf = (expr: ParsedExpr, enclosing: ReadonlySet<string>) => UnboundRead | undefined
 
 interface UnboundConsts {
+  /** The callback consts holding what `find` / `findLast` / `filter` picks. */
+  found: ReadonlyMap<string, FoundElement>
   callbacks: ReadonlyMap<string, UnboundRead>
   objects: ReadonlyMap<string, ReadonlyMap<string, UnboundRead & Pick<ObjectAccessor, 'kind'>>>
 }
@@ -64,6 +73,7 @@ export function refuseUnreadableConstReads(
   const consts = unboundConsts(ir)
   if (consts.callbacks.size === 0 && consts.objects.size === 0) return
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
+  const typing = collectOperandTyping(ir.metadata)
   const ignored = markerIgnored(ir.root)
   walkTemplatePositions(ir.root, position => {
     if (ignored.has(position.loc) || !hasClientEscape(position)) return
@@ -74,13 +84,15 @@ export function refuseUnreadableConstReads(
     // shows no value, and a backend that fails on the name never emits it. An
     // adapter's type for the read alone is not enough, since a `.join()` over an
     // `.includes()` filter is typed a boolean and omitted.
+    const scope = position.scope ?? component
     if (position.role === 'text' && !showsAsText(position.expr, readOf) &&
-      (omitsText?.(position.expr, position.scope ?? component) ?? true)) return
+      !printsFound(position.expr, consts, typing.at(scope)) &&
+      (omitsText?.(position.expr, scope) ?? true)) return
     // One attribute is walked whole and again per structured part.
     const at = `${position.loc.start.line}:${position.loc.start.column}`
     if (reported.has(at)) return
     reported.add(at)
-    errors.push(diagnostic(position, read))
+    errors.push(diagnostic(position, read, position.role === 'text' && consts.found.has(read.name)))
   }, component)
 }
 
@@ -215,14 +227,15 @@ function isElementRooted(node: IRNode): boolean {
   return false
 }
 
-function diagnostic({ loc }: TemplatePosition, read: UnboundRead): CompilerError {
+function diagnostic({ loc }: TemplatePosition, read: UnboundRead, writable: boolean): CompilerError {
   return {
     code: 'BF101',
     severity: 'error',
     message: `${read.subject}, which no template evaluates. The server render would show this read empty, or fail.`,
     loc,
     suggestion: {
-      message: 'Compute the value in the backend and pass it as a prop, or defer the read to the client with /* @client */ at the start of the enclosing `{…}`.',
+      message: (writable ? 'Write the expression in the JSX in place of the const. Otherwise: ' : '') +
+        'Compute the value in the backend and pass it as a prop, or defer the read to the client with /* @client */ at the start of the enclosing `{…}`.',
       escape: [{ kind: 'client-directive' }],
     },
   }
@@ -240,11 +253,13 @@ function unboundConsts(ir: ComponentIR): UnboundConsts {
   ])
   const callbacks = new Map<string, UnboundRead>()
   const objects = new Map<string, Map<string, UnboundRead & Pick<ObjectAccessor, 'kind'>>>()
+  const found = new Map<string, FoundElement>()
   for (const constant of metadata.localConstants ?? []) {
     const { name } = constant
     if (constant.isModule || bound.has(name) || !hasStableRenderValue(constant)) continue
     if (constant.objectAccessors) {
       objects.set(name, new Map(constant.objectAccessors.map(member => [member.name, {
+        name,
         kind: member.kind,
         subject: member.kind === 'getter'
           ? `'${name}.${member.name}' is a getter of an object literal const`
@@ -252,13 +267,56 @@ function unboundConsts(ir: ComponentIR): UnboundConsts {
         visible: member.returns !== undefined && showsValue(member.returns),
       }])))
     } else if (isCallbackComputed(constant)) {
+      const element = foundElement(constant.parsed!)
+      if (element) found.set(name, element)
       callbacks.set(name, {
+        name,
         subject: `'${name}' is computed by an array method with a callback`,
         visible: showsValue(constant.parsed!),
       })
     }
   }
-  return { callbacks, objects }
+  return { callbacks, found, objects }
+}
+
+/**
+ * The one element `expr` (`xs.find(p)`, `xs.findLast(p)`), or any element of
+ * what it keeps (`xs.filter(p)`), can be; undefined for another expression.
+ */
+function foundElement(expr: ParsedExpr): FoundElement | undefined {
+  // `xs?.find(p)` parses as a nil test around the call.
+  if (expr.kind === 'conditional') return foundElement(expr.alternate)
+  const call = asCallbackMethodCall(expr)
+  if (expr.kind !== 'call' || expr.callee.kind !== 'member' || !call) return undefined
+  if (call.method === 'find' || call.method === 'findLast') return expr
+  return call.method === 'filter' ? { ...expr, callee: { ...expr.callee, property: 'find' } } : undefined
+}
+
+/**
+ * Whether the text `expr` prints a string or a number read off a found
+ * element, going by the declarations: the element itself, a member of it, or
+ * either as a branch. One that may only be a boolean or nothing prints the
+ * same as the unbound name, and an undeclared one is not known to differ.
+ */
+function printsFound(expr: ParsedExpr, consts: UnboundConsts, typing: ScopedOperandTyping): boolean {
+  const prints = (part: ParsedExpr) => printsFound(part, consts, typing)
+  if (expr.kind === 'conditional') return prints(expr.consequent) || prints(expr.alternate)
+  if (expr.kind === 'logical') return (expr.op !== '&&' && prints(expr.left)) || prints(expr.right)
+  const value = substituteFound(expr, consts, typing)
+  if (value === undefined) return false
+  if (mayBeChildOf('string', value, typing) || mayBeChildOf('number', value, typing)) return true
+  // A signal's element type comes from its seed, which the value walk reads no primitive off.
+  const receiver = value.kind === 'call' && value.callee.kind === 'member' ? value.callee.object : undefined
+  const element = receiver && operandFacts(receiver, typing).element?.types
+  return !!element && (element.has('string') || element.has('number'))
+}
+
+/** `found` or `found.a.b` with the const's name replaced by the element it holds. */
+function substituteFound(expr: ParsedExpr, consts: UnboundConsts, typing: ScopedOperandTyping): ParsedExpr | undefined {
+  if (expr.kind === 'identifier') return typing.scope.isBound(expr.name) ? undefined : consts.found.get(expr.name)
+  if (expr.kind !== 'member') return undefined
+  const object = substituteFound(expr.object, consts, typing)
+  return object && { ...expr, object }
 }
 
 /**
@@ -282,7 +340,7 @@ function isCallbackComputed(constant: ConstantInfo): boolean {
 }
 
 /** Which unbound const `expr` itself reads, in the scope of a position. */
-function readsAt({ callbacks, objects }: UnboundConsts, scope: BindingScope | undefined): ReadOf {
+function readsAt({ callbacks, objects }: Omit<UnboundConsts, 'found'>, scope: BindingScope | undefined): ReadOf {
   const isLocal = (name: string, enclosing: ReadonlySet<string>) => enclosing.has(name) || !!scope?.isBound(name)
   const member = (object: ParsedExpr, key: string | null, enclosing: ReadonlySet<string>) => {
     if (object.kind !== 'identifier' || isLocal(object.name, enclosing)) return undefined
