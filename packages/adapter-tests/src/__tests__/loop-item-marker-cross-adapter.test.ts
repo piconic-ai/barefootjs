@@ -92,6 +92,8 @@ describe('per-item loop markers match Hono', () => {
           return
         }
         expect(rowShape(html)).toEqual(reference)
+        // `rowShape` ignores text, and a break here is a visible one in `<pre>`.
+        expect(html).not.toMatch(/<!--bf-loop-i-->\s/)
       })
     }
   }

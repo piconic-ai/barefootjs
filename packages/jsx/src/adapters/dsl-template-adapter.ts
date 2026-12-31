@@ -441,7 +441,11 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
       const marker = loop.bodyIsMultiRoot
         ? `<!--${BF_LOOP_ITEM}-->`
         : loop.bodyIsItemConditional && loop.key ? spelling.keyAnchor(loop.key) : null
-      const body = marker === null ? children : `${marker}\n${children}`
+      // No line break after the bare marker: it would be a text node in front
+      // of every row (visible under `<pre>`). A body opening with a line
+      // directive (Mojolicious `%`, Kolon `:`) needs the break to stay one.
+      const separator = loop.bodyIsMultiRoot && !/^\s*[%:]/.test(children) ? '' : '\n'
+      const body = marker === null ? children : `${marker}${separator}${children}`
       return { outside, row, rootAliases: rootPropAliasesForLoop(outside, row, this.rootPropAliases), preamble, body }
     })
   }

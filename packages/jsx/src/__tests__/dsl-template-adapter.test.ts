@@ -250,7 +250,7 @@ describe('DslTemplateAdapter.renderLoopRow — multi-root body', () => {
         return <ul>{items.map(item => <><li key={item.id}>{item.id}</li><li>-</li></>)}</ul>
       }
     `))
-    expect(adapter.row!.body.startsWith('<!--bf-loop-i-->\n')).toBe(true)
+    expect(adapter.row!.body).toMatch(/^<!--bf-loop-i-->(?!\s)/)
     expect(out.template).toContain('<!--bf-loop-i-->')
     expect(adapter.events.some(e => e.startsWith('key '))).toBe(false)
   })
