@@ -1843,6 +1843,48 @@ function markupCondition(node: ts.Expression, ctx: TransformContext) {
   return { lowered, ...(lowered ?? originalMarkupExpression(node, ctx)) }
 }
 
+/** A `.map()` / `.flatMap()` call anywhere in `node` whose callback holds JSX. */
+function containsJsxMapCall(node: ts.Node): boolean {
+  if (ts.isCallExpression(node) && getMapLikeMethod(node) && node.arguments.some(containsJsxInExpression)) return true
+  return ts.forEachChild(node, containsJsxMapCall) ?? false
+}
+
+/**
+ * A text expression is re-emitted as JS source into the client bundle, which
+ * cannot hold a JSX `.map()` row. Server components are left alone: their
+ * JSX-runtime SSR output evaluates it.
+ */
+function refuseJsxMapInTextExpression(expr: ts.Expression, loc: SourceLocation, ctx: TransformContext): void {
+  if (!ctx.analyzer.hasUseClientDirective || !containsJsxMapCall(expr)) return
+  ctx.analyzer.errors.push(
+    createError(ErrorCodes.UNSUPPORTED_JSX_PATTERN, loc, {
+      message: 'A .map() that returns JSX cannot be used as a value inside this expression.',
+      suggestion: {
+        message:
+          'Render the list as a child of its own ({items.map(...)}) and move any fallback or ' +
+          'derived value outside it, e.g. {items?.length ? items.map(...) : <li>none</li>}.',
+      },
+    }),
+  )
+}
+
+/**
+ * `list.map(x => <li/>) ?? []` (also `||`, `null`, `undefined`): a `.map()`
+ * without optional chaining always returns an array, so the empty fallback is
+ * unreachable and the expression is the loop itself. Client components only;
+ * a server component keeps its authored expression.
+ */
+function mapWithDeadFallback(node: ts.BinaryExpression, ctx: TransformContext): ts.CallExpression | null {
+  if (!ctx.analyzer.hasUseClientDirective) return null
+  const left = unwrapTransparentTsWrappers(node.left)
+  if (!ts.isCallExpression(left) || ts.isOptionalChain(left) || !getMapLikeMethod(left)) return null
+  if (!left.arguments.some(containsJsxInExpression)) return null
+  const right = unwrapTransparentTsWrappers(node.right)
+  const empty = isRenderNothingLiteral(right, ctx) ||
+    (ts.isArrayLiteralExpression(right) && right.elements.length === 0)
+  return empty ? left : null
+}
+
 function createTextExpression(
   expr: ts.Expression,
   exprText: string,
@@ -1850,6 +1892,7 @@ function createTextExpression(
   fields: Omit<IRExpression, 'type' | 'expr' | 'templateExpr' | 'typeInfo'>,
 ): IRExpression {
   const lowered = lowerMarkupExpression(expr, ctx, 'child')
+  refuseJsxMapInTextExpression(lowered ? foldMarkupShortCircuit(expr, ctx) : expr, fields.loc, ctx)
   return {
     type: 'expression',
     ...(lowered ?? { expr: exprText, templateExpr: rewriteBarePropRefs(exprText, expr, ctx) }),
@@ -4284,6 +4327,24 @@ function assertNever(expr: never): never {
   )
 }
 
+/** The JSX-structural `&&` / `||` / `??` shapes; any other binary operator is a scalar (`null`). */
+function transformBinaryJsxExpression(
+  node: ts.BinaryExpression,
+  ctx: TransformContext,
+  isClientOnly: boolean,
+): IRNode | null {
+  const op = node.operatorToken.kind
+  if (op === ts.SyntaxKind.AmpersandAmpersandToken) return transformLogicalAnd(node, ctx)
+  if (op !== ts.SyntaxKind.QuestionQuestionToken && op !== ts.SyntaxKind.BarBarToken) return null
+  if (containsJsxInExpression(node.right) || callsJsxHelper(node.right, ctx)) {
+    return transformNullishCoalescing(node, ctx)
+  }
+  // A non-JSX right operand is a scalar, except over a `.map()` whose
+  // fallback is dead.
+  const map = mapWithDeadFallback(node, ctx)
+  return map ? transformJsxExpression(map, ctx, isClientOnly) : null
+}
+
 function transformJsxExpression(
   expr: ts.Expression,
   ctx: TransformContext,
@@ -4309,21 +4370,8 @@ function transformJsxExpression(
       return transformSelfClosingElement(node, ctx)
     case ts.SyntaxKind.ConditionalExpression:
       return transformConditional(node, ctx)
-    case ts.SyntaxKind.BinaryExpression: {
-      if (node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
-        return transformLogicalAnd(node, ctx)
-      }
-      if (
-        (node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ||
-          node.operatorToken.kind === ts.SyntaxKind.BarBarToken) &&
-        (containsJsxInExpression(node.right) || callsJsxHelper(node.right, ctx))
-      ) {
-        return transformNullishCoalescing(node, ctx)
-      }
-      // Any other binary operator (`+`, `===`, assignments, comma, …) or
-      // `||`/`??` with a non-JSX right operand is a scalar — caller handles.
-      return null
-    }
+    case ts.SyntaxKind.BinaryExpression:
+      return transformBinaryJsxExpression(node, ctx, isClientOnly)
     case ts.SyntaxKind.CallExpression: {
       const mapMethod = getMapLikeMethod(node)
       if (mapMethod) {
