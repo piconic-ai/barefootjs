@@ -79,6 +79,8 @@ export interface BranchPlainLoopPlan {
    * multi-line renderItem with multi-root template clone (#1212).
    */
   bodyIsMultiRoot: boolean
+  /** See `TopLevelLoop.rowElementCount`. */
+  rowElementCount?: number
   /**
    * Profile-mode loop id (#1690, #1795 Phase 3): `<Component>#binding:<slotId>`
    * for the branch loop's `mapArray` (the loop node shares its container slot).

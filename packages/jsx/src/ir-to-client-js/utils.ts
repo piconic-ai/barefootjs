@@ -477,8 +477,21 @@ function loopOffsetTerms(offset: LoopOffset | undefined): string[] {
  *   - one preceding `.map()`     → `__idx + (arr).length`
  *   - static sibling + 2 `.map()`→ `__idx + 1 + (a).length + (b).length`
  */
-export function buildLoopChildIndexExpr(indexParam: string, offset: LoopOffset | undefined): string {
-  return [indexParam, ...loopOffsetTerms(offset)].join(' + ')
+export function buildLoopChildIndexExpr(indexParam: string, offset: LoopOffset | undefined, rowElementCount = 1): string {
+  const row = rowElementCount > 1 ? `${indexParam} * ${rowElementCount}` : indexParam
+  return [row, ...loopOffsetTerms(offset)].join(' + ')
+}
+
+/**
+ * For a multi-root row whose elements cannot be counted (`rowElementCount` 0:
+ * a root is not an intrinsic element): keep the row's lookups from continuing
+ * into the siblings after its first element (`client` `row-roots.ts`). A
+ * component root's elements carry nothing that tells them apart from the row's
+ * own once the row is cloned on the client, and its slot ids can collide; a
+ * static list may not even have found its own item's element.
+ */
+export function uncountedRowGuard(elVar: string, rowElementCount: number | undefined): string[] {
+  return rowElementCount === 0 ? [`${elVar}.__bfOwnRootOnly = true`] : []
 }
 
 /**

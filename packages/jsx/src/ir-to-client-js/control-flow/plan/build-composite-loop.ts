@@ -82,6 +82,7 @@ export function buildTopLevelCompositePlan(elem: TopLevelLoop, profileComponentN
     topIndent: '  ',
     bodyIndent: '    ',
     bodyIsMultiRoot: elem.bodyIsMultiRoot ?? false,
+    rowElementCount: elem.rowElementCount,
     profileLoopId: profileComponentName ? `${profileComponentName}#binding:${elem.slotId}` : undefined,
     profileComponentName,
   }
@@ -146,6 +147,7 @@ export function buildBranchCompositePlan(loop: BranchLoop, cv: string, profileCo
     topIndent: '      ',
     bodyIndent: '        ',
     bodyIsMultiRoot: loop.bodyIsMultiRoot ?? false,
+    rowElementCount: loop.rowElementCount,
     profileLoopId: profileComponentName ? `${profileComponentName}#binding:${loop.containerSlotId}` : undefined,
     profileComponentName,
   }

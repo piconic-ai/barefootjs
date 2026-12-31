@@ -119,6 +119,7 @@ export function stringifyCompositeLoop(lines: string[], plan: CompositeLoopPlan)
   emitLoopItemElementSetup(lines, {
     template,
     bodyIsMultiRoot,
+    rowElementCount: plan.rowElementCount,
     indent: bodyIndent,
     singleRootLayout: 'multiline',
     // Composite is exactly the variant that initialises something inside the

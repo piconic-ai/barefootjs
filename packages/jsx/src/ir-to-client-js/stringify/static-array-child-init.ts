@@ -61,7 +61,7 @@ import type {
   StaticArrayChildInitsPlan,
 } from '../plan/static-array-child-init.ts'
 import { nameForRegistryRef } from '../component-scope.ts'
-import { varSlotId } from '../utils.ts'
+import { varSlotId, uncountedRowGuard } from '../utils.ts'
 import { emitDedupedAttrUpdate, DEDUP_STORE_DECL } from '../emit-reactive.ts'
 import { claimPlanLiteral, claimWriterVarName, rowTextSlotKind, rowTextSlotValue, type ClaimSlotSpec } from '../control-flow/stringify/claim-plan.ts'
 import { emitLoopChildRefs } from '../control-flow/stringify/loop.ts'
@@ -135,12 +135,13 @@ function emitSingleComp(lines: string[], plan: SingleCompInitPlan): void {
 }
 
 function emitOuterNested(lines: string[], plan: OuterNestedInitPlan): void {
-  const { containerVar, componentName, lookup, arrayExpr, param, indexParam, offsetExpr, outerPreludeStatements, propsExpr } = plan
+  const { containerVar, componentName, lookup, arrayExpr, param, indexParam, offsetExpr, rowElementCount, outerPreludeStatements, propsExpr } = plan
   lines.push(`  // Initialize nested ${componentName} in static array`)
   lines.push(`  if (${containerVar}) {`)
   lines.push(`    ${arrayExpr}.forEach((${param}, ${indexParam}) => {`)
   lines.push(`      const __iterEl = ${containerVar}.children[${offsetExpr}]`)
   lines.push(`      if (__iterEl) {`)
+  for (const stmt of uncountedRowGuard('__iterEl', rowElementCount)) lines.push(`        ${stmt}`)
   // Outer `.map()` callback preamble locals — emitted unwrapped (forEach
   // param is the literal item, #1064). Placed inside the `if (__iterEl)`
   // block so the "no SSR element ⇒ skip work" semantics match
@@ -163,12 +164,14 @@ function emitInnerLoopNested(lines: string[], plan: InnerLoopNestedInitPlan): vo
     outerParam,
     outerIndexParam,
     outerOffsetExpr,
+    outerRowElementCount,
     outerPreludeStatements,
     innerContainerSlotId,
     innerArrayExpr,
     innerParam,
     innerIndexParam,
     innerOffsetExpr,
+    innerRowElementCount,
     innerPreludeStatements,
     depth,
     comps,
@@ -181,6 +184,7 @@ function emitInnerLoopNested(lines: string[], plan: InnerLoopNestedInitPlan): vo
   lines.push(`    ${outerArrayExpr}.forEach((${outerParam}, ${outerIndexParam}) => {`)
   lines.push(`      const __outerEl = ${containerVar}.children[${outerOffsetExpr}]`)
   lines.push(`      if (!__outerEl) return`)
+  for (const stmt of uncountedRowGuard('__outerEl', outerRowElementCount)) lines.push(`      ${stmt}`)
   // Outer `.map()` callback preamble — locals declared here may be read
   // by inner forEach's component setup (#1064).
   for (const stmt of outerPreludeStatements) {
@@ -197,6 +201,7 @@ function emitInnerLoopNested(lines: string[], plan: InnerLoopNestedInitPlan): vo
   lines.push(`      ${statementStart(innerArrayExpr)}.forEach((${innerParam}, ${innerIndexParam}) => {`)
   lines.push(`        const __innerEl = __ic.children[${innerOffsetExpr}]`)
   lines.push(`        if (!__innerEl) return`)
+  for (const stmt of uncountedRowGuard('__innerEl', innerRowElementCount)) lines.push(`        ${stmt}`)
   // Inner `.map()` callback preamble — must precede the per-component
   // prop getters so they can resolve the locals (#1064).
   for (const stmt of innerPreludeStatements) {

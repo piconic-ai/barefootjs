@@ -139,6 +139,8 @@ export interface InnerLoopReactiveEmit {
    * mapArray's renderItem (#1212).
    */
   bodyIsMultiRoot: boolean
+  /** See `TopLevelLoop.rowElementCount`. */
+  rowElementCount?: number
   /** Pre-wrapped key expression for setAttribute, or null when no key. */
   wrappedKey: string | null
   /** Inner-wrapped components for emitComponentAndEventSetup. */

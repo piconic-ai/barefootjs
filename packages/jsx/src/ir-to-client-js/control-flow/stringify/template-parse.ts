@@ -24,6 +24,7 @@
  * (in this file and its consumers) reads the wrap decision through.
  */
 
+import { uncountedRowGuard } from '../../utils.ts'
 import { findInterpolationEnd, findTopLevelTemplateLiterals } from '../../../scanner/js-scanner.ts'
 
 const SVG_ROOT_TAGS = new Set([
@@ -312,6 +313,8 @@ export function emitLoopItemElementSetup(
   opts: {
     template: string
     bodyIsMultiRoot: boolean
+    /** See `uncountedRowGuard`. */
+    rowElementCount?: number
     indent: string
     /** Single-root layout: 'inline' (plain / branch-plain) or 'multiline' (composite). */
     singleRootLayout: 'inline' | 'multiline'
@@ -331,7 +334,7 @@ export function emitLoopItemElementSetup(
     mountRow?: boolean
   },
 ): void {
-  const { template, bodyIsMultiRoot, indent, singleRootLayout, mountRow } = opts
+  const { template, bodyIsMultiRoot, rowElementCount, indent, singleRootLayout, mountRow } = opts
   const innerIndent = indent + '  '
   if (bodyIsMultiRoot) {
     lines.push(`${indent}let __el, __extras`)
@@ -347,6 +350,8 @@ export function emitLoopItemElementSetup(
     // sees — it must find the stash already in place behind it.
     if (mountRow) lines.push(`${innerIndent}mountRowRoot(__el)`)
     lines.push(`${indent}}`)
+    // Both branches, and before the body claims or looks up anything.
+    lines.push(...uncountedRowGuard('__el', rowElementCount).map(stmt => `${indent}${stmt}`))
     return
   }
   if (singleRootLayout === 'inline') {

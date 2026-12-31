@@ -135,6 +135,7 @@ function emitPlain(lines: string[], plan: BranchPlainLoopPlan): void {
     emitLoopItemElementSetup(lines, {
       template,
       bodyIsMultiRoot,
+      rowElementCount: plan.rowElementCount,
       indent: '          ',
       singleRootLayout: 'inline',
     })

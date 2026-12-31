@@ -330,6 +330,8 @@ export interface LoopCore {
    * key tracks all of its DOM nodes (#1212).
    */
   bodyIsMultiRoot?: boolean
+  /** Elements each item renders; 0 for a multi-root row that cannot be counted. */
+  rowElementCount?: number
   /**
    * True when the loop body is a single whole-item conditional whose at
    * least one branch renders no element (#1665). Routes the loop through

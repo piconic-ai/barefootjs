@@ -199,6 +199,7 @@ export function buildPlainLoopPlan(
     childRefs: buildChildRefBindings(elem.bindings.refs, elem.param, elem.paramBindings, elem.index),
     preambleRegions,
     bodyIsMultiRoot: elem.bodyIsMultiRoot ?? false,
+    rowElementCount: elem.rowElementCount,
     anchored: elem.bodyIsItemConditional ?? false,
     // Fall back to the iteration index when the loop has no key. A whole-item
     // conditional without a key is a BF023 error, but the emitted client JS
@@ -241,7 +242,7 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
   }
 
   const indexParam = elem.index || '__idx'
-  const childIndexExpr = buildLoopChildIndexExpr(indexParam, elem.offset)
+  const childIndexExpr = buildLoopChildIndexExpr(indexParam, elem.offset, elem.rowElementCount)
 
   return {
     kind: 'static',
@@ -251,6 +252,7 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
     param: elem.param,
     indexParam,
     childIndexExpr,
+    rowElementCount: elem.rowElementCount,
     profileComponentName,
     attrsBySlot: [...attrsBySlotMap].map(([slotId, attrs]) => [slotId, attrs] as const),
     texts: elem.bindings.reactiveTexts,
@@ -301,5 +303,6 @@ function buildStaticLoopMaterialize(
         })
       : '',
     bodyIsMultiRoot: elem.bodyIsMultiRoot ?? false,
+    rowElementCount: elem.rowElementCount,
   }
 }

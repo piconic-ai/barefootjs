@@ -113,6 +113,7 @@ import { BF_SCOPE, BF_PARENT_OWNED_PREFIX } from '@barefootjs/shared'
 import { commentsInScope } from './query.ts'
 import { commentScopeRegistry, isOwnedByScope } from './scope.ts'
 import { relocatedRowElements } from './row-portal.ts'
+import { laterRowRoots } from './row-roots.ts'
 import { isSlotMarker, type SlotMarker } from '../slot.ts'
 import { childText } from './child-text.ts'
 
@@ -300,6 +301,13 @@ function findOwnedMarker(root: Element, id: string): Comment | null {
   for (const comment of commentsInScope(root)) {
     if (comment.nodeValue !== marker) continue
     if (parentOwned || isOwnedByScope(comment, root)) return comment
+  }
+  for (const later of laterRowRoots(root)) {
+    // A later root that is a child component owns its own markers.
+    if (!parentOwned && later.hasAttribute(BF_SCOPE)) continue
+    for (const comment of commentsInScope(later)) {
+      if (comment.nodeValue === marker && (parentOwned || isOwnedByScope(comment, later))) return comment
+    }
   }
   return findRelocatedRowMarker(root, marker, parentOwned)
 }

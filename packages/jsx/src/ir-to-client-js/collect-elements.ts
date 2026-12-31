@@ -44,7 +44,7 @@ const EMPTY_RENDER_EXPRS = new Set(['null', 'undefined', 'false', "''", '""', '`
  *   - fragment → sum of its children (transparent wrapper)
  *   - bare expression / slot / everything else → `null` (undecidable)
  */
-function domElementCount(node: IRNode): number | string | null {
+function domElementCount(node: IRNode, countRowRoots: boolean): number | string | null {
   switch (node.type) {
     case 'element':
     case 'component':
@@ -61,15 +61,17 @@ function domElementCount(node: IRNode): number | string | null {
       // A per-item-conditional body (#1665) or flatMap renders a
       // runtime-variable element count per item, not `array.length`.
       if (node.bodyIsItemConditional || node.method === 'flatMap') return null
-      return `(${buildLoopChainExpr({
+      const items = `(${buildLoopChainExpr({
         base: node.array,
         sortComparator: node.sortComparator,
         filterPredicate: node.filterPredicate,
         chainOrder: node.chainOrder,
       })}).length`
+      const perItem = loopRowElementCount(node)
+      return countRowRoots && perItem > 1 ? `${items} * ${perItem}` : items
     case 'conditional': {
-      const t = domElementCount(node.whenTrue)
-      const f = domElementCount(node.whenFalse)
+      const t = domElementCount(node.whenTrue, countRowRoots)
+      const f = domElementCount(node.whenFalse, countRowRoots)
       if (t === null || f === null) return null
       if (typeof t === 'number' && typeof f === 'number' && t === f) return t
       // Active branch chosen at runtime — reuse the raw `condition`, the exact
@@ -77,7 +79,7 @@ function domElementCount(node: IRNode): number | string | null {
       return `(${node.condition} ? ${t} : ${f})`
     }
     case 'fragment':
-      return sumElementCounts(node.children)
+      return sumElementCounts(node.children, countRowRoots)
     default:
       // slot / if-statement: element count not statically known.
       return null
@@ -88,11 +90,11 @@ function domElementCount(node: IRNode): number | string | null {
  * Sum `domElementCount` over a run of nodes, folding the static part. Returns
  * `null` if any child's count is undecidable — the whole run is then unknown.
  */
-function sumElementCounts(nodes: readonly IRNode[]): number | string | null {
+function sumElementCounts(nodes: readonly IRNode[], countRowRoots: boolean): number | string | null {
   let staticCount = 0
   const dynamic: string[] = []
   for (const n of nodes) {
-    const c = domElementCount(n)
+    const c = domElementCount(n, countRowRoots)
     if (c === null) return null
     if (typeof c === 'number') staticCount += c
     else dynamic.push(c)
@@ -100,6 +102,31 @@ function sumElementCounts(nodes: readonly IRNode[]): number | string | null {
   if (dynamic.length === 0) return staticCount
   const parts = staticCount > 0 ? [String(staticCount), ...dynamic] : dynamic
   return parts.length === 1 ? parts[0] : `(${parts.join(' + ')})`
+}
+
+/**
+ * Elements each item of `loop` renders: 1 for a single-root row, the number of
+ * roots for a multi-root row made of intrinsic elements only, and 0 for any
+ * other multi-root row. A component, conditional, expression or loop as a root
+ * can render any number of elements, so such a row cannot be counted.
+ */
+function loopRowElementCount(loop: IRLoop): number {
+  if (!loop.bodyIsMultiRoot) return 1
+  return intrinsicRootCount(loop.children) ?? 0
+}
+
+/** The number of elements in `roots`, or `null` unless each one is intrinsic. */
+function intrinsicRootCount(roots: readonly IRNode[]): number | null {
+  let count = 0
+  for (const root of roots) {
+    if (root.type === 'element') count++
+    else if (root.type === 'fragment') {
+      const inner = intrinsicRootCount(root.children)
+      if (inner === null) return null
+      count += inner
+    } else if (root.type !== 'text' || root.value.trim()) return null
+  }
+  return count
 }
 
 /**
@@ -209,12 +236,17 @@ export function computeLoopSiblingOffsets(root: IRNode): Map<IRLoop, IRNode[]> {
  * (`collectInnerLoops`, below) already applies — see that call site's
  * comment (#3240 follow-up).
  */
-export function resolveLoopOffset(preceding: IRNode[] | undefined): LoopOffset | undefined {
+export function resolveLoopOffset(
+  preceding: IRNode[] | undefined,
+  // False for a loop whose own rows cannot be counted: its offset stays what
+  // it was before preceding rows' roots were counted.
+  rowElementCount?: number,
+): LoopOffset | undefined {
   if (!preceding || preceding.length === 0) return undefined
   let staticCount = 0
   const dynamicTerms: string[] = []
   for (const node of preceding) {
-    const c = domElementCount(node)
+    const c = domElementCount(node, rowElementCount !== 0)
     if (c === null) staticCount += legacyElementCount(node)
     else if (typeof c === 'number') staticCount += c
     else dynamicTerms.push(c)
@@ -444,6 +476,7 @@ export function collectInnerLoops(
           keyReadsIndex: n.keyReadsIndex,
           markerId: n.markerId,
           bodyIsMultiRoot: n.bodyIsMultiRoot,
+          rowElementCount: loopRowElementCount(n),
           bodyIsItemConditional: n.bodyIsItemConditional,
           iterationShape: n.iterationShape,
           objectIteration: n.objectIteration,
@@ -455,7 +488,7 @@ export function collectInnerLoops(
             collectNestedComponents(n.children).filter(c => !c.loopDepth).map(c => c.slotId),
           ),
           insideConditional: !flat && scope.insideCond ? true : undefined,
-          offset: flat ? undefined : resolveLoopOffset(siblingOffsets.get(n)),
+          offset: flat ? undefined : resolveLoopOffset(siblingOffsets.get(n), loopRowElementCount(n)),
           filterPredicate: n.filterPredicate ? { param: n.filterPredicate.param, raw: n.filterPredicate.raw } : undefined,
           sortComparator: n.sortComparator
             ? { paramA: n.sortComparator.paramA, paramB: n.sortComparator.paramB, raw: n.sortComparator.raw }
@@ -1011,6 +1044,7 @@ export function collectElements(
         keyReadsIndex: l.keyReadsIndex,
         markerId: l.markerId,
         bodyIsMultiRoot: l.bodyIsMultiRoot,
+        rowElementCount: loopRowElementCount(l),
         bodyIsItemConditional: l.bodyIsItemConditional,
         iterationShape: l.iterationShape,
         objectIteration: l.objectIteration,
@@ -1026,7 +1060,7 @@ export function collectElements(
         isStaticArray: clientIsStaticArray,
         useElementReconciliation,
         innerLoops: keepsInnerLoops(l, useElementReconciliation, innerLoops) ? innerLoops : undefined,
-        offset: resolveLoopOffset(siblingOffsets.get(irLoop)),
+        offset: resolveLoopOffset(siblingOffsets.get(irLoop), loopRowElementCount(l)),
         filterPredicate: l.filterPredicate ? {
           param: l.filterPredicate.param,
           raw: l.filterPredicate.raw,
@@ -1520,6 +1554,7 @@ function collectBranchLoops(
         keyReadsIndex: n.keyReadsIndex,
         markerId: n.markerId,
         bodyIsMultiRoot: n.bodyIsMultiRoot,
+        rowElementCount: loopRowElementCount(n),
         bodyIsItemConditional: n.bodyIsItemConditional,
         iterationShape: n.iterationShape,
         objectIteration: n.objectIteration,
