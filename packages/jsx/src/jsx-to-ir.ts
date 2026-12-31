@@ -82,7 +82,7 @@ import { isJsxMarkupName } from './free-identifiers.ts'
 import { hasLexicalBinding } from './applied-arrow.ts'
 import { iterateJsTokens } from './scanner/js-scanner.ts'
 import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts'
-import { templatePartsToJsExpr } from './template-parts.ts'
+import { templatePartsToJsExpr, typedLookupKeys } from './template-parts.ts'
 import { toHTMLAttrName, toSpreadAttrName, spreadKeysRenamedTo, spreadKeysInOtherCase, spreadKeysAliasingAttr, foldAttrName, jsxAttrKey, isBooleanAttr, decodeEntities, BF_KEY, keyAttrName, isValidRegionId } from '@barefootjs/shared'
 import { BindingScope, propsObjectIdentifier } from './scope/binding-scope.ts'
 import { walkWithScope } from './scope/lexical-scope-walk.ts'
@@ -10590,7 +10590,10 @@ function tryResolveTemplateSpanFromConst(
     // safe (worst case, no rewrite happens and the original text is
     // used).
     const templateKey = rewriteBarePropRefs(key, expr.argumentExpression, ctx)
-    return [{ type: 'lookup', cases, key, templateKey: templateKey ?? undefined }]
+    const part: IRTemplatePart = { type: 'lookup', cases, key, templateKey: templateKey ?? undefined }
+    const asWritten = astText(expr.argumentExpression)
+    if (asWritten !== key) typedLookupKeys.set(part, asWritten)
+    return [part]
   }
 
   return null

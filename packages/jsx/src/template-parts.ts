@@ -31,6 +31,13 @@ export interface TemplatePartsToJsOptions {
 }
 
 /**
+ * The as-written key of a `lookup` part whose `key` had type syntax stripped
+ * (`props.v as V`, `props.v!`). Only the typed (`.tsx`) form reads it: without
+ * the assertion the index is `string | undefined` or `unknown` (TS2538).
+ */
+export const typedLookupKeys = new WeakMap<object, string>()
+
+/**
  * Render one `lookup` part — `${MAP[KEY]}` structurally captured at IR time
  * so DSL adapters can emit a switch — as the equivalent runtime indexed
  * access against the resolved cases.
@@ -48,21 +55,18 @@ export interface TemplatePartsToJsOptions {
  * the emitted template never declares (`keyof typeof strokePaths` where
  * `strokePaths` was localised into a component body). Purely a type-level
  * annotation — the runtime expression is identical either way.
- *
- * The key is cast too: the assertion that made it a valid index
- * (`props.v as V`, `props.v!`) is stripped with the rest, which would leave
- * `string | undefined` or `unknown` indexing the record (TS2538).
  */
 export function lookupPartToJsExpr(
   part: Extract<IRTemplatePart, { type: 'lookup' }>,
   opts?: TemplatePartsToJsOptions,
 ): string {
-  const key = (opts?.useTemplate && part.templateKey) ? part.templateKey : part.key
+  const typedKey = opts?.typed ? typedLookupKeys.get(part) : undefined
+  const key = typedKey ?? ((opts?.useTemplate && part.templateKey) ? part.templateKey : part.key)
   const obj = '{' + Object.entries(part.cases).map(
     ([k, v]) => `${codeSafeStringLiteral(k)}: ${codeSafeStringLiteral(v)}`
   ).join(', ') + '}'
-  if (!opts?.typed) return `(${obj})[${key}]`
-  return `(${obj} as Record<string, string>)[(${key}) as any]`
+  const typed = opts?.typed ? ' as Record<string, string>' : ''
+  return `(${obj}${typed})[${key}]`
 }
 
 /**

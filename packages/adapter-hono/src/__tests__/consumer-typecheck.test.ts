@@ -435,7 +435,7 @@ describe('consumer program type-check', () => {
     // The record's cases really are folded into the binding (if this ever
     // stops holding, the type-check below would pass vacuously).
     expect(template).toContain('"chevron-down": "m6 9 6 6 6-6"')
-    expect(template).toContain('as Record<string, string>)[(name) as any]')
+    expect(template).toContain('as Record<string, string>)[name]')
 
     const diagnostics = typeCheckConsumer('Icon', template!, ICON_SERVER_SOURCE)
 
