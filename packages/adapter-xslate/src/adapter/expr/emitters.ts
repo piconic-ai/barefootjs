@@ -68,7 +68,7 @@ import { arithmeticHelper, groupBinaryOperand, groupUnaryOperand,
 
 import type { XslateEmitContext } from '../emit-context.ts'
 import { XSLATE_TEMPLATE_PRIMITIVES } from '../lib/constants.ts'
-import { kolonStringLiteral } from '../lib/kolon-naming.ts'
+import { kolonStringLiteral, kolonStringValue } from '../lib/kolon-naming.ts'
 import {
   renderArrayMethod,
   renderSortMethod,
@@ -414,7 +414,7 @@ export class XslateFilterEmitter implements ParsedExprEmitter {
   }
 
   literal(value: string | number | boolean | null, literalType: LiteralType, plan: PrimitivePlan | null): string {
-    if (literalType === 'string') return kolonStringLiteral(String(value))
+    if (literalType === 'string') return kolonStringValue(String(value))
     if (literalType === 'boolean') return value ? '1' : '0'
     if (literalType === 'null') return 'nil'
     return numberLiteral(value, plan)
@@ -667,7 +667,7 @@ export class XslateTopLevelEmitter implements ParsedExprEmitter {
   }
 
   literal(value: string | number | boolean | null, literalType: LiteralType, plan: PrimitivePlan | null): string {
-    if (literalType === 'string') return kolonStringLiteral(String(value))
+    if (literalType === 'string') return kolonStringValue(String(value))
     if (literalType === 'boolean') return value ? '1' : '0'
     if (literalType === 'null') return 'nil'
     return numberLiteral(value, plan)

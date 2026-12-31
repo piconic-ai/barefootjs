@@ -53,6 +53,15 @@ export function kolonStringLiteral(s: string): string {
 }
 
 /**
+ * Spell a string in value position. Kolon compiles the literal `'0'` to the
+ * integer 0, which the runtime's JS truthiness test reads as false, so it is
+ * passed through `$bf.string`. Hash keys keep {@link kolonStringLiteral}.
+ */
+export function kolonStringValue(s: string): string {
+  return s === '0' ? `$bf.string('0')` : kolonStringLiteral(s)
+}
+
+/**
  * Quote a hashref KEY for Kolon when it isn't a bare-identifier-safe name.
  * Kolon parses `data-slot` as `data - slot` (subtraction) and faults on the
  * undefined `data` symbol, so a hyphenated key (`data-slot`, `aria-label`)

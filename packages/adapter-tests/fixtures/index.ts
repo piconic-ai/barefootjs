@@ -994,6 +994,7 @@ import { fixture as siblingLoopsKeyIsolation } from './sibling-loops-key-isolati
 import { fixture as conditionalReturnNull } from './conditional-return-null'
 import { fixture as returnNullGuard } from './return-null-guard'
 import { fixture as returnNullGuardLoop } from './return-null-guard-loop'
+import { fixture as returnNullGuardScalar } from './return-null-guard-scalar'
 import { fixture as conditionalReturnChain } from './conditional-return-chain'
 import { fixture as jsxElementProp } from './jsx-element-prop'
 import { fixture as jsxPropSpaceBetweenElements } from './jsx-prop-space-between-elements'
@@ -3308,6 +3309,7 @@ export const jsxFixtures: JSXFixture[] = [
   conditionalReturnNull,
   returnNullGuard,
   returnNullGuardLoop,
+  returnNullGuardScalar,
   conditionalReturnChain,
   jsxElementProp,
   jsxPropSpaceBetweenElements,

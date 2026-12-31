@@ -25616,6 +25616,29 @@
         "text"
       ]
     },
+    "return-null-guard-scalar": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member",
+        "unary"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:number",
+        "literal:string",
+        "logical:??",
+        "logical:||",
+        "unary:!",
+        "unary:-"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "return-nullish-coalescing": {
       "kinds": [
         "binary",
