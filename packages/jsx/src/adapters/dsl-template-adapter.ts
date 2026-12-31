@@ -5,6 +5,7 @@
  * template language; how one compile begins and ends lives here once.
  */
 
+import { BF_LOOP_ITEM } from '@barefootjs/shared'
 import { augmentInheritedPropAccesses, collectModuleStringConsts } from '../augment-inherited-props.ts'
 import { buildImportAliasMap } from '../ir-to-client-js/component-scope.ts'
 import { prepareLoweringMatchers, type LoweringMatcher } from '../lowering-registry.ts'
@@ -116,7 +117,7 @@ export interface LoopRow {
   rootAliases: { name: string; alias: string }[]
   /** One spelled local per preamble declaration, in source order. */
   preamble: string[]
-  /** The children, after the key anchor of a whole-item-conditional body. */
+  /** The children, after the per-item marker of a multi-root or whole-item-conditional body. */
   body: string
 }
 
@@ -418,7 +419,7 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
    * A loop row's window (#3473): the row's scope entered around everything
    * that evaluates per row (the preamble locals' initializers, the children,
    * the whole-item-conditional key anchor) and the outer scope restored
-   * after. The children render under `inLoop`; the key anchor, after them,
+   * after. A multi-root body's per-item marker is written here too. The children render under `inLoop`; the key anchor, after them,
    * does not. The preamble converts first, so a later initializer sees an
    * earlier local, as in the source block.
    *
@@ -434,7 +435,13 @@ export abstract class DslTemplateAdapter extends BaseAdapter {
       spelling.enter?.(row, outside)
       const preamble = (loop.preamble?.declarations ?? []).map(d => spelling.preamble(d))
       const children = this.renderInLoop(() => this.renderChildren(loop.children))
-      const body = loop.bodyIsItemConditional && loop.key ? `${spelling.keyAnchor(loop.key)}\n${children}` : children
+      // The per-item marker goes first, as in Hono and Go. A multi-root body
+      // takes the bare `<!--bf-loop-i-->` (literal text in every DSL
+      // template), which `mapArray` hydration partitions the rows by.
+      const marker = loop.bodyIsMultiRoot
+        ? `<!--${BF_LOOP_ITEM}-->`
+        : loop.bodyIsItemConditional && loop.key ? spelling.keyAnchor(loop.key) : null
+      const body = marker === null ? children : `${marker}\n${children}`
       return { outside, row, rootAliases: rootPropAliasesForLoop(outside, row, this.rootPropAliases), preamble, body }
     })
   }
