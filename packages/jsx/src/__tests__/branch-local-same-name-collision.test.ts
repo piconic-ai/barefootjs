@@ -146,7 +146,8 @@ describe('same-name branch-local const referenced from nested function decl (#14
       }
     `
     const result = compileJSX(source, 'MixedKinds.tsx', { adapter })
-    expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
+    // `value` is also substituted inside 'string-value', so the client JS does not parse.
+    expect(result.errors.filter(e => e.severity === 'error').map(e => e.code)).toEqual(['BF021'])
     const content = clientJsContent(result)
 
     const attachABody = content.match(/attachA\s*=\s*\([^)]*\)\s*=>\s*\{[\s\S]*?\}/)?.[0] ?? ''

@@ -41,6 +41,7 @@ import { checkStatementWrites } from './statement-write-refusal.ts'
 import { ErrorCodes, createError } from './errors.ts'
 import { uncompiledComponentErrors } from './uncompiled-component.ts'
 import { collectComponentNamesFromIR } from './ir-to-client-js/child-components.ts'
+import { checkEmittedClientJs } from './emitted-client-js-check.ts'
 
 /**
  * Extended compile options with required adapter
@@ -526,6 +527,17 @@ function compileMultipleComponents(
     const mc = s.moduleConstants
     if (mc) collectModuleStatements(mc)
 
+    const clientJs = clientJsOfComponent(componentIR, adapter, () =>
+      generateClientJs(
+        componentIR,
+        componentNames,
+        options.localImportPrefixes,
+        undefined,
+        multiAdapterCaps,
+        options.profile,
+      ),
+    )
+
     allOutputs.push({
       componentName: componentIR.metadata.componentName,
       rawTemplate: adapterOutput.template,
@@ -533,19 +545,11 @@ function compileMultipleComponents(
       types,
       moduleExports: moduleExports || '',
       component,
-      clientJs: clientJsOfComponent(componentIR, adapter, () =>
-        generateClientJs(
-          componentIR,
-          componentNames,
-          options.localImportPrefixes,
-          undefined,
-          multiAdapterCaps,
-          options.profile,
-        ),
-      ),
+      clientJs,
       adapterTypes: adapterOutput.types || undefined,
     })
     errors.push(...componentIR.errors)
+    checkEmittedClientJs(clientJs, componentIR, adapter, errors)
   }
   } finally {
     setActiveComponentScope(outerScope)
@@ -1097,6 +1101,7 @@ function emitSingleComponentClientJs(
       )
       errors.push(...componentIR.errors)
       if (result.code) {
+        checkEmittedClientJs(result.code, componentIR, options.adapter, errors)
         files.push({ path: clientJsPath, content: result.code, type: 'clientJs' })
         if (result.sourceMap) {
           files.push({ path: clientJsPath + '.map', content: JSON.stringify(result.sourceMap), type: 'sourceMap' as FileOutput['type'] })
@@ -1113,6 +1118,7 @@ function emitSingleComponentClientJs(
       )
       errors.push(...componentIR.errors)
       if (clientJs) {
+        checkEmittedClientJs(clientJs, componentIR, options.adapter, errors)
         files.push({ path: clientJsPath, content: clientJs, type: 'clientJs' })
       }
     }
