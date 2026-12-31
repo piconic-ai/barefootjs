@@ -51,29 +51,41 @@ concurrency:
 
 jobs:
   test:
-    name: test (go ${{ matrix.label }})
+    name: test (go ${{ matrix.label }}, shard ${{ matrix.shard }}/2)
     if: github.event_name != 'pull_request' || (github.base_ref == 'main' && (github.event.pull_request.stack == null || github.event.pull_request.stack.position <= 1)) || (github.event.pull_request.stack.base.ref == 'main' && github.event.pull_request.stack.position >= github.event.pull_request.stack.size)
     strategy:
       fail-fast: false
+      # Each Go version runs the conformance corpus in two halves
+      # (BF_CONFORMANCE_SHARD below). `full` marks the one cell that also runs
+      # the drift check and the echo E2E.
       matrix:
         include:
           - label: '1.26'
             go-version: '1.26'
+            shard: 1
             full: true
+          - label: '1.26'
+            go-version: '1.26'
+            shard: 2
+            full: false
           - label: floor
             go-version-file: packages/adapter-go-template/runtime/go.mod
+            shard: 1
+            full: false
+          - label: floor
+            go-version-file: packages/adapter-go-template/runtime/go.mod
+            shard: 2
             full: false
     runs-on: ubuntu-latest
-    # Since the harness stopped re-parsing declarations per compile (#3666)
-    # the job takes ~15-17 min on the `pr` tier (~31 min before); the
-    # nightly `full` tier renders ~1.5x the data points. 35 is the cap it
-    # had before #3627 raised it.
+    # Unsharded, the `pr` tier took ~27 min; the nightly `full` tier renders
+    # ~1.5x the data points.
     timeout-minutes: 35
     # PR/push run the fast sampled data-point tier; the nightly `schedule`
     # (and a manual `workflow_dispatch`) run the full generated-point matrix
     # (#2278).
     env:
       GOTOOLCHAIN: local
+      BF_CONFORMANCE_SHARD: ${{ matrix.shard }}/2
       BF_DATA_POINT_TIER: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'pr' }}
 
     steps:

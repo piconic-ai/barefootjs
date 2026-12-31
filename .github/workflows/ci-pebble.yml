@@ -57,15 +57,21 @@ concurrency:
 jobs:
   test:
     if: github.event_name != 'pull_request' || (github.base_ref == 'main' && (github.event.pull_request.stack == null || github.event.pull_request.stack.position <= 1)) || (github.event.pull_request.stack.base.ref == 'main' && github.event.pull_request.stack.position >= github.event.pull_request.stack.size)
+    name: test (shard ${{ matrix.shard }}/2)
+    # The conformance corpus runs in two halves (BF_CONFORMANCE_SHARD below).
+    # Shard 1 also runs the Java unit tests and the Spring E2E.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     runs-on: ubuntu-latest
-    # Since the harness stopped re-parsing declarations per compile (#3666)
-    # the job takes ~10-11 min (~18 min before). 30 is the cap it had before
-    # #3627 raised it.
+    # Unsharded, the `pr` tier took up to ~26 min.
     timeout-minutes: 30
     # PR/push run the fast sampled data-point tier; the nightly `schedule`
     # (and a manual `workflow_dispatch`) run the full generated-point matrix
     # (#2278).
     env:
+      BF_CONFORMANCE_SHARD: ${{ matrix.shard }}/2
       BF_DATA_POINT_TIER: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'pr' }}
 
     steps:
@@ -94,6 +100,7 @@ jobs:
       # `gradle` is provisioned directly on PATH, matching how
       # `test-render.ts`'s `ensureFatJarBuilt` invokes it.
       - name: Run Java runtime unit tests
+        if: matrix.shard == 1
         # Includes the golden-vector conformance harness (see
         # spec/template-helpers.md) plus RenderChildTest and
         # SetBlockExtensionTest.
@@ -128,6 +135,7 @@ jobs:
       # accepted cost: re-running a flaky E2E step re-runs the whole job,
       # unit suite included, instead of a ~1 min E2E job.
       - name: Build integrations/spring
+        if: matrix.shard == 1
         run: cd integrations/spring && bun run build
 
       # No committed Gradle wrapper for either project (see
@@ -138,9 +146,11 @@ jobs:
       # runtime fails this step loudly instead of surfacing later as a
       # webServer boot failure inside the Playwright run.
       - name: Build Spring Boot application
+        if: matrix.shard == 1
         run: cd integrations/spring && gradle compileJava --no-daemon
 
       - name: Cache Playwright browsers
+        if: matrix.shard == 1
         id: playwright-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -150,10 +160,11 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('**/package.json') }}
 
       - name: Install Playwright browser binaries
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: matrix.shard == 1 && steps.playwright-cache.outputs.cache-hit != 'true'
         run: bunx playwright install chromium
 
       - name: Run integrations/spring E2E tests
+        if: matrix.shard == 1
         id: e2e_spring
         run: cd integrations/spring && bun run test:e2e
 

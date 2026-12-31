@@ -25,7 +25,7 @@
 
 import { describe, expect } from 'bun:test'
 import type { TemplateAdapter } from '@barefootjs/jsx'
-import { jsxFixtures } from '../fixtures'
+import { shardFixtures } from './conformance-shard'
 import { extractBfPOccurrences } from './hydration-props-conformance'
 import type { RenderOptions } from './jsx-runner'
 import { canSkipRenderError } from './render-error-policy'
@@ -70,7 +70,7 @@ export interface RunHydrationPayloadConformanceOptions {
 
 export function runHydrationPayloadConformance(opts: RunHydrationPayloadConformanceOptions): void {
   describe('hydration payload conformance (#3845)', () => {
-    for (const fixture of jsxFixtures) {
+    for (const fixture of shardFixtures) {
       if (!FULL_HYDRATION_PAYLOAD_FIXTURES.has(fixture.id) || opts.skipFixtures.has(fixture.id)) continue
       renderTest(`[${fixture.id}] bf-p carries every prop the client reads`, async () => {
         let html: string
