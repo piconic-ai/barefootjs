@@ -443,12 +443,6 @@ function inputShadowTypeName(componentName: string): string {
 const ENTRY_VALUE_GO_TYPES: Partial<Record<string, string>> = { string: 'string', number: 'float64', boolean: 'bool' }
 
 /**
- * The `GoTemplateAdapter` template adapter. Pass an instance as the `adapter` option of `@barefootjs/vite`.
- *
- * @since 0.1.0
- * @stability alpha
- */
-/**
  * Whether `type` says nothing about a value's keys, so its Go field is an
  * `interface{}` or a map keyed as the caller wrote it, which an exact-case
  * dot path (`.User.Name` for `user.name`) finds nothing in.
@@ -462,6 +456,12 @@ function isOpaqueObjectType(type: TypeInfo): boolean {
   return type.kind === 'unknown' && (type.raw === 'any' || type.raw === 'unknown' || type.raw === 'object')
 }
 
+/**
+ * The `GoTemplateAdapter` template adapter. Pass an instance as the `adapter` option of `@barefootjs/vite`.
+ *
+ * @since 0.1.0
+ * @stability alpha
+ */
 export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter, IRNodeEmitter<GoRenderCtx> {
   name = 'go-template'
   extension = '.tmpl'
