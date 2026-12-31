@@ -11,7 +11,5 @@ export default defineLimitation({
     'component-const-mapped-join-read',
     'const-type-filter-join-read',
     'component-const-callback-position-reads',
-    'component-const-callback-find-read',
-    'component-const-filter-read',
   ],
 })

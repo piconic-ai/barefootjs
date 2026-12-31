@@ -7444,76 +7444,6 @@
           ]
         }
       },
-      "component-const-callback-find-read": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "component-const-callback-method-read"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "component-const-callback-find-read-client"
-          }
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "mojolicious": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "component-const-callback-method-read"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "component-const-callback-find-read-client"
-          }
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        }
-      },
       "component-const-callback-position-reads": {
         "blade": {
           "kind": "refusal",
@@ -7686,76 +7616,6 @@
           "kind": "render",
           "limitations": [
             "unbound-const-read-handed-on"
-          ]
-        }
-      },
-      "component-const-filter-read": {
-        "blade": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "erb": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "go-template": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "component-const-callback-method-read"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "component-const-filter-read-client"
-          }
-        },
-        "jinja": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "minijinja": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "mojolicious": {
-          "kind": "refusal",
-          "codes": [
-            "BF101"
-          ],
-          "limitations": [
-            "component-const-callback-method-read"
-          ],
-          "escape": {
-            "state": "escapable",
-            "twin": "component-const-filter-read-client"
-          }
-        },
-        "pebble": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "twig": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
-          ]
-        },
-        "xslate": {
-          "kind": "render",
-          "limitations": [
-            "component-const-callback-element-read"
           ]
         }
       },
@@ -37153,10 +37013,6 @@
         "description": "A callback-computed component const handed to a child renders there",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-child-prop.ts"
       },
-      "component-const-callback-find-read": {
-        "description": "A component const holding a found element renders it as text",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-find-read.ts"
-      },
       "component-const-callback-position-reads": {
         "description": "A callback-computed const read by an attribute, a condition and a loop source renders in all three",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-position-reads.ts"
@@ -37164,10 +37020,6 @@
       "component-const-callback-provider-value": {
         "description": "A callback-computed component const handed to a context provider renders in a consumer",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-provider-value.ts"
-      },
-      "component-const-filter-read": {
-        "description": "A component const holding a filtered array renders its items",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-filter-read.ts"
       },
       "component-const-iife-block-body": {
         "description": "a component const initialized by an immediately invoked arrow with a block body renders what the…",
@@ -38741,17 +38593,9 @@
         "description": "The client-directive escape of a callback-computed const handed to a child",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-child-prop-client.ts"
       },
-      "component-const-callback-find-read-client": {
-        "description": "The client-directive escape of a found element read",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-find-read-client.ts"
-      },
       "component-const-callback-position-reads-client": {
         "description": "The client-directive escape of callback-computed const reads in an attribute, a condition and a…",
         "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-callback-position-reads-client.ts"
-      },
-      "component-const-filter-read-client": {
-        "description": "A client-only read of a component const holding a filtered array compiles",
-        "url": "https://github.com/piconic-ai/barefootjs/blob/main/packages/adapter-tests/fixtures/component-const-filter-read-client.ts"
       },
       "component-const-iife-block-body-client": {
         "description": "The client-directive escape of component-const-iife-block-body",
@@ -40274,15 +40118,13 @@
       ]
     },
     "component-const-callback-element-read": {
-      "title": "A component const holding a found element, read as text",
+      "title": "A component const holding a found element no template reads in place, read as text",
       "kind": "silent",
-      "given": "a component-body const computed by an array method with a callback whose result kind the syntax does not tell (`const found = b.find(s => s)`, `const tags = xs.filter(x => x)`), or an array const holding such a result (`[b.find(s => s)]`), read as text",
+      "given": "an array const holding an element an array method with a callback finds (`const tags = ['a', b.find(s => s !== '')]`), or a `find` / `filter` result whose predicate does more than compare values (`const found = b.find(s => s.includes('y'))`) or whose receiver is another const, read as text",
       "expected": "the found value renders (`y`)",
       "actual": "renders the read empty with no diagnostic, or fails the server render",
       "fixtures": [
-        "array-const-callback-item",
-        "component-const-callback-find-read",
-        "component-const-filter-read"
+        "array-const-callback-item"
       ],
       "adapters": [
         "blade",
@@ -40303,9 +40145,7 @@
       "expected": "the const holds the computed value and the read renders it (`y`)",
       "actual": "the compiler refuses with BF101",
       "fixtures": [
-        "component-const-callback-find-read",
         "component-const-callback-position-reads",
-        "component-const-filter-read",
         "component-const-mapped-join-read",
         "const-type-filter-join-read"
       ],

@@ -214,7 +214,6 @@ export const serverValueWitnesses: ReadonlySet<string> = new Set([
   'literal-const-method-shorthand-child-prop',
   'component-const-callback-child-prop',
   'component-const-callback-provider-value',
-  'component-const-callback-find-read',
   'memo-object-literal-member-read-of-seed',
   'memo-props-object-member-read',
   'memo-props-object-member-read-client',

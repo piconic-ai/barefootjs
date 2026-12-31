@@ -25,6 +25,7 @@ import { asCallbackMethodCall, isFilterCount, mapParsedExpr, type ParsedExpr } f
 import { collectContextConsumers } from '../augment-inherited-props.ts'
 import { isEventHandlerName } from '../event-handler-name.ts'
 import { BindingScope } from '../scope/binding-scope.ts'
+import { computedConstContext, isInputElementRead } from './computed-const.ts'
 import { isServerComponent } from '../server-component.ts'
 import { hasStableRenderValue } from '../stable-render-binding.ts'
 import { staticIndexKey } from '../static-const-member.ts'
@@ -41,7 +42,11 @@ interface UnboundRead {
 type ReadOf = (expr: ParsedExpr, enclosing: ReadonlySet<string>) => UnboundRead | undefined
 
 interface UnboundConsts {
+  /** The consts a template binds only where their items are printed: an input's `.filter()`. */
+  printedItems: ReadonlySet<string>
   callbacks: ReadonlyMap<string, UnboundRead>
+  /** The consts read in place, except a member of one outside text ({@link isInputElementRead}). */
+  elements: ReadonlyMap<string, UnboundRead>
   objects: ReadonlyMap<string, ReadonlyMap<string, UnboundRead & Pick<ObjectAccessor, 'kind'>>>
 }
 
@@ -62,12 +67,18 @@ export function refuseUnreadableConstReads(
   if (isServerComponent(ir) || ir.errors.some(refused) || errors.some(refused)) return
   const reported = new Set<string>()
   const consts = unboundConsts(ir)
-  if (consts.callbacks.size === 0 && consts.objects.size === 0) return
+  if (consts.callbacks.size === 0 && consts.elements.size === 0 && consts.objects.size === 0) return
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
   const ignored = markerIgnored(ir.root)
   walkTemplatePositions(ir.root, position => {
     if (ignored.has(position.loc) || !hasClientEscape(position)) return
-    const readOf = readsAt(consts, position.scope)
+    // A filtered input printed as a child is read in place (`planTextChild`).
+    if (position.role === 'text' && position.expr.kind === 'identifier' &&
+      consts.printedItems.has(position.expr.name) && !position.scope?.isBound(position.expr.name)) return
+    // A style object spells a missing element differently from JavaScript.
+    const readOf = position.attrName === 'style'
+      ? readsAt({ ...consts, callbacks: new Map([...consts.callbacks, ...consts.elements]) }, position.scope, false)
+      : readsAt(consts, position.scope, position.role === 'text')
     const read = firstRead(position.expr, readOf)
     if (!read) return
     // As text the read is left alone only when it can print nothing: the syntax
@@ -240,6 +251,10 @@ function unboundConsts(ir: ComponentIR): UnboundConsts {
   ])
   const callbacks = new Map<string, UnboundRead>()
   const objects = new Map<string, Map<string, UnboundRead & Pick<ObjectAccessor, 'kind'>>>()
+  const inlining = computedConstContext(metadata, () => false)
+  const printing = { ...inlining, inlineLiteralArrays: true }
+  const printedItems = new Set<string>()
+  const elements = new Map<string, UnboundRead>()
   for (const constant of metadata.localConstants ?? []) {
     const { name } = constant
     if (constant.isModule || bound.has(name) || !hasStableRenderValue(constant)) continue
@@ -252,13 +267,18 @@ function unboundConsts(ir: ComponentIR): UnboundConsts {
         visible: member.returns !== undefined && showsValue(member.returns),
       }])))
     } else if (isCallbackComputed(constant)) {
-      callbacks.set(name, {
+      const read = {
         subject: `'${name}' is computed by an array method with a callback`,
         visible: showsValue(constant.parsed!),
-      })
+      }
+      if (isInputElementRead(constant.parsed!, inlining)) elements.set(name, read)
+      else {
+        callbacks.set(name, read)
+        if (isInputElementRead(constant.parsed!, printing)) printedItems.add(name)
+      }
     }
   }
-  return { callbacks, objects }
+  return { callbacks, elements, objects, printedItems }
 }
 
 /**
@@ -282,7 +302,11 @@ function isCallbackComputed(constant: ConstantInfo): boolean {
 }
 
 /** Which unbound const `expr` itself reads, in the scope of a position. */
-function readsAt({ callbacks, objects }: UnboundConsts, scope: BindingScope | undefined): ReadOf {
+function readsAt(
+  { callbacks, elements, objects }: UnboundConsts,
+  scope: BindingScope | undefined,
+  isText: boolean,
+): ReadOf {
   const isLocal = (name: string, enclosing: ReadonlySet<string>) => enclosing.has(name) || !!scope?.isBound(name)
   const member = (object: ParsedExpr, key: string | null, enclosing: ReadonlySet<string>) => {
     if (object.kind !== 'identifier' || isLocal(object.name, enclosing)) return undefined
@@ -293,6 +317,19 @@ function readsAt({ callbacks, objects }: UnboundConsts, scope: BindingScope | un
     if (expr.kind === 'index-access') return member(expr.object, staticIndexKey(expr.index), enclosing)
     return undefined
   }
+  // A found element is read in place, but not every backend omits or measures a
+  // missing element's member as JavaScript does.
+  const elementMember = (expr: ParsedExpr, enclosing: ReadonlySet<string>) => {
+    if (expr.kind !== 'member' && expr.kind !== 'index-access') return undefined
+    const { object } = expr
+    if (object.kind !== 'identifier' || isLocal(object.name, enclosing)) return undefined
+    // Text: a property is read in place, a length is a number only on some
+    // backends, and an index is left to the text rule (its kind is unknown).
+    const named = expr.kind === 'member' && !expr.computed
+    if (isText && named && expr.property !== 'length') return undefined
+    const read = elements.get(object.name)
+    return read && { ...read, visible: !isText || named }
+  }
   const method = (read: ReturnType<typeof member>) => read?.kind === 'method' ? read : undefined
   return (expr, enclosing) => {
     if (expr.kind === 'identifier') return isLocal(expr.name, enclosing) ? undefined : callbacks.get(expr.name)
@@ -300,7 +337,7 @@ function readsAt({ callbacks, objects }: UnboundConsts, scope: BindingScope | un
     // A method named like an array method (`api.join()`) parses as that method.
     if (expr.kind === 'array-method') return method(member(expr.object, expr.method, enclosing))
     const read = access(expr, enclosing)
-    return read?.kind === 'getter' ? read : undefined
+    return read?.kind === 'getter' ? read : elementMember(expr, enclosing)
   }
 }
 

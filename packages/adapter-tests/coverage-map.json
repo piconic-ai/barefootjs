@@ -4397,6 +4397,30 @@
         "text"
       ]
     },
+    "component-const-found-element-reads": {
+      "kinds": [
+        "array-literal",
+        "arrow",
+        "binary",
+        "call",
+        "identifier",
+        "literal",
+        "logical",
+        "member"
+      ],
+      "axes": [
+        "binary:!==",
+        "binary:===",
+        "literal:null",
+        "literal:string",
+        "logical:??",
+        "member:optional"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "component-const-iife": {
       "kinds": [
         "binary",

@@ -664,8 +664,6 @@ export const conformancePins: ConformancePins = {
   'component-const-callback-position-reads': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
   'literal-const-method-shorthand-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
   'literal-const-getter-text': [{ code: 'BF101', severity: 'error', limitation: 'literal-const-method-shorthand-read' }],
-  'component-const-callback-find-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
-  'component-const-filter-read': [{ code: 'BF101', severity: 'error', limitation: 'component-const-callback-method-read' }],
   'component-const-callback-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'go-constructor-child-prop' }],
   'child-prop-literal-const-method-call': [{ code: 'BF101', severity: 'error', limitation: 'child-prop-literal-const-method-call' }],
   'signal-seed-literal-const-prop-label-beside-method': [{ code: 'BF101', severity: 'error', limitation: 'unsupported-shape' }],

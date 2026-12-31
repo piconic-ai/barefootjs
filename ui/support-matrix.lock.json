@@ -208,12 +208,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -782,12 +776,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -1305,12 +1293,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "go-constructor-child-prop"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -1972,12 +1954,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -2543,12 +2519,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -3120,12 +3090,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -3661,12 +3625,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -4223,12 +4181,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -4797,12 +4749,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -7215,12 +7161,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -7230,12 +7170,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -7777,12 +7711,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -7792,12 +7720,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -8297,12 +8219,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -8312,12 +8228,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -8865,12 +8775,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -8880,12 +8784,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -9427,12 +9325,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -9442,12 +9334,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -9989,12 +9875,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -10004,12 +9884,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -10515,12 +10389,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -10530,12 +10398,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -11077,12 +10939,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -11092,12 +10948,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -11639,12 +11489,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -11654,12 +11498,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -12208,21 +12046,9 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -12644,21 +12470,9 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -13068,19 +12882,7 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -13582,21 +13384,9 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -14012,21 +13802,9 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -14436,19 +14214,7 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-method-read"
               ]
@@ -14830,21 +14596,9 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -15242,21 +14996,9 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -15678,21 +15420,9 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -16283,12 +16013,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -16298,12 +16022,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -17554,12 +17272,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -17569,12 +17281,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -18831,12 +18537,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -18846,12 +18546,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -20348,12 +20042,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -20363,12 +20051,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -21619,12 +21301,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -21634,12 +21310,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -22884,12 +22554,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -22899,12 +22563,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -24113,12 +23771,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -24128,12 +23780,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -25360,12 +25006,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -25375,12 +25015,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -26631,12 +26265,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -26646,12 +26274,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -29764,12 +29386,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -29779,12 +29395,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -31551,12 +31161,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -31566,12 +31170,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -33326,12 +32924,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -33341,12 +32933,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -35737,12 +35323,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -35752,12 +35332,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -37518,12 +37092,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -37533,12 +37101,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -39299,12 +38861,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -39314,12 +38870,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -41044,12 +40594,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -41059,12 +40603,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -42771,12 +42309,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -42786,12 +42318,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -44558,12 +44084,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -44573,12 +44093,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -46980,12 +46494,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -46995,12 +46503,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -48353,12 +47855,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -48368,12 +47864,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -49756,12 +49246,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -49771,12 +49255,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -51573,12 +51051,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -51588,12 +51060,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -52952,12 +52418,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -52967,12 +52427,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -54331,12 +53785,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -54346,12 +53794,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -55692,12 +55134,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -55707,12 +55143,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -57035,12 +56465,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -57050,12 +56474,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -58414,12 +57832,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -58429,12 +57841,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -59734,12 +59140,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -60047,12 +59447,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -60393,12 +59787,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "go-constructor-child-prop"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -60832,12 +60220,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -61154,12 +60536,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -61470,12 +60846,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -61774,12 +61144,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -62069,12 +61433,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -62391,12 +61749,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -63010,12 +62362,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -63025,12 +62371,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -64407,12 +63747,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -64422,12 +63756,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -65774,12 +65102,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -65789,12 +65111,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -67585,12 +66901,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -67600,12 +66910,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -68976,12 +68280,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -68991,12 +68289,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -70367,12 +69659,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -70382,12 +69668,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -71722,12 +71002,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -71737,12 +71011,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -73077,12 +72345,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -73092,12 +72354,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -74474,12 +73730,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -74489,12 +73739,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -90077,18 +89321,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -90141,18 +89373,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -90187,18 +89407,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -90228,18 +89436,6 @@
           "gaps": [
             {
               "fixture": "array-const-callback-item",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-element-read"
               ]
@@ -90297,18 +89493,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -90361,18 +89545,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "destructure-default-body-mutated-memo",
               "limitations": [
                 "body-statement-write-read-as-declared"
@@ -90402,18 +89574,6 @@
           "gaps": [
             {
               "fixture": "array-const-callback-item",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-element-read"
               ]
@@ -90471,18 +89631,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "data-table",
               "limitations": [
                 "derived-seed-filter-predicate"
@@ -90530,18 +89678,6 @@
           "gaps": [
             {
               "fixture": "array-const-callback-item",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
               "limitations": [
                 "component-const-callback-element-read"
               ]
@@ -101967,12 +101103,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -101982,12 +101112,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -103010,12 +102134,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -103025,12 +102143,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -104077,12 +103189,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -104092,12 +103198,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -105528,12 +104628,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -105543,12 +104637,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -106571,12 +105659,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -106586,12 +105668,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -107608,12 +106684,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -107623,12 +106693,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -108633,12 +107697,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -108648,12 +107706,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -109646,12 +108698,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -109661,12 +108707,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -110689,12 +109729,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -110704,12 +109738,6 @@
               "fixture": "component-const-callback-provider-value",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-filter-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -111989,12 +111017,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -112278,12 +111300,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -112600,12 +111616,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "go-constructor-child-prop"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
               ]
             },
             {
@@ -113015,12 +112025,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -113313,12 +112317,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -113605,12 +112603,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-method-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -113879,12 +112871,6 @@
               ]
             },
             {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
-              ]
-            },
-            {
               "fixture": "component-const-callback-position-reads",
               "limitations": [
                 "component-const-callback-method-read"
@@ -114150,12 +113136,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {
@@ -114448,12 +113428,6 @@
               "fixture": "component-const-callback-child-prop",
               "limitations": [
                 "unbound-const-read-handed-on"
-              ]
-            },
-            {
-              "fixture": "component-const-callback-find-read",
-              "limitations": [
-                "component-const-callback-element-read"
               ]
             },
             {

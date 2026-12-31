@@ -2388,6 +2388,7 @@ import { fixture as componentConstCallbackPositionReads } from './component-cons
 import { fixture as componentConstCallbackPositionReadsClient } from './component-const-callback-position-reads-client'
 import { fixture as componentConstCallbackFindRead } from './component-const-callback-find-read'
 import { fixture as componentConstCallbackFindReadClient } from './component-const-callback-find-read-client'
+import { fixture as componentConstFoundElementReads } from './component-const-found-element-reads'
 import { fixture as componentConstCallbackChildProp } from './component-const-callback-child-prop'
 import { fixture as componentConstCallbackChildPropClient } from './component-const-callback-child-prop-client'
 import { fixture as componentConstCallbackProviderValue } from './component-const-callback-provider-value'
@@ -4441,6 +4442,7 @@ export const jsxFixtures: JSXFixture[] = [
   componentConstCallbackPositionReadsClient,
   componentConstCallbackFindRead,
   componentConstCallbackFindReadClient,
+  componentConstFoundElementReads,
   componentConstCallbackChildProp,
   componentConstCallbackChildPropClient,
   componentConstCallbackProviderValue,

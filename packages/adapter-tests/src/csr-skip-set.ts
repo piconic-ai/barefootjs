@@ -449,6 +449,7 @@ export const CSR_MOUNT_FIXTURES: ReadonlySet<string> = new Set([
   'component-const-callback-position-reads',
   'component-const-callback-find-read',
   'component-const-filter-read',
+  'component-const-found-element-reads',
   'const-type-filter-join-read',
   'memo-array-const-nullish-mapped-join-length',
   'memo-array-const-or-mapped-join-length',

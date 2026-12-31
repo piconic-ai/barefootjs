@@ -50,6 +50,15 @@ const REFUSED: Record<string, string> = {
   getter: 'return <p>{api.size}</p>',
   "a child's children": 'return <Card><p>{joined}</p></Card>',
   'a returned fragment': 'return <>{has && <p>y</p>}</>',
+  'a found element over another const': 'const f = kept.find(s => s)\n  return <p title={f}>t</p>',
+  'a found element with a call in its predicate':
+    "const f = props.items.find(s => s.startsWith('a'))\n  return <p title={f}>t</p>",
+  "a found element's length": "const f = props.items.find(s => s === 'a')\n  return <p>{f?.length}</p>",
+  "a found element's member in an attribute":
+    "const f = props.items.find(s => s === 'a')\n  return <p title={f?.big}>t</p>",
+  'a found element in a style object':
+    "const f = props.items.find(s => s === 'a')\n  return <p style={{ color: f }}>t</p>",
+  'a filtered list as an attribute': "const f = props.items.filter(s => s !== 'a')\n  return <p title={f}>t</p>",
   'a loop row element': 'return <ul>{props.items.map(s => <li key={s} title={joined}>{s}</li>)}</ul>',
   'an attribute on a component row\'s child': 'return <ul>{props.items.map(s => <Card key={s}><em title={joined}>e</em></Card>)}</ul>',
   'text in a conditional element': 'return <div>{props.show && <p>{joined}</p>}</div>',
@@ -59,6 +68,9 @@ const REFUSED: Record<string, string> = {
 
 const COMPILES: Record<string, string> = {
   'text that prints nothing for any value': 'return <p>{has}</p>',
+  'a found element, read in place':
+    "const f = props.items.find(s => s === 'a')\n  return <p title={f}>{f}</p>",
+  'a filtered list printed as children': "const f = props.items.filter(s => s !== 'a')\n  return <p>{f}</p>",
   'a comparison as text': 'return <p>{kept.length > 1}</p>',
   '@client': 'return <p title={/* @client */ joined}>{/* @client */ api.count()}</p>',
   'a child prop': 'return <Card label={joined} />',

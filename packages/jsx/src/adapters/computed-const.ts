@@ -16,7 +16,7 @@
  */
 
 import { collectContextConsumers, lookupLiteralConst, resolveStaticConstBinding } from '../augment-inherited-props.ts'
-import { freeIdentifiers, inlineBinding, isFilterCount, mapParsedExpr, parseExpression, stringifyParsedExpr, type ParsedExpr } from '../expression-parser.ts'
+import { asCallbackMethodCall, freeIdentifiers, inlineBinding, isFilterCount, mapParsedExpr, parseExpression, stringifyParsedExpr, type ParsedExpr } from '../expression-parser.ts'
 import type { ConstantInfo, ExpressionAttr, IRMetadata, ParamInfo } from '../types.ts'
 import { componentBindings } from '../relocate.ts'
 import { evaluateRenderLiteral, evaluateStaticLiteral } from '../static-literal.ts'
@@ -619,15 +619,17 @@ function constValue(
   if (!init) return null
   const literal = lookupLiteralConst(constant.name, [constant], () => false) !== null
   const getters = constant.isModule ? new Set<string>() : ctx.getters
-  if (!literal && !canInlineConstValue(constant, init, whole)) return null
+  if (!literal && !canInlineConstValue(constant, init, ctx, whole)) return null
   const resolved = resolveInitializer(init, ctx, captured, constant.isModule ? 'module' : 'component', depth + 1, whole)
   // A settled getter alias is readable as its declaration-scope getter.
   return resolved && (literal || callsOnlyReadable(whole ? resolved : init, constant, getters, ctx)) ? resolved : null
 }
 
-function canInlineConstValue(constant: ConstantInfo, init: ParsedExpr, whole: boolean): boolean {
+function canInlineConstValue(
+  constant: ConstantInfo, init: ParsedExpr, ctx: ComputedConstContext, whole: boolean,
+): boolean {
   if (whole && isAggregate(init)) return hasStableRenderValue(constant) && !constant.systemConstructKind && !constant.isJsx
-  return isPlainComputedConst(constant, init)
+  return isPlainComputedConst(constant, init, ctx)
 }
 
 /** The component-scope const `name`. */
@@ -673,7 +675,7 @@ function inlinableInitializer(name: string, ctx: ComputedConstContext): ParsedEx
   const readsAsProp = ctx.propNamed.has(name)
   if (!readsAsProp && ctx.isAdapterBound(name)) return null
   if (constant.renderValue) return constant.renderValue
-  if (!init || !isPlainComputedConst(constant, init)) return null
+  if (!init || !isPlainComputedConst(constant, init, ctx)) return null
   // An adapter already inlines a literal const in its own syntax.
   if (!readsAsProp && lookupLiteralConst(name, [constant], ctx.isShadowed) !== null) return null
   if (!callsOnlyReadable(init, constant, ctx.getters, ctx)) return null
@@ -689,12 +691,86 @@ function inlinableInitializer(name: string, ctx: ComputedConstContext): ParsedEx
  * source folding removes its render-time assignments
  * (`fold-render-reassignments.ts`, #3501).
  */
-function isPlainComputedConst(constant: ConstantInfo, init: ParsedExpr): boolean {
+function isPlainComputedConst(constant: ConstantInfo, init: ParsedExpr, ctx: ComputedConstContext): boolean {
   if (!hasStableRenderValue(constant)) return false
   if (constant.isJsx || constant.isJsxFunction || constant.isFunctionValue) return false
-  if (constant.containsArrow && (constant.isModule || !isFilterCount(init))) return false
+  if (constant.containsArrow && (constant.isModule || !(isFilterCount(init) || isInputElementRead(init, ctx)))) return false
   if (constant.systemConstructKind) return false
   return isComputedValue(init)
+}
+
+/**
+ * Whether `init` picks elements out of an input the template holds, which
+ * every adapter lowers written in place: one element
+ * (`props.items.find(p)`, `rows().findLast(p)`) or a member of it
+ * (`props.items.find(p)?.name`). A `.filter(p)` result counts only where the
+ * array's items are printed (`ctx.inlineLiteralArrays`): elsewhere a template
+ * prints an array as its host spells one. The receiver is a prop or a signal
+ * or memo and the predicate reads only those and its own params, never
+ * another const, so inlining it cannot grow through a chain of consts.
+ */
+export function isInputElementRead(init: ParsedExpr, ctx: ComputedConstContext): boolean {
+  let target = init
+  const isMember = target.kind === 'member'
+  while (target.kind === 'member' && !target.computed) {
+    // Not every adapter has a length of a found string.
+    if (target.property === 'length') return false
+    target = target.object
+  }
+  const call = asCallbackMethodCall(target)
+  if (!call || call.args.length > 0) return false
+  const picks = call.method === 'find' || call.method === 'findLast' ||
+    (call.method === 'filter' && !isMember && ctx.inlineLiteralArrays)
+  if (!picks) return false
+  const free = freeIdentifiers(call.arrow)
+  return call.arrow.params.length === 1 && isComparisonTest(call.arrow.body) &&
+    free !== null && isTemplateInput(call.object, ctx) &&
+    [...free].every(name => name === ctx.props.objectName || isInputName(name, ctx))
+}
+
+const COMPARISON_OPERATORS: ReadonlySet<string> = new Set(['===', '!==', '<', '<=', '>', '>='])
+
+/**
+ * Whether `expr` only reads values and their members, compares them and
+ * combines the answers: the predicate every adapter's runtime evaluates. A
+ * call in it (`s.startsWith('a')`, `re.test(s)`) is refused by some adapters
+ * and fails the render on others.
+ */
+function isComparisonTest(expr: ParsedExpr): boolean {
+  switch (expr.kind) {
+    case 'literal':
+    case 'identifier':
+      return true
+    case 'member':
+      return !expr.computed && isComparisonTest(expr.object)
+    case 'unary':
+      return expr.op === '!' && isComparisonTest(expr.argument)
+    case 'binary':
+      return COMPARISON_OPERATORS.has(expr.op) && isComparisonTest(expr.left) && isComparisonTest(expr.right)
+    case 'logical':
+      return isComparisonTest(expr.left) && isComparisonTest(expr.right)
+    case 'call':
+      // A signal or memo read.
+      return expr.args.length === 0 && expr.callee.kind === 'identifier'
+    default:
+      return false
+  }
+}
+
+/** A name a template holds as passed: a destructured prop, a signal or a memo. */
+function isInputName(name: string, ctx: ComputedConstContext): boolean {
+  if (ctx.getters.has(name) || ctx.propsBindings.has(name)) return true
+  return ctx.props.objectName === null && ctx.props.params.some(p => p.name === name && !p.isRest)
+}
+
+/** `props.items`, a destructured prop, or a signal or memo read. */
+function isTemplateInput(expr: ParsedExpr, ctx: ComputedConstContext): boolean {
+  if (expr.kind === 'identifier') return !ctx.getters.has(expr.name) && isInputName(expr.name, ctx)
+  if (expr.kind === 'call') {
+    return expr.args.length === 0 && expr.callee.kind === 'identifier' && ctx.getters.has(expr.callee.name)
+  }
+  return expr.kind === 'member' && !expr.computed &&
+    expr.object.kind === 'identifier' && expr.object.name === ctx.props.objectName
 }
 
 function isComputedValue(init: ParsedExpr): boolean {

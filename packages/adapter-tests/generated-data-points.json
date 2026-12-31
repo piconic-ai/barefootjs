@@ -4212,6 +4212,34 @@
       }
     }
   ],
+  "component-const-found-element-reads": [
+    {
+      "name": "gen:rows:empty",
+      "props": {
+        "rows": [],
+        "xs": [
+          "c",
+          "d"
+        ]
+      }
+    },
+    {
+      "name": "gen:xs:empty",
+      "props": {
+        "rows": [
+          {
+            "name": "a",
+            "on": false
+          },
+          {
+            "name": "b",
+            "on": true
+          }
+        ],
+        "xs": []
+      }
+    }
+  ],
   "component-const-iife": [
     {
       "name": "gen:label:empty",
