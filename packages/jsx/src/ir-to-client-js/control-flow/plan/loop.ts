@@ -332,6 +332,8 @@ interface StaticLoopVariant extends LoopPlanCommon {
   param: string
   /** Children-index offset expression — index when no offset, `${idx} + N` otherwise. */
   childIndexExpr: string
+  /** See `TopLevelLoop.rowElementCount`. */
+  rowElementCount?: number
   /** Reactive attrs grouped by child slot id (preserves emission order). */
   attrsBySlot: ReadonlyArray<readonly [string, readonly LoopChildReactiveAttr[]]>
   /** Reactive texts in declaration order. */

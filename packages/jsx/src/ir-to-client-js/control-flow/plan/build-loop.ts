@@ -251,6 +251,7 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
     param: elem.param,
     indexParam,
     childIndexExpr,
+    rowElementCount: elem.rowElementCount,
     profileComponentName,
     attrsBySlot: [...attrsBySlotMap].map(([slotId, attrs]) => [slotId, attrs] as const),
     texts: elem.bindings.reactiveTexts,

@@ -483,6 +483,15 @@ export function buildLoopChildIndexExpr(indexParam: string, offset: LoopOffset |
 }
 
 /**
+ * For a static list whose rows cannot be counted (`rowElementCount` 0), the
+ * element found by index may belong to another item: keep its lookups from
+ * continuing into the siblings after it (`client` `row-roots.ts`).
+ */
+export function uncountedRowGuard(elVar: string, rowElementCount: number | undefined): string[] {
+  return rowElementCount === 0 ? [`${elVar}.__bfOwnRootOnly = true`] : []
+}
+
+/**
  * Build the subtractive counterpart of `buildLoopChildIndexExpr` — used by
  * event delegation to recover a loop item's array index from its DOM child
  * index. Returns the trailing `` - <static> - (arr).length …`` suffix (empty

@@ -111,6 +111,7 @@ export interface OuterNestedInitPlan {
   indexParam: string
   /** `indexParam` plus any sibling-offset terms (`+ 1 + (arr).length`) — already substituted. */
   offsetExpr: string
+  rowElementCount?: number
   /**
    * Outer `.map()` callback preamble locals (#1064), emitted inside the
    * outer `forEach`'s `if (__iterEl)` block — i.e. only when the SSR
@@ -135,6 +136,7 @@ export interface InnerLoopNestedInitPlan {
   outerIndexParam: string
   /** Outer offset — `outerIndexParam` plus any sibling-offset terms. */
   outerOffsetExpr: string
+  outerRowElementCount?: number
   /**
    * Outer `.map()` callback preamble locals, emitted after the
    * `if (!__outerEl) return` guard so the inner forEach (and its
@@ -160,6 +162,7 @@ export interface InnerLoopNestedInitPlan {
   innerIndexParam: string
   /** Inner offset — `innerIndexParam` plus any sibling-offset terms. */
   innerOffsetExpr: string
+  innerRowElementCount?: number
   /**
    * Inner `.map()` callback preamble locals, emitted after the
    * `if (!__innerEl) return` guard so the per-component prop getters

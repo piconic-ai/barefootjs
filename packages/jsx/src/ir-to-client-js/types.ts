@@ -567,7 +567,7 @@ export interface NestedLoop extends LoopCore {
   insideConditional?: boolean
   /** Offset of this loop's items past its preceding container siblings (#1693). */
   offset?: LoopOffset
-  /** Elements each item renders; above 1 for a multi-root fragment row. */
+  /** Elements each item renders; 0 for a multi-root row that cannot be counted. */
   rowElementCount?: number
   /**
    * The inner `.map()`'s `.filter()` / `.toSorted()` chain (#3694), so a
@@ -818,7 +818,7 @@ export interface TopLevelLoop extends LoopCore {
   innerLoops?: NestedLoop[]
   /** Offset of this loop's items past its preceding container siblings (#1693). */
   offset?: LoopOffset
-  /** Elements each item renders; above 1 for a multi-root fragment row. */
+  /** Elements each item renders; 0 for a multi-root row that cannot be counted. */
   rowElementCount?: number
   filterPredicate?: {
     param: string

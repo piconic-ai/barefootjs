@@ -29,7 +29,7 @@
  * passed in via `topIndent`.
  */
 
-import { emitRefCall, varSlotId, profileBindingId } from '../../utils.ts'
+import { emitRefCall, varSlotId, profileBindingId, uncountedRowGuard } from '../../utils.ts'
 import { emitDedupedAttrUpdate, DEDUP_STORE_DECL } from '../../emit-reactive.ts'
 import { stringifyReactiveEffects } from './reactive-effects.ts'
 import { emitTemplateCloneInline, emitLoopItemElementSetup, emitHoistedTemplateDecl, hoistedCloneExpr, namespaceWrapForTemplate, multiRootNamespaceWrapForTemplate, wrapHtmlForNamespace } from './template-parse.ts'
@@ -402,8 +402,18 @@ function stringifyAnchoredLoop(
   lines.push(`${topIndent}}, '${markerId}'${loopBfId})`)
 }
 
+/**
+ * The row marker SSR writes, for a row materialized on the client: it bounds
+ * the row's sibling lookups. A row that cannot be counted gets none, so no
+ * lookup continues past its first element.
+ */
+function materializedRowMarker(containerVar: string, rowElementCount: number | undefined): string[] {
+  if (rowElementCount === 0) return []
+  return [`        ${containerVar}.insertBefore(document.createComment('${BF_LOOP_ITEM}'), __anchor)`]
+}
+
 export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void {
-  const { containerVar, arrayExpr, param, indexParam, childIndexExpr, attrsBySlot, texts, childRefs, csrMaterialize, profileComponentName: pc } = plan
+  const { containerVar, arrayExpr, param, indexParam, childIndexExpr, rowElementCount, attrsBySlot, texts, childRefs, csrMaterialize, profileComponentName: pc } = plan
   const hasAttrs = attrsBySlot.length > 0
   const hasTexts = texts.length > 0
   const hasRefs = childRefs.length > 0
@@ -474,8 +484,7 @@ export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void
       lines.push(`        __mtpl.innerHTML = withParentScope(__scopeId, () => \`${itemHtml}\`)`)
       lines.push(`        const __anchor = ${containerVar}.children[${childIndexExpr}] ?? null`)
       lines.push(`        let __first = null`)
-      // The row marker SSR writes: it bounds this row's sibling lookups.
-      lines.push(`        ${containerVar}.insertBefore(document.createComment('${BF_LOOP_ITEM}'), __anchor)`)
+      lines.push(...materializedRowMarker(containerVar, rowElementCount))
       lines.push(`        let __sib = __mtpl.content${childPath}.firstElementChild`)
       lines.push(`        while (__sib) {`)
       lines.push(`          const __next = __sib.nextElementSibling`)
@@ -499,6 +508,7 @@ export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void
     lines.push(`      }`)
   }
   lines.push(`      if (__iterEl) {`)
+  lines.push(...uncountedRowGuard('__iterEl', rowElementCount).map(stmt => `        ${stmt}`))
   // See `stringifyPlainLoop` (#3318). A static row is never disposed on its
   // own, so its portaled elements live as long as the component.
   emitRowPortalClaim(lines, childRefs, { indent: '        ', containerVar, rowVar: '__iterEl' })

@@ -55,9 +55,14 @@ export function* itemRootElements(primaryEl: Element): Iterable<Element> {
  * An element with its own `bf-s` or a comment scope is left out: it is also a
  * component's root, and that component's own lookups must not reach the
  * siblings, whose slot ids belong to the list's component and can collide.
+ *
+ * So is an element a static list found by index without being able to count
+ * its rows' elements (`__bfOwnRootOnly`, set by the compiled code): it may
+ * belong to another item than the one looking.
  */
 function isMultiRootRowStart(el: Element): boolean {
   if (el.hasAttribute(BF_SCOPE) || commentScopeRegistry.has(el)) return false
+  if ((el as unknown as { __bfOwnRootOnly?: boolean }).__bfOwnRootOnly) return false
   if ((el as unknown as { __bfExtras?: Element[] }).__bfExtras) return true
   for (let n = el.previousSibling; n && n.nodeType !== Node.ELEMENT_NODE; n = n.previousSibling) {
     if (n.nodeType !== Node.COMMENT_NODE) continue

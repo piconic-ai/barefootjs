@@ -204,14 +204,29 @@ Object.assign(SOURCES, UPDATES, { StaticRows: STATIC_ROWS })
 const STATIC_CHILD = `'use client'
 import { createSignal } from '@barefootjs/client'
 function Pick(props: { text: string; onPick: (t: string) => void }) {
-  return <dd><button onClick={() => props.onPick(props.text)}>{props.text}</button></dd>
+  return <button onClick={() => props.onPick(props.text)}>{props.text}</button>
 }
 const FIXED = ['A', 'B', 'C']
 export function StaticChild() {
   const [log, setLog] = createSignal('')
-  return <div><p>{log()}</p><dl>{FIXED.map(v => <><dt key={v}>{v}</dt><Pick text={v} onPick={t => setLog(log() + t)} /></>)}</dl></div>
+  return <div><p>{log()}</p><dl>{FIXED.map(v => <><dt key={v}>{v}</dt><dd><Pick text={v} onPick={t => setLog(log() + t)} /></dd></>)}</dl></div>
 }`
 SOURCES.StaticChild = STATIC_CHILD
+
+// A component root can render any number of elements, so where a row starts
+// cannot be computed from the index. Such a list is left as it was: no lookup
+// may continue from the element the index lands on into another item's row.
+const componentRoot = (name: string, values: string) => `'use client'
+import { createSignal } from '@barefootjs/client'
+function Two() { return <><dd>1</dd><dd>2</dd></> }
+const FIXED = ${values}
+export function ${name}() {
+  const [mark, setMark] = createSignal('')
+  return <div><button className="edit" onClick={() => setMark('!')}>edit</button>
+    <dl>{FIXED.map(v => <><dt key={v}>{v}</dt><Two /><dd title={v + mark()}>{v}{mark()}</dd></>)}</dl></div>
+}`
+SOURCES.ShortComponentRoot = componentRoot('ShortComponentRoot', `['a', 'b']`)
+SOURCES.LongComponentRoot = componentRoot('LongComponentRoot', `['a', 'b', 'c', 'd', 'e']`)
 
 const cells = () => Array.from(document.querySelectorAll('dt, dd'), e => e.textContent).join(',')
 
@@ -268,10 +283,23 @@ describe('multi-root loop rows: slots outside the first root', () => {
       expect(cells()).toBe('a,A!,b,B!')
     })
 
-    test(`a static list's child in a later root gets its own row's props: ${mode}`, { timeout: 30_000 }, async () => {
+    test(`a static list's child inside a later root gets its own row's props: ${mode}`, { timeout: 30_000 }, async () => {
       await mountAs('StaticChild', mode)
       for (const button of document.querySelectorAll('button')) click(button)
       expect(document.querySelector('p')!.textContent).toBe('ABC')
+    })
+
+    test(`a static list with a component root shows each row's own values: ${mode}`, { timeout: 30_000 }, async () => {
+      await mountAs('ShortComponentRoot', mode)
+      expect(cells()).toBe('a,1,2,a,b,1,2,b')
+      expect(Array.from(document.querySelectorAll('[title]'), e => e.getAttribute('title'))).toEqual(['a', 'b'])
+    })
+
+    // The fifth item's index lands on the second row's first element.
+    test(`a static list with a component root leaves another row's later root: ${mode}`, { timeout: 30_000 }, async () => {
+      await mountAs('LongComponentRoot', mode)
+      expect(document.querySelectorAll('[title]')[1].textContent).toBe('b')
+      expect(document.querySelectorAll('[title]')[1].getAttribute('title')).toBe('b')
     })
   }
 })
