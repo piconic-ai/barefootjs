@@ -27,10 +27,10 @@ import type { ConstantInfo, DeclarationScope, IRNode, ReferencesGraph } from '..
 import type { ClientJsContext } from './types.ts'
 import { computeDeclarationScopes } from './compute-scope.ts'
 import { extractIdentifiers, extractTemplateIdentifiers } from './identifiers.ts'
-import { isInlinableInTemplate, buildRelocateEnvFromIR } from '../relocate.ts'
+import { isInlinableInTemplate, buildRelocateEnvFromIR, PICKING_METHODS } from '../relocate.ts'
 import type { RelocateEnv, RelocateDecision } from '../relocate.ts'
 import { createError, ErrorCodes } from '../errors.ts'
-import { isFilterCount, zeroArgCallBody } from '../expression-parser.ts'
+import { asCallbackMethodCall, isFilterCount, zeroArgCallBody, type ParsedExpr } from '../expression-parser.ts'
 import { attrValueToString } from './utils.ts'
 import { walkIR, type IRVisitor } from './walker.ts'
 import { buildSignalMemoEnv, csrSubstitute, resolveGetterAliases, type CsrEnv, type CsrSubstitution } from './csr-substitute.ts'
@@ -555,7 +555,17 @@ function hasNoCsrSubstitute(c: ConstantInfo): boolean {
 }
 
 function cannotInlineArrow(c: ConstantInfo): boolean {
-  return c.containsArrow === true && (c.isModule === true || !isFilterCount(c.parsed))
+  return c.containsArrow === true && (c.isModule === true || !consumesCallbacks(c.parsed))
+}
+
+/**
+ * A filter count or picking call (`find`, `some`) runs its callback and keeps
+ * none of it, so the callback's per-instance identity can't be observed and
+ * the template may evaluate it. Relocate still vets receiver and callback.
+ */
+function consumesCallbacks(expr: ParsedExpr | undefined): boolean {
+  if (!expr) return false
+  return isFilterCount(expr) || PICKING_METHODS.has(asCallbackMethodCall(expr)?.method ?? '')
 }
 
 /**
@@ -867,7 +877,7 @@ function classifyConstantInitial(
   if (!ok) return { status: { kind: 'external-name' }, decisions }
 
   // Keep the same hygienic prop reads in the static and CSR template paths.
-  const needsPropsAlias = env.templatePropsAlias && isFilterCount(c.parsed)
+  const needsPropsAlias = env.templatePropsAlias && c.containsArrow === true && consumesCallbacks(c.parsed)
   if (needsPropsAlias && decisions.some(decision => decision.action === 'fallback')) {
     return { status: { kind: 'external-name' }, decisions }
   }
