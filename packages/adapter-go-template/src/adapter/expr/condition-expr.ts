@@ -58,6 +58,8 @@ export interface ConditionExprHost {
   makeLoc(): SourceLocation
   /** Whether a loop row or callback binds `name` at the current position. */
   hasScopeBinding(name: string): boolean
+  /** Whether `node` reads off a map keyed as the JS source wrote it (`ValueEmitterHost.isMapRootedPropChain`). */
+  isMapRootedPropChain(node: ParsedExpr): boolean
   /** The `$name` a `.filter()` predicate captured an enclosing row binding as. */
   filterCaptureAlias(name: string): string | undefined
   /** The Go accessor a loop destructure binds `name` to. */
@@ -866,7 +868,7 @@ function renderConditionMember(
   // when the object itself is absent.
   // Settled seeds choose the accessor from their storage shape. A member of
   // what an index read yields (`rows[1].n`) also needs a nil-safe accessor.
-  if (expr.optional || keyRead || readsThroughIndex(expr.object) || getter) {
+  if (expr.optional || keyRead || readsThroughIndex(expr.object) || host.isMapRootedPropChain(expr.object) || getter) {
     return {
       preamble: obj.preamble,
       expr: renderGoGet(obj.expr, JSON.stringify(expr.property), getter),

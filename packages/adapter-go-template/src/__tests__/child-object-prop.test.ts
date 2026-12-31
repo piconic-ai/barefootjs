@@ -111,3 +111,17 @@ describe.skipIf(!GO_AVAILABLE)('an object passed to a child component reads its 
     }, 120_000)
   }
 })
+
+describe.skipIf(!GO_AVAILABLE)('a child tests a key of a passed object', () => {
+  test('a condition reads the same key as the text does', async () => {
+    const source = `
+export function Child(props: { user: any }) {
+  return <div><p>{props.user.name ? 'yes' : 'no'}</p><p>{props.user.name === 'Ada' ? 'same' : 'other'}</p></div>
+}
+export function Page(props: { cur: any }) {
+  return <div><Child user={{ name: 'Ada' }} /><Child user={props.cur} /></div>
+}
+`
+    expect(await buildAndRender(source, { cur: { name: 'Ada' } })).toEqual(['yes', 'same', 'yes', 'same'])
+  }, 180_000)
+})

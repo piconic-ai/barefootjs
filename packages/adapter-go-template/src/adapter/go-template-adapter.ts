@@ -8343,6 +8343,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     },
     rewriteNilReadings: (expr, params) =>
       rewriteNilReadings(expr, this.state.operandTyping.at(params ? this.scope.enterCallback(params) : this.scope)),
+    isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
     filterCaptureAlias: (name) => this.filterCaptureAliases.get(name),
     lookupDestructureBinding: (name) => this.lookupDestructureBinding(name),
     noteWrapperRowRead: (name, rendered) => this.noteWrapperRowRead(name, rendered),
