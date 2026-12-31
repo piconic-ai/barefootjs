@@ -50,7 +50,7 @@ const SAME_ELEMENT_METHODS: ReadonlySet<string> = new Set(['filter', 'sort', 'to
 const ELEMENT_METHODS: ReadonlySet<string> = new Set(['at', 'find', 'findLast'])
 
 /** Whether `expr`, read as a JSX child in `typing`'s scope, is or may be a value of `kind`. */
-export function mayBeChildOf(kind: 'array' | 'boolean' | 'number', expr: ParsedExpr, typing: ScopedOperandTyping): boolean {
+export function mayBeChildOf(kind: 'array' | 'boolean' | 'number' | 'string', expr: ParsedExpr, typing: ScopedOperandTyping): boolean {
   const { metadata, scope } = typing
   if (!metadata) return false
   const values = valuesOf(expr, { metadata, scope, inModule: false, stored: new Map() })

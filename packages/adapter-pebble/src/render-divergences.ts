@@ -171,9 +171,6 @@ export const renderDivergences: RenderDivergences = {
   'component-const-callback-child-prop': { limitation: 'unbound-const-read-handed-on' },
   'literal-const-method-shorthand-child-prop': { limitation: 'unbound-const-read-handed-on' },
   'component-const-callback-provider-value': { limitation: 'unbound-const-read-handed-on' },
-  // A found element read as text renders empty.
-  'component-const-callback-find-read': { limitation: 'component-const-callback-element-read' },
-  'component-const-filter-read': { limitation: 'component-const-callback-element-read' },
   // `Number()` is typed a boolean, so it renders nothing.
   'memo-type-number-of-includes': { limitation: 'type-guessed-from-inner-operand' },
   // The concatenation is typed a boolean, so it renders nothing.

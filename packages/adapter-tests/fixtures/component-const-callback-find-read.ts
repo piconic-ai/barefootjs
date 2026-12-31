@@ -1,9 +1,8 @@
 import { createFixture } from '../src/types'
 
 /**
- * The syntax does not say what kind of value `find()` returns, and one that
- * is a boolean prints nothing, so this read is not refused where the backend
- * renders an unbound name as empty.
+ * `b` is declared a string array, so the found element prints as text, which
+ * no template computes from the const's name.
  */
 export const fixture = createFixture({
   id: 'component-const-callback-find-read',
