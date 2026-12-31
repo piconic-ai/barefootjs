@@ -402,7 +402,7 @@ export function relocate(
   // Identify free references. Prefer AST when available (precise);
   // fall back to a name-by-name word-boundary scan against `bindings`.
   const refs = exprNode
-    ? collectFreeRefs(exprNode, !!env.clientTemplateProps && filterCountCall(exprNode) !== null)
+    ? collectFreeRefs(exprNode, !!env.clientTemplateProps && checkedCallbackCall(exprNode) !== null)
     : scanRefsByName(expr, env.bindings)
 
   const decisions: RelocateDecision[] = []
@@ -464,7 +464,7 @@ export function isInlinableInTemplate(
   const valueNode = parseExpressionNode(value)
   const r = relocate(value, valueNode, 'init', 'template', env)
   if (!r.ok) return { ok: false, rewrittenValue: r.text, decisions: r.decisions }
-  const filter = env.clientTemplateProps ? filterCountCall(valueNode) : null
+  const filter = env.clientTemplateProps ? checkedCallbackCall(valueNode) : null
   if (filter && !isClientTemplateValueCall(filter, env)) {
     return { ok: false, rewrittenValue: r.text, decisions: r.decisions }
   }
@@ -493,13 +493,23 @@ export function isInlinableInTemplate(
   return { ok: true, rewrittenValue: r.text, decisions: r.decisions }
 }
 
-/** The callback call in an inline filter count, which needs a repeatability check even without bridged arguments. */
-function filterCountCall(value: ts.Node | null): ts.CallExpression | null {
+/** Array methods whose callback result is an element, index or boolean. */
+export const PICKING_METHODS: ReadonlySet<string> = new Set([
+  'find', 'findLast', 'findIndex', 'findLastIndex', 'some', 'every',
+])
+
+/**
+ * The callback call in an inline filter count or picking call (`find`,
+ * `some`), which needs a repeatability check even without bridged arguments.
+ */
+function checkedCallbackCall(value: ts.Node | null): ts.CallExpression | null {
   if (!value) return null
   const member = ts.isParenthesizedExpression(value) ? unwrapParens(value.expression) : value
-  if (!ts.isPropertyAccessExpression(member) || member.name.text !== 'length') return null
-  const call = unwrapParens(member.expression)
-  if (!ts.isCallExpression(call) || methodCallParts(call)?.[1] !== 'filter' || call.arguments.length === 0) return null
+  const count = ts.isPropertyAccessExpression(member) && member.name.text === 'length'
+  const call = count ? unwrapParens(member.expression) : member
+  if (!ts.isCallExpression(call) || call.arguments.length === 0) return null
+  const method = methodCallParts(call)?.[1] ?? ''
+  if (count ? method !== 'filter' : !PICKING_METHODS.has(method)) return null
   const callback = unwrapParens(call.arguments[0])
   return ts.isArrowFunction(callback) || ts.isFunctionExpression(callback) ? call : null
 }
@@ -722,7 +732,8 @@ function isClientTemplateValueCall(call: ts.CallExpression, env: RelocateEnv): b
     return call.arguments.every(arg => isRepeatableBody(arg))
   }
   if (method === 'toUpperCase') return call.arguments.length === 0 && isClientTemplateString(receiver, env)
-  return method === 'filter' && clientTemplateProp(receiver, env)?.type.kind === 'array' &&
+  return (method === 'filter' || PICKING_METHODS.has(method)) &&
+    clientTemplateProp(receiver, env)?.type.kind === 'array' &&
     isRepeatableFilter(call.arguments, env)
 }
 
