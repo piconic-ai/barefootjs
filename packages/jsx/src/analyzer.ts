@@ -7,11 +7,12 @@
  */
 
 import ts from 'typescript'
+import { dataShape, primitiveMembers, type DataShape } from './null-guard-data.ts'
 import { extractEvaluatedFreeIdentifiers, extractFreeIdentifiersFromNode } from './free-identifiers.ts'
 import { normalizeRenderReassignments } from './fold-render-reassignments.ts'
 import { CLIENT_DIRECTIVE_INTERIOR_RE, USE_CLIENT_DIRECTIVE, isUseClientDirectiveText, sourceFileHasUseClientDirective } from './directives.ts'
 import { tsxSourceText } from './types.ts'
-import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo, ObjectAccessor } from './types.ts'
+import type { ImportSpecifier, TypeInfo, ParamInfo, PropDefaultPart, PropDefaultRead, ReactiveFactoryInfo, DeclinedReactiveFactory, RequiredFactoryImport, FactoryRenameSite, SourceLocation, CompilerError, SignalFactoryCall, MemoInfo, SignalInfo, ConstantInfo, ObjectAccessor, PropertyInfo } from './types.ts'
 import { CALLBACK_METHODS, parseExpression, parseBlockBodyTolerant, foldBlockToExpr, tsNodeToParsedExpr, stringifyParsedExpr, type ParsedExpr } from './expression-parser.ts'
 import type { CallbackBodyAcceptor } from './adapters/interface.ts'
 import { collectAssignmentTargets, rewriteBarePropRefs, rewriteScopedValueRefs, splitScopedValueRefs } from './prop-rewrite.ts'
@@ -1280,22 +1281,66 @@ function isIntrinsicTagName(tag: ts.JsxTagNameExpression): boolean {
 /** The types whose truthiness every host tests as JavaScript does. */
 const GUARD_TYPES: readonly string[] = ['boolean', 'string', 'number']
 
+/** The prop `expr` reads, when it is a plain object or array one, and its declared shape. */
+function dataPropRead(expr: ts.Expression, ctx: AnalyzerContext): { name: string; shape: DataShape } | null {
+  if (!isGuardPropRead(expr, ctx)) return null
+  const name = ts.isPropertyAccessExpression(expr) ? expr.name.text : (expr as ts.Identifier).text
+  const param = ctx.propsParams.find(p => p.name === name)
+  // A default replaces an omitted value, which not every host applies to an object.
+  if (!param || param.defaultValue !== undefined || name === 'children') return null
+  const shape = dataShape(param.declaredType ?? param.type, ctx)
+  return shape && { name, shape }
+}
+
+/**
+ * The types of a field read (`user.name`, `props.list.length`) of an object or
+ * array prop a guard tests; null when it may hold nodes or is another read.
+ */
+function testedMemberRead(expr: ts.Expression, ctx: AnalyzerContext, tested: ReadonlySet<string>): ReadonlySet<string> | null {
+  const path: string[] = []
+  let node = unwrapJsxTransparent(expr)
+  while (ts.isPropertyAccessExpression(node) && !dataPropRead(node, ctx)) {
+    path.unshift(node.name.text)
+    node = unwrapJsxTransparent(node.expression)
+  }
+  const root = dataPropRead(node, ctx)
+  if (!root || !tested.has(root.name) || path.length === 0) return null
+  let shape: DataShape | null = root.shape
+  for (const [i, key] of path.entries()) {
+    if (!shape) return null
+    const last = i === path.length - 1
+    if (shape.array) return last && key === 'length' ? new Set(['number']) : null
+    const field: PropertyInfo | undefined = shape.fields.find(f => f.name === key)
+    if (!field) return null
+    if (last) return primitiveMembers(field.type)
+    shape = dataShape(field.type, ctx)
+  }
+  return null
+}
+
 /**
  * Whether a guard condition reads the same on every host, without throwing:
  * props, and signals that start from a prop or a literal, each proven a
- * boolean, string or number (optionally nullish), combined with `!`, `&&` and
- * `||`. Hosts disagree on the truthiness of other values (an empty object or
- * list), and the server did not read the condition before.
+ * boolean, string or number (optionally nullish), and props declared a plain
+ * object or array (which every host tests as truthy when present, empty or
+ * not), combined with `!`, `&&` and `||`. Hosts disagree on the truthiness of
+ * other values, and the server did not read the condition before. `tested`
+ * collects the object and array props the condition reads.
  */
-function canReadAnywhere(expr: ts.Expression, ctx: AnalyzerContext, read: PrimitiveReads): boolean {
-  if (ts.isParenthesizedExpression(expr)) return canReadAnywhere(expr.expression, ctx, read)
+function canReadAnywhere(expr: ts.Expression, ctx: AnalyzerContext, read: PrimitiveReads, tested: Set<string>): boolean {
+  if (ts.isParenthesizedExpression(expr)) return canReadAnywhere(expr.expression, ctx, read, tested)
   if (ts.isPrefixUnaryExpression(expr)) {
-    return expr.operator === ts.SyntaxKind.ExclamationToken && canReadAnywhere(expr.operand, ctx, read)
+    return expr.operator === ts.SyntaxKind.ExclamationToken && canReadAnywhere(expr.operand, ctx, read, tested)
   }
   if (ts.isBinaryExpression(expr)) {
     const { kind } = expr.operatorToken
     return (kind === ts.SyntaxKind.AmpersandAmpersandToken || kind === ts.SyntaxKind.BarBarToken) &&
-      canReadAnywhere(expr.left, ctx, read) && canReadAnywhere(expr.right, ctx, read)
+      canReadAnywhere(expr.left, ctx, read, tested) && canReadAnywhere(expr.right, ctx, read, tested)
+  }
+  const data = dataPropRead(expr, ctx)
+  if (data) {
+    tested.add(data.name)
+    return true
   }
   const isRead = ts.isCallExpression(expr)
     ? expr.arguments.length === 0 && ts.isIdentifier(expr.expression) && startsFromPropOrLiteral(expr.expression.text, ctx)
@@ -1366,7 +1411,9 @@ function lowerReturnNullGuards(ctx: AnalyzerContext): void {
   }
   if (body.statements.some(isOtherReturn) || guardSkipsCode(ctx, guards) || needsElementRoot(ctx)) return
   const read = primitiveReads(ctx)
-  if (!rendersOnlyPrimitiveText(jsxReturn, read) || !guards.every(g => canReadAnywhere(g.expression, ctx, read))) return
+  const tested = new Set<string>()
+  if (!guards.every(g => canReadAnywhere(g.expression, ctx, read, tested))) return
+  if (!rendersOnlyPrimitiveText(jsxReturn, expr => read(expr) ?? testedMemberRead(expr, ctx, tested))) return
 
   returnNullGuards.set(ctx, guards.map(g => g.expression))
   const starts = guards.map(g => getSourceLocation(g, ctx.sourceFile, ctx.filePath).start)

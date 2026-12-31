@@ -562,14 +562,20 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    - nothing but further guards stands between the first guard and the final
      return, and the component has no `createEffect` or `onMount` (the client
      `init` registers those after the guard's early return);
-   - each condition combines props (`props.x`, `x`) and signals that start
-     from a prop or a literal, each proven a boolean, string or number (one of
-     the three, optionally nullish) by the Phase-1 types, with `!`, `&&` and
-     `||`. Every host tests these with JavaScript truthiness. Hosts disagree on
-     other values, such as an empty object or array, or a function. A nested
+   - each condition combines, with `!`, `&&` and `||`, props (`props.x`, `x`)
+     and signals that start from a prop or a literal, each proven a boolean,
+     string or number (one of the three, optionally nullish) by the Phase-1
+     types, and props declared a plain object or array, optionally nullish.
+     Every host tests these with JavaScript truthiness, an empty object or
+     array included. An object or array counts only when the component's file
+     declares its shape (inline, a local `interface` or `type`, an array, or
+     `Record<…>`), and the prop has no destructure default. A function, an
+     imported or built-in named type, a signal holding an object, or a nested
      member (`x.y`) is not proven;
    - every `{…}` in child position is proven a string, number or boolean, or
-     nil, by the Phase-1 types (`operandFacts`). JSX passed in a prop, a list
+     nil, by the Phase-1 types (`operandFacts`), or is a field the file declares
+     primitive (or an array's `length`) of an object or array prop the guard
+     tests. JSX passed in a prop, a list
      or a branch inside the element would be rebuilt as text;
    - the component has no `@client` expression, signal or memo (its effect is
      emitted outside the branch), and the element has no child component, JSX

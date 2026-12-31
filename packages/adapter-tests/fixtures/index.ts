@@ -995,6 +995,7 @@ import { fixture as conditionalReturnNull } from './conditional-return-null'
 import { fixture as returnNullGuard } from './return-null-guard'
 import { fixture as returnNullGuardLoop } from './return-null-guard-loop'
 import { fixture as returnNullGuardScalar } from './return-null-guard-scalar'
+import { fixture as returnNullGuardObject } from './return-null-guard-object'
 import { fixture as conditionalReturnChain } from './conditional-return-chain'
 import { fixture as jsxElementProp } from './jsx-element-prop'
 import { fixture as jsxPropSpaceBetweenElements } from './jsx-prop-space-between-elements'
@@ -3310,6 +3311,7 @@ export const jsxFixtures: JSXFixture[] = [
   returnNullGuard,
   returnNullGuardLoop,
   returnNullGuardScalar,
+  returnNullGuardObject,
   conditionalReturnChain,
   jsxElementProp,
   jsxPropSpaceBetweenElements,
