@@ -10590,10 +10590,7 @@ function tryResolveTemplateSpanFromConst(
     // safe (worst case, no rewrite happens and the original text is
     // used).
     const templateKey = rewriteBarePropRefs(key, expr.argumentExpression, ctx)
-    const part: IRTemplatePart = { type: 'lookup', cases, key, templateKey: templateKey ?? undefined }
-    const asWritten = astText(expr.argumentExpression)
-    if (asWritten !== key) typedLookupKeys.set(part, asWritten)
-    return [part]
+    return [lookupPart(cases, key, templateKey, expr.argumentExpression)]
   }
 
   return null
@@ -10860,6 +10857,19 @@ function parseConstInitializerImpl(c: { value?: string }): ts.Expression | null 
   return ts.isParenthesizedExpression(decl.initializer)
     ? decl.initializer.expression
     : decl.initializer
+}
+
+/** A `lookup` part, remembering the as-written key when `key` had types stripped. */
+function lookupPart(
+  cases: Record<string, string>,
+  key: string,
+  templateKey: string | null | undefined,
+  keyNode: ts.Node,
+): IRTemplatePart {
+  const part: IRTemplatePart = { type: 'lookup', cases, key, templateKey: templateKey ?? undefined }
+  const asWritten = astText(keyNode)
+  if (asWritten !== key) typedLookupKeys.set(part, asWritten)
+  return part
 }
 
 /**
