@@ -168,6 +168,8 @@ interface PlainLoopVariant extends DynamicLoopCommon {
    * `<!--bf-loop-i-->` marker emission, and `qsaItem` slot lookups (#1212).
    */
   bodyIsMultiRoot: boolean
+  /** See `TopLevelLoop.rowElementCount`. */
+  rowElementCount?: number
   /**
    * True when the loop body is a whole-item conditional (#1665). Switches
    * emission to `mapArrayAnchored`: the renderItem returns a fragment headed
@@ -309,6 +311,8 @@ interface CompositeLoopVariant extends DynamicLoopCommon {
    * `qsa(__el, ...)` → `qsaItem(__el, ...)` for reactive lookups (#1212).
    */
   bodyIsMultiRoot: boolean
+  /** See `TopLevelLoop.rowElementCount`. */
+  rowElementCount?: number
   /**
    * Profile-mode loop id (#1690, #1795 Phase 3): `<Component>#binding:<slotId>`
    * for the composite `mapArray`. Undefined off → byte-identical (SR8).
@@ -437,4 +441,6 @@ export interface StaticLoopMaterializePlan {
    * lands in the right place.
    */
   bodyIsMultiRoot: boolean
+  /** See `TopLevelLoop.rowElementCount`. */
+  rowElementCount?: number
 }

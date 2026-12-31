@@ -476,6 +476,7 @@ export function collectInnerLoops(
           keyReadsIndex: n.keyReadsIndex,
           markerId: n.markerId,
           bodyIsMultiRoot: n.bodyIsMultiRoot,
+          rowElementCount: loopRowElementCount(n),
           bodyIsItemConditional: n.bodyIsItemConditional,
           iterationShape: n.iterationShape,
           objectIteration: n.objectIteration,
@@ -488,7 +489,6 @@ export function collectInnerLoops(
           ),
           insideConditional: !flat && scope.insideCond ? true : undefined,
           offset: flat ? undefined : resolveLoopOffset(siblingOffsets.get(n), loopRowElementCount(n)),
-          rowElementCount: loopRowElementCount(n),
           filterPredicate: n.filterPredicate ? { param: n.filterPredicate.param, raw: n.filterPredicate.raw } : undefined,
           sortComparator: n.sortComparator
             ? { paramA: n.sortComparator.paramA, paramB: n.sortComparator.paramB, raw: n.sortComparator.raw }
@@ -1044,6 +1044,7 @@ export function collectElements(
         keyReadsIndex: l.keyReadsIndex,
         markerId: l.markerId,
         bodyIsMultiRoot: l.bodyIsMultiRoot,
+        rowElementCount: loopRowElementCount(l),
         bodyIsItemConditional: l.bodyIsItemConditional,
         iterationShape: l.iterationShape,
         objectIteration: l.objectIteration,
@@ -1060,7 +1061,6 @@ export function collectElements(
         useElementReconciliation,
         innerLoops: keepsInnerLoops(l, useElementReconciliation, innerLoops) ? innerLoops : undefined,
         offset: resolveLoopOffset(siblingOffsets.get(irLoop), loopRowElementCount(l)),
-        rowElementCount: loopRowElementCount(l),
         filterPredicate: l.filterPredicate ? {
           param: l.filterPredicate.param,
           raw: l.filterPredicate.raw,
@@ -1554,6 +1554,7 @@ function collectBranchLoops(
         keyReadsIndex: n.keyReadsIndex,
         markerId: n.markerId,
         bodyIsMultiRoot: n.bodyIsMultiRoot,
+        rowElementCount: loopRowElementCount(n),
         bodyIsItemConditional: n.bodyIsItemConditional,
         iterationShape: n.iterationShape,
         objectIteration: n.objectIteration,

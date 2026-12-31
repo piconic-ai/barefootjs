@@ -483,9 +483,12 @@ export function buildLoopChildIndexExpr(indexParam: string, offset: LoopOffset |
 }
 
 /**
- * For a static list whose rows cannot be counted (`rowElementCount` 0), the
- * element found by index may belong to another item: keep its lookups from
- * continuing into the siblings after it (`client` `row-roots.ts`).
+ * For a multi-root row whose elements cannot be counted (`rowElementCount` 0:
+ * a root is not an intrinsic element): keep the row's lookups from continuing
+ * into the siblings after its first element (`client` `row-roots.ts`). A
+ * component root's elements carry nothing that tells them apart from the row's
+ * own once the row is cloned on the client, and its slot ids can collide; a
+ * static list may not even have found its own item's element.
  */
 export function uncountedRowGuard(elVar: string, rowElementCount: number | undefined): string[] {
   return rowElementCount === 0 ? [`${elVar}.__bfOwnRootOnly = true`] : []

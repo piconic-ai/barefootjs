@@ -291,6 +291,7 @@ export function stringifyPlainLoop(
     emitLoopItemElementSetup(lines, {
       template,
       bodyIsMultiRoot,
+      rowElementCount: plan.rowElementCount,
       indent: bodyIndent,
       singleRootLayout: 'inline',
     })

@@ -330,6 +330,8 @@ export interface LoopCore {
    * key tracks all of its DOM nodes (#1212).
    */
   bodyIsMultiRoot?: boolean
+  /** Elements each item renders; 0 for a multi-root row that cannot be counted. */
+  rowElementCount?: number
   /**
    * True when the loop body is a single whole-item conditional whose at
    * least one branch renders no element (#1665). Routes the loop through
@@ -567,8 +569,6 @@ export interface NestedLoop extends LoopCore {
   insideConditional?: boolean
   /** Offset of this loop's items past its preceding container siblings (#1693). */
   offset?: LoopOffset
-  /** Elements each item renders; 0 for a multi-root row that cannot be counted. */
-  rowElementCount?: number
   /**
    * The inner `.map()`'s `.filter()` / `.toSorted()` chain (#3694), so a
    * reactive inner `mapArray` reconciles the rows the template rendered
@@ -818,8 +818,6 @@ export interface TopLevelLoop extends LoopCore {
   innerLoops?: NestedLoop[]
   /** Offset of this loop's items past its preceding container siblings (#1693). */
   offset?: LoopOffset
-  /** Elements each item renders; 0 for a multi-root row that cannot be counted. */
-  rowElementCount?: number
   filterPredicate?: {
     param: string
     raw: string  // Original filter predicate expression or block body

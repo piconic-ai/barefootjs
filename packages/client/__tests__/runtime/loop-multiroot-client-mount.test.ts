@@ -228,6 +228,24 @@ export function ${name}() {
 SOURCES.ShortComponentRoot = componentRoot('ShortComponentRoot', `['a', 'b']`)
 SOURCES.LongComponentRoot = componentRoot('LongComponentRoot', `['a', 'b', 'c', 'd', 'e']`)
 
+// A child's elements among a row's roots carry nothing that tells them apart
+// from the row's own once the row is cloned on the client, and slot ids are
+// counted per component. The child here has as many slots as the row has ids.
+const withChild = (name: string, row: string) => `'use client'
+import { createSignal } from '@barefootjs/client'
+function Pair(props: { label: string }) {
+  return <><dd><i>{props.label}</i><i>{props.label}</i><i>{props.label}</i></dd><dd><i>{props.label}</i><i>{props.label}</i><i>{props.label}</i></dd></>
+}
+export function ${name}() {
+  const [rows, setRows] = createSignal(['k'])
+  const [mark, setMark] = createSignal('')
+  return <div><button className="edit" onClick={() => setMark('!')}>edit</button><button className="add" onClick={() => setRows([...rows(), 'n'])}>add</button>
+    <dl>{rows().map(r => <>${row}</>)}</dl></div>
+}`
+SOURCES.ChildRootText = withChild('ChildRootText', `<dt key={r}>{r}</dt><Pair label="x" /><dd>{mark()}</dd>`)
+SOURCES.ChildRootBranch = withChild('ChildRootBranch', `<dt key={r}>{r}</dt><Pair label="x" /><dd>{mark() ? <em>{mark()}</em> : null}</dd>`)
+SOURCES.ChildRootList = withChild('ChildRootList', `<dt key={r}>{r}</dt><Pair label="x" /><dd>{[mark()].map(m => <s key={m}>{m}</s>)}</dd>`)
+
 const cells = () => Array.from(document.querySelectorAll('dt, dd'), e => e.textContent).join(',')
 
 describe('multi-root loop rows: slots outside the first root', () => {
@@ -301,5 +319,21 @@ describe('multi-root loop rows: slots outside the first root', () => {
       expect(document.querySelectorAll('[title]')[1].textContent).toBe('b')
       expect(document.querySelectorAll('[title]')[1].getAttribute('title')).toBe('b')
     })
+
+    // Such a row's later roots are left as they were: what matters is that the
+    // child's text is never written to.
+    for (const name of ['ChildRootText', 'ChildRootBranch', 'ChildRootList']) {
+      test(`${name}: the row never writes into its child: ${mode}`, { timeout: 30_000 }, async () => {
+        await mountAs(name, mode)
+        const childText = () => Array.from(document.querySelectorAll('i'), e => e.textContent).join('')
+        click('.edit')
+        expect(childText()).toBe('xxxxxx')
+        // A row added on the client renders no fragment child at all, which is
+        // a separate matter; no child text may be overwritten either way.
+        click('.add')
+        click('.edit')
+        expect(childText()).toMatch(/^x+$/)
+      })
+    }
   }
 })

@@ -23,6 +23,7 @@
  *     <indent>}) }
  */
 
+import { uncountedRowGuard } from '../../utils.ts'
 import { keyAttrName, mapArrayKeyArgs, profileBindingId, varSlotId } from '../../utils.ts'
 import { emitComponentAndEventSetup, emitRowEventListener } from '../shared.ts'
 import { emitDedupedAttrUpdate, DEDUP_STORE_DECL } from '../../emit-reactive.ts'
@@ -71,6 +72,7 @@ function emitReactive(lines: string[], inner: InnerLoopPlan, indent: string, pc:
     for (const ln of emitMultiRootTemplateCloneLines(emit.wrappedTemplate, `${innerIndent}  `, `__innerEl${uid}`, `__innerExtras${uid}`)) lines.push(ln)
     lines.push(`${innerIndent}  __innerEl${uid}.__bfExtras = __innerExtras${uid}`)
     lines.push(`${indent}  }`)
+    lines.push(...uncountedRowGuard(`__innerEl${uid}`, emit.rowElementCount).map(stmt => `${indent}  ${stmt}`))
   } else {
     // SVG/MathML-rooted item templates must parse inside a synthetic
     // namespace wrap (#2219, #1096): `template.innerHTML` parses in the

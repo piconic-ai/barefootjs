@@ -199,6 +199,7 @@ export function buildPlainLoopPlan(
     childRefs: buildChildRefBindings(elem.bindings.refs, elem.param, elem.paramBindings, elem.index),
     preambleRegions,
     bodyIsMultiRoot: elem.bodyIsMultiRoot ?? false,
+    rowElementCount: elem.rowElementCount,
     anchored: elem.bodyIsItemConditional ?? false,
     // Fall back to the iteration index when the loop has no key. A whole-item
     // conditional without a key is a BF023 error, but the emitted client JS
@@ -302,5 +303,6 @@ function buildStaticLoopMaterialize(
         })
       : '',
     bodyIsMultiRoot: elem.bodyIsMultiRoot ?? false,
+    rowElementCount: elem.rowElementCount,
   }
 }

@@ -56,9 +56,9 @@ export function* itemRootElements(primaryEl: Element): Iterable<Element> {
  * component's root, and that component's own lookups must not reach the
  * siblings, whose slot ids belong to the list's component and can collide.
  *
- * So is an element a static list found by index without being able to count
- * its rows' elements (`__bfOwnRootOnly`, set by the compiled code): it may
- * belong to another item than the one looking.
+ * So is a row the compiler cannot vouch for (`__bfOwnRootOnly`): one with a
+ * root other than an intrinsic element, whose later siblings may be a child
+ * component's or, in a static list, another item's.
  */
 function isMultiRootRowStart(el: Element): boolean {
   if (el.hasAttribute(BF_SCOPE) || commentScopeRegistry.has(el)) return false

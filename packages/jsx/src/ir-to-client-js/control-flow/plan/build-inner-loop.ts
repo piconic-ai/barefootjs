@@ -342,6 +342,7 @@ function buildReactiveEmit(
     preludeStatements,
     wrappedTemplate: inner.template!,
     bodyIsMultiRoot: inner.bodyIsMultiRoot ?? false,
+    rowElementCount: inner.rowElementCount,
     wrappedKey,
     components,
     events,
