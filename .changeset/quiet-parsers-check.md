@@ -2,4 +2,7 @@
 "@barefootjs/jsx": patch
 ---
 
-A component whose generated client JS does not parse (usually raw JSX in a position the compiler cannot lower, such as `Array.from(x, i => <li/>)`, a render-prop child, or `<li/> ?? x`) used to compile without an error. It now reports BF021, naming the component and the offending line.
+A component whose generated client JS is not plain JavaScript used to compile without a diagnostic. It now reports BF021, naming the component and the offending line:
+
+- a warning when the output keeps JSX (for example `Array.from(x, i => <li/>)`, a render-prop child, or `<li/> ?? x`). Only a JSX transform can compile it, and it may render wrongly;
+- an error when the output does not parse even as JSX.

@@ -1,8 +1,8 @@
 /**
  * The last line of defence for emitted client JS: whatever shape reached an
- * emitter that could not lower it, a module that does not parse is reported
- * instead of shipped. The check reads the generated module's own parse tree,
- * so it needs no knowledge of which lowering missed.
+ * emitter that could not lower it is reported instead of shipped silently.
+ * The check reads the generated module's own parse tree, so it needs no
+ * knowledge of which lowering missed.
  */
 
 import ts from 'typescript'
@@ -12,20 +12,23 @@ import { isServerComponent } from './server-component.ts'
 import { ErrorCodes, createError } from './errors.ts'
 
 /**
- * Where `code` stops being plain JavaScript: the first syntax error, or the
- * first JSX node (the parser accepts JSX in `.js`, a browser does not).
- * `null` when it parses.
+ * The first place `code` stops being plain JavaScript. A syntax error makes
+ * the module an `error`: nothing can compile it. JSX that otherwise parses is
+ * a `warning`: a bundler's JSX transform can still compile it, so such a
+ * build may work. `null` for plain JavaScript.
  */
-function firstUnparsedPosition(code: string): number | null {
+function firstNonJavaScript(code: string): { position: number; severity: 'error' | 'warning' } | null {
+  // ScriptKind.JS parses JSX, so these diagnostics are errors even as JSX.
   const sf = ts.createSourceFile('client.js', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS)
+  const { parseDiagnostics } = sf as unknown as { parseDiagnostics?: readonly ts.DiagnosticWithLocation[] }
+  const syntaxError = parseDiagnostics?.[0]
+  if (syntaxError) return { position: syntaxError.start, severity: 'error' }
   const find = (node: ts.Node): number | undefined =>
     ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)
       ? node.getStart(sf)
       : ts.forEachChild(node, find)
   const jsx = find(sf)
-  if (jsx !== undefined) return jsx
-  const { parseDiagnostics } = sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }
-  return parseDiagnostics?.[0]?.start ?? null
+  return jsx === undefined ? null : { position: jsx, severity: 'warning' }
 }
 
 /** The line of `code` around `position`, cut to a readable length. */
@@ -37,8 +40,8 @@ function excerptAt(code: string, position: number): string {
 }
 
 /**
- * Push BF021 into `errors` when a component's generated client JS does not
- * parse. Stays quiet when the compile already failed: that diagnostic names
+ * Push BF021 into `errors` when a component's generated client JS is not
+ * plain JavaScript. Stays quiet when the compile already failed: that diagnostic names
  * the cause, and the broken output is its consequence. A server component
  * under an adapter that emits templates is left alone, as
  * `refuseJsxMapInTextExpression` leaves it: its server output evaluates the
@@ -52,14 +55,18 @@ export function checkEmittedClientJs(
 ): void {
   if (errors.some(e => e.severity === 'error')) return
   if (adapter.emitsTemplates !== false && isServerComponent(ir)) return
-  const position = firstUnparsedPosition(code)
-  if (position === null) return
+  const found = firstNonJavaScript(code)
+  if (found === null) return
+  const problem =
+    found.severity === 'error'
+      ? 'is not valid JavaScript, most often because JSX is used where the compiler cannot lower it.'
+      : 'keeps JSX that only a JSX transform can compile, and may render wrongly.'
   errors.push(
     createError(ErrorCodes.UNSUPPORTED_JSX_PATTERN, ir.root.loc, {
+      severity: found.severity,
       message:
-        `The client JS generated for ${ir.metadata.componentName} is not valid JavaScript, ` +
-        `most often because JSX is used where the compiler cannot lower it. ` +
-        `Near: ${excerptAt(code, position)}`,
+        `The client JS generated for ${ir.metadata.componentName} ${problem} ` +
+        `Near: ${excerptAt(code, found.position)}`,
       suggestion: {
         message:
           'Keep JSX in child position: render a list as its own {items.map(...)} child, ' +

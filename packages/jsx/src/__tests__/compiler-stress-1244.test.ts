@@ -53,13 +53,6 @@ function expectStatementWriteRefusal(c: Compiled, name: string): void {
   expect(fatals[0]!.message).toContain(`'${name}' is written by a statement in the component body`)
 }
 
-/** The compile's only fatal error is the BF021 for client JS that does not parse. */
-function expectUnparsedClientJsRefusal(c: Compiled): void {
-  const fatals = c.errors.filter(e => e.severity === 'error')
-  expect(fatals.map(e => e.code)).toEqual(['BF021'])
-  expect(fatals[0]!.message).toContain('is not valid JavaScript')
-}
-
 /**
  * Return the body (between the outer `{` and `}`) of the Nth
  * `createEffect(() => { ... })` call in `source`. Uses brace counting
@@ -900,8 +893,7 @@ describe('children as an array', () => {
         )
       }
     `
-    // Not lowered yet: the JSX array reaches the client JS.
-    expectUnparsedClientJsRefusal(compile(src))
+    expectNoFatalErrors(compile(src))
   })
 })
 
@@ -918,8 +910,7 @@ describe('children as a function (render-prop)', () => {
         return <Resource>{(v) => <span onClick={() => setN(v)}>{v + n()}</span>}</Resource>
       }
     `
-    // Not lowered yet: the JSX in the render prop reaches the client JS.
-    expectUnparsedClientJsRefusal(compile(src))
+    expectNoFatalErrors(compile(src))
   })
 })
 
@@ -1784,8 +1775,7 @@ describe('JSX construction in an event-handler callback', () => {
         )
       }
     `
-    // Not lowered yet, so refused loudly.
-    expectUnparsedClientJsRefusal(compile(src))
+    expectNoFatalErrors(compile(src))
   })
 })
 
@@ -1894,8 +1884,7 @@ describe('Array.from(iter, mapper) producing JSX children', () => {
         )
       }
     `
-    // Not lowered yet: the JSX mapper reaches the client JS.
-    expectUnparsedClientJsRefusal(compile(src))
+    expectNoFatalErrors(compile(src))
   })
 })
 
