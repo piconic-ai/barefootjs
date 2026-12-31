@@ -74,6 +74,7 @@ export function refuseUnreadableConstReads(
   if (consts.callbacks.size === 0 && consts.objects.size === 0) return
   const component = BindingScope.forComponent(ir.metadata.propsObjectName ?? null)
   const typing = collectOperandTyping(ir.metadata)
+  const always = alwaysPrinted(ir.root)
   const ignored = markerIgnored(ir.root)
   walkTemplatePositions(ir.root, position => {
     if (ignored.has(position.loc) || !hasClientEscape(position)) return
@@ -86,7 +87,7 @@ export function refuseUnreadableConstReads(
     // `.includes()` filter is typed a boolean and omitted.
     const scope = position.scope ?? component
     if (position.role === 'text' && !showsAsText(position.expr, readOf) &&
-      !printsFound(position.expr, consts, typing.at(scope)) &&
+      !(always.has(position.loc) && printsFound(position.expr, consts, typing.at(scope))) &&
       (omitsText?.(position.expr, scope) ?? true)) return
     // One attribute is walked whole and again per structured part.
     const at = `${position.loc.start.line}:${position.loc.start.column}`
@@ -293,15 +294,29 @@ function foundElement(expr: ParsedExpr): FoundElement | undefined {
 }
 
 /**
+ * The expressions every server render of the component evaluates and prints:
+ * those reached through elements, fragments and providers alone. Behind a
+ * condition, a branch, a list or a component's children the read may never
+ * happen, and the empty render is then the correct one.
+ */
+function alwaysPrinted(node: IRNode, found: Set<SourceLocation> = new Set()): ReadonlySet<SourceLocation> {
+  if (node.type === 'expression') found.add(node.loc)
+  if (node.type === 'element' || node.type === 'fragment' || node.type === 'provider') {
+    for (const child of node.children) alwaysPrinted(child, found)
+  }
+  return found
+}
+
+/**
  * Whether the text `expr` prints a string or a number read off a found
- * element, going by the declarations: the element itself, a member of it, or
- * either as a branch. One that may only be a boolean or nothing prints the
+ * element, going by the declarations: the element itself or a member of it,
+ * read outside any condition in `expr` (a ternary arm, or the right side of
+ * `&&`, `||` or `??`). One that may only be a boolean or nothing prints the
  * same as the unbound name, and an undeclared one is not known to differ.
  */
 function printsFound(expr: ParsedExpr, consts: UnboundConsts, typing: ScopedOperandTyping): boolean {
-  const prints = (part: ParsedExpr) => printsFound(part, consts, typing)
-  if (expr.kind === 'conditional') return prints(expr.consequent) || prints(expr.alternate)
-  if (expr.kind === 'logical') return (expr.op !== '&&' && prints(expr.left)) || prints(expr.right)
+  // The left side of `??` / `||` is always read, and printed when it has a value.
+  if (expr.kind === 'logical') return expr.op !== '&&' && printsFound(expr.left, consts, typing)
   const value = substituteFound(expr, consts, typing)
   if (value === undefined) return false
   if (mayBeChildOf('string', value, typing) || mayBeChildOf('number', value, typing)) return true

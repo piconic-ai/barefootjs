@@ -55,7 +55,6 @@ const REFUSED: Record<string, string> = {
   'a found string as text': "const f = props.items.find(s => s === 'a')\n  return <p>{f}</p>",
   'a findLast string as text': "const f = props.items.findLast(s => s === 'a')\n  return <p>{f}</p>",
   'a filtered list as text': "const f = props.items.filter(s => s !== 'a')\n  return <p>{f}</p>",
-  'a found string in a ternary arm': "const f = props.items.find(s => s === 'a')\n  return <p>{props.show ? f : null}</p>",
   'a loop row element': 'return <ul>{props.items.map(s => <li key={s} title={joined}>{s}</li>)}</ul>',
   'an attribute on a component row\'s child': 'return <ul>{props.items.map(s => <Card key={s}><em title={joined}>e</em></Card>)}</ul>',
   'text in a conditional element': 'return <div>{props.show && <p>{joined}</p>}</div>',
@@ -105,6 +104,28 @@ const COMPILES: Record<string, string> = {
   'the rows of a loop directly in a component': 'return <Card>{props.items.map(s => <p key={s} title={joined}>{s}</p>)}</Card>',
 }
 
+// Text the server may never print: the seven adapters that render it keep
+// compiling. go-template and Mojolicious, whose render fails on the unbound
+// name, refuse it as before.
+const CLOSED_GATES: Record<string, string> = {
+  "a found string in a ternary arm":
+    "const f = props.items.find(s => s === 'a')\n  return <p>{props.show ? f : null}</p>",
+  "a found string after &&":
+    "const f = props.items.find(s => s === 'a')\n  return <p>{props.show && f}</p>",
+  "a found string in an element rendered on a condition":
+    "const f = props.items.find(s => s === 'a')\n  return <div>{props.show && <p>{f}</p>}</div>",
+  "a found string in a ternary element":
+    "const f = props.items.find(s => s === 'a')\n  return <div>{props.show ? <p>{f}</p> : <b />}</div>",
+  "a found string in an if branch":
+    "const f = props.items.find(s => s === 'a')\n  if (props.show) return <p>{f}</p>\n  return <p />",
+  "a found string after an early return":
+    "const f = props.items.find(s => s === 'a')\n  if (props.show) return <p />\n  return <p>{f}</p>",
+  "a found string in a list row":
+    "const f = props.items.find(s => s === 'a')\n  return <ul>{props.items.map(s => <li key={s}>{f}</li>)}</ul>",
+  "a found string in a child's children":
+    "const f = props.items.find(s => s === 'a')\n  return <Card><p>{f}</p></Card>",
+}
+
 // go-template refuses this predicate on its own, so the check adds nothing there.
 const REFUSED_EARLIER: Record<string, string[] | undefined> = { 'loop filter': ['go-template'] }
 
@@ -122,6 +143,14 @@ describe('server reads of a const no template binds', () => {
     test(`not refused: ${name}`, () => {
       const source = component(body) + CARD
       expect(adapters.filter(a => refusals(source, a).length > 0).map(a => a.id)).toEqual([])
+    })
+  }
+
+  for (const [name, body] of Object.entries(CLOSED_GATES)) {
+    test(`not refused where the server may not print it: ${name}`, () => {
+      const source = component(body) + CARD
+      const rendering = adapters.filter(a => a.id !== 'go-template' && a.id !== 'mojolicious')
+      expect(rendering.filter(a => refusals(source, a).length > 0).map(a => a.id)).toEqual([])
     })
   }
 
