@@ -241,3 +241,17 @@ describe('DslTemplateAdapter.renderLoopRow (#3473)', () => {
     expect(out.template).toContain('[anchor item.id]\n')
   })
 })
+
+describe('DslTemplateAdapter.renderLoopRow — multi-root body', () => {
+  test('gets the bare per-item marker before its children, with no key anchor', () => {
+    const adapter = new RowAdapter()
+    const out = adapter.generate(componentIR(`
+      export function Test({ items }: { items: { id: string }[] }) {
+        return <ul>{items.map(item => <><li key={item.id}>{item.id}</li><li>-</li></>)}</ul>
+      }
+    `))
+    expect(adapter.row!.body).toMatch(/^<!--bf-loop-i-->(?!\s)/)
+    expect(out.template).toContain('<!--bf-loop-i-->')
+    expect(adapter.events.some(e => e.startsWith('key '))).toBe(false)
+  })
+})
