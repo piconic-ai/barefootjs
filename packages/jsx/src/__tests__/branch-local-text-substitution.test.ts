@@ -54,10 +54,18 @@ describe('branch locals in a hoisted function body', () => {
     ['object keys', `el.a = { size: 1, b: { size } }`, `el.a = { size: 1, b: { size: ('box-size') } }`],
     ['property names', `el.size = el.a?.size + size`, `el.size = el.a?.size + ('box-size')`],
     ['spread', `el.a = [...size]`, `el.a = [...('box-size')]`],
+    ['the name in `import.meta`', `el.a = import.meta.url + size`, `el.a = import.meta.url + ('box-size')`],
     ['shadowing callback param', `el.a = [1].map((size) => size)`, `el.a = [1].map((size) => size)`],
     ['shadowing declaration', `{ const size = 2; el.a = size }`, `{ const size = 2; el.a = size }`],
   ])('%s', (_name, body, expected) => {
     for (const content of compile(body)) expect(emitted(content)).toContain(expected)
+  })
+
+  test.each([
+    ['meta', `el.a = import.meta.url + meta`, `el.a = import.meta.url + ('doc')`],
+    ['target', `el.a = new.target?.name + target`, `el.a = new.target?.name + ('doc')`],
+  ])('a local named like a meta property: %s', (name, body, expected) => {
+    for (const content of compile(body, `const ${name} = 'doc'`)) expect(emitted(content)).toContain(expected)
   })
 
   test('a local built from an earlier local', () => {
