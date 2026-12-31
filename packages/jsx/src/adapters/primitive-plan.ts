@@ -25,6 +25,7 @@ import {
   isNeverNil,
   nilFacts,
   provenPrimitive,
+  isGuessed,
   unionFacts,
   withoutNil,
   type OperandFacts,
@@ -395,7 +396,7 @@ export function strictEqSpelling(op: string, left: ParsedExpr, right: ParsedExpr
 
 /** Whether a `+` or template part may take the value as a string as is. */
 function isProvenString(facts: OperandFacts): boolean {
-  return isExactly(facts, 'string') && !facts.guessed
+  return isExactly(facts, 'string') && !isGuessed(facts)
 }
 
 /**
