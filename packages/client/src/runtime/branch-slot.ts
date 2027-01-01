@@ -28,7 +28,19 @@
  */
 import { escapeTextOrMarkup } from './component.ts'
 
+/**
+ * The `slots` of a template evaluation that read an `undefined` value: `init`
+ * does not hold it (the caller's JSX `children`, say), so what was already
+ * rendered in its place cannot be rebuilt from the template.
+ */
+export const absentValueSlots = new WeakSet<Node[]>()
+
 export function __bfSlot(value: unknown, slots: Node[]): string {
+  if (value === undefined) absentValueSlots.add(slots)
+  return slotText(value, slots)
+}
+
+function slotText(value: unknown, slots: Node[]): string {
   if (value == null || value === false || value === true) return ''
   if (typeof Node !== 'undefined' && value instanceof Node) {
     const idx = slots.length
@@ -36,7 +48,7 @@ export function __bfSlot(value: unknown, slots: Node[]): string {
     return `<!--bf-slot:${idx}-->`
   }
   if (Array.isArray(value)) {
-    return value.map((v) => __bfSlot(v, slots)).join('')
+    return value.map((v) => slotText(v, slots)).join('')
   }
   return escapeTextOrMarkup(value)
 }
