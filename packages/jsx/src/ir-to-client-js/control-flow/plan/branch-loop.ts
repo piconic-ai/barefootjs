@@ -15,6 +15,7 @@
  * pair.
  */
 
+import type { ComponentLoopPlan } from './types.ts'
 import type { CompositeLoopPlan, LoopChildRefBinding, PreambleRegionPlan } from './loop.ts'
 import type { EventDelegationPlan } from './event-delegation.ts'
 import type { ReactiveEffectsPlan } from './reactive-effects.ts'
@@ -109,4 +110,12 @@ export interface BranchCompositeLoopPlan {
   containerVar: string
 }
 
-export type BranchLoopPlan = BranchPlainLoopPlan | BranchCompositeLoopPlan
+/** Rows that are components: the top-level component-loop plan, run under the branch. */
+export interface BranchComponentLoopPlan {
+  kind: 'component'
+  component: ComponentLoopPlan
+  containerSlotId: string
+  containerVar: string
+}
+
+export type BranchLoopPlan = BranchPlainLoopPlan | BranchCompositeLoopPlan | BranchComponentLoopPlan

@@ -104,6 +104,7 @@ function collectChildNamesFromBranches(
     names.add(child.name)
   }
   for (const loop of [...cond.whenTrue.loops, ...cond.whenFalse.loops]) {
+    if (loop.childComponent) names.add(loop.childComponent.name)
     if (loop.nestedComponents) {
       for (const comp of loop.nestedComponents) names.add(comp.name)
     }

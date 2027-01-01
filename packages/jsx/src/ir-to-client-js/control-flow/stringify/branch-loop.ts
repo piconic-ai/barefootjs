@@ -10,6 +10,7 @@
  * `emitBranchLoopEventDelegation` pair.
  */
 
+import { stringifyComponentLoop } from './component-loop.ts'
 import { stringifyCompositeLoop } from './composite-loop.ts'
 import { stringifyEventDelegation } from './event-delegation.ts'
 import { stringifyReactiveEffects } from './reactive-effects.ts'
@@ -29,6 +30,16 @@ export function stringifyBranchLoop(lines: string[], plan: BranchLoopPlan): void
 
   if (plan.kind === 'composite') {
     stringifyCompositeLoop(lines, plan.composite)
+    return
+  }
+
+  if (plan.kind === 'component') {
+    // Disposable for the same reason as the plain shape (see `emitPlain`).
+    lines.push(`      __disposers.push(createDisposableEffect(() => {`)
+    lines.push(`        if (${plan.containerVar}) {`)
+    stringifyComponentLoop(lines, plan.component)
+    lines.push(`        }`)
+    lines.push(`      }))`)
     return
   }
 

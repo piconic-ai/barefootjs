@@ -1456,6 +1456,11 @@ function collectBranchTextEffects(node: IRNode): ConditionalBranchTextEffect[] {
   return effects
 }
 
+/** The components a branch loop's plan initializes inside each row. */
+function branchRowComponents(loop: IRLoop, reconciled: boolean): IRLoop['nestedComponents'] {
+  return reconciled || loop.childComponent ? loop.nestedComponents : undefined
+}
+
 /**
  * Collect loop info from a conditional branch for reactive reconciliation.
  * Finds IRLoop nodes in the branch and extracts their metadata.
@@ -1563,9 +1568,10 @@ function collectBranchLoops(
         containerSlotId: containerSlot,
         preamble: n.preamble,
         preambleRegions: n.preambleRegions,
-        nestedComponents: useElementReconciliation ? n.nestedComponents : undefined,
+        childComponent: n.childComponent,
+        nestedComponents: branchRowComponents(n, useElementReconciliation),
         bindings: branchBindings,
-        innerLoops: useElementReconciliation ? innerLoopsCollected : undefined,
+        innerLoops: keepsInnerLoops(n, useElementReconciliation, innerLoopsCollected) ? innerLoopsCollected : undefined,
         useElementReconciliation: useElementReconciliation || undefined,
         filterPredicate: n.filterPredicate ? {
           param: n.filterPredicate.param,

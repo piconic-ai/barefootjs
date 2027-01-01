@@ -511,9 +511,6 @@
       ]
     },
     "packages/jsx/src/ir-to-client-js/collect-elements.ts": {
-      "collectBranchLoops/loop": [
-        26
-      ],
       "collectElements/loop": [
         62
       ],
