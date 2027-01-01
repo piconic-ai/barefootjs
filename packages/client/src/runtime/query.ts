@@ -1099,7 +1099,7 @@ function $cSingle(scope: Element | null, id: string): Element | null {
     // Precise match found nothing. Check if scope itself matches the short suffix
     // (fragment root / inlined component where scope IS the child).
     // An empty child has no element either, and is not this self-match.
-    if (scope.matches?.(`[${BF_SCOPE}$="_${cleanId}"]`)) {
+    if (scope.matches?.(`[${BF_SCOPE}$="_${cleanId}"]`) && !leftCommentScope(scope)) {
       return findCommentChildScope(scope, parentScopeIds, cleanId, /* emptyOnly */ true) ?? scope
     }
     // Fragment-root child: no element carries the child's scope id — it is

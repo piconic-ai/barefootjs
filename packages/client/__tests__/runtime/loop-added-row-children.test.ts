@@ -20,8 +20,8 @@ import { compileJSX } from '../../../jsx/src/compiler'
 import { HonoAdapter } from '../../../adapter-hono/src/adapter'
 import { renderHonoComponent } from '../../../adapter-hono/src/test-render'
 import { createComponent, flushHydration, rehydrateAll, spreadChildProps } from '../../src/runtime'
+import { useRuntimeSource } from './use-runtime-source'
 
-const runtimePath = join(__dirname, '../../src/runtime/index.ts')
 const dir = mkdtempSync(join(tmpdir(), 'bf-added-row-'))
 
 beforeAll(() => {
@@ -105,19 +105,6 @@ const cases: { name: string; body: string; text: [string[], string[], string[]] 
     text: [['a'], ['a', 'b'], ['A', 'B']],
   },
 ]
-
-/** Point the compiled module's runtime import declarations at the runtime source. */
-function useRuntimeSource(clientJs: string): string {
-  const file = ts.createSourceFile('client.mjs', clientJs, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
-  let out = clientJs
-  for (const statement of [...file.statements].reverse()) {
-    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue
-    const specifier = statement.moduleSpecifier
-    if (specifier.text !== '@barefootjs/client/runtime') continue
-    out = out.slice(0, specifier.getStart(file)) + JSON.stringify(runtimePath) + out.slice(specifier.getEnd())
-  }
-  return out
-}
 
 const rows = () => [...document.querySelectorAll('ul > li')].map(li => li.textContent)
 const click = (name: string) => document.querySelector<HTMLButtonElement>(`button.${name}`)!.click()

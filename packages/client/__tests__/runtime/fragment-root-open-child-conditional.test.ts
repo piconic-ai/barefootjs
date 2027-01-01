@@ -13,6 +13,7 @@ import { HonoAdapter } from '../../../adapter-hono/src/adapter/hono-adapter'
 import { writeFileSync, mkdtempSync } from 'fs'
 import { join } from 'path'
 import { tmpdir } from 'os'
+import { useRuntimeSource } from './use-runtime-source'
 
 beforeAll(() => {
   if (typeof window === 'undefined') GlobalRegistrator.register()
@@ -28,7 +29,7 @@ const SHAPES = {
 }
 
 // Each shape gets its own component names: the runtime registry is global.
-function source(n: number, jsx: string): string {
+function source(n: number, jsx: string, body = ''): string {
   return `'use client'
 import { createSignal } from '@barefootjs/client'
 
@@ -39,19 +40,18 @@ function Child${n}(props: { label?: string }) {
 }
 
 export function App${n}(props: { open?: boolean; label?: string }) {
+  ${body}
   return ${jsx.replaceAll('<Child ', `<Child${n} `)}
 }`
 }
 
 let seq = 0
-async function load(jsx: string) {
+async function load(jsx: string, body?: string) {
   const n = ++seq
-  const src = source(n, jsx)
+  const src = source(n, jsx, body)
   const result = compileJSX(src, `App${n}.tsx`, { adapter: new TestAdapter() })
   expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
-  const js = result.files
-    .find(f => f.type === 'clientJs')!
-    .content.replace(/from\s+['"]@barefootjs\/client\/runtime['"]/g, `from '${runtimePath}'`)
+  const js = useRuntimeSource(result.files.find(f => f.type === 'clientJs')!.content)
   const file = join(mkdtempSync(join(tmpdir(), 'bf-open-child-')), `App${n}.mjs`)
   writeFileSync(file, js)
   await import(file)
@@ -120,4 +120,25 @@ describe('fragment-root conditional with a child component, mounted open', () =>
       })
     }
   }
+
+  test('a closed branch resolves to no child', async () => {
+    const { src, name } = await load(
+      `<>{open() ? <Child label="a"/> : null}</>`,
+      'const [open, setOpen] = createSignal(true); ;(globalThis as any).__close = () => setOpen(false)',
+    )
+    document.body.innerHTML = await renderHonoComponent({
+      adapter: new HonoAdapter(),
+      source: src,
+      componentName: name,
+      props: { __instanceId: `${name}_test` },
+    })
+    // The server's button is the scope's proxy; the first pass replaces it.
+    const proxy = document.querySelector('button')!
+    const { rehydrateAll, flushHydration, $c } = await import(runtimePath)
+    rehydrateAll()
+    flushHydration()
+    ;(globalThis as any).__close()
+    expect(document.querySelector('button')).toBeNull()
+    expect($c(proxy, 's1')[0] === null).toBe(true)
+  })
 })
