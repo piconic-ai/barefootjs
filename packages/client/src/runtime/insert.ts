@@ -35,7 +35,7 @@ interface CondRegion {
   parentScopeId: string | null
 }
 
-function makeRegion(scope: Element | Comment): CondRegion {
+function makeRegion(scope: Element | Comment, id: string): CondRegion {
   if (scope.nodeType === Node.COMMENT_NODE) {
     const anchor = scope as Comment
     const parentEl = anchor.parentElement
@@ -48,15 +48,32 @@ function makeRegion(scope: Element | Comment): CondRegion {
     return { anchor, bindScope: proxyEl, parentScopeId }
   }
   const el = scope as Element
-  // A fragment-root component's scope is a comment-scope proxy (its first
-  // top-level element), which carries no `bf-s` of its own. A branch's
-  // `renderChild()` must then stamp the comment scope's id as the child's
-  // host, as the SSR markup does, or the child gets a fresh random id and
-  // the branch's `$c()` lookup never finds it. An element that does carry
-  // `bf-s` keeps it: when a comment wrapper's proxy is a child component's
-  // own root, that child's own conditionals are hosted by the child.
-  const parentScopeId = el.getAttribute(BF_SCOPE) ?? commentScopeRegistry.get(el)?.scopeId ?? null
+  const parentScopeId = hostScopeId(el, id)
   return { anchor: null, bindScope: el, parentScopeId }
+}
+
+/**
+ * The scope id that hosts the children of conditional `id` on element `el`.
+ *
+ * A fragment-root component's scope is a comment-scope proxy (its first
+ * top-level element), which carries no `bf-s` of its own. A branch's
+ * `renderChild()` must then stamp the comment scope's id as the child's
+ * host, as the SSR markup does, or the child gets a fresh random id and
+ * the branch's `$c()` lookup never finds it.
+ *
+ * The proxy can also be a child component's own root, with that child's
+ * `bf-s`. The element then stands for two scopes, told apart by where the
+ * conditional is: inside the element it is the child's own, outside it (a
+ * sibling in the comment range, possibly the element's own branch) it is the
+ * comment scope's.
+ */
+function hostScopeId(el: Element, id: string): string | null {
+  const own = el.getAttribute(BF_SCOPE)
+  const comment = commentScopeRegistry.get(el)
+  if (!comment) return own
+  if (own === null) return comment.scopeId
+  const at = findCondStart(el, id) ?? findCondTarget(el, id)
+  return at && !el.contains(at) ? comment.scopeId : own
 }
 
 /**
@@ -310,7 +327,7 @@ export function insert(
   // (`<!--bf-loop-i:<key>-->`) the region is the item's sibling range, so a
   // whole-item conditional toggles only its own item even when every item
   // shares the same conditional slot id (#1665).
-  const region = makeRegion(scope)
+  const region = makeRegion(scope, id)
 
   // Extract parent scope ID for renderChild context.
   // When branch templates call renderChild(), it needs the parent scope ID

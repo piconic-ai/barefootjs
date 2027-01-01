@@ -1,0 +1,123 @@
+/**
+ * A fragment-root conditional whose branch is a child component, mounted while
+ * open. The child's root is then also the parent's comment-scope proxy, and
+ * the first pass replaces it: the child must still be initialised (once) under
+ * the slot id the server rendered, and again after a close and reopen.
+ */
+import { describe, test, expect, beforeAll, beforeEach, spyOn } from 'bun:test'
+import { GlobalRegistrator } from '@happy-dom/global-registrator'
+import { compileJSX } from '../../../jsx/src/compiler'
+import { TestAdapter } from '../../../jsx/src/adapters/test-adapter'
+import { renderHonoComponent } from '../../../adapter-hono/src/test-render'
+import { HonoAdapter } from '../../../adapter-hono/src/adapter/hono-adapter'
+import { writeFileSync, mkdtempSync } from 'fs'
+import { join } from 'path'
+import { tmpdir } from 'os'
+
+beforeAll(() => {
+  if (typeof window === 'undefined') GlobalRegistrator.register()
+})
+
+const runtimePath = join(__dirname, '../../src/runtime/index.ts')
+
+const SHAPES = {
+  ternary: `<>{props.open ? <Child label={props.label}/> : null}</>`,
+  and: `<>{props.open && <Child label={props.label}/>}</>`,
+  'followed by a sibling': `<>{props.open && <Child label={props.label}/>}<i/></>`,
+  'child in both branches': `<>{props.open ? <Child label={props.label}/> : <Child label="z"/>}</>`,
+}
+
+// Each shape gets its own component names: the runtime registry is global.
+function source(n: number, jsx: string): string {
+  return `'use client'
+import { createSignal } from '@barefootjs/client'
+
+function Child${n}(props: { label?: string }) {
+  const [count, setCount] = createSignal(0)
+  ;(globalThis as any).__inits++
+  return <button onClick={() => setCount(count() + 1)}>{props.label}:{count()}</button>
+}
+
+export function App${n}(props: { open?: boolean; label?: string }) {
+  return ${jsx.replaceAll('<Child ', `<Child${n} `)}
+}`
+}
+
+let seq = 0
+async function load(jsx: string) {
+  const n = ++seq
+  const src = source(n, jsx)
+  const result = compileJSX(src, `App${n}.tsx`, { adapter: new TestAdapter() })
+  expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
+  const js = result.files
+    .find(f => f.type === 'clientJs')!
+    .content.replace(/from\s+['"]@barefootjs\/client\/runtime['"]/g, `from '${runtimePath}'`)
+  const file = join(mkdtempSync(join(tmpdir(), 'bf-open-child-')), `App${n}.mjs`)
+  writeFileSync(file, js)
+  await import(file)
+  return { src, name: `App${n}` }
+}
+
+const inits = () => (globalThis as any).__inits as number
+const text = () => document.body.textContent
+const click = () =>
+  document.querySelector('button')!.dispatchEvent(new window.Event('click', { bubbles: true }))
+
+describe('fragment-root conditional with a child component, mounted open', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+    ;(globalThis as any).__inits = 0
+  })
+
+  for (const [shape, jsx] of Object.entries(SHAPES)) {
+    test(`hydration: ${shape}`, async () => {
+      const { src, name } = await load(jsx)
+      document.body.innerHTML = await renderHonoComponent({
+        adapter: new HonoAdapter(),
+        source: src,
+        componentName: name,
+        props: { __instanceId: `${name}_test`, open: true, label: 'a' },
+      })
+      const ssr = document.body.innerHTML
+      const warn = spyOn(console, 'warn')
+      warn.mockClear()
+      const { rehydrateAll, flushHydration } = await import(runtimePath)
+      rehydrateAll()
+      flushHydration()
+      expect(document.body.innerHTML).toBe(ssr)
+      expect(inits()).toBe(1)
+      click()
+      expect(text()).toBe('a:1')
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    for (const mode of ['render', 'createComponent'] as const) {
+      test(`${mode}: ${shape}`, async () => {
+        const { name } = await load(jsx)
+        const { render, createComponent } = await import(runtimePath)
+        const { createSignal } = await import('../../src/reactive')
+        const [open, setOpen] = createSignal(true)
+        const [label, setLabel] = createSignal('a')
+        const props = { get open() { return open() }, get label() { return label() } }
+        const warn = spyOn(console, 'warn')
+        warn.mockClear()
+        if (mode === 'render') render(document.body, name, props)
+        else document.body.appendChild(createComponent(name, props))
+        expect(inits()).toBe(1)
+        click()
+        setLabel('b')
+        expect(text()).toBe('b:1')
+        setOpen(false)
+        setOpen(true)
+        expect(text()).toBe('b:0')
+        expect(inits()).toBe(shape === 'child in both branches' ? 3 : 2)
+        click()
+        setLabel('c')
+        expect(text()).toBe('c:1')
+        expect(warn).not.toHaveBeenCalled()
+        warn.mockRestore()
+      })
+    }
+  }
+})
