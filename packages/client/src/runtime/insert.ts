@@ -451,12 +451,16 @@ export function insert(
 
 /**
  * Whether the first pass must leave a fragment conditional's range as rendered:
- * the branch read a value it does not hold, has no live node to install, and
- * the range already has content. A branch that renders nothing reads no value,
- * so it still clears the range.
+ * the branch read a value it does not hold and renders nothing of its own
+ * around it, has no live node to install, and the range already has content.
+ * A `null` branch reads no value, so it still clears the range.
  */
 function keepsRenderedRange(scope: Element, id: string, result: FirstPass): boolean {
   if (!result.absent || result.slots.length > result.adopted) return false
+  const ownContent = result.html
+    .replace(`<!--bf-cond-start:${id}-->`, '')
+    .replace(`<!--bf-cond-end:${id}-->`, '')
+  if (ownContent.trim() !== '') return false
   const start = findCondStart(scope, id)
   return !!start && start.nextSibling !== findCondEnd(start, id)
 }

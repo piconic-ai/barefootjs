@@ -50,10 +50,16 @@ describe('insert: first pass over content the branch cannot reproduce', () => {
     expect(scope.querySelector('span')).toBe(span)
   })
 
-  test('keeps it when the branch also writes markup of its own', () => {
+  test('replaces it when the branch also renders markup of its own', () => {
     const scope = mount('<span>hello</span><em></em>')
     insert(scope, 's0', () => true, valueBranch(() => undefined, '<em></em>'), nullBranch)
-    expect(scope.innerHTML).toBe(content('<span>hello</span><em></em>'))
+    expect(scope.innerHTML).toBe(content('<em></em>'))
+  })
+
+  test('replaces a mismatched server branch with a mixed client branch', () => {
+    const scope = mount('<p>closed</p>')
+    insert(scope, 's0', () => true, valueBranch(() => undefined, '<em></em>'), nullBranch)
+    expect(scope.innerHTML).toBe(content('<em></em>'))
   })
 
   test('still fills a range that was rendered empty', () => {
