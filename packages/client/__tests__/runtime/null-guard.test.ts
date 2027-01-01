@@ -532,3 +532,50 @@ export function Root(props: { open: boolean; label: string }) {
     }
   })
 })
+
+/** A guard on an object prop whose fields the element reads. */
+const OBJECT_GUARD = `
+'use client'
+import { createSignal, createEffect } from '@barefootjs/client'
+export function GUser(props: { user?: { name: string; tags: string[] } | null }) {
+  if (!props.user) return null
+  return <p title={props.user.name}>{props.user.name}:{props.user.tags.length}</p>
+}
+
+export function AppUser(props: { user?: { name: string; tags: string[] } | null }) {
+  const [state, setState] = createSignal({ user: props.user })
+  createEffect(() => { (globalThis as any).__guard.set = setState })
+  return (
+    <div>
+      <b>before</b>
+      <GUser user={state().user} />
+      <i>after</i>
+    </div>
+  )
+}
+`
+
+describe.each([['CSR mount', csr], ['SSR + hydration', ssr]] as const)('object guard, %s', (_label, mount) => {
+  test.each([
+    ['absent at first', {}],
+    ['null at first', { user: null }],
+    ['present at first', { user: { name: 'z', tags: [] } }],
+  ])('follows the object: %s', async (_name, props) => {
+    await start(mount, 'User', OBJECT_GUARD, props)
+    const set = (user: unknown) => probe().set({ user })
+    expect(texts('p')).toBe('user' in props && props.user ? 'z:0' : '')
+
+    set({ name: 'a', tags: ['x'] })
+    expect(texts('p')).toBe('a:1')
+    expect(q('p')!.getAttribute('title')).toBe('a')
+    set(null)
+    expect(q('p')).toBeNull()
+    set({ name: '', tags: [] })
+    expect(texts('p')).toBe(':0')
+    set(undefined)
+    expect(q('p')).toBeNull()
+    set({ name: 'b', tags: [] })
+    expect(texts('p')).toBe('b:0')
+    expect(texts('div > *')).toBe('before,b:0,after')
+  })
+})

@@ -25616,6 +25616,25 @@
         "text"
       ]
     },
+    "return-null-guard-object": {
+      "kinds": [
+        "array-literal",
+        "identifier",
+        "literal",
+        "member",
+        "object-literal",
+        "unary"
+      ],
+      "axes": [
+        "literal:null",
+        "literal:string",
+        "unary:!"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "return-null-guard-scalar": {
       "kinds": [
         "call",

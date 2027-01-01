@@ -12,8 +12,12 @@ import { TestAdapter } from '../adapters/test-adapter'
 const source = (body: string) => `
 'use client'
 import { createContext, createEffect, createSignal, onMount } from '@barefootjs/client'
+import type { Ext } from './ext'
+interface Named { count: number; inner: { label: string }; node: JSX.Element }
+type List = string[]
+type Fn = () => void
 const Ctx = createContext('')
-export function G(props: { a?: boolean; c: boolean; b?: string; n?: number; header?: unknown; node?: JSX.Element; user?: { name: string }; children?: unknown; fn?: () => void; list?: string[]; obj?: { n: string }; rec?: Record<string, string>; mix?: string | number }) {
+export function G(props: { a?: boolean; c: boolean; b?: string; n?: number; header?: unknown; node?: JSX.Element; user?: { name: string }; children?: unknown; fn?: () => void; list?: string[]; obj?: { n: string }; rec?: Record<string, string>; mix?: string | number; named?: Named | null; aliasList?: List; namedFn?: Fn; ext?: Ext; date?: Date }) {
   ${body}
 }
 `
@@ -54,15 +58,51 @@ describe('return-null guards', () => {
   return <div />`)).toMatchObject({ children: [{ type: 'conditional' }] })
   })
 
-  // Hosts disagree on the truthiness of other values.
+  // Every host tests a plain object or array as truthy when present, empty or not.
   test.each([
-    'props.fn', '!props.list', 'props.obj', 'props.rec', 'props.header', 'props.node', 'props.user?.name',
-    'props.a && props.obj', 'list()', 'any()', '!props.mix',
-  ])('a condition not proven a scalar is left ignored: %s', (condition) => {
+    '!props.list', 'props.obj', '!props.rec', '!props.user', 'props.named', 'props.aliasList',
+    'props.a && props.obj', '!props.a || !props.list',
+  ])('a condition of object or array reads is lowered: %s', (condition) => {
+    expect(ir(`if (${condition}) return null
+  return <div />`)).toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  // Hosts disagree on the truthiness of other values, and a name declared
+  // elsewhere may stand for a function.
+  test.each([
+    'props.fn', 'props.namedFn', 'props.ext', 'props.date', 'props.header', 'props.node', 'props.user?.name',
+    'list()', 'any()', '!props.mix',
+  ])('a condition not proven a scalar, object or array is left ignored: %s', (condition) => {
     expect(ir(`const [list] = createSignal<string[]>([])
   const [any] = createSignal(props.header)
   if (${condition}) return null
   return <div />`)).not.toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  test('an object prop with a destructure default is left ignored', () => {
+    const result = jsxToIR(analyzeComponent(`
+export function G({ list = [] }: { list?: string[] }) {
+  if (!list) return null
+  return <div />
+}`, 'G.tsx'))!
+    expect(result).not.toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  test.each([
+    ['!props.user', 'props.user.name'], ['!props.user', 'props.user?.name'],
+    ['!props.named', 'props.named.count'], ['!props.named', 'props.named.inner.label'],
+    ['!props.list', 'props.list.length'],
+  ])('a primitive field of the tested prop is text: if (%s), {%s}', (condition, text) => {
+    expect(ir(`if (${condition}) return null
+  return <div>{${text}}</div>`)).toMatchObject({ children: [{ type: 'conditional' }] })
+  })
+
+  test.each([
+    ['!props.user', 'props.user.missing'], ['!props.named', 'props.named.inner'],
+    ['!props.named', 'props.named.node'], ['!props.rec', 'props.rec.key'], ['props.a', 'props.user.name'],
+  ])('any other member is not proven text: if (%s), {%s}', (condition, text) => {
+    expect(ir(`if (${condition}) return null
+  return <div>{${text}}</div>`)).not.toMatchObject({ children: [{ type: 'conditional' }] })
   })
 
   // A comparison reads a host zero value or `null` differently from JS.
