@@ -11,7 +11,7 @@
  *   - a fully resolved `ReactiveEffectsPlan` for `childConditionals`
  */
 
-import type { TopLevelLoop } from '../../types.ts'
+import type { BranchLoop, TopLevelLoop } from '../../types.ts'
 import type { IRNode } from '../../../types.ts'
 import {
   buildChainedArrayExpr,
@@ -62,7 +62,8 @@ function collectTextOnlySlotIds(nodes: readonly IRNode[], into: Set<string>): vo
 }
 
 /** @internal — prefer `buildLoopPlan`. */
-export function buildComponentLoopPlan(elem: TopLevelLoop, profileComponentName?: string): ComponentLoopPlan {
+export function buildComponentLoopPlan(elem: TopLevelLoop | BranchLoop, profileComponentName?: string): ComponentLoopPlan {
+  const slotId = elem.kind === 'branch' ? elem.containerSlotId : elem.slotId
   const { name } = elem.childComponent!
   const propsExpr = buildComponentPropsExpr(elem.childComponent!, elem.param, elem.paramBindings, elem.index)
   const keyExpr = wrapLoopParamAsAccessor(elem.key || '__idx', elem.param, elem.paramBindings, elem.index)
@@ -173,7 +174,7 @@ export function buildComponentLoopPlan(elem: TopLevelLoop, profileComponentName?
     // dispatcher refuses a JSX-bearing preamble on this variant.
     rowConstruction: 'dom-ops',
     mapPreambleWrapped,
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: `${elem.kind === 'branch' ? '__loop' : ''}_${varSlotId(slotId)}`,
     markerId: elem.markerId,
     arrayExpr: buildChainedArrayExpr(elem),
     keyFn: loopKeyFn(elem),
@@ -194,7 +195,7 @@ export function buildComponentLoopPlan(elem: TopLevelLoop, profileComponentName?
     // root component element itself (`<Chip ref={fn} />`) is a prop, not a
     // binding here: it goes to the component through `componentPropsExpr`.
     childRefs: buildChildRefBindings(elem.bindings.refs, elem.param, elem.paramBindings, elem.index),
-    profileLoopId: profileComponentName ? `${profileComponentName}#binding:${elem.slotId}` : undefined,
+    profileLoopId: profileComponentName ? `${profileComponentName}#binding:${slotId}` : undefined,
     profileComponentName,
     reactiveEffects: hasReactiveEffects
       ? buildReactiveEffectsPlan({

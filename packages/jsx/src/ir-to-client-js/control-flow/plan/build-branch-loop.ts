@@ -12,6 +12,7 @@
 
 import type { BranchLoop } from '../../types.ts'
 import { buildChainedArrayExpr, varSlotId } from '../../utils.ts'
+import { buildComponentLoopPlan } from './build-component-loop.ts'
 import { buildBranchCompositePlan } from './build-composite-loop.ts'
 import { buildBranchLoopDelegationPlan } from './build-event-delegation.ts'
 import { buildReactiveEffectsPlan } from './build-reactive-effects.ts'
@@ -32,6 +33,17 @@ export function buildBranchLoopPlan(
   const containerSlotId = loop.containerSlotId
   const cv = varSlotId(containerSlotId)
   const containerVar = `__loop_${cv}`
+
+  // A row that is a component has to be started by the loop (#4369); the
+  // string-template row below only prints its HTML.
+  if (loop.childComponent) {
+    return {
+      kind: 'component',
+      component: buildComponentLoopPlan(loop, profileComponentName),
+      containerSlotId,
+      containerVar,
+    }
+  }
 
   if (loop.useElementReconciliation && (loop.nestedComponents?.length || loop.innerLoops?.length)) {
     const composite: BranchCompositeLoopPlan = {

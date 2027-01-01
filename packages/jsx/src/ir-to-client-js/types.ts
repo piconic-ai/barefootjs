@@ -467,6 +467,8 @@ export interface BranchLoop extends LoopCore {
   containerSlotId: string // bf slot ID of the container element (e.g., 's1' for <ul bf="s1">)
   preamble?: MapCallbackPreamble
   // Composite loop fields (loops whose body contains child components)
+  /** Set when each row is a component: rows are built by `createComponent`, as a top-level loop's are. */
+  childComponent?: IRLoopChildComponent
   nestedComponents?: IRLoopChildComponent[]
   innerLoops?: NestedLoop[]
   useElementReconciliation?: boolean
