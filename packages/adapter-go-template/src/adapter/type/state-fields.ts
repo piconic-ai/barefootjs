@@ -33,7 +33,7 @@ import { resolveBlockBodyMemoModuleConst } from '../memo/memo-value.ts'
 import { asTypedRows } from '../memo/memo-typed-rows.ts'
 import { computeMemoInitialValue, computeMemoInitialValueOrNull, evaluatedAsGoType, isIntegerValued } from '../memo/memo-compute.ts'
 import { getterCallName, memoSeedRepresentation } from '../memo/memo-seed-shape.ts'
-import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, buildPropTypeOverrides, defaultedBindingGo, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
+import { NULLISH_SCALAR_GO_TYPES, bareSeedPropName, boxedScalarSeedGoType, buildPropTypeOverrides, defaultedBindingGo, propLiteralDefaultGo, resolvePropGoType, seedPassthroughPropName } from '../props/prop-types.ts'
 import { isMathMinMax, propMemberSeedGoType, resolvePropMemberSeed } from '../value/prop-member-seed.ts'
 import { convertInitialValue, seedFallbackVar } from '../value/value-lowering.ts'
 import { aggregateSeed, constructorSeed, destinationGoType, finishConstructorSeed, isSourceMapField, seedMember, settledAggregate, staticGoLiteral, staticSeedStep, type ConstructorDestination, type SeedShape } from '../value/static-constructor-value.ts'
@@ -323,6 +323,8 @@ function inferMemoType(
 ): string {
   if (isListFilterMemo(memo)) return '[]any'
   if (memo.parsed?.kind === 'array-method' && memo.parsed.method === 'slice') return 'interface{}'
+  // A bare read of an optional scalar prop is that `interface{}` field.
+  if (boxedScalarSeedGoType(ctx, memo.parsed) !== null) return 'interface{}'
   if (memo.bodyIsTemplateLiteral) return templateLiteralMemoGoType(ctx, memo)
   // A NaN or boxed-arithmetic seed: the same classification the constructor
   // seed is emitted from (memo-seed-shape.ts), so the two agree.

@@ -219,7 +219,7 @@ import { collectSpreadSlots, buildSpreadInitializer, collectRestBagSpreadFields 
 import { isPropsObjectSpread, refuseObjectSpreadsOntoChildren, survivingPropWriters } from "./props/props-spread.ts"
 import { derivedFieldReading, passthroughReadField, refuseTemplateTimeDeliveryToDerivedField, refuseTemplateTimeDeliveryToNestedDerivedField, refuseUndeliveredLoopRowJsxProp } from "./props/derived-field-delivery.ts"
 import { callWrites, collectNestedInputForwards, nestedDerivedReading, nestedForwardOf, passedKeys, type NestedInputForward } from "./props/nested-input-forwards.ts"
-import { buildPropTypeOverrides, dependentDefaultNormalization, optDefaultedInputRead, resolvePropGoType, collectNillablePropNames, collectNullableSignalSeedPropNames, seedPassthroughPropName } from "./props/prop-types.ts"
+import { buildPropTypeOverrides, dependentDefaultNormalization, optDefaultedInputRead, resolvePropGoType, collectNillablePropNames, collectNullableSignalSeedPropNames, seedPassthroughPropName, collectBoxedSeedSignals } from "./props/prop-types.ts"
 import { collectStringValueNames } from "./props/prop-classes.ts"
 import { childInputFieldValue, childrenInputFieldValue, childrenInputRead, inputFieldGoType, isOptInputParam, optInputRead } from "./props/input-opt.ts"
 import { emitMemoFieldInits, emitPropFallbackLocals, emitPropFieldInits, emitSignalFieldInits, hoistSiblingMemoLocals, settleGetterAliases } from "./props/ctor-field-inits.ts"
@@ -1030,11 +1030,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     // once this compile's anonymous-object structs are synthesized.
     this.state.propTypeOverrides = buildPropTypeOverrides(this.emitCtx, ir)
     this.state.nullableSignalSeedPropNames = collectNullableSignalSeedPropNames(this.emitCtx, ir)
-    this.state.absentPropSeedSignals = new Set(
-      [...collectAbsentPropSeedReads(ir)]
+    this.state.absentPropSeedSignals = new Set([
+      ...[...collectAbsentPropSeedReads(ir)]
         .filter(([, reads]) => [...reads].every(name => this.state.nullableSignalSeedPropNames.has(name)))
         .map(([getter]) => getter),
-    )
+      ...collectBoxedSeedSignals(this.emitCtx, ir),
+    ])
     for (const key of collectNullableSeedStructFields(ir.metadata, ir.root)) this.fileNullableSeedStructFields.add(key)
     this.state.nullableSeedStructFields = this.fileNullableSeedStructFields
     this.state.nillablePropNames = collectNillablePropNames(this.emitCtx, ir, this.state.propTypeOverrides)
