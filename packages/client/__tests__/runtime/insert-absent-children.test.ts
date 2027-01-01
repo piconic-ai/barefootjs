@@ -70,6 +70,19 @@ describe('insert: first pass over content the branch cannot reproduce', () => {
     expect(scope.innerHTML).toBe(content(''))
   })
 
+  test('an inactive branch that throws does not abort the mount', () => {
+    // `{!props.payload ? props.children : JSON.parse(props.payload)}`, mounted with no payload.
+    const scope = mount('closed')
+    const closed: BranchConfig = {
+      template: () => {
+        throw new SyntaxError('Unexpected end of JSON input')
+      },
+      bindEvents: () => {},
+    }
+    insert(scope, 's0', () => true, valueBranch(() => undefined), closed)
+    expect(scope.innerHTML).toBe(content(''))
+  })
+
   test('replaces it when the other branch also reads an absent value', () => {
     const scope = mount('<span>footer</span>')
     insert(scope, 's0', () => true, valueBranch(() => undefined), valueBranch(() => undefined))

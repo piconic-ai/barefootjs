@@ -482,9 +482,9 @@ function rendersNothing(branch: BranchConfig, id: string): boolean {
   try {
     const { html, slots } = evalBranchTemplate(branch)
     return !absentValueSlots.has(slots) && isBlankRange(html, id)
-  } catch (err) {
-    // Nullable access in the inactive branch (e.g. `selectedMail().subject`).
-    if (!(err instanceof TypeError)) throw err
+  } catch {
+    // The inactive branch is guarded by the condition and may throw anything
+    // (`selectedMail().subject`, `JSON.parse('')`); replace the range then.
     return false
   }
 }
