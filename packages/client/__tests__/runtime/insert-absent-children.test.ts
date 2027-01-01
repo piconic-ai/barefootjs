@@ -62,6 +62,20 @@ describe('insert: first pass over content the branch cannot reproduce', () => {
     expect(scope.innerHTML).toBe(content('<em></em>'))
   })
 
+  test('replaces it when the other branch renders content', () => {
+    // `{open() ? props.children : 'closed'}`, served closed, mounted open.
+    const scope = mount('closed')
+    const closed: BranchConfig = { template: () => ({ html: range('closed'), slots: [] }), bindEvents: () => {} }
+    insert(scope, 's0', () => true, valueBranch(() => undefined), closed)
+    expect(scope.innerHTML).toBe(content(''))
+  })
+
+  test('replaces it when the other branch also reads an absent value', () => {
+    const scope = mount('<span>footer</span>')
+    insert(scope, 's0', () => true, valueBranch(() => undefined), valueBranch(() => undefined))
+    expect(scope.innerHTML).toBe(content(''))
+  })
+
   test('still fills a range that was rendered empty', () => {
     const scope = mount('')
     insert(scope, 's0', () => true, valueBranch(() => undefined, '<em></em>'), nullBranch)

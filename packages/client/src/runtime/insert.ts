@@ -371,7 +371,7 @@ export function insert(
         : find(region.bindScope, `[${BF_COND}="${id}"]`)
       let result: FirstPass
       try { result = evalFirstPassBranch(region.bindScope, id, branch, isFragmentCond, existingEl) } finally { setParentScopeId(null) }
-      if (isFragmentCond && keepsRenderedRange(region.bindScope, id, result)) {
+      if (isFragmentCond && keepsRenderedRange(region.bindScope, id, result, branch, [whenTrue, whenFalse])) {
         // Rebuilding the range would drop content only the renderer had.
       } else if (existingEl) {
         // Compare full opening tag signatures to detect branch mismatch.
@@ -452,17 +452,41 @@ export function insert(
 /**
  * Whether the first pass must leave a fragment conditional's range as rendered:
  * the branch read a value it does not hold and renders nothing of its own
- * around it, has no live node to install, and the range already has content.
- * A `null` branch reads no value, so it still clears the range.
+ * around it, has no live node to install, the other branch renders nothing at
+ * all, and the range already has content — which then can only be this
+ * branch's. A `null` branch reads no value, so it still clears the range.
  */
-function keepsRenderedRange(scope: Element, id: string, result: FirstPass): boolean {
-  if (!result.absent || result.slots.length > result.adopted) return false
-  const ownContent = result.html
-    .replace(`<!--bf-cond-start:${id}-->`, '')
-    .replace(`<!--bf-cond-end:${id}-->`, '')
-  if (ownContent.trim() !== '') return false
+function keepsRenderedRange(
+  scope: Element,
+  id: string,
+  result: FirstPass,
+  branch: BranchConfig,
+  [whenTrue, whenFalse]: readonly [BranchConfig, BranchConfig]
+): boolean {
+  if (!result.absent || result.slots.length > result.adopted || !isBlankRange(result.html, id)) return false
   const start = findCondStart(scope, id)
-  return !!start && start.nextSibling !== findCondEnd(start, id)
+  if (!start || start.nextSibling === findCondEnd(start, id)) return false
+  return rendersNothing(branch === whenTrue ? whenFalse : whenTrue, id)
+}
+
+/** Whether `html` is nothing but the conditional's own markers. */
+function isBlankRange(html: string, id: string): boolean {
+  return html.replace(`<!--bf-cond-start:${id}-->`, '').replace(`<!--bf-cond-end:${id}-->`, '').trim() === ''
+}
+
+/**
+ * Whether a branch writes no content, as opposed to writing none only because
+ * it read a value it does not hold. False when it cannot be evaluated.
+ */
+function rendersNothing(branch: BranchConfig, id: string): boolean {
+  try {
+    const { html, slots } = evalBranchTemplate(branch)
+    return !absentValueSlots.has(slots) && isBlankRange(html, id)
+  } catch (err) {
+    // Nullable access in the inactive branch (e.g. `selectedMail().subject`).
+    if (!(err instanceof TypeError)) throw err
+    return false
+  }
 }
 
 /**
