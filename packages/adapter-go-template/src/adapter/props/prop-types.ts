@@ -29,6 +29,7 @@ import type { GoEmitContext } from '../emit-context.ts'
 import { propsObjectKeyRead, resolveSignalParsedThroughSeedPlan } from '../lib/compile-state.ts'
 import { applyGoFallback, GO_NATIVE_SAFE, goUndefinedTest } from '../lib/go-emit.ts'
 import { capitalizeFieldName } from '../lib/go-naming.ts'
+import { propsFieldName } from '../lib/props-field-names.ts'
 import { collapseLiteralUnion, literalNumberValue, typeInfoToGo, withoutNilMembers } from '../type/type-codegen.ts'
 import { bakeSourceKeyedObjectAsGoMap, parsedLiteralToGo } from '../value/parsed-literal-to-go.ts'
 import { isOptInputParam, optInputRead } from './input-opt.ts'
@@ -163,6 +164,47 @@ export function collectNullableSignalSeedPropNames(ctx: GoEmitContext, ir: Compo
     for (const name of reads) if (primitiveParams.has(name)) names.add(name)
   }
   return names
+}
+
+/**
+ * When `parsed` reads an optional scalar prop whole, so hands over its
+ * `interface{}` field as it is: the prop's own Go type (`string`, `float64`,
+ * `bool`, a string-union alias, or `interface{}` when the prop carries none,
+ * as a destructured union does), else null. A signal or memo field of a
+ * concrete scalar type can't take such a seed.
+ */
+export function boxedScalarSeedGoType(ctx: GoEmitContext, parsed: ParsedExpr | undefined): string | null {
+  const name = bareSeedPropName(ctx, parsed)
+  const param = ctx.state.currentPropsParams.find(p => p.name === name)
+  if (!param?.optional || param.defaultValue != null) return null
+  const goType = ctx.state.propTypeOverrides.get(param.name) ?? typeInfoToGo(ctx, param.type, param.defaultValue, param.parsed)
+  return goType === 'interface{}' || isScalarPropGoType(ctx, goType) ? goType : null
+}
+
+/**
+ * Getters of the signals whose field must be `interface{}` because the seed
+ * hands over a boxed optional scalar prop ({@link boxedScalarSeedGoType}):
+ * a bare read into an untyped signal or a string-union alias one, or an
+ * alias signal's `??` / `||` seed, whose result the constructor also holds
+ * boxed. A signal sharing a prop's field is the prop's field, not its own.
+ */
+export function collectBoxedSeedSignals(ctx: GoEmitContext, ir: ComponentIR): string[] {
+  const propFields = new Set(ir.metadata.propsParams.map(p => propsFieldName(p, ir.metadata)))
+  return ir.metadata.signals
+    .filter(signal => {
+      if (signal.envReader || propFields.has(capitalizeFieldName(signal.getter))) return false
+      const bare = boxedScalarSeedGoType(ctx, signal.parsed)
+      const seed = signal.parsed
+      const fallback = seed?.kind === 'logical' && seed.op !== '&&' && seed.right.kind === 'literal'
+        ? boxedScalarSeedGoType(ctx, seed.left)
+        : null
+      const read = bare ?? fallback
+      if (read === null) return false
+      const untyped = signal.type.kind === 'unknown'
+      const fieldType = untyped ? read : typeInfoToGo(ctx, signal.type, signal.initialValue, signal.parsed)
+      return ctx.state.localTypeAliases.has(fieldType) || (untyped && bare !== null && bare !== 'interface{}')
+    })
+    .map(signal => signal.getter)
 }
 
 /** The prop a signal seed reads whole (`initial` / `props.initial`), else null. */
