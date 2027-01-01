@@ -468,8 +468,6 @@ export const renderDivergences: RenderDivergences = {
   'memo-type-nullish-over-element': { limitation: 'memo-nullish-fallback-type' },
   // The constructor leaves the object memo nil, so the member read is empty.
   'memo-object-literal-length-member': { limitation: 'object-memo-spread-call-unseeded' },
-  // `props.size` types the signal a number, so the passed string does not compile.
-  'signal-seed-string-prop-named-size': { limitation: 'size-named-prop-typed-number' },
   // `.concat()` of a string argument drops the element.
   'array-concat-string-argument': { limitation: 'array-concat-non-array-argument' },
   // The concatenation is typed a boolean, so it renders nothing.

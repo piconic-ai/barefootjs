@@ -20122,12 +20122,6 @@
               ]
             },
             {
-              "fixture": "signal-seed-string-prop-named-size",
-              "limitations": [
-                "size-named-prop-typed-number"
-              ]
-            },
-            {
               "fixture": "signal-seed-typeof-prop",
               "limitations": [
                 "server-read-unlowered-operator"
@@ -35214,12 +35208,6 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-seed-string-prop-named-size",
-              "limitations": [
-                "size-named-prop-typed-number"
               ]
             },
             {
@@ -67242,12 +67230,6 @@
               "fixture": "signal-seed-reads-typeof-const",
               "limitations": [
                 "server-read-unlowered-operator"
-              ]
-            },
-            {
-              "fixture": "signal-seed-string-prop-named-size",
-              "limitations": [
-                "size-named-prop-typed-number"
               ]
             },
             {

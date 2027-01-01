@@ -2371,6 +2371,30 @@ function propParamByKey(key: string, ctx: AnalyzerContext): ParamInfo | undefine
 }
 
 /**
+ * Whether `seed` is a bare read of a prop that is itself named `size` or
+ * `length` and whose declared type rules out a number (`props.size` with
+ * `size?: string`). The text guess takes that name for a collection's count
+ * and types the value a number, which a typed backend cannot compile. A named
+ * type keeps the guess: it may be a number alias.
+ */
+function isNonNumberSizeNamedProp(seed: ts.Node | undefined, ctx: AnalyzerContext): boolean {
+  const expr = seed && ts.isExpression(seed) ? unwrapJsxTransparent(seed) : undefined
+  if (!expr || !ts.isPropertyAccessExpression(expr) || !isGuardPropRead(expr, ctx)) return false
+  const key = expr.name.text
+  if (key !== 'size' && key !== 'length') return false
+  const type = propParamByKey(key, ctx)?.type
+  if (!type || type.kind === 'unknown') return true
+  const members = type.kind === 'union' && type.unionTypes ? type.unionTypes : [type]
+  return members.every(t => t.kind === 'primitive' && t.primitive !== 'number')
+}
+
+/** {@link inferTypeFromValue}, except over a string prop that only looks like a count. */
+function inferSeedType(value: string, seed: ts.Node | undefined, ctx: AnalyzerContext): TypeInfo {
+  if (isNonNumberSizeNamedProp(seed, ctx)) return { kind: 'unknown', raw: 'unknown' }
+  return inferTypeFromValue(value)
+}
+
+/**
  * A `createSignal` call's value type: its type argument, else inferred from
  * the initial value. A zero-arg call with a type argument is `T | undefined`
  * (the zero-arg overload's return type), not `T` — a typed backend would
@@ -2381,7 +2405,7 @@ function signalTypeInfo(callExpr: ts.CallExpression, initialValue: string, ctx: 
   const typeArg = callExpr.typeArguments?.[0]
   if (!typeArg) {
     if (isNullishOverUntypedProp(callExpr.arguments[0], ctx)) return { kind: 'unknown', raw: 'unknown' }
-    return inferTypeFromValue(initialValue)
+    return inferSeedType(initialValue, callExpr.arguments[0], ctx)
   }
   const type = typeNodeToTypeInfo(typeArg, ctx.sourceFile) ?? { kind: 'unknown', raw: 'unknown' }
   return callExpr.arguments[0] ? type : withUndefined(type)
@@ -2743,7 +2767,7 @@ function collectMemo(node: ts.VariableDeclaration, ctx: AnalyzerContext): void {
     // refines).
     const fn = callExpr.arguments[0]
     if (fn && (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) {
-      type = inferTypeFromValue(ctx.getJS(fn.body).trim())
+      type = inferSeedType(ctx.getJS(fn.body).trim(), fn.body, ctx)
       blockTyped = ts.isBlock(fn.body)
     }
   }
