@@ -6,7 +6,7 @@
  * nested scope boundaries and comment-based scopes.
  */
 
-import { closedCommentScopeEnd, commentScopeProxy, commentScopeRegistry, emptyScopeEnd, getCommentScopeBoundary, parseCommentScope, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, type CommentScopeInfo } from './scope.ts'
+import { closedCommentScopeEnd, commentScopeProxy, commentScopeRegistry, emptyScopeEnd, getCommentScopeBoundary, parseCommentScope, relocatedDescendants, isInCommentScopeRange, isOwnedByScope, isScopeStandIn, type CommentScopeInfo } from './scope.ts'
 import { hydratedScopes } from './hydration-state.ts'
 import { laterRowRoots } from './row-roots.ts'
 import { BF_SCOPE, BF_SLOT, BF_HOST, BF_AT, BF_COND, BF_LOOP_ITEM, BF_PARENT_OWNED_PREFIX, BF_SCOPE_COMMENT_PREFIX, BF_SCOPE_COMMENT_END_PREFIX, isSlotDerivedScopeId } from '@barefootjs/shared'
@@ -1099,7 +1099,7 @@ function $cSingle(scope: Element | null, id: string): Element | null {
     // Precise match found nothing. Check if scope itself matches the short suffix
     // (fragment root / inlined component where scope IS the child).
     // An empty child has no element either, and is not this self-match.
-    if (scope.matches?.(`[${BF_SCOPE}$="_${cleanId}"]`)) {
+    if (scope.matches?.(`[${BF_SCOPE}$="_${cleanId}"]`) && !leftCommentScope(scope)) {
       return findCommentChildScope(scope, parentScopeIds, cleanId, /* emptyOnly */ true) ?? scope
     }
     // Fragment-root child: no element carries the child's scope id — it is
@@ -1201,13 +1201,23 @@ function* commentsUnder(root: Element): Generator<Comment> {
 }
 
 /**
+ * Whether `el` is a comment scope's proxy that a conditional has since taken
+ * out of the DOM. The scope is still where its comments are, so its child is
+ * looked for there, not in the removed element.
+ */
+function leftCommentScope(el: Element): boolean {
+  const info = commentScopeRegistry.get(el)
+  return !!info && !el.parentNode && !!info.commentNode.parentNode && !isScopeStandIn(el)
+}
+
+/**
  * Find a child scope element using candidatesInScope + portal search.
  * Unlike find(), this accepts any matching candidate without slot-level
  * scope boundary checks — the selector is assumed to be precise enough.
  */
 function findChildScope(scope: Element, selector: string): Element | null {
   // Check scope itself (handles self-match for fragment root / inlined components)
-  if (scope.matches?.(selector)) return scope
+  if (scope.matches?.(selector) && !leftCommentScope(scope)) return scope
 
   for (const candidate of candidatesInScope(scope, selector)) {
     return candidate
