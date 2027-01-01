@@ -180,6 +180,13 @@ export interface ChildComponentShape {
    */
   mapTypedParamNames: Set<string>
   /**
+   * Params whose Input field can be a Go struct or a slice of structs the
+   * parent's value is not already typed as: a named object type, or an array
+   * of objects. The parent passes each through `bf.Coerce`, which rebuilds an
+   * object literal (a map) or another struct of the same JS shape.
+   */
+  structShapedParamNames: ReadonlySet<string>
+  /**
    * Child param names whose Go field is a synthesized struct (#2674) — a
    * REQUIRED anonymous-object prop (`value: { v: () => number }`; an OPTIONAL
    * one lowers to `map[string]interface{}` instead, see `mapTypedParamNames`

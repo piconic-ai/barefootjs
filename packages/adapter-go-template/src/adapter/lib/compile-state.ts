@@ -251,6 +251,13 @@ export class CompileState {
   objectTypedPropNames: Set<string> = new Set()
 
   /**
+   * Props whose declared type says nothing about their keys (`any`,
+   * `unknown`, `object`, `Record<…>`), by local name: a member read goes
+   * through `bf_get` (`isMapRootedPropChain`).
+   */
+  opaquePropNames: Set<string> = new Set()
+
+  /**
    * Local binding names the request-scoped `searchParams()` env signal is
    * imported under (handles `import { searchParams as sp }`).
    */

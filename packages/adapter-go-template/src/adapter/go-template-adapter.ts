@@ -443,6 +443,20 @@ function inputShadowTypeName(componentName: string): string {
 const ENTRY_VALUE_GO_TYPES: Partial<Record<string, string>> = { string: 'string', number: 'float64', boolean: 'bool' }
 
 /**
+ * Whether `type` says nothing about a value's keys, so its Go field is an
+ * `interface{}` or a map keyed as the caller wrote it, which an exact-case
+ * dot path (`.User.Name` for `user.name`) finds nothing in.
+ */
+function isOpaqueObjectType(type: TypeInfo): boolean {
+  if (type.kind === 'union') {
+    const present = (type.unionTypes ?? []).filter(t => t.primitive !== 'null' && t.primitive !== 'undefined')
+    return present.length === 1 && isOpaqueObjectType(present[0])
+  }
+  if (type.kind === 'interface') return !!type.raw?.startsWith('Record<')
+  return type.kind === 'unknown' && (type.raw === 'any' || type.raw === 'unknown' || type.raw === 'object')
+}
+
+/**
  * The `GoTemplateAdapter` template adapter. Pass an instance as the `adapter` option of `@barefootjs/vite`.
  *
  * @since 0.1.0
@@ -916,6 +930,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       (ir.metadata.propsParams ?? [])
         .filter(p => readsThroughBfGet(p.type, ir.metadata))
         .map(p => p.name),
+    )
+    this.state.opaquePropNames = new Set(
+      (ir.metadata.propsParams ?? []).filter(p => !p.isRest && isOpaqueObjectType(p.type)).map(p => p.name),
     )
     this.state.moduleStringConsts = this.collectModuleStringConsts(ir.metadata.localConstants)
     this.state.localConstants = ir.metadata.localConstants ?? []
@@ -1816,8 +1833,19 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   private childObjectParamShapes(
     metadata: ComponentIR['metadata'],
     name: string,
-  ): Pick<ChildComponentShape, 'mapTypedParamNames' | 'structTypedObjectParams'> {
+  ): Pick<ChildComponentShape, 'mapTypedParamNames' | 'structTypedObjectParams' | 'structShapedParamNames'> {
     const propsParams = metadata.propsParams ?? []
+    const isNamedObject = (type: TypeInfo): boolean =>
+      (metadata.typeDefinitions ?? []).some(td => td.name === type.raw && !!td.properties?.length)
+    const isObject = (type: TypeInfo): boolean => isAnonymousObjectType(type, metadata) || isNamedObject(type)
+    // A required anonymous object joins below, once its struct is planned.
+    const structShapedParamNames = new Set(
+      propsParams
+        .filter(p => p.type.kind === 'array'
+          ? !!p.type.elementType && isObject(p.type.elementType)
+          : !p.optional && isNamedObject(p.type))
+        .map(p => p.sourceName ?? p.name),
+    )
     // Optional object/named-interface params lower to `map[string]interface{}`
     // (see `resolvePropGoType`); track them so a parent baking an inline object
     // literal targets a Go map literal.
@@ -1858,8 +1886,9 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
       if (layout.collisions.length > 0) continue // Diagnosed when the child emits its types.
       const fields = new Map(layout.fields.map(f => [f.tsName, f.goName]))
       structTypedObjectParams.set(key, { goType: entry.name, fields })
+      structShapedParamNames.add(key)
     }
-    return { mapTypedParamNames, structTypedObjectParams }
+    return { mapTypedParamNames, structTypedObjectParams, structShapedParamNames }
   }
 
   private recordChildComponentDependencies(ir: Pick<ComponentIR, 'metadata' | 'root'>, name: string): void {
@@ -1935,10 +1964,14 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
    * `interface{}` value with no static struct, so it stays map-rooted.
    */
   private isMapRootedPropChain(node: ParsedExpr): boolean {
+    // A destructured `any` prop (`user.name`); no binding may shadow it.
+    if (node.kind === 'identifier') {
+      return this.state.propsObjectName === null && !this.scope.isBound(node.name) && this.state.opaquePropNames.has(node.name)
+    }
     if (node.kind !== 'member' || node.computed) return false
     const obj = node.object
     if (obj.kind === 'identifier' && obj.name === this.state.propsObjectName) {
-      return this.state.objectTypedPropNames.has(node.property)
+      return this.state.objectTypedPropNames.has(node.property) || this.state.opaquePropNames.has(node.property)
     }
     return this.isMapRootedPropChain(obj)
   }
@@ -8310,6 +8343,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     },
     rewriteNilReadings: (expr, params) =>
       rewriteNilReadings(expr, this.state.operandTyping.at(params ? this.scope.enterCallback(params) : this.scope)),
+    isMapRootedPropChain: (node) => this.isMapRootedPropChain(node),
     filterCaptureAlias: (name) => this.filterCaptureAliases.get(name),
     lookupDestructureBinding: (name) => this.lookupDestructureBinding(name),
     noteWrapperRowRead: (name, rendered) => this.noteWrapperRowRead(name, rendered),

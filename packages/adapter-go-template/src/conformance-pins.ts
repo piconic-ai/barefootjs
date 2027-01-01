@@ -608,10 +608,6 @@ export const conformancePins: ConformancePins = {
   'body-statement-write-through-holder': [{ code: 'BF101', severity: 'error', limitation: 'body-statement-write-read-as-declared' }],
   'body-statement-write-reassigned-prop-alias': [{ code: 'BF101', severity: 'error', limitation: 'body-statement-write-read-as-declared' }],
   'body-statement-write-copied-closure-holder': [{ code: 'BF101', severity: 'error', limitation: 'body-statement-write-read-as-declared' }],
-  // An array of object literals passed as a child prop (in place, or a
-  // const the IR passes as the literal) has no spelling as the child's
-  // prop value here; the server cannot render the child's rows.
-  'module-const-object-array-child-prop': [{ code: 'BF101', severity: 'error', limitation: 'object-array-literal-child-prop', unescapable: true }],
   // JSX children (or a JSX prop) the template renders through a companion
   // define reach the child after its constructor computed its signal seeds
   // and memos from them (#3961).
