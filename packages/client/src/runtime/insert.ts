@@ -11,6 +11,7 @@ import { find, findCondTarget, findCondStart, findCondEnd } from './query.ts'
 import { setParentScopeId, parseHTML, withAdoptableRoots } from './component.ts'
 import { commentScopeRegistry, rowKeyAttrOf } from './scope.ts'
 import { evalTemplateFn } from './template.ts'
+import { absentValueSlots } from './branch-slot.ts'
 import { BF_COND, BF_SCOPE, BF_LOOP_ITEM, BF_ROOT, BF_HOST } from '@barefootjs/shared'
 
 /**
@@ -200,8 +201,11 @@ function* siblingsBetween(start: Comment, end: Comment | null): Iterable<Node> {
   for (let node = start.nextSibling; node && node !== end; node = node.nextSibling) yield node
 }
 
-/** What a conditional's first pass evaluated to, and how many of its `slots` are server nodes it adopted. */
-type FirstPass = BranchTemplateResult & { adopted: number }
+/**
+ * What a conditional's first pass evaluated to, how many of its `slots` are
+ * server nodes it adopted, and whether it read a value it does not hold.
+ */
+type FirstPass = BranchTemplateResult & { adopted: number; absent: boolean }
 
 /**
  * Evaluate a conditional's branch for the first hydration pass. The pass may
@@ -226,11 +230,14 @@ function evalFirstPassBranch(
     ? siblingsBetween(start, findCondEnd(start, id))
     : existing && !isFragmentCond ? Array.from(existing.children) : []
   const roots = independentRootsIn(served)
-  if (roots.length === 0) return { ...evalBranchTemplate(branch), adopted: 0 }
-  const { value, taken } = withAdoptableRoots(roots, () => evalBranchTemplate(branch))
-  if (taken.length === 0) return { ...value, adopted: 0 }
+  const { value, taken } = roots.length === 0
+    ? { value: evalBranchTemplate(branch), taken: [] }
+    : withAdoptableRoots(roots, () => evalBranchTemplate(branch))
+  const absent = absentValueSlots.has(value.slots)
+  if (taken.length === 0) return { ...value, adopted: 0, absent }
   const offset = value.slots.length
   return {
+    absent,
     html: value.html.replace(/<!--bf-adopt:(\d+)-->/g, (_, n) => `<!--bf-slot:${offset + Number(n)}-->`),
     slots: [...value.slots, ...taken],
     adopted: taken.length,
@@ -364,7 +371,9 @@ export function insert(
         : find(region.bindScope, `[${BF_COND}="${id}"]`)
       let result: FirstPass
       try { result = evalFirstPassBranch(region.bindScope, id, branch, isFragmentCond, existingEl) } finally { setParentScopeId(null) }
-      if (existingEl) {
+      if (isFragmentCond && keepsRenderedRange(region.bindScope, id, result, branch, [whenTrue, whenFalse])) {
+        // Rebuilding the range would drop content only the renderer had.
+      } else if (existingEl) {
         // Compare full opening tag signatures to detect branch mismatch.
         // Tag-name-only comparison fails when both branches use the same tag (e.g., <div>).
         const expectedSig = getTemplateRootSignature(result.html)
@@ -439,6 +448,46 @@ export function insert(
   }, bfId)
 }
 
+
+/**
+ * Whether the first pass must leave a fragment conditional's range as rendered:
+ * the branch read a value it does not hold and renders nothing of its own
+ * around it, has no live node to install, the other branch renders nothing at
+ * all, and the range already has content — which then can only be this
+ * branch's. A `null` branch reads no value, so it still clears the range.
+ */
+function keepsRenderedRange(
+  scope: Element,
+  id: string,
+  result: FirstPass,
+  branch: BranchConfig,
+  [whenTrue, whenFalse]: readonly [BranchConfig, BranchConfig]
+): boolean {
+  if (!result.absent || result.slots.length > result.adopted || !isBlankRange(result.html, id)) return false
+  const start = findCondStart(scope, id)
+  if (!start || start.nextSibling === findCondEnd(start, id)) return false
+  return rendersNothing(branch === whenTrue ? whenFalse : whenTrue, id)
+}
+
+/** Whether `html` is nothing but the conditional's own markers. */
+function isBlankRange(html: string, id: string): boolean {
+  return html.replace(`<!--bf-cond-start:${id}-->`, '').replace(`<!--bf-cond-end:${id}-->`, '').trim() === ''
+}
+
+/**
+ * Whether a branch writes no content, as opposed to writing none only because
+ * it read a value it does not hold. False when it cannot be evaluated.
+ */
+function rendersNothing(branch: BranchConfig, id: string): boolean {
+  try {
+    const { html, slots } = evalBranchTemplate(branch)
+    return !absentValueSlots.has(slots) && isBlankRange(html, id)
+  } catch {
+    // The inactive branch is guarded by the condition and may throw anything
+    // (`selectedMail().subject`, `JSON.parse('')`); replace the range then.
+    return false
+  }
+}
 
 /**
  * Auto-focus elements with autofocus attribute within a conditional slot.
