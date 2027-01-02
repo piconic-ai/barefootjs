@@ -59,7 +59,7 @@ export function Slot({ children, className, __instanceId, __bfScope, __bfChild, 
     const childChildren = childProps.children
     const mergedClass = [className, childClass].filter(Boolean).join(' ')
     return (
-      <Tag {...(children.props)} {...props} className={([className, (((children.props).className) || '')].filter(Boolean).join(' '))} __instanceId={`${__scopeId}_s0`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s0'} bf-s={__scopeId} __bfRow={__bfRow} __bfUnit={__bf.unit}>{(children.props).children}</Tag>
+      <Tag {...(children.props)} {...props} className={([className, (((children.props).className) || '')].filter(Boolean).join(' ')) || undefined} __instanceId={`${__scopeId}_s0`} __bfParentProps={__bfPropsJson} __bfNoSerialize={true} __bfParent={__scopeId} __bfMount={'s0'} bf-s={__scopeId} __bfRow={__bfRow} __bfUnit={__bf.unit}>{(children.props).children}</Tag>
     )
   }
   return (

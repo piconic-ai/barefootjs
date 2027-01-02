@@ -23,6 +23,7 @@ import { fixture as compound } from '../../fixtures/body-statement-reassign-comp
 import { fixture as seedOrder } from '../../fixtures/body-statement-reassign-seed-order'
 import { fixture as childMethodCall } from '../../fixtures/child-prop-literal-const-method-call'
 import { fixture as callbackChildProp } from '../../fixtures/component-const-callback-child-prop'
+import { fixture as propOrUndefined } from '../../fixtures/component-prop-or-undefined'
 import { fixture as scriptTypeNonAscii } from '../../fixtures/dangerous-inner-html-script-type-non-ascii'
 
 import { fixture as loopIteratorPosition } from '../../fixtures/loop-iterator-position'
@@ -140,6 +141,11 @@ describe('CSR Conformance Tests', () => {
   ])('mounts the child an init-computed const feeds: %s', async (_name, fixture) => {
     const html = await renderMountedCsrComponent({ source: fixture.source })
     expect(normalizeHTML(html)).toBe(normalizeHTML(fixture.expectedHtml!))
+  })
+
+  test('mounts a spreading child without the attributes a falsy `|| undefined` prop omits', async () => {
+    const html = await renderMountedCsrComponent({ source: propOrUndefined.source, components: propOrUndefined.components })
+    expect(normalizeHTML(html)).toBe(normalizeHTML(propOrUndefined.expectedHtml!))
   })
 
   // Fixtures to skip in CSR conformance tests — see `../csr-skip-set.ts`

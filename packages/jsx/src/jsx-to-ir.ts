@@ -10384,21 +10384,35 @@ function getAttributeValue(attr: ts.JsxAttribute, ctx: TransformContext): AttrVa
       }
     }
 
-    // Detect `expr || undefined` pattern → boolean presence attribute
-    if (ts.isBinaryExpression(expr) && expr.operatorToken.kind === ts.SyntaxKind.BarBarToken) {
-      if (ts.isIdentifier(expr.right) && expr.right.text === 'undefined') {
-        const baseExpr = ctx.getJS(expr.left)
-        return AttrValueOf.expression(baseExpr, {
-          presenceOrUndefined: true,
-          typed: typedSourceBeside(expr.left, baseExpr, ctx),
-        })
-      }
-    }
+    const presence = presenceOrUndefinedAttribute(expr, attr, ctx)
+    if (presence) return presence
 
     return markupScalarAttribute(expr, attr, ctx)
   }
 
   return AttrValueOf.booleanAttr()
+}
+
+/**
+ * `expr || undefined` on an intrinsic element's attribute is the boolean
+ * presence idiom: the operand is stored with `presenceOrUndefined` set. A
+ * component prop is a value handed to the child, so it keeps the whole
+ * expression: no prop consumer reads the flag, and peeling there passes the
+ * child `false` where the author wrote `undefined`.
+ */
+function presenceOrUndefinedAttribute(
+  expr: ts.Expression,
+  attr: ts.JsxAttribute,
+  ctx: TransformContext,
+): AttrValue | undefined {
+  if (!isRenderedElementAttribute(attr, ctx)) return undefined
+  if (!ts.isBinaryExpression(expr) || expr.operatorToken.kind !== ts.SyntaxKind.BarBarToken) return undefined
+  if (!ts.isIdentifier(expr.right) || expr.right.text !== 'undefined') return undefined
+  const baseExpr = ctx.getJS(expr.left)
+  return AttrValueOf.expression(baseExpr, {
+    presenceOrUndefined: true,
+    typed: typedSourceBeside(expr.left, baseExpr, ctx),
+  })
 }
 
 function markupScalarAttribute(expr: ts.Expression, attr: ts.JsxAttribute, ctx: TransformContext): AttrValue {

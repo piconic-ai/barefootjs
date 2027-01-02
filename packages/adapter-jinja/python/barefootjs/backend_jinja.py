@@ -165,7 +165,11 @@ class JinjaBackend:
         produces a rendered `Markup` string directly (unlike Mojo's `begin
         %>...<% end`, which yields a CODE ref) -- `materialize` still
         supports a callable for parity with the Perl port's contract and any
-        lazy-render composition a caller builds on top of this backend."""
+        lazy-render composition a caller builds on top of this backend.
+        Jinja's `Undefined` (JS `undefined`) is callable and raises when
+        called, so it is passed through."""
+        if self.is_undefined(value):
+            return value
         return value() if callable(value) else value
 
     def render_named(self, template_name: str, child_bf: Any, variables: Optional[dict]) -> str:
