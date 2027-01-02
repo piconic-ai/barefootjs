@@ -16132,6 +16132,30 @@
       }
     }
   ],
+  "memo-truthiness-ternary": [
+    {
+      "name": "gen:title:absent",
+      "props": {}
+    },
+    {
+      "name": "gen:title:empty",
+      "props": {
+        "title": ""
+      }
+    },
+    {
+      "name": "gen:title:markup",
+      "props": {
+        "title": "<b>&\"'</b>"
+      }
+    },
+    {
+      "name": "gen:title:multibyte",
+      "props": {
+        "title": "日本語"
+      }
+    }
+  ],
   "memo-type-negated-length": [
     {
       "name": "gen:items:empty",

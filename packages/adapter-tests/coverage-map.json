@@ -16800,6 +16800,24 @@
         "text"
       ]
     },
+    "memo-truthiness-ternary": {
+      "kinds": [
+        "call",
+        "conditional",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:number",
+        "literal:string"
+      ],
+      "contexts": [
+        "condition",
+        "text"
+      ]
+    },
     "memo-type-boolean-reads-render-nothing": {
       "kinds": [
         "array-literal",
