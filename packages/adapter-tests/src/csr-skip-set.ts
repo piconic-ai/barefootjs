@@ -69,6 +69,9 @@ export const CSR_SKIP_FIXTURES: ReadonlySet<string> = new Set([
   // has no init to declare the const, so it leaves the child's placeholder.
   // `csr-conformance.test.ts` mounts this fixture and compares it there.
   'child-prop-literal-const-method-call',
+  // `applyRestAttrs` not modeled: the child's props reach its root through its
+  // `{...props}` spread. Mounted and compared in `csr-conformance.test.ts`.
+  'component-prop-or-undefined',
   // A child prop fed by a callback-computed const, mounted there for the same reason.
   'component-const-callback-child-prop',
   // #3954: a memo calling a literal const's method that spreads a prop

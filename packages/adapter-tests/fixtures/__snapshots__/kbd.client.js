@@ -18,7 +18,7 @@ export function initSlot(__scope, _p = {}) {
   createEffect(() => {
     const [__Tag_s0El] = $c(__scope, 's0')
     if (__Tag_s0El) {
-      { const __x = ([_p.className, (((children.props).className) || '')].filter(Boolean).join(' '))
+      { const __x = ([_p.className, (((children.props).className) || '')].filter(Boolean).join(' ')) || undefined
       if (!(0 in __l) || !Object.is(__l[0], __x)) {
         { const __v = __x; if (__v != null) __Tag_s0El.setAttribute('class', String(__v)); else __Tag_s0El.removeAttribute('class') }
       }
@@ -27,10 +27,10 @@ export function initSlot(__scope, _p = {}) {
   }) }
 
   // Initialize child components with props
-  initChild('Tag', _s0, spreadChildProps(() => ((children.props)), forwardProps(_p, {}, ["children","className"]), { get className() { return ([_p.className, (((children.props).className) || '')].filter(Boolean).join(' ')) }, get children() { return (children.props).children } }))
+  initChild('Tag', _s0, spreadChildProps(() => ((children.props)), forwardProps(_p, {}, ["children","className"]), { get className() { return ([_p.className, (((children.props).className) || '')].filter(Boolean).join(' ')) || undefined }, get children() { return (children.props).children } }))
 }
 
-hydrate('Slot', { init: initSlot, template: (_p, __bf_key) => `${_p.children && isValidElement(_p.children) ? `${renderChild('Tag', {...(_p.children.props), ...forwardProps(_p, {}, ["children","className"]), className: ([_p.className, (((_p.children.props).className) || '')].filter(Boolean).join(' ')), children: bfChildren(`${escapeText((_p.children.props).children)}`)}, undefined, 's0')}` : `${__bfMarkupOrEmpty(_p.children)}`}`, keyRelay: true })
+hydrate('Slot', { init: initSlot, template: (_p, __bf_key) => `${_p.children && isValidElement(_p.children) ? `${renderChild('Tag', {...(_p.children.props), ...forwardProps(_p, {}, ["children","className"]), className: ([_p.className, (((_p.children.props).className) || '')].filter(Boolean).join(' ')) || undefined, children: bfChildren(`${escapeText((_p.children.props).children)}`)}, undefined, 's0')}` : `${__bfMarkupOrEmpty(_p.children)}`}`, keyRelay: true })
 export function Slot(_p, __bfKey) { return createComponent('Slot', _p, __bfKey) }
 export function initKbd(__scope, _p = {}) {
   if (!__scope) return
