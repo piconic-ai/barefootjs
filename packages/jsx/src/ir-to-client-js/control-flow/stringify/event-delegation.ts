@@ -187,6 +187,30 @@ function preambleLineForHandler(
   return declaredNames.some((name) => free.has(name)) ? mapPreamble : null
 }
 
+/**
+ * The listener is named when something else needs it too: the relay to the
+ * elements that rows portal out of the container (#3318), or its removal when
+ * the branch the loop is in closes.
+ */
+function openListener({ containerVar, relayRowPortals, inBranch }: EventDelegationPlan, name: string): string[] {
+  return relayRowPortals || inBranch
+    ? [`  if (${containerVar}) {`, `  const __bfDl = (__bfEvt) => {`]
+    : [`  if (${containerVar}) ${containerVar}.addEventListener('${name}', (__bfEvt) => {`]
+}
+
+function closeListener({ containerVar, relayRowPortals, inBranch }: EventDelegationPlan, name: string, captureArg: string): string[] {
+  if (!relayRowPortals && !inBranch) return [`  }${captureArg})`]
+  const args = `'${name}', __bfDl${captureArg}`
+  const relay = `relayRowPortalEvents(${containerVar}, ${args})`
+  return [
+    `  }`,
+    `  ${containerVar}.addEventListener(${args})`,
+    ...(inBranch ? [`  __disposers.push(() => ${containerVar}.removeEventListener(${args}))`] : []),
+    ...(relayRowPortals ? [inBranch ? `  __disposers.push(${relay})` : `  ${relay}`] : []),
+    `  }`,
+  ]
+}
+
 export function stringifyEventDelegation(lines: string[], plan: EventDelegationPlan): void {
   const { containerVar, events, itemLookup, profileComponentName, ownHandlers, relayRowPortals } = plan
   const rows = multiRootRows(plan)
@@ -212,14 +236,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       ? withTurn(`(${ownHandler.handler.trim()})(__bfEvt)`, profileComponentName, ownHandler.slotId, ownHandler.eventName)
       : null
     const listenedName = useCapture ? eventName : domEventName
-    if (relayRowPortals) {
-      // Named so the same listener can also be relayed to the elements rows
-      // portal out of the container (#3318).
-      lines.push(`  if (${containerVar}) {`)
-      lines.push(`  const __bfDl = (__bfEvt) => {`)
-    } else {
-      lines.push(`  if (${containerVar}) ${containerVar}.addEventListener('${listenedName}', (__bfEvt) => {`)
-    }
+    lines.push(...openListener(plan, listenedName))
     lines.push(`    const __bfTarget = __bfEvt.target`)
     emitRowOfSource(lines, rows)
     for (const ev of evs) {
@@ -279,18 +296,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       // own handler still fires — same as today's separate listener.
       lines.push(`    if (!__bfEvt.cancelBubble) { ${ownHandlerCall} }`)
     }
-    if (relayRowPortals) {
-      const captureArg = useCapture ? ', true' : ''
-      lines.push(`  }`)
-      lines.push(`  ${containerVar}.addEventListener('${listenedName}', __bfDl${captureArg})`)
-      lines.push(`  relayRowPortalEvents(${containerVar}, '${listenedName}', __bfDl${captureArg})`)
-      lines.push(`  }`)
-    } else if (useCapture) {
-      lines.push(`  }, true)`)
-    } else {
-      lines.push(`  })`)
-    }
-    lines.push('')
+    lines.push(...closeListener(plan, listenedName, useCapture ? ', true' : ''), '')
   }
 }
 

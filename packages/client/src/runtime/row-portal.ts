@@ -134,14 +134,14 @@ export function claimRowPortals(
  * adopted into it: attaches it to every element adopted so far and to every
  * element adopted later, once per dispatch even where adopted elements nest.
  * The caller still registers the listener on `container` itself for the
- * rows that stay inline.
+ * rows that stay inline. Returns a function that ends the relay.
  */
 export function relayRowPortalEvents(
   container: Element,
   type: string,
   listener: EventListener,
   capture = false,
-): void {
+): () => void {
   // Run at the first adopted element a dispatch reaches and skip the rest.
   // The record of what was delivered is cleared where a dispatch starts: a
   // capture listener on `window`, or, for a non-composed event targeted
@@ -174,6 +174,13 @@ export function relayRowPortalEvents(
   for (const el of adoptedByContainer.get(container) ?? []) {
     el.addEventListener(type, delegate.attached, capture)
     resetDeliveryAtRootOf(el, type)
+  }
+  return () => {
+    const delegates = delegatesByContainer.get(container) ?? []
+    delegatesByContainer.set(container, delegates.filter(d => d !== delegate))
+    for (const el of adoptedByContainer.get(container) ?? []) {
+      el.removeEventListener(type, delegate.attached, capture)
+    }
   }
 }
 
