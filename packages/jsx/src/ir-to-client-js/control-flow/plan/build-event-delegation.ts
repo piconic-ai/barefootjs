@@ -10,13 +10,21 @@
  */
 
 import type { TopLevelLoop, BranchLoop, LoopChildEvent } from '../../types.ts'
-import { buildChainedArrayExpr, loopContainerVar, loopRowsExpr } from '../../utils.ts'
+import { buildChainedArrayExpr, loopContainerVar, loopMarkerArg, loopRowsExpr } from '../../utils.ts'
 import { renderPreamble, irToHtmlTemplate } from '../../html-template.ts'
 import type {
   EventDelegationPlan,
   ItemLookup,
 } from './types.ts'
 import type { ContainerOwnHandler } from './event-collision.ts'
+
+/** Where the rows of a list passed as `children` are, in a container it shares. */
+function passedRowsExprs(elem: TopLevelLoop): Pick<EventDelegationPlan, 'rowsExpr' | 'rowNodesExpr'> {
+  return {
+    rowsExpr: loopRowsExpr(elem),
+    rowNodesExpr: `getLoopNodes(${loopContainerVar(elem)}, ${loopMarkerArg(elem)})`,
+  }
+}
 
 export function buildDynamicLoopDelegationPlan(
   elem: TopLevelLoop,
@@ -26,7 +34,7 @@ export function buildDynamicLoopDelegationPlan(
   return {
     kind: 'event-delegation',
     containerVar: loopContainerVar(elem),
-    ...(elem.passedAsChildren && { rowsExpr: loopRowsExpr(elem) }),
+    ...(elem.passedAsChildren && passedRowsExprs(elem)),
     events: elem.bindings.events,
     profileComponentName,
     ownHandlers,
@@ -113,7 +121,7 @@ export function buildStaticArrayDelegationPlan(
   return {
     kind: 'event-delegation',
     containerVar: loopContainerVar(elem),
-    ...(elem.passedAsChildren && { rowsExpr: loopRowsExpr(elem) }),
+    ...(elem.passedAsChildren && passedRowsExprs(elem)),
     events: elem.bindings.events,
     profileComponentName,
     ownHandlers,

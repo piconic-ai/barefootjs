@@ -62,6 +62,8 @@ const lists: List[] = [
   { name: 'signal element rows', list: `{items().map(n => ${row})}`, shown: ['one', 'two'], clicks: ['one', 'two'], starts: [], updated: ['two', 'three'] },
   { name: 'signal component rows', list: '{items().map(n => <Part key={n} label={n} />)}', shown: ['on one', 'on two'], clicks: [], starts: ['one', 'two'], updated: ['on two', 'off three'] },
   { name: 'signal rows holding a component', list: `{items().map(n => ${partRow})}`, shown: ['on one', 'on two'], clicks: [], starts: ['one', 'two'], updated: ['on two', 'off three'] },
+  { name: 'constant rows of two elements', list: `{names.map(n => <><li key={n} title="mine">{n}</li>${row.replace(' key={n}', '')}</>)}`, shown: ['one', 'two'], clicks: ['one', 'two'], starts: [] },
+  { name: 'signal rows of two elements', list: `{items().map(n => <><li key={n} title="mine">{n}</li>${row.replace(' key={n}', '')}</>)}`, shown: ['one', 'two'], clicks: ['one', 'two'], starts: [], updated: ['two', 'three'] },
   { name: 'empty signal list', list: `{later().map(n => ${row})}`, shown: [], clicks: [], starts: [], updated: ['two', 'three'] },
 ]
 
@@ -138,7 +140,7 @@ export function Names${id}() {
   const logOf = (prefix: string) => logged.filter(line => line.startsWith(prefix)).map(line => line.slice(prefix.length))
   const buttons = () => [...host.querySelectorAll('button')]
   // The texts of the rows that are not the caller's list: they must not change.
-  const others = () => [...host.querySelectorAll('li')].filter(li => !li.querySelector('button')).map(li => li.textContent)
+  const others = () => [...host.querySelectorAll('li')].filter(li => !li.querySelector('button') && !li.title).map(li => li.textContent)
   try {
     await import(path)
     if (mount === 'mounted on the client') render(host, componentName, {})

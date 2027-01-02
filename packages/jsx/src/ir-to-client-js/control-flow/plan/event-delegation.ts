@@ -27,6 +27,8 @@ export interface EventDelegationPlan {
   containerVar: string
   /** Set when the rows are not the container's children (`IRLoop.passedAsChildren`). */
   rowsExpr?: string
+  /** With `rowsExpr`: every node between the list's markers. */
+  rowNodesExpr?: string
   events: LoopChildEvent[]
   itemLookup: ItemLookup
   /**
