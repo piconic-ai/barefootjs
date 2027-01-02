@@ -1,5 +1,90 @@
 # @barefootjs/jsx
 
+## 0.47.1
+
+### Patch Changes
+
+- 2d8a085: An untyped signal, memo or const that only starts with an array literal (`['sm', 'md'].includes(size()) ? 'a' : 'b'`, `['y', 'z'].length + 1`, `['a', 'b'].join('-') + '!'`) is typed by what it yields, not as an array. go-template rendered such a memo empty, and refused the signal form with BF101.
+  
+  For such a signal or memo the generated Go field changes from `[]interface{}` to `int`, `float64`, `string` or `bool`; update handwritten Go that sets or reads it.
+- 81965c6: Start the rows of a `.map()` of components inside a condition (`{open() && items.map((i) => <Part key={i} />)}`). Their handlers and effects never ran, after hydration and after the branch was closed and opened again.
+- 9a9d894: Update a text that calls a `function` declaration as one side of a condition (`{empty() ? 'none' : say()}`, `{show() && say()}`) when the signals or props the function reads change. It stayed at its first value.
+- 0fad47f: Inline an early-return branch's local only where the code reads it. A function declared inside the branch no longer has the local substituted into strings, template text, comments, regexes, object keys or shadowing bindings, which produced wrong or unparseable client JS. A spread of the local (`[...size]`) is now inlined.
+- 2d9c47b: Render a literal index inside a callback (`w[0]`, `pair[1]`) on the template adapters. The server render was empty, showed `NaN`, or failed.
+- f6b1b9b: Keep `|| undefined` on a child component's prop. `<Input aria-invalid={err() || undefined} />` passed the child `false` (or `''` / `0`) instead of `undefined`, so a child that spreads its props rendered `aria-invalid="false"` on the server and the client. Intrinsic element attributes are unchanged. On Go, a prop that reads a loop row still reads the operand where the row constructor or a child's own default needs it. On Jinja, `children={x || undefined}` with a falsy `x` renders empty instead of raising `UndefinedError`.
+- e8f91b4: A no-argument `.toSorted()` or `.sort()` on the result of another array method (`tags.slice().toSorted()`), a `?? []` fallback, or a signal read now renders on the template adapters, ordering by each element's string value as JavaScript does. These rendered an empty value or failed at render time. The call directly on a prop or other name (`props.tags.toSorted()`) is unchanged.
+- aa9c5c5: A component ending in `if (a) { return <p/> } else { return <div/> }` now compiles like `if (a) { return <p/> } return <div/>` instead of producing no output and no error. Where the two forms would differ (for example a statement in the `else` block), it is now a `BF021` error.
+- f1c2dea: A component-level `else if (…) return <…/>` branch was dropped by every adapter and the client template, so the final return rendered in its place. Fixed for chains whose conditions compare props with truthy literals and whose branches return plain elements; other chains compile as before.
+- 9c98941: A text read of a component const holding a `find()`, `findLast()` or `filter()` result that prints a string or a number, such as `const found = props.items.find(s => s !== 'a')` read as `{found}`, is now refused with BF101 on every template adapter. Seven of them rendered it empty with no diagnostic. Write the expression in the JSX in place of the const, or defer the read with `/* @client */`. Only a read the component always prints is newly refused: one behind a condition, in a list row or among a component's children compiles as before.
+- 5bba8e7: Template adapters now render a boolean or number from an undeclared prop the way JavaScript does in `+` and template literals, instead of `True` / `1` or an ERB `TypeError`.
+  
+  This affects components whose props have no usable type (`function C(props)`, `props: any`, a type imported from another file, or an inherited member).
+- d341f04: Keep an intrinsic element in step with a spread signal or memo (`<iframe {...s()} />`): attributes are now updated, added and removed when it changes, instead of being rendered once. Other spread expressions, spreads inside loops or conditionals, and elements with two spreads are unchanged.
+- 8103a24: A type assertion inside a record lookup in an attribute (`class={classes[props.variant as Variant]}`) no longer leaks TypeScript into the client JS, which made the bundle a syntax error; template adapters no longer refuse it either.
+- 62295c4: Plain text passed as a component's children now updates in a list row added on the client, as it does in a server-rendered row. This applies when the children are only static text and reads declared as a non-nullish `string` or `number` (for example fields of `createSignal<Item[]>(…)` or of a typed prop). All other children are inserted as before.
+- 9c72dd6: An attribute written without a value (`<div data-active>`, `<p draggable>`) now renders `="true"` on every template adapter and in client-side rendering, as the Hono reference does. Names in the reference's boolean attribute set (`disabled`, `hidden`, …) still render as the name alone.
+  
+  This changes browser behaviour to match the reference: a bare `popover` or `alt` now gets the value `"true"`. Write `popover="auto"` or `alt=""` to keep the previous behaviour. Go still renders a bare `<script type>` by name.
+- a4ed61c: In client JS, `items.keys().map(k => <li key={k}>…</li>)` over element rows now
+  binds `k` to the index instead of the element. This covers a `.map()` that is not
+  inside another loop, over a source typed as an array, with an expression body
+  keyed by `k`. Server templates are unchanged.
+- 04bf8e4: A signal or memo whose value is a comparison, a `!` or a `Boolean()` ending in a `.length` or `.indexOf()` (`createMemo(() => !items().length)`) is typed a boolean, not a number. The template adapters rendered it as `0` / `false` text, or `"0"` through `String()`, where Hono renders nothing and `"false"`.
+  
+  go-template: the generated struct fields of such memos change from `float64` to `bool`.
+- bfc5980: `items.entries().map(([, v], i) => …)`, with no `.filter()`, now binds `i`; it was dropped, so SSR and the client threw `ReferenceError`, Go failed at render and other template adapters rendered it empty.
+- 5fb8567: `items.filter(p).entries().map(([k, v]) => …)` now renders `k` as the row's place among the kept elements on Go, Mojolicious and Xslate, not its index before filtering.
+- e8985be: `items.filter(p).keys().map(k => …)` over element rows renders the positions in
+  the filtered array: the predicate reads the element and `k` counts the kept
+  rows. Template adapters listed every source row or the source positions, and the
+  client runtime bound `k` to the element. On Go, `items.filter(p).map((x, i) => …)`
+  over element rows also binds `i` to the position among the kept rows. Component
+  rows, `.flatMap()` and a callback param named `_` are unchanged.
+- 40ef5b7: Template adapters now report a compile error for a zero-argument `toLocaleString()` or other `toLocale*` call, instead of building a template that fails or renders nothing.
+  
+  This covers `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString`, `toLocaleLowerCase` and `toLocaleUpperCase` called with no arguments, unless a lowering plugin claims the call. Format the string in your backend and pass it in as a prop, or add `/* @client */`. The Hono adapter is unchanged, and `toLocaleDateString(locale, options)` on a `Date` prop compiles as before. A call inside a context provider getter (`value={{ f: () => … }}`) is also left as it was, because the server never calls it.
+- 5603158: Fix a client-mounted list of multi-root rows (`items.map(x => <><li/><li/></>)`) keeping only as many elements as it has items. The client template now writes the per-item `<!--bf-loop-i-->` marker that SSR writes.
+- 5203ff3: Update text in a later root of a multi-root list row (`items.map(x => <><dt key={x.id}>{x.name}</dt><dd>{x.value}</dd></>)`). Text, branches and inner lists inside the second and later elements kept the value they were rendered with. A static list of such rows wrote one row's values into another's elements, and initialized a child component in a later element with the wrong row's props.
+  
+  Only rows whose roots are all plain elements change; a row with a component, conditional, expression or loop as a root behaves as before. A child component inside one of those elements is unaffected.
+- 40d9f1b: Fix events from a non-first root of a multi-root list row (`items.map(x => <><li key={x}/><li><button/></li></>)`). A button there did nothing, and in unkeyed and static lists a click could run another row's handler. A row added later that renders a single root now also keeps its own range.
+  
+  A static list with a click handler inside a nested list is not changed.
+- 4bb2616: `Object.keys/values/entries(o).map((row, i) => …)` now keeps `i` as the row position, or refuses with BF101, in more shapes where it was silently lost: `o` written as `o ?? {}`, `o!`, `(o)` or `o()`, an optional record, and `i` tested to pick the row's element (`i === 0 ? … : …`, `i > 0 && …`, `if (i % 2)`). Before, Go bound `i` to the object key, and Hono threw `ReferenceError` or other template adapters rendered it empty or failed to render. These new cases apply only where every row is an element and evaluates the read, and, for `keys` / `values`, the type of `o` admits no array. Write `/* @client */` before the call to run it in the browser.
+- d1267ed: A loop whose rows are multi-root fragments now writes the per-item `<!--bf-loop-i-->` marker in server output, as Hono and Go do. Without it, hydration took every element for a row of its own and dropped or misplaced rows.
+- e01801d: An attribute written as a ternary that omits it is now omitted when the value it takes is itself `undefined` or `null` (`href={on ? url : undefined}` with `url` absent, or a nested ternary), where the template adapters rendered `href=""`. On the Go template adapter, a `null` first arm (`href={on ? null : url}`) omits the attribute too.
+- 3efd2ab: A list over an optional chain such as `x?.items.map(...)` no longer renders the text `undefined` on the client while `x` is null or undefined; it renders an empty list, as server rendering does.
+- 1747e7a: An optional chain on a destructured object prop (`room?.items.find(...)`) no longer throws in the browser when the prop is `null` or omitted.
+  
+  The client JS read the prop as `(_p.room ?? {})?.items`, and `{}` passed the `?.`. The read a `?.` tests now stays `_p.room`; other reads of the prop are unchanged.
+- ec932e5: A list whose method is behind `?.`, such as `items?.map(...)` or `items?.filter(...).map(...)`, no longer throws while `items` is null or undefined: the client JS, and server rendering on JS-runtime adapters such as Hono, render an empty list.
+- 36451a7: A bound `src`, `srcdoc` or `data` on an `<iframe>`, `<object>` or `<embed>` with no load or error handler, `ref` or spread is no longer assigned the value the element already holds, so hydration or inserting a conditional branch does not navigate it a second time. A spread bag on these elements is treated the same when it carries none of those. Other elements are written as before.
+- 060e31b: In a `'use client'` component, a child expression that uses a JSX-returning `.map()` as a value (for example `{items?.map(x => <li/>) ?? <li>none</li>}` or `{items.map(x => <li/>).length}`) used to write raw JSX into the client JS. It now reports BF021. `{items.map(x => <li/>) ?? []}` (also `||`, `null`, `undefined`) compiles to the plain loop.
+- 17eca1f: A client-only render keeps an attribute that reads a component const holding a `find` / `findLast` / `findIndex` / `findLastIndex` / `some` / `every` call on an array prop, matching the server render.
+- 2b1f828: A `.map()` over a copying array method of an array const (`LIST.slice(0, 2)`, `LIST.toReversed()`, `LIST.slice().reverse()`, `LIST.concat(MORE)`, `LIST.flat()`) rendered no rows on the template adapters and failed to execute on Go. These now render the rows. A source that cannot be folded at compile time behaves as before. Go still does not handle these chains when the loop callback takes an index parameter or is combined with `.filter()`, and does not fill the rows of a loop whose body is a child component.
+- df42de5: An exported `'use client'` component that returns JSX in a form that compiles to no template (for example a lone `if (a) return <p/>` or a `switch` returning JSX) is now reported as BF021 instead of producing no output without any diagnostic.
+- 5f98af2: A component whose generated client JS is not plain JavaScript used to compile without a diagnostic. It now reports BF021, naming the component and the offending line:
+  
+  - a warning when the output keeps JSX (for example `Array.from(x, i => <li/>)`, a render-prop child, or `<li/> ?? x`). Only a JSX transform can compile it, and it may render wrongly;
+  - an error when the output does not parse even as JSX.
+- 15399b1: `if (c) return null` is now also honoured when the condition reads an object or array prop whose shape the component's file declares (optionally nullish): the element is hidden while the prop is `null` or omitted, and shown for any value, `{}` and `[]` included. It was silently ignored, so the server crashed or rendered the element anyway. The element may show the prop's primitive fields (`{user.name}`); the other restrictions on these guards are unchanged.
+- 9562fde: `if (c) return null` is now also honoured when the condition reads `string` or `number` props or signals (optionally nullish), with JavaScript truthiness: `''`, `0`, `NaN` and a missing value hide the element, `"0"` and `" "` do not. It was silently ignored; the other restrictions on these guards are unchanged.
+  
+  Xslate: the string `"0"` written in a template (`label="0"`) was read as the number 0, so it tested false.
+- 0d0cbc8: `if (c) return null` before a single returned element is now honoured, on the server and reactively on the client, where that cannot make working code throw; it was silently ignored. It applies when nothing but further guards stands before the return, there is no `createEffect`, `onMount` or `@client` code, the condition combines boolean props or signals with `!`, `&&` and `||`, every `{…}` child is typed as a string, number or boolean (optionally nullish), and the element has no child component, JSX spread or `children`. Such a component is scoped by a comment pair and its element carries `bf-c` instead of `bf-s`. Every other shape compiles as before.
+  
+  Also fixes, for fragment-root components: a binding on a conditional's element kept writing to the removed element after the branch came back. A `render()` whose `init` throws is no longer retried without props.
+- 93a10ad: A signal or memo seeded from a string prop named `size` or `length` (`createSignal(props.size)`) is no longer typed a number, so the Go template output builds and renders the passed string.
+- df598e4: Write `false` that arrives through a spread as `"false"` on `aria-*`, `data-*`, `spellcheck`, `draggable` and `contenteditable`. The browser removed it, so a spread `aria-expanded={false}` was gone after hydration and `spellcheck={false}` was checked again. Every other attribute is still removed for `false`.
+  
+  On a backend other than Hono whose server drops a spread boolean `false`, these attributes now appear as `"false"` at hydration.
+  
+  An element's own `x || undefined` attribute beside a spread is left off the client-built markup while `x` is falsy.
+- b97df49: Fix component rows of a static loop nested in another static loop: the initialiser now walks the inner `.filter()` / `.toSorted()` chain the template rendered, gives each sibling inner loop only its own components (two loops over one array threw `ReferenceError`), and attaches handlers when the row component's element carries the same slot id as the loop's container.
+- Updated dependencies [9c72dd6]
+- Updated dependencies [e2d2dac]
+  - @barefootjs/shared@0.47.1
+
 ## 0.47.0
 
 ### Minor Changes

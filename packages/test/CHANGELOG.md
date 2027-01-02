@@ -1,5 +1,53 @@
 # @barefootjs/test
 
+## 0.47.1
+
+### Patch Changes
+
+- Updated dependencies [2d8a085]
+- Updated dependencies [81965c6]
+- Updated dependencies [9a9d894]
+- Updated dependencies [0fad47f]
+- Updated dependencies [2d9c47b]
+- Updated dependencies [f6b1b9b]
+- Updated dependencies [e8f91b4]
+- Updated dependencies [aa9c5c5]
+- Updated dependencies [f1c2dea]
+- Updated dependencies [9c98941]
+- Updated dependencies [5bba8e7]
+- Updated dependencies [d341f04]
+- Updated dependencies [8103a24]
+- Updated dependencies [62295c4]
+- Updated dependencies [9c72dd6]
+- Updated dependencies [a4ed61c]
+- Updated dependencies [04bf8e4]
+- Updated dependencies [bfc5980]
+- Updated dependencies [5fb8567]
+- Updated dependencies [e8985be]
+- Updated dependencies [40ef5b7]
+- Updated dependencies [5603158]
+- Updated dependencies [5203ff3]
+- Updated dependencies [40d9f1b]
+- Updated dependencies [4bb2616]
+- Updated dependencies [d1267ed]
+- Updated dependencies [e01801d]
+- Updated dependencies [3efd2ab]
+- Updated dependencies [1747e7a]
+- Updated dependencies [ec932e5]
+- Updated dependencies [36451a7]
+- Updated dependencies [060e31b]
+- Updated dependencies [17eca1f]
+- Updated dependencies [2b1f828]
+- Updated dependencies [df42de5]
+- Updated dependencies [5f98af2]
+- Updated dependencies [15399b1]
+- Updated dependencies [9562fde]
+- Updated dependencies [0d0cbc8]
+- Updated dependencies [93a10ad]
+- Updated dependencies [df598e4]
+- Updated dependencies [b97df49]
+  - @barefootjs/jsx@0.47.1
+
 ## 0.47.0
 
 ### Patch Changes

@@ -1,5 +1,28 @@
 # @barefootjs/xslate
 
+## 0.47.1
+
+### Patch Changes
+
+- a9f3657: A component with two or more early returns closed its `if` chain once per link, which failed at render time. The chain is now closed once.
+- 9c72dd6: An attribute written without a value (`<div data-active>`, `<p draggable>`) now renders `="true"` on every template adapter and in client-side rendering, as the Hono reference does. Names in the reference's boolean attribute set (`disabled`, `hidden`, …) still render as the name alone.
+  
+  This changes browser behaviour to match the reference: a bare `popover` or `alt` now gets the value `"true"`. Write `popover="auto"` or `alt=""` to keep the previous behaviour. Go still renders a bare `<script type>` by name.
+- 5fb8567: `items.filter(p).entries().map(([k, v]) => …)` now renders `k` as the row's place among the kept elements on Go, Mojolicious and Xslate, not its index before filtering.
+- d1267ed: A loop whose rows are multi-root fragments now writes the per-item `<!--bf-loop-i-->` marker in server output, as Hono and Go do. Without it, hydration took every element for a row of its own and dropped or misplaced rows.
+- 003d54d: `!(...)` around a comparison now negates the whole comparison. `!(a === b)` on Mojolicious and Xslate, and `!(a > b)` on Blade and Twig, negated only the left operand and rendered the wrong output; `!(a > b)` on Pebble failed at render time.
+- 9562fde: `if (c) return null` is now also honoured when the condition reads `string` or `number` props or signals (optionally nullish), with JavaScript truthiness: `''`, `0`, `NaN` and a missing value hide the element, `"0"` and `" "` do not. It was silently ignored; the other restrictions on these guards are unchanged.
+  
+  Xslate: the string `"0"` written in a template (`label="0"`) was read as the number 0, so it tested false.
+- e2d2dac: A number in a `style` object now gets `px` in the browser and on every template adapter, as it does on Hono, so `style={{ width: 3 }}` is `width:3px` instead of the invalid `width:3`.
+  
+  Custom properties (`--*`) and properties that take a plain number (`lineHeight`, `zIndex`, `opacity`, their vendor-prefixed spellings, and the others React treats as unitless) get no unit, and a string is written as it is. Zero is written `0px`, as Hono writes it. An object-valued `style` in a spread also renders as CSS on Pebble instead of `[object Object]`.
+- 8d64b0a: Server-rendered `toFixed()` now shows the same digits as JavaScript. Some values just below a midpoint were rounded up (`(0.015).toFixed(2)` rendered "0.02", JavaScript says "0.01"), negative midpoints rounded the wrong way (`(-2.5).toFixed(0)` rendered "-2", not "-3"), and a negative value rounding to zero lost its sign.
+- 2eaa140: A unary `+` over a compound expression keeps its parentheses in server templates, so `a * +(a - b)` computes what JavaScript computes.
+- Updated dependencies [9c72dd6]
+- Updated dependencies [e2d2dac]
+  - @barefootjs/shared@0.47.1
+
 ## 0.47.0
 
 ### Patch Changes
