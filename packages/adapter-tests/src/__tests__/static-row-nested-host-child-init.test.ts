@@ -10,6 +10,7 @@ import { flushHydration } from '@barefootjs/client/runtime'
 import { HonoAdapter } from '@barefootjs/hono/adapter'
 import { renderHonoComponent } from '@barefootjs/hono/test-render'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
+import { stripChildMarkerImports } from '../csr-render'
 import { compileFixtureJSX } from '../harness-program'
 
 const registerDom = typeof document === 'undefined'
@@ -67,8 +68,7 @@ export function Around${id}() {
   const result = compileFixtureJSX(source, `root${id}.tsx`, { adapter: new HonoAdapter() })
   expect(result.errors.filter(error => error.severity === 'error')).toEqual([])
   const path = join(dir, `root${id}.mjs`)
-  const code = result.files.find(file => file.type === 'clientJs')!.content
-    .replace(/^import '\/\* @bf-child:.*$/gm, '')
+  const code = stripChildMarkerImports(result.files.find(file => file.type === 'clientJs')!.content)
   await Bun.write(path, code)
 
   const host = document.createElement('div')
