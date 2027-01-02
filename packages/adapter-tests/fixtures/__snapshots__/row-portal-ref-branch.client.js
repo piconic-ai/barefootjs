@@ -54,7 +54,9 @@ export function initRowPortalRefBranch(__scope, _p = {}) {
       return
     }
   }
-  const __bfOn = __loop_s6.__bfOn ??= {}
+  const __bfAll = __loop_s6.__bfOn ??= new WeakMap()
+  const __bfOn = __bfAll.get(_p) ?? {}
+  __bfAll.set(_p, __bfOn)
   const __bfRun = __bfOn["l0:click"] ? null : (__bfEvt) => __bfOn["l0:click"](__bfEvt)
   __bfOn["l0:click"] = __bfDl
   if (__bfRun) {

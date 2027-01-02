@@ -36,12 +36,13 @@ const SOURCES = { signal: 'list()', constant: 'NAMES' }
 const g = globalThis as any
 let seq = 0
 
-async function load(jsx: string, open: boolean) {
+async function load(jsx: string, open: boolean, before = '') {
   const name = `BranchListeners${++seq}`
   const source = `'use client'
 import { createSignal, createPortal } from '@barefootjs/client'
 const NAMES = ['a', 'b']
 const log = (n: string) => { (globalThis as any).__log.push(n) }
+${before}
 export function ${name}(props: { items: string[] }) {
   const [open, setOpen] = createSignal(${open})
   const [list, setList] = createSignal(['a', 'b'])
@@ -123,6 +124,38 @@ describe('a list in a condition answers an event once after its branch was close
       expect(g.__log).toEqual(open ? ['a'] : ['a', 'own'])
       g.__set.open(false)
       g.__set.open(true)
+    }
+  })
+
+  test('two events of one DOM name on a row', async () => {
+    const { render } = await runtime
+    const { name } = await load(`<ul>{open() && list().map(n => <li key={n} onDblClick={() => log('row ' + n)}><button onDoubleClick={() => log(n)}>{n}</button></li>)}</ul>`, true)
+    render(document.body, name, { items: [] })
+    g.__set.open(false)
+    g.__set.open(true)
+    document.querySelector('button')!.dispatchEvent(new window.Event('dblclick', { bubbles: true }))
+    expect(g.__log.sort()).toEqual(['a', 'row a'])
+  })
+
+  test("beside a list of the component whose element it is in", async () => {
+    const { flushHydration, rehydrateAll } = await runtime
+    const pass = `Pass${seq + 1}`
+    const { name, source } = await load(
+      `<${pass}>{open() && list().map(n => ${ROW})}</${pass}>`,
+      false,
+      `function ${pass}(props: { children?: any }) {
+  const [own] = createSignal(true)
+  return <ul>{own() && ['z'].map(n => <li key={n}><button onClick={() => log('own ' + n)}>{n}</button></li>)}{props.children}</ul>
+}`,
+    )
+    document.body.innerHTML = await renderHonoComponent({ source, adapter: new HonoAdapter(), componentName: name, props: { __instanceId: `${name}_x` } })
+    rehydrateAll()
+    flushHydration()
+    for (let i = 0; i < 2; i++) {
+      g.__set.open(true)
+      expect(fire('click')).toEqual(['own z', 'a', 'b'])
+      g.__set.open(false)
+      expect(fire('click')).toEqual(['own z'])
     }
   })
 })

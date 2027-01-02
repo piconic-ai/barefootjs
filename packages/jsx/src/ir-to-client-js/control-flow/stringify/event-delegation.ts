@@ -50,7 +50,7 @@
 
 import { applyObjectIterationWrap } from '../../utils.ts'
 import { BF_LOOP_START, BF_LOOP_END, BF_LOOP_ITEM } from '@barefootjs/shared'
-import { toDomEventName, varSlotId, buildLoopChildIndexSubtraction, DATA_KEY, keyAttrName, NON_BUBBLING_EVENTS } from '../../utils.ts'
+import { toDomEventName, varSlotId, buildLoopChildIndexSubtraction, DATA_KEY, PROPS_PARAM, keyAttrName, NON_BUBBLING_EVENTS } from '../../utils.ts'
 import { extractFreeIdentifiersFromText } from '../../csr-substitute.ts'
 import type {
   EventDelegationPlan,
@@ -198,7 +198,7 @@ function openListener({ containerVar, relayRowPortals, branchMarkerId }: EventDe
     : [`  if (${containerVar}) ${containerVar}.addEventListener('${name}', (__bfEvt) => {`]
 }
 
-function closeListener(plan: EventDelegationPlan, name: string, captureArg: string): string[] {
+function closeListener(plan: EventDelegationPlan, eventName: string, name: string, captureArg: string): string[] {
   const { containerVar, relayRowPortals, branchMarkerId } = plan
   if (!relayRowPortals && !branchMarkerId) return [`  }${captureArg})`]
   const add = (listener: string) => [
@@ -210,11 +210,15 @@ function closeListener(plan: EventDelegationPlan, name: string, captureArg: stri
   // It keeps one listener per loop and event, which calls the latest
   // `__bfDl`. Removing the listener with the branch would move it behind the
   // container's own handler, which may close the branch before the row's
-  // handler runs.
-  const slot = `__bfOn[${codeSafeStringLiteral(`${branchMarkerId}:${name}`)}]`
+  // handler runs. Another component may have a list with the same marker id on
+  // this element (a list passed as `children`), so the listeners are kept per
+  // props object, which each component instance has its own of.
+  const slot = `__bfOn[${codeSafeStringLiteral(`${branchMarkerId}:${eventName}`)}]`
   return [
     `  }`,
-    `  const __bfOn = ${containerVar}.__bfOn ??= {}`,
+    `  const __bfAll = ${containerVar}.__bfOn ??= new WeakMap()`,
+    `  const __bfOn = __bfAll.get(${PROPS_PARAM}) ?? {}`,
+    `  __bfAll.set(${PROPS_PARAM}, __bfOn)`,
     `  const __bfRun = ${slot} ? null : (__bfEvt) => ${slot}(__bfEvt)`,
     `  ${slot} = __bfDl`,
     `  if (__bfRun) {`,
@@ -309,7 +313,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       // own handler still fires — same as today's separate listener.
       lines.push(`    if (!__bfEvt.cancelBubble) { ${ownHandlerCall} }`)
     }
-    lines.push(...closeListener(plan, listenedName, useCapture ? ', true' : ''), '')
+    lines.push(...closeListener(plan, eventName, listenedName, useCapture ? ', true' : ''), '')
   }
 }
 
