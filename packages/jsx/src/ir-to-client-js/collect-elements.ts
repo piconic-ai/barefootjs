@@ -516,6 +516,18 @@ export function collectInnerLoops(
 
 
 /**
+ * Whether a constant list's row holding a component can be built by the
+ * composite plan. That plan cannot place a component that is itself a root of
+ * a fragment row, and reads a destructured param without its default, so such
+ * rows stay printed as HTML.
+ */
+function canReconcileStaticRow(loop: IRLoop): boolean {
+  const roots = loop.children.flatMap(child => child.type === 'fragment' ? child.children : [child])
+  const hasParamDefault = (loop.paramBindings?.length ?? 0) > 0 && loop.param.includes('=')
+  return roots.every(root => root.type === 'element' || root.type === 'text') && !hasParamDefault
+}
+
+/**
  * Decide whether a loop's runtime rendering needs element reconciliation
  * (mapArray/mapArrayAnchored + composite item rendering) rather than the
  * simple template-per-item path, and collect inner-loop metadata for its body.
@@ -549,7 +561,7 @@ function decideLoopRendering(
   )
   const hasInnerLoops = (innerLoops?.length ?? 0) > 0
   const useElementReconciliation =
-    !loop.childComponent && (!loop.isStaticArray || branchScope) && (hasNestedComps || hasInnerLoops)
+    !loop.childComponent && (!loop.isStaticArray || (branchScope && (hasInnerLoops || canReconcileStaticRow(loop)))) && (hasNestedComps || hasInnerLoops)
   return { useElementReconciliation, innerLoops }
 }
 

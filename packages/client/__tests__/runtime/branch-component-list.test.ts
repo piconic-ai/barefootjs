@@ -158,4 +158,19 @@ describe('a list of components inside a condition', () => {
     g.__set.open(false)
     expect(g.__live).toBe(0)
   })
+
+  // Rows the client cannot start yet keep the HTML they were printed with.
+  const printed: [string, string, string][] = [
+    ['a component beside the element of a fragment row', "<div>{open() && NAMES.map((i) => <><b key={i}>{i}</b><Part label={i}/></>)}</div>", 'a-a;b-b;'],
+    ['a destructured param with a default', "<ul>{open() && [{ id: 'a' }].map(({ id, zz = 'd' }: { id: string; zz?: string }) => <li key={id}>{zz}<Part label={zz}/></li>)}</ul>", 'd-d;'],
+  ]
+  for (const [shape, jsx, shown] of printed) test(`constant rows keep their output: ${shape}`, async () => {
+    const { name } = await load(jsx)
+    const { render } = await import(runtimePath)
+    render(document.body, name, {})
+    expect(document.body.textContent).toBe(shown)
+    g.__set.open(false)
+    g.__set.open(true)
+    expect(document.body.textContent).toBe(shown)
+  })
 })
