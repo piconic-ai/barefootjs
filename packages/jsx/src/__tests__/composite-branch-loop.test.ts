@@ -159,7 +159,7 @@ describe('composite loops inside conditional branches (#724)', () => {
     expect(js).toMatch(/\bmapArray(Lazy)?\(/)
 
     // Should have event delegation (addEventListener + closest pattern)
-    expect(js).toContain(".addEventListener('click', (__bfEvt) => {")
+    expect(js).toContain(".addEventListener('click', __bfRun)")
     expect(js).toContain('__bfTarget.closest')
     expect(js).toContain('handleDelete(item.id)')
 
@@ -397,7 +397,7 @@ describe('mapPreamble in event delegation handlers (#851)', () => {
     const js = clientJs!.content
 
     // Preamble must appear inside the delegation handler
-    expect(js).toContain(".addEventListener('click', (__bfEvt) => {")
+    expect(js).toContain(".addEventListener('click', __bfRun)")
     const count = js.split('const isCurrent = item.id === currentId()').length - 1
     expect(count).toBeGreaterThanOrEqual(2)
   })

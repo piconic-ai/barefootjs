@@ -54,6 +54,12 @@ export interface EventDelegationPlan {
    */
   relayRowPortals?: boolean
   /**
+   * The marker id of a loop in a conditional branch. Its container may outlive
+   * the branch and be bound again on every opening, so the container keeps one
+   * listener per loop and event. `undefined` keeps the plain listener.
+   */
+  branchMarkerId?: string
+  /**
    * The loop's marker id, set only when its rows are several sibling roots.
    * A row is then found from any of them by the range markers, since only its
    * first root carries the row key and its position is not an element index.
