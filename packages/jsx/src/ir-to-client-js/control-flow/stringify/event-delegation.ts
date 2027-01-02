@@ -189,24 +189,37 @@ function preambleLineForHandler(
 
 /**
  * The listener is named when something else needs it too: the relay to the
- * elements that rows portal out of the container (#3318), or its removal when
- * the branch the loop is in closes.
+ * elements that rows portal out of the container (#3318), or the container's
+ * one listener for a loop in a branch.
  */
-function openListener({ containerVar, relayRowPortals, inBranch }: EventDelegationPlan, name: string): string[] {
-  return relayRowPortals || inBranch
+function openListener({ containerVar, relayRowPortals, branchMarkerId }: EventDelegationPlan, name: string): string[] {
+  return relayRowPortals || branchMarkerId
     ? [`  if (${containerVar}) {`, `  const __bfDl = (__bfEvt) => {`]
     : [`  if (${containerVar}) ${containerVar}.addEventListener('${name}', (__bfEvt) => {`]
 }
 
-function closeListener({ containerVar, relayRowPortals, inBranch }: EventDelegationPlan, name: string, captureArg: string): string[] {
-  if (!relayRowPortals && !inBranch) return [`  }${captureArg})`]
-  const args = `'${name}', __bfDl${captureArg}`
-  const relay = `relayRowPortalEvents(${containerVar}, ${args})`
+function closeListener(plan: EventDelegationPlan, name: string, captureArg: string): string[] {
+  const { containerVar, relayRowPortals, branchMarkerId } = plan
+  if (!relayRowPortals && !branchMarkerId) return [`  }${captureArg})`]
+  const add = (listener: string) => [
+    `  ${containerVar}.addEventListener('${name}', ${listener}${captureArg})`,
+    ...(relayRowPortals ? [`  relayRowPortalEvents(${containerVar}, '${name}', ${listener}${captureArg})`] : []),
+  ]
+  if (!branchMarkerId) return [`  }`, ...add('__bfDl'), `  }`]
+  // The container can outlive the branch, and every opening gets here again.
+  // It keeps one listener per loop and event, which calls the latest
+  // `__bfDl`. Removing the listener with the branch would move it behind the
+  // container's own handler, which may close the branch before the row's
+  // handler runs.
+  const slot = `__bfOn[${codeSafeStringLiteral(`${branchMarkerId}:${name}`)}]`
   return [
     `  }`,
-    `  ${containerVar}.addEventListener(${args})`,
-    ...(inBranch ? [`  __disposers.push(() => ${containerVar}.removeEventListener(${args}))`] : []),
-    ...(relayRowPortals ? [inBranch ? `  __disposers.push(${relay})` : `  ${relay}`] : []),
+    `  const __bfOn = ${containerVar}.__bfOn ??= {}`,
+    `  const __bfRun = ${slot} ? null : (__bfEvt) => ${slot}(__bfEvt)`,
+    `  ${slot} = __bfDl`,
+    `  if (__bfRun) {`,
+    ...add('__bfRun'),
+    `  }`,
     `  }`,
   ]
 }

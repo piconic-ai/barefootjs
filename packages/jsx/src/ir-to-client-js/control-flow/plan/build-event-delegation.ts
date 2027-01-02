@@ -69,7 +69,7 @@ export function buildBranchLoopDelegationPlan(
   return {
     kind: 'event-delegation',
     containerVar: `__loop_${cv}`,
-    inBranch: true,
+    branchMarkerId: loop.markerId,
     events: loop.bindings.events,
     profileComponentName,
     ...(hasRowPortalRef(loop) && { relayRowPortals: true }),

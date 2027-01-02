@@ -1,8 +1,8 @@
 /**
- * The rows of a `.map()` inside a condition answer an event through one
- * listener on the element around the condition. That element outlives the
- * branch, so the listener has to go when the branch closes: a row of a branch
- * opened again must run its handler once.
+ * The rows of a `.map()` inside a condition answer an event through a listener
+ * on the element around the condition. That element outlives the branch, so
+ * every opening must not add one more: a row runs its handler once, and still
+ * before the element's own handler.
  */
 import { describe, test, expect, beforeAll, beforeEach } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
@@ -24,6 +24,8 @@ const SHAPES: Record<string, string> = {
   'ternary with null': `<ul>{open() ? SRC.map(n => ${ROW}) : null}</ul>`,
   'false arm': `<ul>{!open() ? null : SRC.map(n => ${ROW})}</ul>`,
   'a list in each arm': `<ul>{open() ? SRC.map(n => ${ROW}) : SRC.map(n => <li key={n}>{n}</li>)}</ul>`,
+  'a condition in the branch': `<ul>{open() && (list().length > 0 && SRC.map(n => ${ROW}))}</ul>`,
+  'a condition beside an element in the branch': `<ul>{open() && <><li>x</li>{list().length > 0 && SRC.map(n => ${ROW})}</>}</ul>`,
   'an element in the branch': `<div>{open() && <ul>{SRC.map(n => ${ROW})}</ul>}</div>`,
   'rows of two elements': `<ul>{open() && SRC.map(n => <><li key={n}>x</li>${ROW.replace(' key={n}', '')}</>)}</ul>`,
   'an event that does not bubble': `<ul>{open() && SRC.map(n => ${ROW.replace('onClick', 'onFocus')})}</ul>`,
@@ -109,4 +111,18 @@ describe('a list in a condition answers an event once after its branch was close
       }
     }
   }
+
+  for (const open of ['', 'a handler that closes the branch']) test(`before the handler of the element around it${open && `, ${open}`}`, async () => {
+    const { render } = await runtime
+    const own = open ? 'setOpen(false)' : "log('own')"
+    const { name } = await load(`<ul onClick={() => ${own}}>{open() && list().map(n => ${ROW})}</ul>`, true)
+    render(document.body, name, { items: [] })
+    for (let i = 0; i < 3; i++) {
+      g.__log = []
+      document.querySelector('button')!.click()
+      expect(g.__log).toEqual(open ? ['a'] : ['a', 'own'])
+      g.__set.open(false)
+      g.__set.open(true)
+    }
+  })
 })

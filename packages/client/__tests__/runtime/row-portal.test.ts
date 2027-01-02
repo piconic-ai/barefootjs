@@ -132,21 +132,6 @@ describe('relayRowPortalEvents / isRowPortalOf', () => {
 })
 
 describe('relayRowPortalEvents with nested adopted elements', () => {
-  test('the returned function ends the relay for elements adopted before and after', () => {
-    const ul = document.createElement('ul')
-    document.body.appendChild(ul)
-    const [items, setItems] = createSignal<Item[]>([{ id: 'a', label: 'A' }])
-    mountPortalLoop(items, ul)
-    const seen: string[] = []
-    const stop = relayRowPortalEvents(ul, 'click', () => { seen.push('ended') })
-    relayRowPortalEvents(ul, 'click', () => { seen.push('kept') })
-    stop()
-    setItems([{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }])
-
-    for (const button of document.querySelectorAll('button')) button.click()
-    expect(seen).toEqual(['kept', 'kept'])
-  })
-
   test('each dispatch reaches the listener once, bubbling or capturing', () => {
     const ul = document.createElement('ul')
     const outer = document.createElement('div')

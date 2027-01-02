@@ -54,9 +54,13 @@ export function initRowPortalRefBranch(__scope, _p = {}) {
       return
     }
   }
-  __loop_s6.addEventListener('click', __bfDl)
-  __disposers.push(() => __loop_s6.removeEventListener('click', __bfDl))
-  __disposers.push(relayRowPortalEvents(__loop_s6, 'click', __bfDl))
+  const __bfOn = __loop_s6.__bfOn ??= {}
+  const __bfRun = __bfOn["l0:click"] ? null : (__bfEvt) => __bfOn["l0:click"](__bfEvt)
+  __bfOn["l0:click"] = __bfDl
+  if (__bfRun) {
+  __loop_s6.addEventListener('click', __bfRun)
+  relayRowPortalEvents(__loop_s6, 'click', __bfRun)
+  }
   }
 
       return () => __disposers.forEach(d => d())

@@ -171,7 +171,7 @@ function emitPlain(lines: string[], plan: BranchPlainLoopPlan): void {
   }
   lines.push(`      }))`)
 
-  // Outside the disposable effect, which may re-run; the listener registers
-  // its own removal, since the container can persist across branch swaps.
+  // Event delegation outside the disposable effect — listeners live on the
+  // container element, which can persist across branch swaps.
   stringifyEventDelegation(lines, eventDelegation)
 }
