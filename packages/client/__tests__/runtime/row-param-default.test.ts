@@ -120,4 +120,14 @@ describe('a default in a destructured row param', () => {
     for (const button of document.querySelectorAll('button')) button.click()
     expect(g.__log).toEqual(['amd', 'blg', 'c'])
   })
+
+  // Not supported: the row shows no default, rather than the accessor's source.
+  test('a nested default that reads the outer index', async () => {
+    const { render } = await runtime
+    const { name } = await load(`<div>{list().map(({ id, kids }, i) => <ul key={id}>{kids.map(({ id: k, size = i }) => <li key={k}>{k}{size}</li>)}</ul>)}</div>`, [{ id: 'a', kids: [{ id: 'x', size: 7 }] }])
+    render(document.body, name, {})
+    expect(texts()).toEqual(['x7'])
+    g.__set([{ id: 'a', kids: [{ id: 'x' }] }])
+    expect(texts().join()).not.toContain('=>')
+  })
 })
