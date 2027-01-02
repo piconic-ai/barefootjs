@@ -262,7 +262,7 @@
     },
     "packages/client/src/runtime/apply-rest-attrs.ts": {
       "applyRestAttrs/<anonymous>": [
-        36
+        35
       ]
     },
     "packages/client/src/runtime/component.ts": {
