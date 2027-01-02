@@ -5119,6 +5119,27 @@ function ownLengthMark(
   return {}
 }
 
+/** `pattern` reads a name declared in a method callback (`.map(row => …)`) around its own callback. */
+function readsEnclosingCallbackName(pattern: ts.BindingName): boolean {
+  const own = new Set<string>()
+  collectBindingNames(pattern, own)
+  const reads = new Set([...extractFreeIdentifiersFromNode(pattern)].filter(name => !own.has(name)))
+  if (reads.size === 0) return false
+
+  const declared = new Set<string>()
+  const collect = (n: ts.Node): void => {
+    if (ts.isParameter(n) || ts.isVariableDeclaration(n)) collectBindingNames(n.name, declared)
+    else if (ts.isFunctionDeclaration(n) && n.name) declared.add(n.name.text)
+    ts.forEachChild(n, collect)
+  }
+  const ownCallback = pattern.parent.parent
+  for (let n = ownCallback?.parent; n; n = n.parent) {
+    if (!ts.isArrowFunction(n) && !ts.isFunctionExpression(n)) continue
+    if (ts.isCallExpression(n.parent) && ts.isPropertyAccessExpression(n.parent.expression)) collect(n)
+  }
+  return [...reads].some(name => declared.has(name))
+}
+
 /**
  * Build the list of destructured bindings for a `.map()` callback parameter.
  *
@@ -5141,6 +5162,9 @@ function extractLoopParamBindings(
 
   const bindings: LoopParamBinding[] = []
   let unsupported = false
+  // The pattern is emitted as written, where a name of an outer row's callback
+  // may be an accessor function or out of scope.
+  const readsOuterRow = readsEnclosingCallbackName(pattern)
 
   // Authoritative IdentifierName classification, built on TS's own
   // `isIdentifierStart` / `isIdentifierPart` primitives so the rule is
@@ -5173,8 +5197,11 @@ function extractLoopParamBindings(
     p: ts.ArrayBindingPattern | ts.ObjectBindingPattern,
     prefix: string,
     segments: readonly LoopBindingPathSegment[],
+    // A default on the way to a binding: no fixed path yields its value.
+    viaDefault: { pattern?: string },
   ): void => {
     if (unsupported) return
+    const defaulted = (el: ts.BindingElement) => el.initializer && !readsOuterRow ? { pattern: pattern.getText() } : viaDefault
     if (ts.isArrayBindingPattern(p)) {
       const elements = p.elements
       for (let index = 0; index < elements.length; index++) {
@@ -5200,15 +5227,16 @@ function extractLoopParamBindings(
             path: prefix,
             rest: { kind: 'array', from: index },
             segments,
+            ...viaDefault,
           })
           return
         }
         const path = `${prefix}[${index}]`
         const nextSegments = [...segments, { kind: 'index', index } as const]
         if (ts.isIdentifier(el.name)) {
-          bindings.push({ name: el.name.text, path, segments: nextSegments })
+          bindings.push({ name: el.name.text, path, segments: nextSegments, ...defaulted(el) })
         } else {
-          walk(el.name, path, nextSegments)
+          walk(el.name, path, nextSegments, defaulted(el))
         }
       }
       return
@@ -5238,6 +5266,7 @@ function extractLoopParamBindings(
           path: prefix,
           rest: { kind: 'object', exclude: collectedKeys },
           segments,
+          ...viaDefault,
         })
         return
       }
@@ -5259,15 +5288,15 @@ function extractLoopParamBindings(
       const path = appendDotAccess(prefix, keyText)
       const nextSegments = [...segments, { kind: 'field', key: keyText, isIdent: keyIsIdent } as const]
       if (ts.isIdentifier(el.name)) {
-        bindings.push({ name: el.name.text, path, segments: nextSegments, ...ownLengthMark(p, keyText, checker) })
+        bindings.push({ name: el.name.text, path, segments: nextSegments, ...ownLengthMark(p, keyText, checker), ...defaulted(el) })
       } else {
-        walk(el.name, path, nextSegments)
+        walk(el.name, path, nextSegments, defaulted(el))
       }
     }
   }
 
   if (ts.isArrayBindingPattern(pattern) || ts.isObjectBindingPattern(pattern)) {
-    walk(pattern, '', [])
+    walk(pattern, '', [], {})
     if (unsupported) return { unsupported: true }
     return bindings
   }

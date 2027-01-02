@@ -1400,6 +1400,12 @@ export interface LoopParamBinding {
    * `__bfItem` (#3397). Absent for a top-level row, which reads `__bfItem()`.
    */
   accessor?: string
+  /**
+   * The whole pattern as written, set when a default (`{ size = 'md' }`, or
+   * one on a pattern around the binding) takes part in the binding's value,
+   * which `path` then does not give. Client JS evaluates the pattern itself.
+   */
+  pattern?: string
 }
 
 export interface IRComponent {
