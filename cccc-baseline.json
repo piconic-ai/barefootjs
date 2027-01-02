@@ -260,11 +260,6 @@
         38
       ]
     },
-    "packages/client/src/runtime/apply-rest-attrs.ts": {
-      "applyRestAttrs/<anonymous>": [
-        35
-      ]
-    },
     "packages/client/src/runtime/component.ts": {
       "materializeComponent": [
         62

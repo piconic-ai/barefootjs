@@ -46,6 +46,7 @@ function setStringAttr(el: Element, name: string, value: string, keepSame: boole
 /**
  * Reactively apply rest attributes from a props source onto an HTML element.
  * Runs inside a createEffect so attribute values update when props change.
+ * Only a key whose value changed is written.
  *
  * @param el - The target DOM element
  * @param source - The props/rest object to read attributes from, or a thunk
@@ -115,44 +116,63 @@ export function applyRestAttrs(
     ({ c }) => c.kind !== 'ref' && c.kind !== 'event' && c.kind !== 'skip',
   )
 
+  // What each key held when it was last written. A key that still holds it is
+  // left alone, as an attribute on the element is (#4372): writing it again
+  // would reset what the reader typed or ticked in an uncontrolled field.
+  const last = new Map<string, unknown>()
+
   createEffect(() => {
+    // Attributes written in this run: a later key naming one of them (`class`
+    // and `className`) is written again, so it still wins.
+    const rewritten = new Set<string>()
     for (const { key, c } of attrEntries) {
       const value = source[key]
+      if (!rewritten.has(c.attrName) && last.has(key) && Object.is(last.get(key), value)) continue
+      last.set(key, value)
+      rewritten.add(c.attrName)
 
-      if (c.kind === 'innerHTML') {
-        // `dangerouslySetInnerHTML={{ __html }}` arriving via a rest object —
-        // set the element's raw innerHTML (the escape hatch), never an
-        // attribute. Reactive: re-runs when `source` changes.
-        const html = value as { __html?: unknown } | null | undefined
-        el.innerHTML = html != null && html.__html != null ? String(html.__html) : ''
-      } else if (!omitsAttr(value, c)) {
-        if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
-          const strVal = String(value)
-          if ((el as HTMLInputElement).value !== strVal) (el as HTMLInputElement).value = strVal
-        } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
-          (el as HTMLInputElement).checked = !!value
-        } else if (c.kind === 'boolean') {
-          el.setAttribute(c.attrName, '')
-        } else if (c.kind === 'style') {
-          const css = styleToCss(value)
-          if (css == null) el.removeAttribute('style')
-          else el.setAttribute('style', css)
-        } else {
-          setStringAttr(el, c.attrName, String(value), keepsSameValue(el, source, excludeKeys, alwaysWrite))
-        }
-      } else {
-        if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
-          (el as HTMLInputElement).value = ''
-        } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
-          (el as HTMLInputElement).checked = false
-        } else if (c.kind === 'boolean') {
-          el.removeAttribute(c.attrName)
-        } else {
-          el.removeAttribute(c.attrName)
-        }
-      }
+      writeRestAttr(el, c, value, () => keepsSameValue(el, source, excludeKeys, alwaysWrite))
     }
   })
+}
+
+/** Write one key of a rest object onto the element, or take its attribute away. */
+function writeRestAttr(el: Element, c: DOMPropClassification, value: unknown, keepSame: () => boolean): void {
+  if (c.kind === 'innerHTML') {
+    // `dangerouslySetInnerHTML={{ __html }}` arriving via a rest object —
+    // set the element's raw innerHTML (the escape hatch), never an
+    // attribute. Reactive: re-runs when `source` changes.
+    const html = value as { __html?: unknown } | null | undefined
+    el.innerHTML = html != null && html.__html != null ? String(html.__html) : ''
+  } else if (!omitsAttr(value, c)) {
+    if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
+      const strVal = String(value)
+      if ((el as HTMLInputElement).value !== strVal) (el as HTMLInputElement).value = strVal
+    } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
+      (el as HTMLInputElement).checked = !!value
+    } else if (c.kind === 'boolean') {
+      el.setAttribute(c.attrName, '')
+    } else if (c.kind === 'style') {
+      const css = styleToCss(value)
+      if (css == null) el.removeAttribute('style')
+      else el.setAttribute('style', css)
+    } else {
+      setStringAttr(el, c.attrName, String(value), keepSame())
+    }
+  } else {
+    clearRestAttr(el, c)
+  }
+}
+
+/** Take away a key that `omitsAttr` leaves off. */
+function clearRestAttr(el: Element, c: DOMPropClassification): void {
+  if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
+    (el as HTMLInputElement).value = ''
+  } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
+    (el as HTMLInputElement).checked = false
+  } else {
+    el.removeAttribute(c.attrName)
+  }
 }
 
 /** A live spread's attributes: name -> its value in the bag and how to take it away. */
