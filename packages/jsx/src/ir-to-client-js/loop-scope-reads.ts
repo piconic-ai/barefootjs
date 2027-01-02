@@ -67,9 +67,11 @@ function componentNamesOf(ctx: ComponentBindings): ComponentNames {
   if (ctx.propsObjectName) reactive.add(ctx.propsObjectName)
   if (ctx.restPropsName) reactive.add(ctx.restPropsName)
   const functions = new Map<string, FunctionInfo>()
-  for (const f of ctx.localFunctions) if (!functions.has(f.name)) functions.set(f.name, f)
+  for (const f of ctx.localFunctions) if (!functions.has(f.name) || f.inComponentBody) functions.set(f.name, f)
   const constants = new Map<string, ConstantInfo>()
-  for (const c of ctx.localConstants) if (!constants.has(c.name)) constants.set(c.name, c)
+  for (const c of ctx.localConstants) if (!constants.has(c.name) || !c.isModule) constants.set(c.name, c)
+  // A component `const` hides a module function of its name.
+  for (const [name, c] of constants) if (!c.isModule && !functions.get(name)?.inComponentBody) functions.delete(name)
   const names: ComponentNames = { reactive, functions, constants, reach: new Map() }
   namesCache.set(ctx, names)
   return names

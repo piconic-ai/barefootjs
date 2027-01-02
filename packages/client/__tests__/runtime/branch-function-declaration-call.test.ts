@@ -47,13 +47,17 @@ export function ${name}(props: { missing?: string }) {
   ${body}
   return ${jsx}
 }`
+  await loadSource(name, src)
+  return { src, name }
+}
+
+async function loadSource(name: string, src: string) {
   const result = compileJSX(src, `${name}.tsx`, { adapter: new TestAdapter() })
   expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
   const js = useRuntimeSource(result.files.find(f => f.type === 'clientJs')!.content)
   const file = join(mkdtempSync(join(tmpdir(), 'bf-branch-call-')), `${name}.mjs`)
   writeFileSync(file, js)
   await import(file)
-  return { src, name }
 }
 
 const text = () => document.body.textContent
@@ -92,5 +96,66 @@ describe('a call of a function declaration as one side of a condition', () => {
         exercise()
       })
     }
+  }
+})
+
+describe('a function declaration that reads what the caller built (#4378 review)', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  for (const [shape, jsx] of Object.entries({
+    and: `<div>{n() >= 0 && draw()}</div>`,
+    ternary: `<div>{n() < 0 ? 'none' : draw()}</div>`,
+    'list rows': `<ul>{['x'].map((k) => <li key={k}>{n() >= 0 && draw()}</li>)}</ul>`,
+  })) {
+    test(`keeps the caller's element: ${shape}`, async () => {
+      const name = `Draw${++seq}`
+      await loadSource(name, `'use client'
+import { createSignal } from '@barefootjs/client'
+
+export function ${name}(props: { render: (v: number) => unknown }) {
+  const [n, setN] = createSignal(0)
+  ;(globalThis as any).__setN = setN
+  function draw() { return props.render(n()) }
+  return ${jsx}
+}`)
+      const { render } = await import(runtimePath)
+      render(document.body, name, { render: () => document.createElement('input') })
+      const input = document.querySelector('input')!
+      input.value = 'typed'
+      ;(globalThis as any).__setN(1)
+      expect(document.querySelector('input')).toBe(input)
+      expect(input.value).toBe('typed')
+    })
+  }
+})
+
+describe("a component function named like a module function (#4378 review)", () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  for (const [shape, body] of Object.entries({
+    'function declaration': 'function say() { return `count ${n()}` }',
+    'arrow const through a function': 'function inner() { return `count ${n()}` }\n const say = () => inner()',
+  })) {
+    test(`follows the component's own: ${shape}`, async () => {
+      const name = `Shadow${++seq}`
+      await loadSource(name, `'use client'
+import { createSignal } from '@barefootjs/client'
+
+function say() { return 'module' }
+
+export function ${name}() {
+  const [n, setN] = createSignal(0)
+  ;(globalThis as any).__setN = setN
+  ${body}
+  return <p>{n() < 0 ? 'none' : say()}</p>
+}`)
+      const { render } = await import(runtimePath)
+      render(document.body, name, {})
+      exercise()
+    })
   }
 })

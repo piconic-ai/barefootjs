@@ -4510,8 +4510,10 @@ function transformConditionalBranch(
   const refsLoopParam = branchOrigin.freeRefs?.some(r => r.kind === 'render-item') ?? false
   // A call can read a signal or prop where the branch's own text names none
   // (`say()` of a `function say()`), which the classifiers above do not follow
-  // (#4373). A name the row binds hides the component's.
-  const callReaches = hasCalls && reachesReactive(
+  // (#4373). A name the row binds hides the component's. A branch that may
+  // hold an element the caller built is not re-evaluated.
+  const callerValue = hasCalls && branchReadsCallerValue(node, ctx)
+  const callReaches = hasCalls && !callerValue && reachesReactive(
     [...extractFreeIdentifiersFromNode(node)].filter(name => !ctx.scope.isBound(name)),
     ctx.analyzer,
   )
@@ -4522,7 +4524,7 @@ function transformConditionalBranch(
     slotId,
     callsReactiveGetters: callsReactive || undefined,
     hasFunctionCalls: hasCalls || undefined,
-    ...(hasCalls && branchReadsCallerValue(node, ctx) && { readsCallerValue: true as const }),
+    ...(callerValue && { readsCallerValue: true as const }),
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     origin: branchOrigin,
   })
