@@ -189,6 +189,7 @@ import { routesToRestBag, restBagOverrideFields, isScalarArrayType, hasNoInputSl
 import { GO_TEMPLATE_PRIMITIVES, SCALAR_ROW_GO_TYPES, SCALAR_ROW_ITEM_FIELD, WRAPPER_ROW_ROOT_VAR } from "./lib/constants.ts"
 import { CompileState, findModuleScopeConst, findValuedLocalConst, propsObjectKeyRead, resolveSignalParsedThroughSeedPlan } from "./lib/compile-state.ts"
 import { hasChildComponents, hasClientInteractivity, findNestedComponents } from "./analysis/component-tree.ts"
+import { peelRowPropFallbacks } from "./analysis/row-prop-fallback.ts"
 import { findDynamicRawTextChild, findForeignRcdataBlocker, isRawTextTag } from "./analysis/raw-text-element.ts"
 import { analyzeBakeableStaticChildLoop, bakedScalarAttr, scalarToGoLiteral, type BakedStaticChildItem, type BakedStaticChildLoop } from "./analysis/static-child-loop-bake.ts"
 import { analyzeBakeableStaticElementLoop, classifyBakedCondition } from "./analysis/static-element-loop-bake.ts"
@@ -1093,8 +1094,16 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   }
 
   /** Generate template output for a component. */
+  /** The IR as codegen reads loop-row props (`peelRowPropFallbacks`). The test harness reads the same view. */
+  peelRowProps(ir: ComponentIR): ComponentIR {
+    const aliases = buildImportAliasMap(ir.metadata.imports ?? [])
+    return peelRowPropFallbacks(ir, (child, prop) =>
+      !!this.childComponentShapes.get(aliases.get(child) ?? child)?.defaultedParamNames.has(prop))
+  }
+
   generate(ir: ComponentIR, options?: AdapterGenerateOptions): AdapterOutput {
     this.ensureCrossFileChildShapes(ir.metadata.imports)
+    ir = this.peelRowProps(ir)
     const { ir: authoredIr, readsChildInput } = this.settleChildSeeds(ir)
     const refusal = refuseUnboundModuleReads(authoredIr, this.extension, readsChildInput)
     if (refusal) return refusal
@@ -1814,6 +1823,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     )
     return {
       paramNames,
+      defaultedParamNames: new Set(ir.metadata.propsParams.filter(p => p.defaultValue !== undefined).map(p => p.sourceName ?? p.name)),
       readFacts: childReadFacts(ir),
       functionParamNames: new Set(ir.metadata.propsParams.filter(p => p.type.kind === 'function').map(p => p.sourceName ?? p.name)),
       restBagField: restBagFieldName,
@@ -2085,6 +2095,7 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
   /** When called by generate(), keep the observations from the current render. */
   generateTypes(ir: ComponentIR, preserveRenderReads = false): string | null {
     this.ensureCrossFileChildShapes(ir.metadata.imports)
+    ir = this.peelRowProps(ir)
     this.state.usesHtmlTemplate = false
     this.state.usesFmt = false
     if (!preserveRenderReads) {

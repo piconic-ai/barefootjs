@@ -4830,7 +4830,8 @@
         "logical:||"
       ],
       "contexts": [
-        "attribute"
+        "attribute",
+        "text"
       ]
     },
     "component-prop-undefined-literal-positions": {

@@ -12,6 +12,7 @@ export const fixture = createFixture({
 'use client'
 import { createSignal } from '@barefootjs/client'
 import { Field } from './field'
+import { Note } from './note'
 export function Form() {
   const [error, setError] = createSignal(false)
   const [hint, setHint] = createSignal('')
@@ -23,11 +24,18 @@ export function Form() {
         data-hint={hint() || undefined}
         aria-label={label() || undefined}
       />
+      <Note children={hint() || undefined} />
     </div>
   )
 }
 `,
   components: {
+    './note.tsx': `
+'use client'
+export function Note({ children }: { children?: unknown }) {
+  return <p>{children}</p>
+}
+`,
     './field.tsx': `
 'use client'
 export function Field({ type, ...props }: Record<string, unknown>) {
@@ -36,6 +44,9 @@ export function Field({ type, ...props }: Record<string, unknown>) {
 `,
   },
   expectedHtml: `
-    <div bf-s="test" bf="s1"><input aria-label="Name" bf-s="test_s0" bf="s0" data-slot="input"></div>
+    <div bf-s="test" bf="s2">
+      <input aria-label="Name" bf-s="test_s0" bf="s0" data-slot="input">
+      <p bf-s="test_s1"></p>
+    </div>
   `,
 })

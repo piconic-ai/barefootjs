@@ -151,6 +151,8 @@ export interface ChildComponentShape {
   readFacts: ChildReadFacts
   functionParamNames: ReadonlySet<string>
   paramNames: Set<string>
+  /** Caller-facing names of the params declared with a destructure default. */
+  defaultedParamNames: ReadonlySet<string>
   restBagField: string | null
   /**
    * The Go field name(s) an element-spread of the child's OWN rest binding

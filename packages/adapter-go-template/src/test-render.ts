@@ -211,7 +211,11 @@ export async function renderGoTemplateComponent(options: RenderOptions): Promise
   // first inline-exported component, else the first IR.
   const irFiles = result.files.filter(f => f.type === 'ir')
   if (irFiles.length === 0) throw new Error('No IR output (set outputIR: true)')
-  const irs = irFiles.map(f => JSON.parse(f.content) as ComponentIR)
+  // The loop-row caller inputs below are read off the same view codegen uses.
+  const irs = irFiles.map(f => {
+    const parsed = JSON.parse(f.content) as ComponentIR
+    return adapter instanceof GoTemplateAdapter ? adapter.peelRowProps(parsed) : parsed
+  })
   // Explicit `componentName` wins (multi-export sources pin which export
   // is the render target); otherwise default-export, then first inline-
   // exported, then first IR. Mirrors the Hono reference's selection so
