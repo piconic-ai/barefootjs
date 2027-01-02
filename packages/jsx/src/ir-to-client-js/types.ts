@@ -200,6 +200,8 @@ export interface ReactiveComponentProp {
    */
   expression: string
   componentName: string
+  /** Nothing the parent renders can remove or remount the child (`alwaysMountedComponents`). */
+  alwaysMounted: boolean
 }
 
 /**
@@ -213,6 +215,8 @@ export interface ReactiveChildProp extends AttrMeta {
   propName: string // The prop name (e.g., 'className')
   attrName: string // The DOM attribute name (e.g., 'class')
   expression: string // The expanded expression (with props.xxx references)
+  /** Nothing the parent renders can remove or remount the child (`alwaysMountedComponents`). */
+  alwaysMounted: boolean
 }
 
 export interface DynamicElement {

@@ -3201,23 +3201,26 @@ export function initComboboxBasicDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
+  { const __o = []
   createEffect(() => {
     if (_s10) {
-      if ('value' in _s10 && !((_s10.tagName === 'INPUT' && _s10.type !== 'range') || _s10.tagName === 'TEXTAREA')) { const __val = String(value()); if (_s10.value !== __val) _s10.value = __val }
+      if ('value' in _s10 && (!((_s10.tagName === 'INPUT' && _s10.type !== 'range') || _s10.tagName === 'TEXTAREA') || __o[0] !== _s10)) { const __val = String(value()); if (_s10.value !== __val) _s10.value = __val }
     }
   })
   createEffect(() => {
-    if (_s10) {
-      if ((_s10.tagName === 'INPUT' && _s10.type !== 'range') || _s10.tagName === 'TEXTAREA') { const __val = String(value()); if (_s10.value !== __val) _s10.value = __val }
+    if (_s10 && ((_s10.tagName === 'INPUT' && _s10.type !== 'range') || _s10.tagName === 'TEXTAREA')) {
+      __o[0] = _s10
+      const __val = String(value()); if (_s10.value !== __val) _s10.value = __val
     }
   })
+  }
 
   // Reactive child component props
-  { const __l = []; const __m = []
+  { const __l = []; const __m = []; const __o = []
   createEffect(() => {
     const [__Combobox_s10El] = $c(__scope, 's10')
     if (__Combobox_s10El) {
-      if ('value' in __Combobox_s10El && !((__Combobox_s10El.tagName === 'INPUT' && __Combobox_s10El.type !== 'range') || __Combobox_s10El.tagName === 'TEXTAREA')) { const __val = String(value()); if (__Combobox_s10El.value !== __val) __Combobox_s10El.value = __val }
+      if ('value' in __Combobox_s10El && (!((__Combobox_s10El.tagName === 'INPUT' && __Combobox_s10El.type !== 'range') || __Combobox_s10El.tagName === 'TEXTAREA') || __o[0] !== __Combobox_s10El)) { const __val = String(value()); if (__Combobox_s10El.value !== __val) __Combobox_s10El.value = __val }
     }
     const [__ComboboxTrigger_s1El] = $c(__scope, 's1')
     if (__ComboboxTrigger_s1El) {
@@ -3230,8 +3233,9 @@ export function initComboboxBasicDemo(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__Combobox_s10El] = $c(__scope, 's10')
-    if (__Combobox_s10El) {
-      if ((__Combobox_s10El.tagName === 'INPUT' && __Combobox_s10El.type !== 'range') || __Combobox_s10El.tagName === 'TEXTAREA') { const __val = String(value()); if (__Combobox_s10El.value !== __val) __Combobox_s10El.value = __val }
+    if (__Combobox_s10El && ((__Combobox_s10El.tagName === 'INPUT' && __Combobox_s10El.type !== 'range') || __Combobox_s10El.tagName === 'TEXTAREA')) {
+      __o[0] = __Combobox_s10El
+      const __val = String(value()); if (__Combobox_s10El.value !== __val) __Combobox_s10El.value = __val
     }
   })
   }
@@ -3275,31 +3279,35 @@ export function initComboboxFormDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
+  { const __o = []
   createEffect(() => {
     if (_s10) {
-      if ('value' in _s10 && !((_s10.tagName === 'INPUT' && _s10.type !== 'range') || _s10.tagName === 'TEXTAREA')) { const __val = String(language()); if (_s10.value !== __val) _s10.value = __val }
+      if ('value' in _s10 && (!((_s10.tagName === 'INPUT' && _s10.type !== 'range') || _s10.tagName === 'TEXTAREA') || __o[0] !== _s10)) { const __val = String(language()); if (_s10.value !== __val) _s10.value = __val }
     }
     if (_s21) {
-      if ('value' in _s21 && !((_s21.tagName === 'INPUT' && _s21.type !== 'range') || _s21.tagName === 'TEXTAREA')) { const __val = String(framework()); if (_s21.value !== __val) _s21.value = __val }
+      if ('value' in _s21 && (!((_s21.tagName === 'INPUT' && _s21.type !== 'range') || _s21.tagName === 'TEXTAREA') || __o[6] !== _s21)) { const __val = String(framework()); if (_s21.value !== __val) _s21.value = __val }
     }
   })
   createEffect(() => {
-    if (_s10) {
-      if ((_s10.tagName === 'INPUT' && _s10.type !== 'range') || _s10.tagName === 'TEXTAREA') { const __val = String(language()); if (_s10.value !== __val) _s10.value = __val }
+    if (_s10 && ((_s10.tagName === 'INPUT' && _s10.type !== 'range') || _s10.tagName === 'TEXTAREA')) {
+      __o[0] = _s10
+      const __val = String(language()); if (_s10.value !== __val) _s10.value = __val
     }
   })
   createEffect(() => {
-    if (_s21) {
-      if ((_s21.tagName === 'INPUT' && _s21.type !== 'range') || _s21.tagName === 'TEXTAREA') { const __val = String(framework()); if (_s21.value !== __val) _s21.value = __val }
+    if (_s21 && ((_s21.tagName === 'INPUT' && _s21.type !== 'range') || _s21.tagName === 'TEXTAREA')) {
+      __o[6] = _s21
+      const __val = String(framework()); if (_s21.value !== __val) _s21.value = __val
     }
   })
+  }
 
   // Reactive child component props
-  { const __l = []; const __m = []
+  { const __l = []; const __m = []; const __o = []
   createEffect(() => {
     const [__Combobox_s10El] = $c(__scope, 's10')
     if (__Combobox_s10El) {
-      if ('value' in __Combobox_s10El && !((__Combobox_s10El.tagName === 'INPUT' && __Combobox_s10El.type !== 'range') || __Combobox_s10El.tagName === 'TEXTAREA')) { const __val = String(language()); if (__Combobox_s10El.value !== __val) __Combobox_s10El.value = __val }
+      if ('value' in __Combobox_s10El && (!((__Combobox_s10El.tagName === 'INPUT' && __Combobox_s10El.type !== 'range') || __Combobox_s10El.tagName === 'TEXTAREA') || __o[0] !== __Combobox_s10El)) { const __val = String(language()); if (__Combobox_s10El.value !== __val) __Combobox_s10El.value = __val }
     }
     const [__ComboboxTrigger_s1El] = $c(__scope, 's1')
     if (__ComboboxTrigger_s1El) {
@@ -3311,7 +3319,7 @@ export function initComboboxFormDemo(__scope, _p = {}) {
     }
     const [__Combobox_s21El] = $c(__scope, 's21')
     if (__Combobox_s21El) {
-      if ('value' in __Combobox_s21El && !((__Combobox_s21El.tagName === 'INPUT' && __Combobox_s21El.type !== 'range') || __Combobox_s21El.tagName === 'TEXTAREA')) { const __val = String(framework()); if (__Combobox_s21El.value !== __val) __Combobox_s21El.value = __val }
+      if ('value' in __Combobox_s21El && (!((__Combobox_s21El.tagName === 'INPUT' && __Combobox_s21El.type !== 'range') || __Combobox_s21El.tagName === 'TEXTAREA') || __o[7] !== __Combobox_s21El)) { const __val = String(framework()); if (__Combobox_s21El.value !== __val) __Combobox_s21El.value = __val }
     }
     const [__ComboboxTrigger_s12El] = $c(__scope, 's12')
     if (__ComboboxTrigger_s12El) {
@@ -3324,14 +3332,16 @@ export function initComboboxFormDemo(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__Combobox_s10El] = $c(__scope, 's10')
-    if (__Combobox_s10El) {
-      if ((__Combobox_s10El.tagName === 'INPUT' && __Combobox_s10El.type !== 'range') || __Combobox_s10El.tagName === 'TEXTAREA') { const __val = String(language()); if (__Combobox_s10El.value !== __val) __Combobox_s10El.value = __val }
+    if (__Combobox_s10El && ((__Combobox_s10El.tagName === 'INPUT' && __Combobox_s10El.type !== 'range') || __Combobox_s10El.tagName === 'TEXTAREA')) {
+      __o[0] = __Combobox_s10El
+      const __val = String(language()); if (__Combobox_s10El.value !== __val) __Combobox_s10El.value = __val
     }
   })
   createEffect(() => {
     const [__Combobox_s21El] = $c(__scope, 's21')
-    if (__Combobox_s21El) {
-      if ((__Combobox_s21El.tagName === 'INPUT' && __Combobox_s21El.type !== 'range') || __Combobox_s21El.tagName === 'TEXTAREA') { const __val = String(framework()); if (__Combobox_s21El.value !== __val) __Combobox_s21El.value = __val }
+    if (__Combobox_s21El && ((__Combobox_s21El.tagName === 'INPUT' && __Combobox_s21El.type !== 'range') || __Combobox_s21El.tagName === 'TEXTAREA')) {
+      __o[7] = __Combobox_s21El
+      const __val = String(framework()); if (__Combobox_s21El.value !== __val) __Combobox_s21El.value = __val
     }
   })
   }
@@ -3384,23 +3394,26 @@ export function initComboboxGroupedDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
+  { const __o = []
   createEffect(() => {
     if (_s20) {
-      if ('value' in _s20 && !((_s20.tagName === 'INPUT' && _s20.type !== 'range') || _s20.tagName === 'TEXTAREA')) { const __val = String(timezone()); if (_s20.value !== __val) _s20.value = __val }
+      if ('value' in _s20 && (!((_s20.tagName === 'INPUT' && _s20.type !== 'range') || _s20.tagName === 'TEXTAREA') || __o[0] !== _s20)) { const __val = String(timezone()); if (_s20.value !== __val) _s20.value = __val }
     }
   })
   createEffect(() => {
-    if (_s20) {
-      if ((_s20.tagName === 'INPUT' && _s20.type !== 'range') || _s20.tagName === 'TEXTAREA') { const __val = String(timezone()); if (_s20.value !== __val) _s20.value = __val }
+    if (_s20 && ((_s20.tagName === 'INPUT' && _s20.type !== 'range') || _s20.tagName === 'TEXTAREA')) {
+      __o[0] = _s20
+      const __val = String(timezone()); if (_s20.value !== __val) _s20.value = __val
     }
   })
+  }
 
   // Reactive child component props
-  { const __l = []; const __m = []
+  { const __l = []; const __m = []; const __o = []
   createEffect(() => {
     const [__Combobox_s20El] = $c(__scope, 's20')
     if (__Combobox_s20El) {
-      if ('value' in __Combobox_s20El && !((__Combobox_s20El.tagName === 'INPUT' && __Combobox_s20El.type !== 'range') || __Combobox_s20El.tagName === 'TEXTAREA')) { const __val = String(timezone()); if (__Combobox_s20El.value !== __val) __Combobox_s20El.value = __val }
+      if ('value' in __Combobox_s20El && (!((__Combobox_s20El.tagName === 'INPUT' && __Combobox_s20El.type !== 'range') || __Combobox_s20El.tagName === 'TEXTAREA') || __o[0] !== __Combobox_s20El)) { const __val = String(timezone()); if (__Combobox_s20El.value !== __val) __Combobox_s20El.value = __val }
     }
     const [__ComboboxTrigger_s1El] = $c(__scope, 's1')
     if (__ComboboxTrigger_s1El) {
@@ -3413,8 +3426,9 @@ export function initComboboxGroupedDemo(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__Combobox_s20El] = $c(__scope, 's20')
-    if (__Combobox_s20El) {
-      if ((__Combobox_s20El.tagName === 'INPUT' && __Combobox_s20El.type !== 'range') || __Combobox_s20El.tagName === 'TEXTAREA') { const __val = String(timezone()); if (__Combobox_s20El.value !== __val) __Combobox_s20El.value = __val }
+    if (__Combobox_s20El && ((__Combobox_s20El.tagName === 'INPUT' && __Combobox_s20El.type !== 'range') || __Combobox_s20El.tagName === 'TEXTAREA')) {
+      __o[0] = __Combobox_s20El
+      const __val = String(timezone()); if (__Combobox_s20El.value !== __val) __Combobox_s20El.value = __val
     }
   })
   }

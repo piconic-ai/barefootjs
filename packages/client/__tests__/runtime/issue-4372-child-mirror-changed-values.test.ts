@@ -149,4 +149,69 @@ export function SelectForm() {
 
     expect(select.value).toBe('b')
   })
+
+  test.each([
+    ['a bare getter', 'text()'],
+    ['a derived value', "text().replace('-', '')"],
+  ])('a child in a branch hidden at first still follows the parent: %s', async (_name, value) => {
+    const name = value === 'text()' ? 'BranchForm' : 'DerivedBranchForm'
+    const { root, click } = await mount(`'use client'
+import { createSignal } from '@barefootjs/client'
+
+function Kid(props: { value?: string }) {
+  return <input />
+}
+
+function Other(props: { title: string }) {
+  return <b title={props.title} />
+}
+
+export function ${name}() {
+  const [show, setShow] = createSignal(false)
+  const [text, setText] = createSignal('a')
+  const [busy, setBusy] = createSignal(false)
+  return (
+    <div>
+      <button id="show" type="button" onClick={() => setShow(true)}>show</button>
+      <button id="text" type="button" onClick={() => setText(text() + 'b')}>text</button>
+      <button id="busy" type="button" onClick={() => setBusy(!busy())}>busy</button>
+      {show() ? <div><Kid value={${value}} /></div> : <span />}
+      <Other title={String(busy())} />
+    </div>
+  )
+}`, name)
+
+    click('show')
+    click('text')
+    click('busy')
+    click('text')
+
+    expect(root.querySelector('input')!.value).toBe('abb')
+  })
+
+  test('a range input that the child turns into a text field still follows the parent', async () => {
+    const { inputs, click } = await mount(`'use client'
+import { createSignal } from '@barefootjs/client'
+
+function Kid(props: { value?: string; type: string }) {
+  return <input type={props.type} />
+}
+
+export function RetypedForm() {
+  const [type, setType] = createSignal('range')
+  const [text, setText] = createSignal('10')
+  return (
+    <div>
+      <button id="type" type="button" onClick={() => setType('text')}>type</button>
+      <button id="text" type="button" onClick={() => setText('20')}>text</button>
+      <Kid value={text()} type={type()} />
+    </div>
+  )
+}`, 'RetypedForm')
+
+    click('type')
+    click('text')
+
+    expect(inputs[0]!.value).toBe('20')
+  })
 })

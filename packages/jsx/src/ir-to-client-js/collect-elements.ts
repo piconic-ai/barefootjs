@@ -664,7 +664,7 @@ function callerBagCallChildrenEntry(comp: Pick<IRComponent, 'props' | 'children'
  * Mirrors the wrap-decision pass done during propsExpr construction; kept as a dedicated
  * side-effect helper so `buildComponentPropsExpr` stays a pure function.
  */
-function collectReactiveChildProps(node: IRComponent, ctx: ClientJsContext): void {
+function collectReactiveChildProps(node: IRComponent, ctx: ClientJsContext, alwaysMounted: boolean): void {
   for (const [index, prop] of node.props.entries()) {
     if (prop.name === '...' || prop.name.startsWith('...')) continue
     if (prop.value.kind === 'jsx-children') continue
@@ -705,10 +705,29 @@ function collectReactiveChildProps(node: IRComponent, ctx: ClientJsContext): voi
       slotId: node.slotId,
       propName: prop.name,
       attrName,
+      alwaysMounted,
       expression: mergedExplicitPropExpr(node.props, index, expandedValue, spread => expandDynamicPropValue(attrValueToString(spread.value)!, ctx)),
       ...pickAttrMetaFromIR(prop),
     })
   }
+}
+
+/**
+ * The components under `root` that nothing this component renders can remove or
+ * remount: every ancestor is an element, a fragment or a provider. A branch, a
+ * loop, an async boundary or another component's children are not certain.
+ */
+function alwaysMountedComponents(root: IRNode): Set<IRComponent> {
+  const found = new Set<IRComponent>()
+  const skip = (): void => {}
+  walkIR(root, null, {
+    conditional: skip,
+    ifStatement: skip,
+    loop: skip,
+    async: skip,
+    component: ({ node }) => { found.add(node) },
+  })
+  return found
 }
 
 /** Convert raw component info from IR traversal to ConditionalBranchChildComponent with built propsExpr. */
@@ -744,6 +763,7 @@ export function collectElements(
   // and once `insert()` re-renders the branch it even targets a detached
   // node, so `initChild`'s re-entry guard can't catch it.
   const branchOwnedComponents = new Set<IRComponent>()
+  const mounted = insideConditional ? new Set<IRComponent>() : alwaysMountedComponents(node)
   const claimBranchComponents = (c: IRConditional): void => {
     for (const branch of [c.whenTrue, c.whenFalse]) {
       for (const comp of collectConditionalBranchComponentNodes(branch)) branchOwnedComponents.add(comp)
@@ -1110,13 +1130,14 @@ export function collectElements(
                 propName: prop.name,
                 expression: mergedExplicitPropExpr(c.props, index, value, spread => expandDynamicPropValue(attrValueToString(spread.value)!, ctx)),
                 componentName: c.name,
+                alwaysMounted: mounted.has(c),
               })
             }
           }
         }
       }
 
-      collectReactiveChildProps(c, ctx)
+      collectReactiveChildProps(c, ctx, mounted.has(c))
 
       if (!branchOwnedComponents.has(c)) {
         ctx.childInits.push({

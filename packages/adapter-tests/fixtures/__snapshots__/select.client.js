@@ -2987,23 +2987,26 @@ export function initSelectBasicDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
+  { const __o = []
   createEffect(() => {
     if (_s8) {
-      if ('value' in _s8 && !((_s8.tagName === 'INPUT' && _s8.type !== 'range') || _s8.tagName === 'TEXTAREA')) { const __val = String(value()); if (_s8.value !== __val) _s8.value = __val }
+      if ('value' in _s8 && (!((_s8.tagName === 'INPUT' && _s8.type !== 'range') || _s8.tagName === 'TEXTAREA') || __o[0] !== _s8)) { const __val = String(value()); if (_s8.value !== __val) _s8.value = __val }
     }
   })
   createEffect(() => {
-    if (_s8) {
-      if ((_s8.tagName === 'INPUT' && _s8.type !== 'range') || _s8.tagName === 'TEXTAREA') { const __val = String(value()); if (_s8.value !== __val) _s8.value = __val }
+    if (_s8 && ((_s8.tagName === 'INPUT' && _s8.type !== 'range') || _s8.tagName === 'TEXTAREA')) {
+      __o[0] = _s8
+      const __val = String(value()); if (_s8.value !== __val) _s8.value = __val
     }
   })
+  }
 
   // Reactive child component props
-  { const __l = []; const __m = []
+  { const __l = []; const __m = []; const __o = []
   createEffect(() => {
     const [__Select_s8El] = $c(__scope, 's8')
     if (__Select_s8El) {
-      if ('value' in __Select_s8El && !((__Select_s8El.tagName === 'INPUT' && __Select_s8El.type !== 'range') || __Select_s8El.tagName === 'TEXTAREA')) { const __val = String(value()); if (__Select_s8El.value !== __val) __Select_s8El.value = __val }
+      if ('value' in __Select_s8El && (!((__Select_s8El.tagName === 'INPUT' && __Select_s8El.type !== 'range') || __Select_s8El.tagName === 'TEXTAREA') || __o[0] !== __Select_s8El)) { const __val = String(value()); if (__Select_s8El.value !== __val) __Select_s8El.value = __val }
     }
     const [__SelectTrigger_s1El] = $c(__scope, 's1')
     if (__SelectTrigger_s1El) {
@@ -3016,8 +3019,9 @@ export function initSelectBasicDemo(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__Select_s8El] = $c(__scope, 's8')
-    if (__Select_s8El) {
-      if ((__Select_s8El.tagName === 'INPUT' && __Select_s8El.type !== 'range') || __Select_s8El.tagName === 'TEXTAREA') { const __val = String(value()); if (__Select_s8El.value !== __val) __Select_s8El.value = __val }
+    if (__Select_s8El && ((__Select_s8El.tagName === 'INPUT' && __Select_s8El.type !== 'range') || __Select_s8El.tagName === 'TEXTAREA')) {
+      __o[0] = __Select_s8El
+      const __val = String(value()); if (__Select_s8El.value !== __val) __Select_s8El.value = __val
     }
   })
   }
@@ -3061,39 +3065,44 @@ export function initSelectFormDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
+  { const __o = []
   createEffect(() => {
     if (_s7) {
-      if ('value' in _s7 && !((_s7.tagName === 'INPUT' && _s7.type !== 'range') || _s7.tagName === 'TEXTAREA')) { const __val = String(framework()); if (_s7.value !== __val) _s7.value = __val }
+      if ('value' in _s7 && (!((_s7.tagName === 'INPUT' && _s7.type !== 'range') || _s7.tagName === 'TEXTAREA') || __o[0] !== _s7)) { const __val = String(framework()); if (_s7.value !== __val) _s7.value = __val }
     }
     if (_s15) {
-      if ('value' in _s15 && !((_s15.tagName === 'INPUT' && _s15.type !== 'range') || _s15.tagName === 'TEXTAREA')) { const __val = String(role()); if (_s15.value !== __val) _s15.value = __val }
+      if ('value' in _s15 && (!((_s15.tagName === 'INPUT' && _s15.type !== 'range') || _s15.tagName === 'TEXTAREA') || __o[6] !== _s15)) { const __val = String(role()); if (_s15.value !== __val) _s15.value = __val }
     }
     if (_s23) {
-      if ('value' in _s23 && !((_s23.tagName === 'INPUT' && _s23.type !== 'range') || _s23.tagName === 'TEXTAREA')) { const __val = String(experience()); if (_s23.value !== __val) _s23.value = __val }
+      if ('value' in _s23 && (!((_s23.tagName === 'INPUT' && _s23.type !== 'range') || _s23.tagName === 'TEXTAREA') || __o[12] !== _s23)) { const __val = String(experience()); if (_s23.value !== __val) _s23.value = __val }
     }
   })
   createEffect(() => {
-    if (_s7) {
-      if ((_s7.tagName === 'INPUT' && _s7.type !== 'range') || _s7.tagName === 'TEXTAREA') { const __val = String(framework()); if (_s7.value !== __val) _s7.value = __val }
+    if (_s7 && ((_s7.tagName === 'INPUT' && _s7.type !== 'range') || _s7.tagName === 'TEXTAREA')) {
+      __o[0] = _s7
+      const __val = String(framework()); if (_s7.value !== __val) _s7.value = __val
     }
   })
   createEffect(() => {
-    if (_s15) {
-      if ((_s15.tagName === 'INPUT' && _s15.type !== 'range') || _s15.tagName === 'TEXTAREA') { const __val = String(role()); if (_s15.value !== __val) _s15.value = __val }
+    if (_s15 && ((_s15.tagName === 'INPUT' && _s15.type !== 'range') || _s15.tagName === 'TEXTAREA')) {
+      __o[6] = _s15
+      const __val = String(role()); if (_s15.value !== __val) _s15.value = __val
     }
   })
   createEffect(() => {
-    if (_s23) {
-      if ((_s23.tagName === 'INPUT' && _s23.type !== 'range') || _s23.tagName === 'TEXTAREA') { const __val = String(experience()); if (_s23.value !== __val) _s23.value = __val }
+    if (_s23 && ((_s23.tagName === 'INPUT' && _s23.type !== 'range') || _s23.tagName === 'TEXTAREA')) {
+      __o[12] = _s23
+      const __val = String(experience()); if (_s23.value !== __val) _s23.value = __val
     }
   })
+  }
 
   // Reactive child component props
-  { const __l = []; const __m = []
+  { const __l = []; const __m = []; const __o = []
   createEffect(() => {
     const [__Select_s7El] = $c(__scope, 's7')
     if (__Select_s7El) {
-      if ('value' in __Select_s7El && !((__Select_s7El.tagName === 'INPUT' && __Select_s7El.type !== 'range') || __Select_s7El.tagName === 'TEXTAREA')) { const __val = String(framework()); if (__Select_s7El.value !== __val) __Select_s7El.value = __val }
+      if ('value' in __Select_s7El && (!((__Select_s7El.tagName === 'INPUT' && __Select_s7El.type !== 'range') || __Select_s7El.tagName === 'TEXTAREA') || __o[0] !== __Select_s7El)) { const __val = String(framework()); if (__Select_s7El.value !== __val) __Select_s7El.value = __val }
     }
     const [__SelectTrigger_s1El] = $c(__scope, 's1')
     if (__SelectTrigger_s1El) {
@@ -3105,7 +3114,7 @@ export function initSelectFormDemo(__scope, _p = {}) {
     }
     const [__Select_s15El] = $c(__scope, 's15')
     if (__Select_s15El) {
-      if ('value' in __Select_s15El && !((__Select_s15El.tagName === 'INPUT' && __Select_s15El.type !== 'range') || __Select_s15El.tagName === 'TEXTAREA')) { const __val = String(role()); if (__Select_s15El.value !== __val) __Select_s15El.value = __val }
+      if ('value' in __Select_s15El && (!((__Select_s15El.tagName === 'INPUT' && __Select_s15El.type !== 'range') || __Select_s15El.tagName === 'TEXTAREA') || __o[7] !== __Select_s15El)) { const __val = String(role()); if (__Select_s15El.value !== __val) __Select_s15El.value = __val }
     }
     const [__SelectTrigger_s9El] = $c(__scope, 's9')
     if (__SelectTrigger_s9El) {
@@ -3117,7 +3126,7 @@ export function initSelectFormDemo(__scope, _p = {}) {
     }
     const [__Select_s23El] = $c(__scope, 's23')
     if (__Select_s23El) {
-      if ('value' in __Select_s23El && !((__Select_s23El.tagName === 'INPUT' && __Select_s23El.type !== 'range') || __Select_s23El.tagName === 'TEXTAREA')) { const __val = String(experience()); if (__Select_s23El.value !== __val) __Select_s23El.value = __val }
+      if ('value' in __Select_s23El && (!((__Select_s23El.tagName === 'INPUT' && __Select_s23El.type !== 'range') || __Select_s23El.tagName === 'TEXTAREA') || __o[14] !== __Select_s23El)) { const __val = String(experience()); if (__Select_s23El.value !== __val) __Select_s23El.value = __val }
     }
     const [__SelectTrigger_s17El] = $c(__scope, 's17')
     if (__SelectTrigger_s17El) {
@@ -3130,20 +3139,23 @@ export function initSelectFormDemo(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__Select_s7El] = $c(__scope, 's7')
-    if (__Select_s7El) {
-      if ((__Select_s7El.tagName === 'INPUT' && __Select_s7El.type !== 'range') || __Select_s7El.tagName === 'TEXTAREA') { const __val = String(framework()); if (__Select_s7El.value !== __val) __Select_s7El.value = __val }
+    if (__Select_s7El && ((__Select_s7El.tagName === 'INPUT' && __Select_s7El.type !== 'range') || __Select_s7El.tagName === 'TEXTAREA')) {
+      __o[0] = __Select_s7El
+      const __val = String(framework()); if (__Select_s7El.value !== __val) __Select_s7El.value = __val
     }
   })
   createEffect(() => {
     const [__Select_s15El] = $c(__scope, 's15')
-    if (__Select_s15El) {
-      if ((__Select_s15El.tagName === 'INPUT' && __Select_s15El.type !== 'range') || __Select_s15El.tagName === 'TEXTAREA') { const __val = String(role()); if (__Select_s15El.value !== __val) __Select_s15El.value = __val }
+    if (__Select_s15El && ((__Select_s15El.tagName === 'INPUT' && __Select_s15El.type !== 'range') || __Select_s15El.tagName === 'TEXTAREA')) {
+      __o[7] = __Select_s15El
+      const __val = String(role()); if (__Select_s15El.value !== __val) __Select_s15El.value = __val
     }
   })
   createEffect(() => {
     const [__Select_s23El] = $c(__scope, 's23')
-    if (__Select_s23El) {
-      if ((__Select_s23El.tagName === 'INPUT' && __Select_s23El.type !== 'range') || __Select_s23El.tagName === 'TEXTAREA') { const __val = String(experience()); if (__Select_s23El.value !== __val) __Select_s23El.value = __val }
+    if (__Select_s23El && ((__Select_s23El.tagName === 'INPUT' && __Select_s23El.type !== 'range') || __Select_s23El.tagName === 'TEXTAREA')) {
+      __o[14] = __Select_s23El
+      const __val = String(experience()); if (__Select_s23El.value !== __val) __Select_s23El.value = __val
     }
   })
   }
@@ -3199,23 +3211,26 @@ export function initSelectGroupedDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
+  { const __o = []
   createEffect(() => {
     if (_s21) {
-      if ('value' in _s21 && !((_s21.tagName === 'INPUT' && _s21.type !== 'range') || _s21.tagName === 'TEXTAREA')) { const __val = String(timezone()); if (_s21.value !== __val) _s21.value = __val }
+      if ('value' in _s21 && (!((_s21.tagName === 'INPUT' && _s21.type !== 'range') || _s21.tagName === 'TEXTAREA') || __o[0] !== _s21)) { const __val = String(timezone()); if (_s21.value !== __val) _s21.value = __val }
     }
   })
   createEffect(() => {
-    if (_s21) {
-      if ((_s21.tagName === 'INPUT' && _s21.type !== 'range') || _s21.tagName === 'TEXTAREA') { const __val = String(timezone()); if (_s21.value !== __val) _s21.value = __val }
+    if (_s21 && ((_s21.tagName === 'INPUT' && _s21.type !== 'range') || _s21.tagName === 'TEXTAREA')) {
+      __o[0] = _s21
+      const __val = String(timezone()); if (_s21.value !== __val) _s21.value = __val
     }
   })
+  }
 
   // Reactive child component props
-  { const __l = []; const __m = []
+  { const __l = []; const __m = []; const __o = []
   createEffect(() => {
     const [__Select_s21El] = $c(__scope, 's21')
     if (__Select_s21El) {
-      if ('value' in __Select_s21El && !((__Select_s21El.tagName === 'INPUT' && __Select_s21El.type !== 'range') || __Select_s21El.tagName === 'TEXTAREA')) { const __val = String(timezone()); if (__Select_s21El.value !== __val) __Select_s21El.value = __val }
+      if ('value' in __Select_s21El && (!((__Select_s21El.tagName === 'INPUT' && __Select_s21El.type !== 'range') || __Select_s21El.tagName === 'TEXTAREA') || __o[0] !== __Select_s21El)) { const __val = String(timezone()); if (__Select_s21El.value !== __val) __Select_s21El.value = __val }
     }
     const [__SelectTrigger_s1El] = $c(__scope, 's1')
     if (__SelectTrigger_s1El) {
@@ -3228,8 +3243,9 @@ export function initSelectGroupedDemo(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__Select_s21El] = $c(__scope, 's21')
-    if (__Select_s21El) {
-      if ((__Select_s21El.tagName === 'INPUT' && __Select_s21El.type !== 'range') || __Select_s21El.tagName === 'TEXTAREA') { const __val = String(timezone()); if (__Select_s21El.value !== __val) __Select_s21El.value = __val }
+    if (__Select_s21El && ((__Select_s21El.tagName === 'INPUT' && __Select_s21El.type !== 'range') || __Select_s21El.tagName === 'TEXTAREA')) {
+      __o[0] = __Select_s21El
+      const __val = String(timezone()); if (__Select_s21El.value !== __val) __Select_s21El.value = __val
     }
   })
   }

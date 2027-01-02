@@ -3276,24 +3276,16 @@ export function initDropdownMenuCheckboxDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
-  { const __m = []; const __l = []
+  { const __m = []
   createEffect(() => {
     if (__scope) {
       if (__m[0] ??= __scope.hasAttribute('open')) __scope.open = !!(open())
     }
     if (_s3) {
-      { const __x = showStatus()
-      if (!(1 in __l) || !Object.is(__l[1], __x)) {
-        if (__m[1] ??= _s3.hasAttribute('checked')) _s3.checked = !!(__x)
-      }
-      __l[1] = __x }
+      if (__m[1] ??= _s3.hasAttribute('checked')) _s3.checked = !!(showStatus())
     }
     if (_s4) {
-      { const __x = showActivity()
-      if (!(2 in __l) || !Object.is(__l[2], __x)) {
-        if (__m[2] ??= _s4.hasAttribute('checked')) _s4.checked = !!(__x)
-      }
-      __l[2] = __x }
+      if (__m[2] ??= _s4.hasAttribute('checked')) _s4.checked = !!(showActivity())
     }
   }) }
 
@@ -3350,35 +3342,21 @@ export function initDropdownMenuProfileDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
-  { const __m = []; const __l = []
+  { const __m = []
   createEffect(() => {
     if (__scope) {
       if (__m[0] ??= __scope.hasAttribute('open')) __scope.open = !!(open())
     }
     if (_s11) {
-      if ('value' in _s11 && !((_s11.tagName === 'INPUT' && _s11.type !== 'range') || _s11.tagName === 'TEXTAREA')) { const __val = String(language()); if (_s11.value !== __val) _s11.value = __val }
+      if ('value' in _s11) { const __val = String(language()); if (_s11.value !== __val) _s11.value = __val }
     }
     if (_s18) {
-      { const __x = showBookmarks()
-      if (!(1 in __l) || !Object.is(__l[1], __x)) {
-        if (__m[1] ??= _s18.hasAttribute('checked')) _s18.checked = !!(__x)
-      }
-      __l[1] = __x }
+      if (__m[1] ??= _s18.hasAttribute('checked')) _s18.checked = !!(showBookmarks())
     }
     if (_s19) {
-      { const __x = showToolbar()
-      if (!(2 in __l) || !Object.is(__l[2], __x)) {
-        if (__m[2] ??= _s19.hasAttribute('checked')) _s19.checked = !!(__x)
-      }
-      __l[2] = __x }
+      if (__m[2] ??= _s19.hasAttribute('checked')) _s19.checked = !!(showToolbar())
     }
-  })
-  createEffect(() => {
-    if (_s11) {
-      if ((_s11.tagName === 'INPUT' && _s11.type !== 'range') || _s11.tagName === 'TEXTAREA') { const __val = String(language()); if (_s11.value !== __val) _s11.value = __val }
-    }
-  })
-  }
+  }) }
 
   // Reactive child component props
   { const __l = []; const __m = []
@@ -3392,7 +3370,7 @@ export function initDropdownMenuProfileDemo(__scope, _p = {}) {
     }
     const [__DropdownMenuRadioGroup_s11El] = $c(__scope, 's11')
     if (__DropdownMenuRadioGroup_s11El) {
-      if ('value' in __DropdownMenuRadioGroup_s11El && !((__DropdownMenuRadioGroup_s11El.tagName === 'INPUT' && __DropdownMenuRadioGroup_s11El.type !== 'range') || __DropdownMenuRadioGroup_s11El.tagName === 'TEXTAREA')) { const __val = String(language()); if (__DropdownMenuRadioGroup_s11El.value !== __val) __DropdownMenuRadioGroup_s11El.value = __val }
+      if ('value' in __DropdownMenuRadioGroup_s11El) { const __val = String(language()); if (__DropdownMenuRadioGroup_s11El.value !== __val) __DropdownMenuRadioGroup_s11El.value = __val }
     }
     const [__DropdownMenuCheckboxItem_s18El] = $c(__scope, 's18')
     if (__DropdownMenuCheckboxItem_s18El) {
@@ -3410,14 +3388,7 @@ export function initDropdownMenuProfileDemo(__scope, _p = {}) {
       }
       __l[2] = __x }
     }
-  })
-  createEffect(() => {
-    const [__DropdownMenuRadioGroup_s11El] = $c(__scope, 's11')
-    if (__DropdownMenuRadioGroup_s11El) {
-      if ((__DropdownMenuRadioGroup_s11El.tagName === 'INPUT' && __DropdownMenuRadioGroup_s11El.type !== 'range') || __DropdownMenuRadioGroup_s11El.tagName === 'TEXTAREA') { const __val = String(language()); if (__DropdownMenuRadioGroup_s11El.value !== __val) __DropdownMenuRadioGroup_s11El.value = __val }
-    }
-  })
-  }
+  }) }
 
   // Initialize child components with props
   initChild('DropdownMenu', __scope, { get open() { return open() }, onOpenChange: setOpen })

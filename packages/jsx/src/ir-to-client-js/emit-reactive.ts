@@ -97,54 +97,63 @@ function emitValueUpdateStatements(target: string, expression: string): string[]
  * the direct-attribute case) still gets the live controlled-value
  * property.
  *
- * On a field the reader can edit, the write has an effect of its own
- * (`childValueMirrorEffect`), so another prop's change does not write the
- * value back over what was typed, while its own dependencies still do
- * (#4372). Any other root (a `<select>` whose options may arrive later, a
- * range input clamped to `min` / `max`) is written from the effect the props
- * share. `editable` says which of the two this statement is.
+ * `owner` is set where the shared effect must leave a field to the field's own
+ * effect (`childValueMirror`): the statement then runs only for a root that is
+ * not a field, or that no such effect has written yet.
  */
-function emitChildValueMirrorStatements(target: string, expression: string, editable: boolean): string[] {
-  const isField = `(${target}.tagName === 'INPUT' && ${target}.type !== 'range') || ${target}.tagName === 'TEXTAREA'`
-  const guard = editable ? isField : `'value' in ${target} && !(${isField})`
+function emitChildValueMirrorStatements(target: string, expression: string, owner: string | null = null): string[] {
+  const own = owner === null ? '' : ` && (!(${isEditableField(target)}) || ${owner} !== ${target})`
   return [
-    `if (${guard}) { const __val = String(${expression}); if (${target}.value !== __val) ${target}.value = __val }`,
+    `if ('value' in ${target}${own}) { ${mirrorValueWrite(target, expression)} }`,
   ]
 }
 
-/** The effect that writes one mirrored `value` onto a child's editable root; `lookup` declares `target`. */
-function childValueMirrorEffect(lookup: string[], target: string, expression: string, idArg: string): string[] {
-  return [
-    `  createEffect(() => {`,
-    ...lookup.map(line => `    ${line}`),
-    `    if (${target}) {`,
-    ...emitChildValueMirrorStatements(target, expression, true).map(stmt => `      ${stmt}`),
-    `    }`,
-    `  }${idArg})`,
-  ]
+/** An `<input>` or `<textarea>` whose value the reader can edit; a range input clamps its own. */
+function isEditableField(target: string): string {
+  return `(${target}.tagName === 'INPUT' && ${target}.type !== 'range') || ${target}.tagName === 'TEXTAREA'`
+}
+
+function mirrorValueWrite(target: string, expression: string): string {
+  return `const __val = String(${expression}); if (${target}.value !== __val) ${target}.value = __val`
+}
+
+/** Where one mirrored `value` is emitted from. */
+interface ValueMirrorSite {
+  /** Declares `target`, when the enclosing effect queries it. */
+  lookup: string[]
+  target: string
+  idArg: string
+  alwaysMounted: boolean
+  /** Slot in `__o` for the field the value's own effect has written. */
+  ownerIndex: number
 }
 
 /**
- * Both halves of one child-root `value` mirror: the statements for the shared
- * effect, and the effect of its own for an editable root.
+ * Both halves of one child-root `value` mirror. Where the child is always
+ * mounted, a field the reader can edit gets an effect of its own, so another
+ * prop's change does not write the value back over what was typed, while its
+ * own dependencies still do (#4372). The shared effect keeps writing any other
+ * root (a `<select>` whose options may arrive later, a range input clamped to
+ * `min` / `max`), and a root the child has since replaced. Elsewhere there is
+ * only the shared write: an effect that ran with no child would subscribe to
+ * nothing and never write the one mounted later.
  */
-function childValueMirror(lookup: string[], target: string, expression: string, idArg: string): { shared: string[]; own: string[] } {
+function childValueMirror(site: ValueMirrorSite, expression: string): { shared: string[]; own: string[] } {
+  const { lookup, target, idArg, alwaysMounted } = site
+  if (!alwaysMounted) return { shared: emitChildValueMirrorStatements(target, expression), own: [] }
+  const owner = `__o[${site.ownerIndex}]`
   return {
-    shared: emitChildValueMirrorStatements(target, expression, false),
-    own: childValueMirrorEffect(lookup, target, expression, idArg),
+    shared: emitChildValueMirrorStatements(target, expression, owner),
+    own: [
+      `  createEffect(() => {`,
+      ...lookup.map(line => `    ${line}`),
+      `    if (${target} && (${isEditableField(target)})) {`,
+      `      ${owner} = ${target}`,
+      `      ${mirrorValueWrite(target, expression)}`,
+      `    }`,
+      `  }${idArg})`,
+    ],
   }
-}
-
-/**
- * Any other named-prop mirror of `emitReactivePropBindings`. `checked` is
- * written only when it changes, so a sibling prop sharing the effect does not
- * tick a box again (#4372).
- */
-function emitNamedPropMirror(target: string, propName: string, expression: string, index: number): string[] {
-  const seed: MirrorSeed = { store: '__m', index }
-  return propName === 'checked'
-    ? emitDedupedAttrUpdate(target, propName, expression, {}, index, dedupGuard(index), seed)
-    : emitAttrUpdate(target, propName, expression, {}, seed)
 }
 
 /**
@@ -152,8 +161,7 @@ function emitNamedPropMirror(target: string, propName: string, expression: strin
  * not a developer-authored attribute — route it through the no-SSR-fallback
  * helper instead of `emitAttrUpdate`'s generic (attribute-fallback) dispatch;
  * see `emitChildValueMirrorStatements`'s docstring (#2716). It has its own
- * DOM-compare and consumes no dedup ordinal (#2869), and an editable root is
- * written from an effect of its own (#4372).
+ * DOM-compare and consumes no dedup ordinal (#2869).
  * `mirrorSeed` (child-prop-mirror-attr-ssr) — every other prop is the
  * CHILD-ROOT MIRROR too, not an element's own attribute binding; see
  * `emitAttrUpdate`'s docstring for why only the generic/presence branches gate
@@ -161,17 +169,15 @@ function emitNamedPropMirror(target: string, propName: string, expression: strin
  * the seed slot: unique per prop here.
  */
 function emitChildPropMirror(
-  lookup: string[],
-  target: string,
+  site: ValueMirrorSite,
   prop: ClientJsContext['reactiveChildProps'][number],
-  idArg: string,
   ordinal: number,
 ): { shared: string[]; own: string[]; nextOrdinal: number } {
   if (toHtmlAttrName(prop.attrName) === 'value') {
-    return { ...childValueMirror(lookup, target, prop.expression, idArg), nextOrdinal: ordinal }
+    return { ...childValueMirror(site, prop.expression), nextOrdinal: ordinal }
   }
   const seed: MirrorSeed = { store: '__m', index: ordinal }
-  const shared = emitDedupedAttrUpdate(target, prop.attrName, prop.expression, prop, ordinal, dedupGuard(ordinal), seed)
+  const shared = emitDedupedAttrUpdate(site.target, prop.attrName, prop.expression, prop, ordinal, dedupGuard(ordinal), seed)
   return { shared, own: [], nextOrdinal: ordinal + 1 }
 }
 
@@ -185,11 +191,31 @@ function closeMirrorBlock(lines: string[], close: string, valueEffects: string[]
   if (braced) lines.push(`  }`)
 }
 
+/** The store for the fields written by an effect of their own, declared only when there is one. */
+const OWNER_STORE_DECL = 'const __o = []'
+
+/**
+ * Any other named-prop mirror of `emitReactivePropBindings`. `checked` on an
+ * always mounted child is written only when it changes, so a sibling prop
+ * sharing the effect does not tick a box again (#4372).
+ */
+function emitNamedPropMirror(target: string, prop: ClientJsContext['reactiveProps'][number], index: number): string[] {
+  const seed: MirrorSeed = { store: '__m', index }
+  return prop.propName === 'checked' && prop.alwaysMounted
+    ? emitDedupedAttrUpdate(target, prop.propName, prop.expression, {}, index, dedupGuard(index), seed)
+    : emitAttrUpdate(target, prop.propName, prop.expression, {}, seed)
+}
+
 /** The stores `emitReactivePropBindings` declares around its effect. */
 function propBindingStores(props: ClientJsContext['reactiveProps']): string[] {
   const seeded = props.some(prop => prop.propName !== 'selected' && prop.propName !== 'value')
-  const deduped = props.some(prop => prop.propName === 'checked')
-  return [...(seeded ? [MIRROR_SEED_STORE_DECL] : []), ...(deduped ? [DEDUP_STORE_DECL] : [])]
+  const deduped = props.some(prop => prop.propName === 'checked' && prop.alwaysMounted)
+  const owned = props.some(prop => prop.propName === 'value' && prop.alwaysMounted)
+  return [
+    ...(seeded ? [MIRROR_SEED_STORE_DECL] : []),
+    ...(deduped ? [DEDUP_STORE_DECL] : []),
+    ...(owned ? [OWNER_STORE_DECL] : []),
+  ]
 }
 
 /**
@@ -868,7 +894,9 @@ export function emitReactivePropBindings(lines: string[], ctx: ClientJsContext):
         // Boolean attrs (disabled, checked, etc.) treat any attribute presence as
         // truthy, so setAttribute('disabled', 'false') still disables the element.
         } else if (prop.propName === 'value') {
-          const mirror = childValueMirror([], ref, value, bindingIdArg(ctx, prop.slotId))
+          const idArg = bindingIdArg(ctx, prop.slotId)
+          const site = { lookup: [], target: ref, idArg, alwaysMounted: prop.alwaysMounted, ownerIndex: valueEffects.length }
+          const mirror = childValueMirror(site, value)
           for (const stmt of mirror.shared) lines.push(`      ${stmt}`)
           valueEffects.push(...mirror.own)
         } else {
@@ -884,7 +912,7 @@ export function emitReactivePropBindings(lines: string[], ctx: ClientJsContext):
           // implementation of the gate — a second hand-rolled boolean
           // write here previously bypassed it entirely
           // (child-prop-mirror-attr-ssr reopened via this parallel path).
-          for (const stmt of emitNamedPropMirror(ref, prop.propName, value, seedIndex++)) lines.push(`      ${stmt}`)
+          for (const stmt of emitNamedPropMirror(ref, prop, seedIndex++)) lines.push(`      ${stmt}`)
         }
       }
       lines.push(`    }`)
@@ -899,7 +927,8 @@ export function emitReactiveChildProps(lines: string[], ctx: ClientJsContext): v
   if (ctx.reactiveChildProps.length > 0) {
     lines.push('')
     lines.push(`  // Reactive child component props`)
-    lines.push(`  { ${DEDUP_STORE_DECL}; ${MIRROR_SEED_STORE_DECL}`)
+    const owned = ctx.reactiveChildProps.some(prop => prop.alwaysMounted && toHtmlAttrName(prop.attrName) === 'value')
+    lines.push(`  { ${[DEDUP_STORE_DECL, MIRROR_SEED_STORE_DECL, ...(owned ? [OWNER_STORE_DECL] : [])].join('; ')}`)
     lines.push(`  createEffect(() => {`)
 
     const propsByComponent = new Map<string, typeof ctx.reactiveChildProps>()
@@ -927,7 +956,8 @@ export function emitReactiveChildProps(lines: string[], ctx: ClientJsContext): v
       lines.push(`    if (${varName}) {`)
       for (const prop of props) {
         const idArg = bindingIdArg(ctx, first.slotId ?? undefined)
-        const mirror = emitChildPropMirror(lookup, varName, prop, idArg, ordinal)
+        const site = { lookup, target: varName, idArg, alwaysMounted: prop.alwaysMounted, ownerIndex: valueEffects.length }
+        const mirror = emitChildPropMirror(site, prop, ordinal)
         ordinal = mirror.nextOrdinal
         for (const stmt of mirror.shared) lines.push(`      ${stmt}`)
         valueEffects.push(...mirror.own)
