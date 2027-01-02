@@ -147,7 +147,7 @@ function childValueMirror(site: ValueMirrorSite, expression: string): { shared: 
     own: [
       `  createEffect(() => {`,
       ...lookup.map(line => `    ${line}`),
-      `    if (${target} && (${isEditableField(target)})) {`,
+      `    if (${target} && (${isEditableField(target)} || ${owner} === ${target})) {`,
       `      ${owner} = ${target}`,
       `      ${mirrorValueWrite(target, expression)}`,
       `    }`,

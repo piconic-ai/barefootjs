@@ -214,4 +214,33 @@ export function RetypedForm() {
 
     expect(inputs[0]!.value).toBe('20')
   })
+
+  test('a text field that the child turns into a range input and back still follows the parent', async () => {
+    const { inputs, click } = await mount(`'use client'
+import { createSignal } from '@barefootjs/client'
+
+function Kid(props: { value?: string; type: string }) {
+  return <input type={props.type} />
+}
+
+export function ToggledForm() {
+  const [type, setType] = createSignal('text')
+  const [text, setText] = createSignal('10')
+  return (
+    <div>
+      <button id="type" type="button" onClick={() => setType(type() === 'text' ? 'range' : 'text')}>type</button>
+      <button id="text" type="button" onClick={() => setText(String(Number(text()) + 10))}>text</button>
+      <Kid value={text()} type={type()} />
+    </div>
+  )
+}`, 'ToggledForm')
+
+    click('type')
+    click('text')
+    click('text')
+    click('type')
+    click('text')
+
+    expect(inputs[0]!.value).toBe('40')
+  })
 })

@@ -58,13 +58,13 @@ export function initReactiveProps(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (_s5 && ((_s5.tagName === 'INPUT' && _s5.type !== 'range') || _s5.tagName === 'TEXTAREA')) {
+    if (_s5 && ((_s5.tagName === 'INPUT' && _s5.type !== 'range') || _s5.tagName === 'TEXTAREA' || __o[0] === _s5)) {
       __o[0] = _s5
       const __val = String(count()); if (_s5.value !== __val) _s5.value = __val
     }
   })
   createEffect(() => {
-    if (_s6 && ((_s6.tagName === 'INPUT' && _s6.type !== 'range') || _s6.tagName === 'TEXTAREA')) {
+    if (_s6 && ((_s6.tagName === 'INPUT' && _s6.type !== 'range') || _s6.tagName === 'TEXTAREA' || __o[6] === _s6)) {
       __o[6] = _s6
       const __val = String(doubled()); if (_s6.value !== __val) _s6.value = __val
     }
@@ -85,14 +85,14 @@ export function initReactiveProps(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__ReactiveChild_s5El] = $c(__scope, 's5')
-    if (__ReactiveChild_s5El && ((__ReactiveChild_s5El.tagName === 'INPUT' && __ReactiveChild_s5El.type !== 'range') || __ReactiveChild_s5El.tagName === 'TEXTAREA')) {
+    if (__ReactiveChild_s5El && ((__ReactiveChild_s5El.tagName === 'INPUT' && __ReactiveChild_s5El.type !== 'range') || __ReactiveChild_s5El.tagName === 'TEXTAREA' || __o[0] === __ReactiveChild_s5El)) {
       __o[0] = __ReactiveChild_s5El
       const __val = String(count()); if (__ReactiveChild_s5El.value !== __val) __ReactiveChild_s5El.value = __val
     }
   })
   createEffect(() => {
     const [__ReactiveChild_s6El] = $c(__scope, 's6')
-    if (__ReactiveChild_s6El && ((__ReactiveChild_s6El.tagName === 'INPUT' && __ReactiveChild_s6El.type !== 'range') || __ReactiveChild_s6El.tagName === 'TEXTAREA')) {
+    if (__ReactiveChild_s6El && ((__ReactiveChild_s6El.tagName === 'INPUT' && __ReactiveChild_s6El.type !== 'range') || __ReactiveChild_s6El.tagName === 'TEXTAREA' || __o[7] === __ReactiveChild_s6El)) {
       __o[7] = __ReactiveChild_s6El
       const __val = String(doubled()); if (__ReactiveChild_s6El.value !== __val) __ReactiveChild_s6El.value = __val
     }
@@ -190,13 +190,13 @@ export function initPropsReactivityComparison(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (_s3 && ((_s3.tagName === 'INPUT' && _s3.type !== 'range') || _s3.tagName === 'TEXTAREA')) {
+    if (_s3 && ((_s3.tagName === 'INPUT' && _s3.type !== 'range') || _s3.tagName === 'TEXTAREA' || __o[0] === _s3)) {
       __o[0] = _s3
       const __val = String(count()); if (_s3.value !== __val) _s3.value = __val
     }
   })
   createEffect(() => {
-    if (_s4 && ((_s4.tagName === 'INPUT' && _s4.type !== 'range') || _s4.tagName === 'TEXTAREA')) {
+    if (_s4 && ((_s4.tagName === 'INPUT' && _s4.type !== 'range') || _s4.tagName === 'TEXTAREA' || __o[6] === _s4)) {
       __o[6] = _s4
       const __val = String(count()); if (_s4.value !== __val) _s4.value = __val
     }
@@ -217,14 +217,14 @@ export function initPropsReactivityComparison(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__PropsStyleChild_s3El] = $c(__scope, 's3')
-    if (__PropsStyleChild_s3El && ((__PropsStyleChild_s3El.tagName === 'INPUT' && __PropsStyleChild_s3El.type !== 'range') || __PropsStyleChild_s3El.tagName === 'TEXTAREA')) {
+    if (__PropsStyleChild_s3El && ((__PropsStyleChild_s3El.tagName === 'INPUT' && __PropsStyleChild_s3El.type !== 'range') || __PropsStyleChild_s3El.tagName === 'TEXTAREA' || __o[0] === __PropsStyleChild_s3El)) {
       __o[0] = __PropsStyleChild_s3El
       const __val = String(count()); if (__PropsStyleChild_s3El.value !== __val) __PropsStyleChild_s3El.value = __val
     }
   })
   createEffect(() => {
     const [__DestructuredStyleChild_s4El] = $c(__scope, 's4')
-    if (__DestructuredStyleChild_s4El && ((__DestructuredStyleChild_s4El.tagName === 'INPUT' && __DestructuredStyleChild_s4El.type !== 'range') || __DestructuredStyleChild_s4El.tagName === 'TEXTAREA')) {
+    if (__DestructuredStyleChild_s4El && ((__DestructuredStyleChild_s4El.tagName === 'INPUT' && __DestructuredStyleChild_s4El.type !== 'range') || __DestructuredStyleChild_s4El.tagName === 'TEXTAREA' || __o[7] === __DestructuredStyleChild_s4El)) {
       __o[7] = __DestructuredStyleChild_s4El
       const __val = String(count()); if (__DestructuredStyleChild_s4El.value !== __val) __DestructuredStyleChild_s4El.value = __val
     }

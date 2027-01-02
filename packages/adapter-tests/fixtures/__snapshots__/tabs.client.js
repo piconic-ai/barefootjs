@@ -228,7 +228,7 @@ export function initTabsBasicDemo(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) {
+    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA' || __o[0] === __scope)) {
       __o[0] = __scope
       const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val
     }
@@ -275,7 +275,7 @@ export function initTabsBasicDemo(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) {
+    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA' || __o[0] === __scope)) {
       __o[0] = __scope
       const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val
     }
@@ -366,7 +366,7 @@ export function initTabsMultipleDemo(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) {
+    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA' || __o[0] === __scope)) {
       __o[0] = __scope
       const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val
     }
@@ -445,7 +445,7 @@ export function initTabsMultipleDemo(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) {
+    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA' || __o[0] === __scope)) {
       __o[0] = __scope
       const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val
     }
@@ -512,7 +512,7 @@ export function initTabsDisabledDemo(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) {
+    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA' || __o[0] === __scope)) {
       __o[0] = __scope
       const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val
     }
@@ -559,7 +559,7 @@ export function initTabsDisabledDemo(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) {
+    if (__scope && ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA' || __o[0] === __scope)) {
       __o[0] = __scope
       const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val
     }

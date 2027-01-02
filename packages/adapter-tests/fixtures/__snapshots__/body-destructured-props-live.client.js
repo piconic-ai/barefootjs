@@ -85,7 +85,7 @@ export function initBodyDestructuredPropsLive(__scope, _p = {}) {
     }
   })
   createEffect(() => {
-    if (_s6 && ((_s6.tagName === 'INPUT' && _s6.type !== 'range') || _s6.tagName === 'TEXTAREA')) {
+    if (_s6 && ((_s6.tagName === 'INPUT' && _s6.type !== 'range') || _s6.tagName === 'TEXTAREA' || __o[0] === _s6)) {
       __o[0] = _s6
       const __val = String(count()); if (_s6.value !== __val) _s6.value = __val
     }
@@ -107,7 +107,7 @@ export function initBodyDestructuredPropsLive(__scope, _p = {}) {
   })
   createEffect(() => {
     const [__BodyLiveChild_s6El] = $c(__scope, 's6')
-    if (__BodyLiveChild_s6El && ((__BodyLiveChild_s6El.tagName === 'INPUT' && __BodyLiveChild_s6El.type !== 'range') || __BodyLiveChild_s6El.tagName === 'TEXTAREA')) {
+    if (__BodyLiveChild_s6El && ((__BodyLiveChild_s6El.tagName === 'INPUT' && __BodyLiveChild_s6El.type !== 'range') || __BodyLiveChild_s6El.tagName === 'TEXTAREA' || __o[0] === __BodyLiveChild_s6El)) {
       __o[0] = __BodyLiveChild_s6El
       const __val = String(count()); if (__BodyLiveChild_s6El.value !== __val) __BodyLiveChild_s6El.value = __val
     }
