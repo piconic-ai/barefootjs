@@ -67,6 +67,7 @@ import { hasStableRenderValue } from './stable-render-binding.ts'
 import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
+import { reachesReactive } from './ir-to-client-js/loop-scope-reads.ts'
 import { authoredArray, guardInClientJs, losesOptionalLink, withEmptyFallback } from './optional-loop-source.ts'
 import { lowerRawTextHosts, refuseChildrenInRawText } from './raw-text-host.ts'
 import { resolveFreeRefs, rebindHelperParamRefs, isNameBound as isNameBoundInEnv, type BindingEnvironment } from './free-refs.ts'
@@ -4507,14 +4508,23 @@ function transformConditionalBranch(
   // against expression TEXT and can false-match inside an unrelated string
   // literal branch like `"this row is empty"`).
   const refsLoopParam = branchOrigin.freeRefs?.some(r => r.kind === 'render-item') ?? false
-  const needsSlot = reactive || callsReactive || refsLoopParam
+  // A call can read a signal or prop where the branch's own text names none
+  // (`say()` of a `function say()`), which the classifiers above do not follow
+  // (#4373). A name the row binds hides the component's. A branch that may
+  // hold an element the caller built is not re-evaluated.
+  const callerValue = hasCalls && branchReadsCallerValue(node, ctx)
+  const callReaches = hasCalls && !callerValue && reachesReactive(
+    [...extractFreeIdentifiersFromNode(node)].filter(name => !ctx.scope.isBound(name)),
+    ctx.analyzer,
+  )
+  const needsSlot = reactive || callsReactive || refsLoopParam || callReaches
   const slotId = needsSlot ? generateSlotId(ctx) : null
   return createTextExpression(node, exprText, ctx, {
     reactive,
     slotId,
     callsReactiveGetters: callsReactive || undefined,
     hasFunctionCalls: hasCalls || undefined,
-    ...(hasCalls && branchReadsCallerValue(node, ctx) && { readsCallerValue: true as const }),
+    ...(callerValue && { readsCallerValue: true as const }),
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
     origin: branchOrigin,
   })

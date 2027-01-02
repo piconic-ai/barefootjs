@@ -49,9 +49,15 @@ interface ComponentNames {
   reach: Map<string, boolean>
 }
 
-const namesCache = new WeakMap<ClientJsContext, ComponentNames>()
+/** The component bindings {@link componentNamesOf} reads: Phase 1's analyzer or Phase 2's context. */
+type ComponentBindings = Pick<
+  ClientJsContext,
+  'signals' | 'memos' | 'propsParams' | 'propsObjectName' | 'restPropsName' | 'localFunctions' | 'localConstants'
+>
 
-function componentNamesOf(ctx: ClientJsContext): ComponentNames {
+const namesCache = new WeakMap<ComponentBindings, ComponentNames>()
+
+function componentNamesOf(ctx: ComponentBindings): ComponentNames {
   const cached = namesCache.get(ctx)
   if (cached) return cached
   const reactive = new Set<string>()
@@ -61,9 +67,11 @@ function componentNamesOf(ctx: ClientJsContext): ComponentNames {
   if (ctx.propsObjectName) reactive.add(ctx.propsObjectName)
   if (ctx.restPropsName) reactive.add(ctx.restPropsName)
   const functions = new Map<string, FunctionInfo>()
-  for (const f of ctx.localFunctions) if (!functions.has(f.name)) functions.set(f.name, f)
+  for (const f of ctx.localFunctions) if (!functions.has(f.name) || f.inComponentBody) functions.set(f.name, f)
   const constants = new Map<string, ConstantInfo>()
-  for (const c of ctx.localConstants) if (!constants.has(c.name)) constants.set(c.name, c)
+  for (const c of ctx.localConstants) if (!constants.has(c.name) || !c.isModule) constants.set(c.name, c)
+  // A component `const` hides a module function of its name.
+  for (const [name, c] of constants) if (!c.isModule && !functions.get(name)?.inComponentBody) functions.delete(name)
   const names: ComponentNames = { reactive, functions, constants, reach: new Map() }
   namesCache.set(ctx, names)
   return names
@@ -98,6 +106,18 @@ function nameReachesReactive(name: string, names: ComponentNames, visiting: Set<
 function anyReachesReactive(free: ReadonlySet<string>, names: ComponentNames, visiting: Set<string>): boolean {
   for (const name of free) {
     if (nameReachesReactive(name, names, visiting)) return true
+  }
+  return false
+}
+
+/**
+ * Whether one of the component-scope names in `free` is, or reaches through
+ * local functions and constants, a signal, memo or prop.
+ */
+export function reachesReactive(free: Iterable<string>, bindings: ComponentBindings): boolean {
+  const names = componentNamesOf(bindings)
+  for (const name of free) {
+    if (nameReachesReactive(name, names, new Set())) return true
   }
   return false
 }
