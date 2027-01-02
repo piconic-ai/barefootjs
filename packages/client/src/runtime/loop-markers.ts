@@ -89,23 +89,26 @@ export function findLoopMarkers(
 }
 
 /**
- * The element a list passed as `children` to a child component sits in: the
- * parent of the list's start marker, wherever that component put it.
+ * The elements a list passed as `children` to a child component sits in: the
+ * parent of each of the list's start markers, wherever that component put
+ * them. More than one when it shows its children in several places.
  * `markerId` is `<id>|<scope>`, as for `findLoopMarkers`.
  *
- * Null when the child does not show its `children`: the list is nowhere, and
- * another element would be a guess.
+ * With `orChild`, the child's own element when it does not hold the list now:
+ * a reactive list builds its rows there. Without it, none.
  *
  * Exported for use by compiler-generated hydration code.
  */
-export function childListHost(child: Element | null, markerId: string): HTMLElement | null {
-  if (!child) return null
+export function childListHosts(child: Element | null, markerId: string, orChild?: boolean): HTMLElement[] {
+  if (!child) return []
   const [id, owner] = markerId.split('|')
   const start = loopStartMarker(id)
+  const hosts = new Set<HTMLElement>()
   for (const comment of commentsInScope(child)) {
-    if (comment.data === start && childrenOwner(comment) === owner) return comment.parentElement
+    if (comment.data === start && comment.parentElement && childrenOwner(comment) === owner) hosts.add(comment.parentElement)
   }
-  return null
+  if (!hosts.size && orChild) hosts.add(child as HTMLElement)
+  return [...hosts]
 }
 
 /** Get all Element nodes between start and end comment markers. */

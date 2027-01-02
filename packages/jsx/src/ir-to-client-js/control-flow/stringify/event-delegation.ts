@@ -203,6 +203,12 @@ function matchIsInRows({ containerVar, rowsExpr, relayRowPortals }: EventDelegat
 }
 
 export function stringifyEventDelegation(lines: string[], plan: EventDelegationPlan): void {
+  if (plan.hostsExpr) lines.push(`  for (const ${plan.containerVar} of ${plan.hostsExpr}) {`)
+  emitListeners(lines, plan)
+  if (plan.hostsExpr) lines.push(`  }`)
+}
+
+function emitListeners(lines: string[], plan: EventDelegationPlan): void {
   const { containerVar, rowsExpr, events, itemLookup, profileComponentName, ownHandlers, relayRowPortals } = plan
   const rows = multiRootRows(plan)
   const eventsByName = new Map<string, LoopChildEvent[]>()

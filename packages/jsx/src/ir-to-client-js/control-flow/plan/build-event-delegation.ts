@@ -10,7 +10,7 @@
  */
 
 import type { TopLevelLoop, BranchLoop, LoopChildEvent } from '../../types.ts'
-import { buildChainedArrayExpr, loopContainerVar, loopMarkerArg, loopRowsExpr } from '../../utils.ts'
+import { buildChainedArrayExpr, loopContainerVar, loopMarkerArg, loopRowsExpr, passedListHostsExpr } from '../../utils.ts'
 import { renderPreamble, irToHtmlTemplate } from '../../html-template.ts'
 import type {
   EventDelegationPlan,
@@ -19,8 +19,9 @@ import type {
 import type { ContainerOwnHandler } from './event-collision.ts'
 
 /** Where the rows of a list passed as `children` are, in a container it shares. */
-function passedRowsExprs(elem: TopLevelLoop): Pick<EventDelegationPlan, 'rowsExpr' | 'rowNodesExpr'> {
+function passedRowsExprs(elem: TopLevelLoop): Pick<EventDelegationPlan, 'hostsExpr' | 'rowsExpr' | 'rowNodesExpr'> {
   return {
+    hostsExpr: passedListHostsExpr(elem),
     rowsExpr: loopRowsExpr(elem),
     rowNodesExpr: `getLoopNodes(${loopContainerVar(elem)}, ${loopMarkerArg(elem)})`,
   }

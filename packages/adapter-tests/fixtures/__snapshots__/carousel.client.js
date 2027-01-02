@@ -1,4 +1,4 @@
-import { $, $c, applyRestAttrs, bfChildren, childListHost, childScopesBySlot, createComponent, createContext, createEffect, createMemo, createSignal, escapeAttr, escapeText, forwardProps, getLoopChildren, hydrate, initChild, lazySlots, markupOrEmpty as __bfMarkupOrEmpty, onCleanup, provideContext, renderChild, scopedChildren, spreadAttrs, textOrNode, useContext } from '@barefootjs/client/runtime'
+import { $, $c, applyRestAttrs, bfChildren, childListHosts, childScopesBySlot, createComponent, createContext, createEffect, createMemo, createSignal, escapeAttr, escapeText, forwardProps, getLoopChildren, hydrate, initChild, lazySlots, markupOrEmpty as __bfMarkupOrEmpty, onCleanup, provideContext, renderChild, scopedChildren, spreadAttrs, textOrNode, useContext } from '@barefootjs/client/runtime'
 
 export function initCheckIcon(__scope, _p = {}) {
   if (!__scope) return
@@ -2722,7 +2722,7 @@ export function initCarouselPreviewDemo(__scope, _p = {}) {
   initChild('CarouselContent', _s2, {})
   initChild('CarouselPrevious', _s3, {})
   initChild('CarouselNext', _s4, {})
-  const __list_l0 = childListHost(_s2, `l0|${__scopeId}`)
+  const __list_l0 = childListHosts(_s2, `l0|${__scopeId}`)[0]
   // Reactive texts in static array children
   if (__list_l0) {
     [1, 2, 3, 4, 5].forEach((n, __idx) => {
@@ -2759,7 +2759,7 @@ export function initCarouselSizesDemo(__scope, _p = {}) {
   initChild('CarouselContent', _s2, { className: "-ml-2" })
   initChild('CarouselPrevious', _s3, {})
   initChild('CarouselNext', _s4, {})
-  const __list_l0 = childListHost(_s2, `l0|${__scopeId}`)
+  const __list_l0 = childListHosts(_s2, `l0|${__scopeId}`)[0]
   // Reactive texts in static array children
   if (__list_l0) {
     [1, 2, 3, 4, 5, 6].forEach((n, __idx) => {
@@ -2796,7 +2796,7 @@ export function initCarouselOrientationDemo(__scope, _p = {}) {
   initChild('CarouselContent', _s2, { orientation: "vertical", className: "h-[200px]" })
   initChild('CarouselPrevious', _s3, { orientation: "vertical" })
   initChild('CarouselNext', _s4, { orientation: "vertical" })
-  const __list_l0 = childListHost(_s2, `l0|${__scopeId}`)
+  const __list_l0 = childListHosts(_s2, `l0|${__scopeId}`)[0]
   // Reactive texts in static array children
   if (__list_l0) {
     [1, 2, 3, 4, 5].forEach((n, __idx) => {

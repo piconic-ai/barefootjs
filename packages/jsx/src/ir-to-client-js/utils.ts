@@ -1186,6 +1186,14 @@ export function loopMarkerArg(loop: { markerId: string; passedAsChildren?: true 
   return loop.passedAsChildren ? `\`${loop.markerId}|\${__scopeId}\`` : `'${loop.markerId}'`
 }
 
+/**
+ * The elements a list passed as `children` sits in, as source. A reactive list
+ * the child does not show now keeps the child's own element.
+ */
+export function passedListHostsExpr(loop: { slotId: string; markerId: string; passedAsChildren?: true; isStaticArray: boolean }): string {
+  return `childListHosts(_${varSlotId(loop.slotId)}, ${loopMarkerArg(loop)}${loop.isStaticArray ? '' : ', true'})`
+}
+
 /** The row elements of a top-level loop, as an expression a static loop indexes by position. */
 export function loopRowsExpr(loop: { slotId: string; markerId: string; passedAsChildren?: true }): string {
   return loop.passedAsChildren

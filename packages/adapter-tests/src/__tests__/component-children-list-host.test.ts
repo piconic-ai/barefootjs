@@ -180,3 +180,26 @@ describe('a list passed as children is found where the component puts it', () =>
     }
   }
 })
+
+describe('a list passed as children whose place is not settled by one marker', () => {
+  const signalRows = `{items().map(n => ${row})}`
+  // The receiver's own first render replaces the served content, so the list
+  // has no marker when the caller looks for it.
+  const replacing = [
+    ['the else branch of a condition', '<div>{x() ? <p>wait</p> : p.children}</div>'],
+    ['a function', '<ul>{(() => p.children)()}</ul>'],
+  ]
+  for (const [name, box] of replacing) {
+    for (const mount of mounts) test(`shown through ${name}, ${mount}`, async () => {
+      const result = await run(box, signalRows, jsx => `<div>${jsx}</div>`, mount)
+      expect(result.clicks).toEqual(['one', 'two'])
+      expect(result.updated).toEqual(['two', 'three'])
+      expect(result.lastClick).toEqual(['three'])
+    })
+  }
+
+  for (const list of [signalRows, `{names.map(n => ${row})}`]) test(`both copies answer clicks: ${list}`, async () => {
+    const result = await run('<div><ul>{p.children}</ul><ol>{p.children}</ol></div>', list, jsx => `<div>${jsx}</div>`, 'hydrated')
+    expect(result.clicks).toEqual(['one', 'two', 'one', 'two'])
+  })
+})

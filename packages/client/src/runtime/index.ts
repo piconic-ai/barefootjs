@@ -95,7 +95,7 @@ export {
 
 // Loop boundary marker lookup (used by mapArray/mapArrayAnchored consumers
 // and compiler-generated clearing code — see ./loop-markers.ts docstring)
-export { childListHost, getLoopChildren, getLoopNodes } from './loop-markers.ts'
+export { childListHosts, getLoopChildren, getLoopNodes } from './loop-markers.ts'
 export { qsaItem, upsertChildItem } from './qsa-item.ts'
 export { adoptRowPortal, claimRowPortals, relayRowPortalEvents, isRowPortalOf } from './row-portal.ts'
 export { mapArray, mapArrayAnchored } from './map-array.ts'

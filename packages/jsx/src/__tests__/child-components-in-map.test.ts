@@ -839,7 +839,7 @@ describe('child components inside .map() (#344)', () => {
     expect(result.errors).toHaveLength(0)
 
     const content = result.files.find(f => f.type === 'clientJs')!.content
-    expect(content).toMatch(/childListHost\(\w+, `l0\|\$\{__scopeId\}`\)/)
+    expect(content).toMatch(/childListHosts\(\w+, `l0\|\$\{__scopeId\}`\)/)
     expect(content).not.toContain('children[__idx')
   })
 

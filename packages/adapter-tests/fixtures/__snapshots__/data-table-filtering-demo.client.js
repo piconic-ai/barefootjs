@@ -1,4 +1,4 @@
-import { $, $c, $t, applyRestAttrs, bfChildren, bfMarkup, childListHost, childScopeBySlot, childScopesBySlot, createComponent, createDisposableEffect, createEffect, createMemo, createSignal, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, forwardProps, getLoopChildren, hydrate, initChild, insert, lazySlots, mapArray, markupOrEmpty as __bfMarkupOrEmpty, qsa, renderChild, scopedChildren, spreadAttrs, textOrNode } from '@barefootjs/client/runtime'
+import { $, $c, $t, applyRestAttrs, bfChildren, bfMarkup, childListHosts, childScopeBySlot, childScopesBySlot, createComponent, createDisposableEffect, createEffect, createMemo, createSignal, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, forwardProps, getLoopChildren, hydrate, initChild, insert, lazySlots, mapArray, markupOrEmpty as __bfMarkupOrEmpty, qsa, renderChild, scopedChildren, spreadAttrs, textOrNode } from '@barefootjs/client/runtime'
 
 export function initTable(__scope, _p = {}) {
   if (!__scope) return
@@ -2961,7 +2961,7 @@ export function initDataTablePreviewDemo(__scope, _p = {}) {
   initChild('TableHead', _s5, { className: "text-right" })
   initChild('DataTableColumnHeader', _s4, { title: "Amount", get sorted() { return sortKey() === 'amount' ? sortDir() : false }, onSort: () => handleSort('amount') })
   initChild('TableBody', _s17, {})
-  const __list_l0 = childListHost(_s17, `l0|${__scopeId}`)
+  const __list_l0 = childListHosts(_s17, `l0|${__scopeId}`, true)[0]
   mapArray(() => sortedData(), __list_l0, (payment) => String(payment.id), (payment, __idx, __existing) => {
     if (__existing) {
       initChild('TableRow', __existing, { get children() { return [createComponent('TableCell', Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s8-->"), payment().id, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's9' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().status } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s10-->"), payment().status, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's11' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s12-->"), payment().email, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's13' }), createComponent('TableCell', { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }, undefined, { parent: __scopeId, mount: 's15' })] } })
@@ -3112,7 +3112,7 @@ export function initDataTableUsageDemo(__scope, _p = {}) {
   initChild('DataTableColumnHeader', _s4, { title: "Amount", get sorted() { return sortKey() === 'amount' ? sortDir() : false }, onSort: () => handleSort('amount') })
   initChild('TableBody', _s17, {})
   initChild('DataTablePagination', _s21, { get canPrev() { return page() > 0 }, get canNext() { return page() < pageCount() - 1 }, onPrev: () => setPage(p => p - 1), onNext: () => setPage(p => p + 1) })
-  const __list_l0 = childListHost(_s17, `l0|${__scopeId}`)
+  const __list_l0 = childListHosts(_s17, `l0|${__scopeId}`, true)[0]
   mapArray(() => paginatedData(), __list_l0, (payment) => String(payment.id), (payment, __idx, __existing) => {
     if (__existing) {
       initChild('TableRow', __existing, { get children() { return [createComponent('TableCell', Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s8-->"), payment().id, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's9' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().status } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s10-->"), payment().status, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's11' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s12-->"), payment().email, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's13' }), createComponent('TableCell', { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }, undefined, { parent: __scopeId, mount: 's15' })] } })
@@ -3280,7 +3280,7 @@ export function initDataTableFilteringDemo(__scope, _p = {}) {
   initChild('TableHead', _s4, { className: "text-right" })
   initChild('TableBody', _s16, {})
   initChild('DataTablePagination', _s20, { get canPrev() { return page() > 0 }, get canNext() { return page() < pageCount() - 1 }, onPrev: () => setPage(p => p - 1), onNext: () => setPage(p => p + 1) })
-  const __list_l0 = childListHost(_s16, `l0|${__scopeId}`)
+  const __list_l0 = childListHosts(_s16, `l0|${__scopeId}`, true)[0]
   mapArray(() => paginatedData(), __list_l0, (payment) => String(payment.id), (payment, __idx, __existing) => {
     if (__existing) {
       initChild('TableRow', __existing, { get children() { return [createComponent('TableCell', Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s7-->"), payment().id, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's8' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().status } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s9-->"), payment().status, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's10' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s11-->"), payment().email, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's12' }), createComponent('TableCell', { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }, undefined, { parent: __scopeId, mount: 's14' })] } })
@@ -3419,7 +3419,7 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   initChild('TableHead', _s4, {})
   initChild('TableHead', _s5, { className: "text-right" })
   initChild('TableBody', _s19, {})
-  const __list_l0 = childListHost(_s19, `l0|${__scopeId}`)
+  const __list_l0 = childListHosts(_s19, `l0|${__scopeId}`)[0]
   // Reactive texts in static array children
   if (__list_l0) {
     payments.forEach((payment, index) => {

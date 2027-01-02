@@ -64,7 +64,7 @@ after an end comment the declaration outside it applies again. Ids carry no owne
 The container of a list passed as `children` is the parent of its own start comment, not the
 receiver's root element. Rows are counted from that comment, so siblings the receiver puts before
 the list do not shift them. The client names such a list `l0|<scopeId>` in its runtime calls
-(`childListHost`, `mapArray`, `getLoopChildren`).
+(`childListHosts`, `mapArray`, `getLoopChildren`).
 
 A component looks up its own list by the plain id (`l0`). Where the container holds several lists
 of that id, one that nobody passed is preferred.
@@ -75,7 +75,9 @@ the row, and no pair is written there.
 ## Requirements on readers and writers
 
 1. Every adapter and the client template write the same pair from the same scope id.
-2. A reader that finds no marker for an owner does nothing. It does not guess another element.
+2. A reader that finds no marker for an owner does not take another component's list. A reactive
+   list then builds its rows at the end of the receiver's element, as it did before this marker;
+   a constant list is left alone.
 3. Templates and client JS are built together. Client JS that expects the declaration leaves a
    passed list alone in HTML that lacks it.
 
@@ -83,13 +85,14 @@ the row, and no pair is written there.
 
 - A list inside a conditional within `children`, and a list in a JSX-valued prop: found as before,
   through the child's element.
-- A receiver that does not show its `children` at first: the list is not wired when it appears.
+- A receiver that does not show its `children` when it starts, or replaces them (`{p.loading ?
+  <p/> : p.children}`): a reactive list sits at the end of the receiver's element instead.
+- Two copies of the content: clicks work in each element that holds one, updates reach the first.
 
 ## Not decided
 
-- **Content shown twice.** A receiver may render `children` in two places. The owner of both
-  copies is known, but an init wires one copy today. Either every copy is wired, or this is a
-  documented limitation.
+- **Content shown twice.** Both copies answer clicks, and an update reaches one. Updating every
+  copy is open.
 - **Content moved by a portal.** The pair must move with the content, or `bf-po` must stand in
   for it.
 - **The `^` prefix.** It becomes redundant for elements and text. Proposed: keep it while lists
