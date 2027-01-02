@@ -101,11 +101,12 @@ export function normalizeHTML(html: string): string {
   const stripped = stripAsyncPlaceholders(html)
     // Remove loop boundary comment markers (template detail, not semantic).
     // Matches both legacy unscoped (`<!--bf-loop-->`) and scoped per-call-site
-    // (`<!--bf-loop:l7-->`) forms (#1087). The marker id is `l\d+` — kept
+    // (`<!--bf-loop:l7-->`) forms (#1087). The marker id is `l\d+`, with a
+    // `_<hash>` suffix for a list passed as `children` — kept
     // explicit so unrelated comments matching a looser pattern aren't stripped.
     // Also strips per-item start markers `<!--bf-loop-i-->` emitted for
     // multi-root Fragment loop bodies (#1212).
-    .replace(/<!--bf-\/?loop(?::l\d+)?-->|<!--bf-loop-i-->/g, '')
+    .replace(/<!--bf-\/?loop(?::l\d+(?:_[0-9a-f]{8})?)?-->|<!--bf-loop-i-->/g, '')
     // Remove bf-p attribute (Hono uses JSON serialization, Go uses struct
     // fields). Both quote styles: Hono/Go double-quote it, but ERB/Jinja/
     // Perl/Rust deliberately SINGLE-quote it (props_attr's own comment —

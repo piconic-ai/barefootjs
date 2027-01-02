@@ -26,7 +26,7 @@ export const RUNTIME_IMPORT_CANDIDATES = [
   // cross-file reactive factory that called it compiled clean but left
   // `batch` unimported in the generated client bundle.
   'batch',
-  'hydrate', 'insert', 'getLoopChildren', 'getLoopNodes', 'mapArray', 'mapArrayAnchored', 'mapArrayLazy', 'patchLeaf', 'createDisposableEffect',
+  'hydrate', 'insert', 'childListHost', 'getLoopChildren', 'getLoopNodes', 'mapArray', 'mapArrayAnchored', 'mapArrayLazy', 'patchLeaf', 'createDisposableEffect',
   // Resolves the real DOM container for a loop nested inside a loop-row
   // conditional's branch when the conditional's wrapper element carries no
   // `bf="<slot>"` marker of its own (#2705) — see `findCondContainer`'s

@@ -34,7 +34,7 @@ import {
 import { stringifyEventDelegation } from './control-flow/stringify/event-delegation.ts'
 import { findContainerOwnHandler, type ContainerOwnHandler } from './control-flow/plan/event-collision.ts'
 import { loopEventDelegationVariant, type LoopDelegationIndex } from './control-flow/plan/loop-delegation-index.ts'
-import { toDomEventName } from './utils.ts'
+import { toDomEventName, loopContainerVar, varSlotId } from './utils.ts'
 
 /** Emit insert() calls for server-rendered reactive conditionals with branch configs. */
 export function emitConditionalUpdates(lines: string[], ctx: ClientJsContext): void {
@@ -81,6 +81,12 @@ export function emitLoopUpdates(
   const lazyScope = buildLazyRowScopeInfo(ctx)
   const profileComponentName = ctx.profile ? ctx.componentName : undefined
   ctx.loopElements.forEach((elem, loopIndex) => {
+    // A list passed as `children` sits wherever the receiving component puts
+    // it. Looked up here, after the child inits, by the list's own marker.
+    if (elem.passedAsChildren) {
+      const child = `_${varSlotId(elem.slotId)}`
+      lines.push(`  const ${loopContainerVar(elem)} = childListHost(${child}, '${elem.markerId}')`)
+    }
     const plan = buildLoopPlan(elem, {
       unsafeLocalNames,
       profileComponentName,

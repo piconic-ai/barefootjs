@@ -817,6 +817,12 @@ export interface IRLoop {
    * the first into the same DOM range.
    */
   markerId: string
+  /**
+   * The list is written directly in a child component's `children`, so the
+   * element that holds it is decided by that component: the client finds it
+   * by this loop's marker, whose id is unique to the calling component.
+   */
+  passedAsChildren?: true
   loc: SourceLocation
 
   /**

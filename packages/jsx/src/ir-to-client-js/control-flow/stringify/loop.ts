@@ -404,6 +404,16 @@ function stringifyAnchoredLoop(
 }
 
 /**
+ * Where a materialized row goes when no row follows it: the container's end,
+ * or for a list passed as `children` the list's own end marker.
+ */
+function afterRowsExpr(containerVar: string, endMarker: string | undefined): string {
+  return endMarker
+    ? `Array.from(${containerVar}.childNodes).find((n) => n.nodeValue === ${codeSafeStringLiteral(endMarker)}) ?? null`
+    : 'null'
+}
+
+/**
  * The row marker SSR writes, for a row materialized on the client: it bounds
  * the row's sibling lookups. A row that cannot be counted gets none, so no
  * lookup continues past its first element.
@@ -414,7 +424,7 @@ function materializedRowMarker(containerVar: string, rowElementCount: number | u
 }
 
 export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void {
-  const { containerVar, arrayExpr, param, indexParam, childIndexExpr, rowElementCount, attrsBySlot, texts, childRefs, csrMaterialize, profileComponentName: pc } = plan
+  const { containerVar, rowsExpr, endMarker, arrayExpr, param, indexParam, childIndexExpr, rowElementCount, attrsBySlot, texts, childRefs, csrMaterialize, profileComponentName: pc } = plan
   const hasAttrs = attrsBySlot.length > 0
   const hasTexts = texts.length > 0
   const hasRefs = childRefs.length > 0
@@ -439,6 +449,7 @@ export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void
   // Capitalise the first segment regardless of position so the comment reads
   // naturally when only `csrMaterialize` is set.
   if (parts.length > 0) parts[0] = parts[0][0].toUpperCase() + parts[0].slice(1)
+  const afterRows = afterRowsExpr(containerVar, endMarker)
   lines.push(`  // ${parts.join(' / ')} in static array children`)
   lines.push(`  if (${containerVar}) {`)
   lines.push(`    ${arrayExpr}.forEach((${param}, ${indexParam}) => {`)
@@ -454,7 +465,7 @@ export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void
     lines.push(`      ${csrMaterialize.mapPreamble}`)
   }
   // `let` (not `const`) so the materialize branch can reassign after cloning.
-  lines.push(`      let __iterEl = ${containerVar}.children[${childIndexExpr}]`)
+  lines.push(`      let __iterEl = ${rowsExpr}[${childIndexExpr}]`)
   if (csrMaterialize) {
     lines.push(`      if (!__iterEl) {`)
     // SVG/MathML-rooted item templates parse inside a synthetic namespace
@@ -483,7 +494,7 @@ export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void
       // `renderChild` inside it stamps `bf-h` with the same `__scopeId` the
       // static init's own selector interpolates (#2833).
       lines.push(`        __mtpl.innerHTML = withParentScope(__scopeId, () => \`${itemHtml}\`)`)
-      lines.push(`        const __anchor = ${containerVar}.children[${childIndexExpr}] ?? null`)
+      lines.push(`        const __anchor = ${rowsExpr}[${childIndexExpr}] ?? ${afterRows}`)
       lines.push(`        let __first = null`)
       lines.push(...materializedRowMarker(containerVar, rowElementCount))
       lines.push(`        let __sib = __mtpl.content${childPath}.firstElementChild`)
@@ -501,7 +512,7 @@ export function stringifyStaticLoop(lines: string[], plan: StaticLoopPlan): void
       lines.push(`        __tpl.innerHTML = withParentScope(__scopeId, () => \`${itemHtml}\`)`)
       lines.push(`        const __cloned = __tpl.content${childPath}`)
       lines.push(`        if (__cloned) {`)
-      lines.push(`          const __anchor = ${containerVar}.children[${childIndexExpr}] ?? null`)
+      lines.push(`          const __anchor = ${rowsExpr}[${childIndexExpr}] ?? ${afterRows}`)
       lines.push(`          ${containerVar}.insertBefore(__cloned, __anchor)`)
       lines.push(`          __iterEl = __cloned`)
       lines.push(`        }`)

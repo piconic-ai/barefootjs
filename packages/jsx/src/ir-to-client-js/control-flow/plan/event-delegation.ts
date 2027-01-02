@@ -25,6 +25,8 @@ import type { ContainerOwnHandler } from './event-collision.ts'
 export interface EventDelegationPlan {
   kind: 'event-delegation'
   containerVar: string
+  /** Set when the rows are not the container's children (`IRLoop.passedAsChildren`). */
+  rowsExpr?: string
   events: LoopChildEvent[]
   itemLookup: ItemLookup
   /**

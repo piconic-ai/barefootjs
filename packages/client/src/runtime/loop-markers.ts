@@ -10,6 +10,7 @@
  */
 
 import { BF_LOOP_START, BF_LOOP_END, loopStartMarker, loopEndMarker } from '@barefootjs/shared'
+import { commentsInScope } from './query.ts'
 
 /**
  * Find loop boundary comment markers in a container.
@@ -49,6 +50,26 @@ function findLoopMarkers(
   }
   if (startMarker && endMarker) return { startMarker, endMarker }
   return { startMarker: null, endMarker: null }
+}
+
+/**
+ * The element a list passed as `children` to a child component sits in: the
+ * parent of the list's start marker, wherever that component put it. The
+ * marker id is unique to the calling component, so neither the child's own
+ * lists nor those of components between them match.
+ *
+ * With no marker to find (the child does not show its `children` yet) this is
+ * the child's own element.
+ *
+ * Exported for use by compiler-generated hydration code.
+ */
+export function childListHost(child: Element | null, markerId: string): HTMLElement | null {
+  if (!child) return null
+  const start = loopStartMarker(markerId)
+  for (const comment of commentsInScope(child)) {
+    if (comment.nodeValue === start && comment.parentElement) return comment.parentElement
+  }
+  return child as HTMLElement
 }
 
 /** Get all Element nodes between start and end comment markers. */

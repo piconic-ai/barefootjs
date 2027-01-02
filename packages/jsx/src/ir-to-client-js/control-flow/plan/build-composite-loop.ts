@@ -10,11 +10,7 @@
 
 import type { TopLevelLoop, BranchLoop, LoopChildConditional } from '../../types.ts'
 import type { IRLoopChildComponent } from '../../../types.ts'
-import {
-  buildChainedArrayExpr,
-  varSlotId,
-  wrapLoopParamAsAccessor,
-} from '../../utils.ts'
+import { buildChainedArrayExpr, varSlotId, wrapLoopParamAsAccessor, loopContainerVar } from '../../utils.ts'
 import {
   loopKeyFn,
   destructureLoopParam,
@@ -39,7 +35,7 @@ export function buildTopLevelCompositePlan(elem: TopLevelLoop, profileComponentN
   return {
     kind: 'composite',
     rowConstruction: 'string-template',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
     markerId: elem.markerId,
     arrayExpr: buildChainedArrayExpr(elem),
     keyFn: loopKeyFn(elem),

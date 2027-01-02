@@ -1171,3 +1171,15 @@ export function withRowAccessor(
  * `innerHTML` write instead of a `setAttribute`.
  */
 export const RAW_TEXT_CONTENT_ATTR = '#raw-text-content'
+
+/** The variable holding the element a top-level loop's rows sit in. */
+export function loopContainerVar(loop: { slotId: string; markerId: string; passedAsChildren?: true }): string {
+  return loop.passedAsChildren ? `__list_${loop.markerId}` : `_${varSlotId(loop.slotId)}`
+}
+
+/** The row elements of a top-level loop, as an expression a static loop indexes by position. */
+export function loopRowsExpr(loop: { slotId: string; markerId: string; passedAsChildren?: true }): string {
+  return loop.passedAsChildren
+    ? `getLoopChildren(${loopContainerVar(loop)}, '${loop.markerId}')`
+    : `${loopContainerVar(loop)}.children`
+}

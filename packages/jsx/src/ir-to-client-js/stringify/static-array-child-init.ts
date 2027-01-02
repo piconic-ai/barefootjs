@@ -135,11 +135,11 @@ function emitSingleComp(lines: string[], plan: SingleCompInitPlan): void {
 }
 
 function emitOuterNested(lines: string[], plan: OuterNestedInitPlan): void {
-  const { containerVar, componentName, lookup, arrayExpr, param, indexParam, offsetExpr, rowElementCount, outerPreludeStatements, propsExpr } = plan
+  const { containerVar, rowsExpr, componentName, lookup, arrayExpr, param, indexParam, offsetExpr, rowElementCount, outerPreludeStatements, propsExpr } = plan
   lines.push(`  // Initialize nested ${componentName} in static array`)
   lines.push(`  if (${containerVar}) {`)
   lines.push(`    ${arrayExpr}.forEach((${param}, ${indexParam}) => {`)
-  lines.push(`      const __iterEl = ${containerVar}.children[${offsetExpr}]`)
+  lines.push(`      const __iterEl = ${rowsExpr}[${offsetExpr}]`)
   lines.push(`      if (__iterEl) {`)
   for (const stmt of uncountedRowGuard('__iterEl', rowElementCount)) lines.push(`        ${stmt}`)
   // Outer `.map()` callback preamble locals — emitted unwrapped (forEach
@@ -160,6 +160,7 @@ function emitOuterNested(lines: string[], plan: OuterNestedInitPlan): void {
 function emitInnerLoopNested(lines: string[], plan: InnerLoopNestedInitPlan): void {
   const {
     containerVar,
+    rowsExpr,
     outerArrayExpr,
     outerParam,
     outerIndexParam,
@@ -182,7 +183,7 @@ function emitInnerLoopNested(lines: string[], plan: InnerLoopNestedInitPlan): vo
   lines.push(`  // Initialize inner-loop components in static array (depth ${depth})`)
   lines.push(`  if (${containerVar}) {`)
   lines.push(`    ${outerArrayExpr}.forEach((${outerParam}, ${outerIndexParam}) => {`)
-  lines.push(`      const __outerEl = ${containerVar}.children[${outerOffsetExpr}]`)
+  lines.push(`      const __outerEl = ${rowsExpr}[${outerOffsetExpr}]`)
   lines.push(`      if (!__outerEl) return`)
   for (const stmt of uncountedRowGuard('__outerEl', outerRowElementCount)) lines.push(`      ${stmt}`)
   // Outer `.map()` callback preamble — locals declared here may be read

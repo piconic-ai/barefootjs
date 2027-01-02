@@ -3297,6 +3297,7 @@ function transformComponentElement(
 
   // Propagate slotId to loop children so they use the parent's marker
   propagateSlotIdToLoops(children, slotId)
+  markListsPassedAsChildren(children, ctx)
 
   return {
     type: 'component',
@@ -12270,6 +12271,28 @@ function attrValueReactivityProbe(value: AttrValue): string | null {
     case 'boolean-shorthand':
     case 'jsx-children':
       return null
+  }
+}
+
+/**
+ * Flag the lists written directly in a component's `children` (fragments are
+ * transparent) and make their marker ids unique to the calling component.
+ *
+ * Marker ids are counted per component, and the receiving component's own DOM
+ * holds its own `l0` as well as the caller's, so the plain id cannot say which
+ * is which. The suffix hashes the caller's file scope and name: the same for
+ * every adapter and the client JS of one compile, and safe in an HTML comment
+ * and in the identifiers adapters derive from a marker id.
+ */
+function markListsPassedAsChildren(children: IRNode[], ctx: TransformContext): void {
+  for (const child of children) {
+    if (child.type === 'fragment') {
+      markListsPassedAsChildren(child.children, ctx)
+    } else if (child.type === 'loop' && !child.passedAsChildren) {
+      const fileScope = ctx.regions.fileScope ?? computeFileScope(ctx.filePath)
+      child.passedAsChildren = true
+      child.markerId = `${child.markerId}_${computeFileScope(`${fileScope}#${ctx.analyzer.componentName ?? ''}`)}`
+    }
   }
 }
 

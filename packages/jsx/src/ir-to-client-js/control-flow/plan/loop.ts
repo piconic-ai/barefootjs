@@ -332,6 +332,10 @@ interface CompositeLoopVariant extends DynamicLoopCommon {
  */
 interface StaticLoopVariant extends LoopPlanCommon {
   kind: 'static'
+  /** The row elements, indexed by `childIndexExpr` (`loopRowsExpr`). */
+  rowsExpr: string
+  /** For a list passed as `children`: the comment a materialized row goes before. */
+  endMarker?: string
   /** Loop param name (the forEach callback's first arg). */
   param: string
   /** Children-index offset expression — index when no offset, `${idx} + N` otherwise. */

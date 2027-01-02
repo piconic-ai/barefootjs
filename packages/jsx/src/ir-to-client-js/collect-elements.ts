@@ -5,7 +5,7 @@
 import { authoredArray } from '../optional-loop-source.ts'
 import { collectNestedComponents } from '../jsx-to-ir.ts'
 import { type AttrValue, type IRNode, type IRAttribute, type IRElement, type IRComponent, type IRConditional, type IRLoop, type IRProp, pickAttrMetaFromIR, mayAwaitLoad } from '../types.ts'
-import type { ClientJsContext, ConditionalBranchChildComponent, ConditionalBranchReactiveAttr, BranchLoop, ConditionalBranchTextEffect, ConditionalElement, LoopChildBindings, LoopChildBranchSummary, LoopChildConditional, LoopOffset, NestedLoop } from './types.ts'
+import type { ClientJsContext, ConditionalBranchChildComponent, ConditionalBranchReactiveAttr, BranchLoop, ConditionalBranchTextEffect, ConditionalElement, LoopChildBindings, LoopChildBranchSummary, LoopChildConditional, LoopOffset, NestedLoop, TopLevelLoop } from './types.ts'
 import { attrValueToString, freeIdsFromRefs, PROPS_PARAM, toHtmlAttrName, rowBoundNames, withRowAccessor, asClientRowLoop, type LoopParamSpec } from './utils.ts'
 import { classifyReactivity, needsEffectWrapper, decideWrapForAttr, decideWrapForChildProp, decideWrapFromAstFlags, collectEventHandlersFromIR, collectConditionalBranchEvents, collectConditionalBranchRefs, collectConditionalBranchChildComponents, collectConditionalBranchComponentNodes, collectLoopChildEventsWithNesting, collectLoopChildReactiveAttrs, collectLoopChildReactiveTexts, collectLoopChildRefs, emptyLoopChildBindings, buildLoopRowScope, anyNameIn } from './reactivity.ts'
 import { collectRawTextHost } from './raw-text-host.ts'
@@ -1034,6 +1034,7 @@ export function collectElements(
       ctx.loopElements.push({
         kind: 'top-level',
         slotId: l.slotId,
+        passedAsChildren: l.passedAsChildren,
         array: l.array,
         authoredArray: authoredArray(irLoop),
         arrayFreeIdentifiers: l.arrayFreeIdentifiers,
@@ -1060,7 +1061,7 @@ export function collectElements(
         isStaticArray: clientIsStaticArray,
         useElementReconciliation,
         innerLoops: keepsInnerLoops(l, useElementReconciliation, innerLoops) ? innerLoops : undefined,
-        offset: resolveLoopOffset(siblingOffsets.get(irLoop), loopRowElementCount(l)),
+        offset: topLevelLoopOffset(l, siblingOffsets.get(irLoop)),
         filterPredicate: l.filterPredicate ? {
           param: l.filterPredicate.param,
           raw: l.filterPredicate.raw,
@@ -1459,6 +1460,15 @@ function collectBranchTextEffects(node: IRNode): ConditionalBranchTextEffect[] {
 /** The components a branch loop's plan initializes inside each row. */
 function branchRowComponents(loop: IRLoop, reconciled: boolean): IRLoop['nestedComponents'] {
   return reconciled || loop.childComponent ? loop.nestedComponents : undefined
+}
+
+/**
+ * Where a top-level loop's first row sits among its container's children. Rows
+ * passed as `children` are counted from the list's own marker: what precedes
+ * them in the DOM is the receiving component's business.
+ */
+function topLevelLoopOffset(loop: IRLoop, siblings: IRNode[] | undefined): TopLevelLoop['offset'] {
+  return loop.passedAsChildren ? undefined : resolveLoopOffset(siblings, loopRowElementCount(loop))
 }
 
 /**
