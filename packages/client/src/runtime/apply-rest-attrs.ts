@@ -46,6 +46,8 @@ function setStringAttr(el: Element, name: string, value: string, keepSame: boole
 /**
  * Reactively apply rest attributes from a props source onto an HTML element.
  * Runs inside a createEffect so attribute values update when props change.
+ * An unchanged `value` / `checked` of an `<input>` or `<textarea>` is not
+ * written again.
  *
  * @param el - The target DOM element
  * @param source - The props/rest object to read attributes from, or a thunk
@@ -115,44 +117,72 @@ export function applyRestAttrs(
     ({ c }) => c.kind !== 'ref' && c.kind !== 'event' && c.kind !== 'skip',
   )
 
-  createEffect(() => {
-    for (const { key, c } of attrEntries) {
-      const value = source[key]
+  // `value` / `checked` of a field the reader can edit get an effect each, so
+  // another key's change does not write them back over what was typed or
+  // ticked (#4372), while their own dependencies still do, as for an attribute
+  // written on the element. Every other key shares one effect: a `<select>`
+  // takes its value once the options exist.
+  const write = ({ key, c }: { key: string; c: DOMPropClassification }) =>
+    writeRestAttr(el, c, source[key], () => keepsSameValue(el, source, excludeKeys, alwaysWrite))
 
-      if (c.kind === 'innerHTML') {
-        // `dangerouslySetInnerHTML={{ __html }}` arriving via a rest object —
-        // set the element's raw innerHTML (the escape hatch), never an
-        // attribute. Reactive: re-runs when `source` changes.
-        const html = value as { __html?: unknown } | null | undefined
-        el.innerHTML = html != null && html.__html != null ? String(html.__html) : ''
-      } else if (!omitsAttr(value, c)) {
-        if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
-          const strVal = String(value)
-          if ((el as HTMLInputElement).value !== strVal) (el as HTMLInputElement).value = strVal
-        } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
-          (el as HTMLInputElement).checked = !!value
-        } else if (c.kind === 'boolean') {
-          el.setAttribute(c.attrName, '')
-        } else if (c.kind === 'style') {
-          const css = styleToCss(value)
-          if (css == null) el.removeAttribute('style')
-          else el.setAttribute('style', css)
-        } else {
-          setStringAttr(el, c.attrName, String(value), keepsSameValue(el, source, excludeKeys, alwaysWrite))
-        }
-      } else {
-        if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
-          (el as HTMLInputElement).value = ''
-        } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
-          (el as HTMLInputElement).checked = false
-        } else if (c.kind === 'boolean') {
-          el.removeAttribute(c.attrName)
-        } else {
-          el.removeAttribute(c.attrName)
-        }
-      }
-    }
+  // Decided once, before anything is written: `type` can be one of the keys.
+  const typed = new Set(
+    source.type === 'range' ? [] : attrEntries.filter(({ c }) => holdsReaderInput(el, c)),
+  )
+
+  createEffect(() => {
+    for (const entry of attrEntries) if (!typed.has(entry)) write(entry)
   })
+  for (const entry of typed) createEffect(() => write(entry))
+}
+
+/**
+ * Whether `c` is the `value` or `checked` of a field the reader can edit. A
+ * range input clamps its value to `min`/`max`, so it is written with them.
+ */
+function holdsReaderInput(el: Element, c: DOMPropClassification): boolean {
+  const editable =
+    (el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range') || el.tagName === 'TEXTAREA'
+  return editable && c.kind === 'property' && (c.attrName === 'value' || c.attrName === 'checked')
+}
+
+/** Write one key of a rest object onto the element, or take its attribute away. */
+function writeRestAttr(el: Element, c: DOMPropClassification, value: unknown, keepSame: () => boolean): void {
+  if (c.kind === 'innerHTML') {
+    // `dangerouslySetInnerHTML={{ __html }}` arriving via a rest object —
+    // set the element's raw innerHTML (the escape hatch), never an
+    // attribute. Reactive: re-runs when `source` changes.
+    const html = value as { __html?: unknown } | null | undefined
+    el.innerHTML = html != null && html.__html != null ? String(html.__html) : ''
+  } else if (!omitsAttr(value, c)) {
+    if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
+      const strVal = String(value)
+      if ((el as HTMLInputElement).value !== strVal) (el as HTMLInputElement).value = strVal
+    } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
+      (el as HTMLInputElement).checked = !!value
+    } else if (c.kind === 'boolean') {
+      el.setAttribute(c.attrName, '')
+    } else if (c.kind === 'style') {
+      const css = styleToCss(value)
+      if (css == null) el.removeAttribute('style')
+      else el.setAttribute('style', css)
+    } else {
+      setStringAttr(el, c.attrName, String(value), keepSame())
+    }
+  } else {
+    clearRestAttr(el, c)
+  }
+}
+
+/** Take away a key that `omitsAttr` leaves off. */
+function clearRestAttr(el: Element, c: DOMPropClassification): void {
+  if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
+    (el as HTMLInputElement).value = ''
+  } else if (c.kind === 'property' && c.attrName === 'checked' && 'checked' in el) {
+    (el as HTMLInputElement).checked = false
+  } else {
+    el.removeAttribute(c.attrName)
+  }
 }
 
 /** A live spread's attributes: name -> its value in the bag and how to take it away. */
