@@ -898,13 +898,10 @@ const SLOT_SUFFIX_SELECTOR = /^\[bf-s\$="_s\d+"\]$/
  * suffix selector. The slot-suffix lookup helpers skip these so the wrong
  * `initChild` never fires (#1220).
  *
- * Why this is a safe filter: legitimate child shapes anchored on a
- * stateful intermediate parent (e.g. `Card_<rand>_<slot>`) have exactly
- * one trailing `_sN`. The two-segment shape only arises when a
- * stateless-only stack of intermediate components nests further, which
- * never happens by design — `_parentScopeId` is set only by `insert()`
- * (whose owning component carries client interactivity and therefore a
- * fresh `${name}_<rand>` scope) and by `render()` (top-level entry).
+ * The shape is not proof of a collision: a child of a
+ * component hosted by another child component carries it too
+ * (`Name_<rand>_s0_s0`), so this only filters lookups that have no host or
+ * slot to compare (`isChildScopeAt`).
  */
 const NESTED_SLOT_SUFFIX = /_s\d+_s\d+$/
 
@@ -963,8 +960,7 @@ export function qsaChildScopes(scope: Element, selector: string): Element[] {
  *
  * `qsaChildScopes` takes an element selector, so it can never see the second
  * form: every fragment-rooted row of a static array went uninitialised and
- * its handlers never attached. Scopes whose id carries a nested-slot path
- * (`…_sM_sN`) are skipped, as there (#1220).
+ * its handlers never attached. Which scopes match is `isChildScopeAt`'s rule.
  */
 export function childScopesBySlot(container: Element, hostScopeId: string | null, slotId: string): Element[] {
   return [...slotChildScopes(container, hostScopeId, slotId)]
@@ -988,18 +984,38 @@ export function childScopeBySlot(scope: Element, hostScopeId: string | null, slo
   return null
 }
 
-function isSlotElementScope(el: Element, hostScopeId: string | null, slotId: string): boolean {
-  const bfs = el.getAttribute(BF_SCOPE) || ''
-  if (NESTED_SLOT_SUFFIX.test(bfs)) return false
-  // An element that names its host or slot is matched on them alone, as a
-  // named comment scope is below: the `_<slot>` suffix fallback is for one
-  // that names neither. Applied to a named one it would also take a row's
-  // own child that merely shares the slot number (`Row_x_s0` hosted by
-  // `Row_x`), and the row init would zip it with the next row's item.
-  const host = el.getAttribute(BF_HOST)
-  const mount = el.getAttribute(BF_AT)
+/**
+ * The one rule for "is this child scope mounted at `slotId` of `hostScopeId`",
+ * for an element's `bf-s`/`bf-h`/`bf-m` and a comment's `<id>|h=|m=` alike.
+ *
+ * A scope that names its host or slot is matched on them alone. The `_<slot>`
+ * suffix fallback, and with it the #1220 nested-slot skip, is for one that
+ * names neither:
+ *   - on a named scope the suffix would also take a row's own child that
+ *     merely shares the slot number (`Row_x_s0` hosted by `Row_x`), and the
+ *     row init would zip it with the next row's item;
+ *   - a named scope's id ends in `_sM_sN` whenever its host is itself a child
+ *     component, so the skip must not come first (#4370).
+ */
+function isChildScopeAt(
+  id: string,
+  host: string | null,
+  mount: string | null,
+  hostScopeId: string | null,
+  slotId: string,
+): boolean {
   if (host !== null || mount !== null) return hostScopeId !== null && host === hostScopeId && mount === slotId
-  return bfs.endsWith(`_${slotId}`)
+  return id.endsWith(`_${slotId}`) && !NESTED_SLOT_SUFFIX.test(id)
+}
+
+function isSlotElementScope(el: Element, hostScopeId: string | null, slotId: string): boolean {
+  return isChildScopeAt(
+    el.getAttribute(BF_SCOPE) || '',
+    el.getAttribute(BF_HOST),
+    el.getAttribute(BF_AT),
+    hostScopeId,
+    slotId,
+  )
 }
 
 function* slotChildScopes(container: Element, hostScopeId: string | null, slotId: string): Generator<Element> {
@@ -1016,15 +1032,7 @@ function* slotChildScopes(container: Element, hostScopeId: string | null, slotId
       continue
     }
     const scope = parseCommentScope((node as Comment).nodeValue ?? '')
-    if (!scope || NESTED_SLOT_SUFFIX.test(scope.id)) continue
-    // A comment that names its host and slot is matched on them alone: the
-    // `_<slot>` suffix fallback is for one that does not, and applied to a
-    // named one it would also take a deeper child that merely shares the
-    // slot number (`Row_x_s2` hosted by `Row_x`).
-    const matches = scope.host !== null || scope.mount !== null
-      ? hostScopeId !== null && scope.host === hostScopeId && scope.mount === slotId
-      : scope.id.endsWith(`_${slotId}`)
-    if (!matches) continue
+    if (!scope || !isChildScopeAt(scope.id, scope.host, scope.mount, hostScopeId, slotId)) continue
     const proxyEl = commentScopeProxy(node as Comment)
     if (!proxyEl || seen.has(proxyEl)) continue
     seen.add(proxyEl)

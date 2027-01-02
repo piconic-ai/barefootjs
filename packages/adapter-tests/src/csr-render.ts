@@ -269,7 +269,7 @@ export function stripTopLevelImports(code: string): string {
  * Remove the `import '/* @bf-child:Name *\/'` markers a build replaces with
  * the child component's own client JS (`packages/vite/src/child-marker.ts`).
  */
-function stripChildMarkerImports(code: string): string {
+export function stripChildMarkerImports(code: string): string {
   return stripImports(code, specifier => specifier.startsWith('/* @bf-child:'))
 }
 
