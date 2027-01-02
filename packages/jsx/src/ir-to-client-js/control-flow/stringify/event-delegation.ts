@@ -202,13 +202,17 @@ function matchIsInRows({ containerVar, rowsExpr, relayRowPortals }: EventDelegat
   return relayRowPortals ? `(${inRows} || isRowPortalOf(${el}, ${containerVar}))` : inRows
 }
 
-export function stringifyEventDelegation(lines: string[], plan: EventDelegationPlan): void {
-  if (plan.hostsExpr) lines.push(`  for (const ${plan.containerVar} of ${plan.hostsExpr}) {`)
-  emitListeners(lines, plan)
-  if (plan.hostsExpr) lines.push(`  }`)
+/** A list passed as `children` gets its listeners once per element it sits in. */
+function openHosts({ containerVar, hostsExpr }: EventDelegationPlan): string[] {
+  return hostsExpr ? [`  for (const ${containerVar} of ${hostsExpr}) {`] : []
 }
 
-function emitListeners(lines: string[], plan: EventDelegationPlan): void {
+function closeHosts({ hostsExpr }: EventDelegationPlan): string[] {
+  return hostsExpr ? ['  }'] : []
+}
+
+export function stringifyEventDelegation(lines: string[], plan: EventDelegationPlan): void {
+  lines.push(...openHosts(plan))
   const { containerVar, rowsExpr, events, itemLookup, profileComponentName, ownHandlers, relayRowPortals } = plan
   const rows = multiRootRows(plan)
   const eventsByName = new Map<string, LoopChildEvent[]>()
@@ -308,6 +312,7 @@ function emitListeners(lines: string[], plan: EventDelegationPlan): void {
     }
     lines.push('')
   }
+  lines.push(...closeHosts(plan))
 }
 
 /**
