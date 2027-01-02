@@ -67,6 +67,7 @@ import { hasStableRenderValue } from './stable-render-binding.ts'
 import { clientPropsAlias, generatedPrefixSpellingSet } from './generated-name-spellings.ts'
 import { PROPS_PARAM, codeSafeStringLiteral } from './ir-to-client-js/utils.ts'
 import { walkIR } from './ir-to-client-js/walker.ts'
+import { reachesReactive } from './ir-to-client-js/loop-scope-reads.ts'
 import { authoredArray, guardInClientJs, losesOptionalLink, withEmptyFallback } from './optional-loop-source.ts'
 import { lowerRawTextHosts, refuseChildrenInRawText } from './raw-text-host.ts'
 import { resolveFreeRefs, rebindHelperParamRefs, isNameBound as isNameBoundInEnv, type BindingEnvironment } from './free-refs.ts'
@@ -78,7 +79,7 @@ import { toLocaleDatePlugin, foldedArgToClientJs } from './to-locale-date-loweri
 import { prepareLoweringMatchers, type LoweringMatcher } from './lowering-registry.ts'
 import { unclaimedLocaleCallReason } from './adapters/callback-method.ts'
 import { extractFreeIdentifiersFromNode, initializerShapeContainsJsx, extractMultiReturnJsxBranches, rootIdentifierOf, type MultiReturnJsxBranches } from './analyzer.ts'
-import { isJsxMarkupName } from './free-identifiers.ts'
+import { extractFreeIdentifiersFromNode, isJsxMarkupName } from './free-identifiers.ts'
 import { hasLexicalBinding } from './applied-arrow.ts'
 import { iterateJsTokens } from './scanner/js-scanner.ts'
 import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts'
@@ -4507,7 +4508,14 @@ function transformConditionalBranch(
   // against expression TEXT and can false-match inside an unrelated string
   // literal branch like `"this row is empty"`).
   const refsLoopParam = branchOrigin.freeRefs?.some(r => r.kind === 'render-item') ?? false
-  const needsSlot = reactive || callsReactive || refsLoopParam
+  // A call can read a signal or prop where the branch's own text names none
+  // (`say()` of a `function say()`), which the classifiers above do not follow
+  // (#4373). A name the row binds hides the component's.
+  const callReaches = hasCalls && reachesReactive(
+    [...extractFreeIdentifiersFromNode(node)].filter(name => !ctx.scope.isBound(name)),
+    ctx.analyzer,
+  )
+  const needsSlot = reactive || callsReactive || refsLoopParam || callReaches
   const slotId = needsSlot ? generateSlotId(ctx) : null
   return createTextExpression(node, exprText, ctx, {
     reactive,
