@@ -2364,6 +2364,7 @@ import { fixture as memoArrayConstOrMappedJoinLength } from './memo-array-const-
 import { fixture as memoArrayConstOrMappedJoinLengthClient } from './memo-array-const-or-mapped-join-length-client'
 import { fixture as literalConstMethodShorthandChildPropClient } from './literal-const-method-shorthand-child-prop-client'
 import { fixture as memoTypeConcatLength } from './memo-type-concat-length'
+import { fixture as memoTruthinessTernary } from './memo-truthiness-ternary'
 import { fixture as memoTypeFilterIncludesJoin } from './memo-type-filter-includes-join'
 import { fixture as memoTypeFilterSomeJoin } from './memo-type-filter-some-join'
 import { fixture as memoTypeFilterSomeJoinClient } from './memo-type-filter-some-join-client'
@@ -4419,6 +4420,7 @@ export const jsxFixtures: JSXFixture[] = [
   memoArrayConstOrMappedJoinLengthClient,
   literalConstMethodShorthandChildPropClient,
   memoTypeConcatLength,
+  memoTruthinessTernary,
   memoTypeFilterIncludesJoin,
   memoTypeFilterSomeJoin,
   memoTypeFilterSomeJoinClient,
