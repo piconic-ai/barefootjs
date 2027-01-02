@@ -21,6 +21,7 @@ beforeAll(() => {
 const runtimePath = join(__dirname, '../../src/runtime/index.ts')
 
 const LIST = 'SRC.map((i) => <Part key={i} label={i}/>)'
+const ROW_LIST = 'SRC.map((i) => <li key={i}><Part label={i}/></li>)'
 const SHAPES: Record<string, string> = {
   and: `<div>{open() && ${LIST}}</div>`,
   ternary: `<div>{open() ? ${LIST} : null}</div>`,
@@ -28,6 +29,10 @@ const SHAPES: Record<string, string> = {
   'wrapper element': `<div>{open() && <section>{${LIST}}</section>}</div>`,
   'fragment in branch': `<div>{open() && <>{${LIST}}</>}</div>`,
   'fragment with sibling': `<div>{open() && <><i/>{${LIST}}</>}</div>`,
+  'inside a row element': `<ul>{open() && ${ROW_LIST}}</ul>`,
+  'inside a row element, ternary': `<ul>{!open() ? null : ${ROW_LIST}}</ul>`,
+  'deep in a row, list element in branch': `<div>{open() && <ul>{${ROW_LIST.replace('<Part', '<b><Part').replace('/></li>', '/></b></li>')}}</ul>}</div>`,
+  'inside a row of two elements': `<ul>{open() && ${ROW_LIST.replace('<li key={i}>', '<><li key={i}/><li>').replace('</li>)', '</li></>)')}}</ul>`,
   'nested condition': `<div>{open() && <section>{SRC.length > 0 && ${LIST}}</section>}</div>`,
 }
 const SOURCES = {
@@ -152,5 +157,20 @@ describe('a list of components inside a condition', () => {
     expect(g.__live).toBe(1)
     g.__set.open(false)
     expect(g.__live).toBe(0)
+  })
+
+  // Rows the client cannot start yet keep the HTML they were printed with.
+  const printed: [string, string, string][] = [
+    ['a component beside the element of a fragment row', "<div>{open() && NAMES.map((i) => <><b key={i}>{i}</b><Part label={i}/></>)}</div>", 'a-a;b-b;'],
+    ['a destructured param with a default', "<ul>{open() && [{ id: 'a' }].map(({ id, zz = 'd' }: { id: string; zz?: string }) => <li key={id}>{zz}<Part label={zz}/></li>)}</ul>", 'd-d;'],
+  ]
+  for (const [shape, jsx, shown] of printed) test(`constant rows keep their output: ${shape}`, async () => {
+    const { name } = await load(jsx)
+    const { render } = await import(runtimePath)
+    render(document.body, name, {})
+    expect(document.body.textContent).toBe(shown)
+    g.__set.open(false)
+    g.__set.open(true)
+    expect(document.body.textContent).toBe(shown)
   })
 })
