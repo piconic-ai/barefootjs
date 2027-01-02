@@ -122,7 +122,9 @@ export function applyRestAttrs(
   // (#4372). Every other key is written on every run: a `<select>` takes its
   // value once the options exist, and writing a `style` or `innerHTML` object
   // is what reads the signals behind it.
-  const editable = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'
+  // A range input clamps its value to `min`/`max`, so it is written again.
+  const editable =
+    (el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range') || el.tagName === 'TEXTAREA'
   const last = new Map<string, unknown>()
 
   createEffect(() => {
