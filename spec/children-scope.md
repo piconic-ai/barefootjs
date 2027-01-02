@@ -1,6 +1,7 @@
-# Children scope (proposal)
+# Children scope
 
-Status: **proposal, not implemented**. Nothing emits or reads this marker yet.
+Status: **implemented for lists** (`.map()`) written directly in a component's `children`. Elements,
+text and JSX in other props still use the `^` prefix (see "Steps").
 
 Content passed to a component (`children`, or JSX in any other prop) is written by one
 component and rendered inside another. This document says how the HTML declares which
@@ -35,10 +36,9 @@ The caller wraps the content it passes in a comment pair that names its own scop
 
 - It is written where the call is compiled, around the content, so it travels with the content
   through any number of components.
-- It wraps `children` and every prop that holds JSX, each on its own.
-- It is written only when the content can hold a hydration marker. Plain text and static markup
-  passed to a component stay byte-identical, and text used as a value (an attribute, `<title>`)
-  gains no comment that it does not already have.
+- It is written only where a reader needs it. Today that is `children` holding a list
+  (`IRComponent.childrenDeclareScope`; fragments are transparent), outside a list row. All other
+  children stay byte-identical.
 - `<scopeId>` is the value of the caller's `bf-s` (`spec/scope-ids.md`). No new name is minted.
 
 ## Owner rule
@@ -61,17 +61,29 @@ after an end comment the declaration outside it applies again. Ids carry no owne
 
 ## Lists
 
-The container of a list is the parent of its own start comment, not the receiver's root element.
-Rows are counted from that comment. Siblings the receiver puts before the list do not shift them.
+The container of a list passed as `children` is the parent of its own start comment, not the
+receiver's root element. Rows are counted from that comment, so siblings the receiver puts before
+the list do not shift them. The client names such a list `l0|<scopeId>` in its runtime calls
+(`childListHost`, `mapArray`, `getLoopChildren`).
+
+A component looks up its own list by the plain id (`l0`). Where the container holds several lists
+of that id, one that nobody passed is preferred.
 
 A list inside a row repeats the same owner and id once per row, so its lookup stays bounded by
-the row, as it is today.
+the row, and no pair is written there.
 
 ## Requirements on readers and writers
 
 1. Every adapter and the client template write the same pair from the same scope id.
 2. A reader that finds no marker for an owner does nothing. It does not guess another element.
-3. HTML without the declaration keeps today's behaviour.
+3. Templates and client JS are built together. Client JS that expects the declaration leaves a
+   passed list alone in HTML that lacks it.
+
+## Not covered
+
+- A list inside a conditional within `children`, and a list in a JSX-valued prop: found as before,
+  through the child's element.
+- A receiver that does not show its `children` at first: the list is not wired when it appears.
 
 ## Not decided
 
@@ -85,6 +97,5 @@ the row, as it is today.
 
 ## Steps
 
-1. Agree on this document.
-2. Emit the pair in every adapter and in the client template, and resolve lists through it.
-3. Resolve elements and text through it, and retire `^`.
+1. Done: every adapter and the client template write the pair, and lists resolve through it.
+2. Resolve elements and text through it, and retire `^`.

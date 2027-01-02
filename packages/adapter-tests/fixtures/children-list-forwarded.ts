@@ -42,5 +42,10 @@ export function Items(props: { children?: any }) {
 }
 `,
   },
-  expectedHtml: ``,
+  expectedHtml: `
+    <div bf-s="test">
+      <button bf="s0">next</button>
+      <section bf-s="test_s2"><ul bf-s="test_s2_s1" bf="s1"><li data-key="items"><!--bf:s0-->items<!--/--></li><li data-key="panel"><!--bf:^s0-->panel<!--/--></li><li data-key="one"><!--bf:^s1-->one<!--/--></li><li data-key="two"><!--bf:^s1-->two<!--/--></li></ul></section>
+    </div>
+  `,
 })
