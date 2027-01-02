@@ -1168,9 +1168,34 @@ function stringTernaryArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmResult {
   return condGo === null ? undefined : `func() string { if ${condGo} { return ${t} }; return ${f} }()`
 }
 
+/**
+ * Whether getter `name` holds a value Go's `if` cannot test: a signal or memo
+ * typed a string or a number, or a signal seeded by a bare prop read whose
+ * field is not a `bool`. A struct field is left alone, since its zero value
+ * cannot be told from an omitted object.
+ */
+function isNonBoolConditionGetter(ctx: GoEmitContext, name: string, signals: SeedEmitEnv['signals']): boolean {
+  const signal = signals.find(s => s.getter === name)
+  const type = signal ? signal.type : (ctx.state.currentMemos ?? []).find(m => m.name === name)?.type
+  if (type?.kind === 'primitive') return type.primitive === 'string' || type.primitive === 'number'
+  const propName = signal?.parsed ? propNameForPropsBinding(ctx, signal.parsed) : null
+  const param = ctx.state.currentPropsParams.find(p => p.name === propName)
+  if (!param) return false
+  const goType = resolvePropGoType(ctx, param, ctx.state.propTypeOverrides)
+  return ['string', 'int', 'float64', 'interface{}'].includes(goType) || goType.startsWith('[]')
+}
+
+/** A non-`bool` condition → JS truthiness over its own value (`''` / `0` are falsy). */
+function truthyConditionGo(env: SeedEmitEnv, condName: string): string | null {
+  const { ctx, signals, propsParams, propFallbackVars, resolving } = env
+  const value = resolveGetterValueAsGo(ctx, condName, signals, propsParams, propFallbackVars, resolving)
+  return value === null ? null : `bf.Truthy(${value})`
+}
+
 /** A string ternary's getter condition → its constructor value, else null. */
 function ternaryConditionGo(env: SeedEmitEnv, condName: string): string | null {
   const { ctx, signals, propsParams, propFallbackVars, resolving } = env
+  if (isNonBoolConditionGetter(ctx, condName, signals)) return truthyConditionGo(env, condName)
   const condSignal = signals.find(sg => sg.getter === condName)
   if (condSignal) return signalSeedValueGo(ctx, condSignal, propsParams, propFallbackVars, undefined, { kind: 'field', goType: 'bool' })
   const condMemo = (ctx.state.currentMemos ?? []).find(m => m.name === condName)
@@ -1210,7 +1235,9 @@ function booleanGetterTernaryArm(env: SeedEmitEnv, body: ParsedExpr): SeedArmRes
   if (!condName || !tName || !fName) return undefined
   if (!isBooleanTypedGetter(ctx, tName, signals) || !isBooleanTypedGetter(ctx, fName, signals)) return undefined
   const boolean = { kind: 'field', goType: 'bool' } as const
-  const condGo = resolveGetterValueAsGo(ctx, condName, signals, propsParams, propFallbackVars, resolving, boolean)
+  const condGo = isNonBoolConditionGetter(ctx, condName, signals)
+    ? truthyConditionGo(env, condName)
+    : resolveGetterValueAsGo(ctx, condName, signals, propsParams, propFallbackVars, resolving, boolean)
   const tGo = resolveGetterValueAsGo(ctx, tName, signals, propsParams, propFallbackVars, resolving, boolean)
   const fGo = resolveGetterValueAsGo(ctx, fName, signals, propsParams, propFallbackVars, resolving, boolean)
   if (condGo === null || tGo === null || fGo === null) return undefined
