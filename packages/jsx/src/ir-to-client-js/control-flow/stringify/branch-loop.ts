@@ -111,6 +111,7 @@ function emitPlain(lines: string[], plan: BranchPlainLoopPlan): void {
       containerVar,
       guardContainer: true,
       markerId,
+      markerArg: `'${markerId}'`,
       arrayExpr,
       keyFn,
       paramHead,

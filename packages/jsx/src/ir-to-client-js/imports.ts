@@ -26,7 +26,7 @@ export const RUNTIME_IMPORT_CANDIDATES = [
   // cross-file reactive factory that called it compiled clean but left
   // `batch` unimported in the generated client bundle.
   'batch',
-  'hydrate', 'insert', 'getLoopChildren', 'getLoopNodes', 'mapArray', 'mapArrayAnchored', 'mapArrayLazy', 'patchLeaf', 'createDisposableEffect',
+  'hydrate', 'insert', 'childListHost', 'getLoopChildren', 'getLoopNodes', 'mapArray', 'mapArrayAnchored', 'mapArrayLazy', 'patchLeaf', 'createDisposableEffect',
   // Resolves the real DOM container for a loop nested inside a loop-row
   // conditional's branch when the conditional's wrapper element carries no
   // `bf="<slot>"` marker of its own (#2705) — see `findCondContainer`'s
@@ -57,7 +57,7 @@ export const RUNTIME_IMPORT_CANDIDATES = [
   // `escapeTextOrMarkup` renders it at the claim-plan-'markup' template slot
   // and `markupOrEmpty` at a bare `{children}` splice (#2775). Both print a
   // value without the mark as text.
-  'bfMarkup', 'bfChildren', 'escapeTextOrMarkup', 'markupOrEmpty',
+  'bfMarkup', 'bfChildren', 'scopedChildren', 'escapeTextOrMarkup', 'markupOrEmpty',
   'qsa', 'qsaItem',
   // Loop-row elements a `ref` callback portals out of their row (#3318).
   'adoptRowPortal', 'claimRowPortals', 'relayRowPortalEvents', 'isRowPortalOf', 'qsaChildScope', 'qsaChildScopes', 'childScopesBySlot', 'childScopeBySlot', 'upsertChildItem', '__slot', '__bfSlot', '__bfText',

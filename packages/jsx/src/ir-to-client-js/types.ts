@@ -760,6 +760,8 @@ export interface LoopChildConditional {
 export interface TopLevelLoop extends LoopCore {
   kind: 'top-level'
   slotId: string
+  /** See `IRLoop.passedAsChildren`. */
+  passedAsChildren?: true
   index: string | null
   template: string
   /**

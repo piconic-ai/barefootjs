@@ -87,6 +87,7 @@ import {
   type LoopRefusalSpelling,
   type LoopPlan,
   planSpreadAttr,
+  declareChildrenScope,
   planComponentProps,
   spellComponentProps,
   type ScopeFrame,
@@ -1162,7 +1163,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
     let opened: { unit: IRScopeUnit; expr: string } | undefined
-    const capture = (children: IRNode[], name: () => string) => {
+    const capture = (children: IRNode[], name: () => string, declareScope?: true) => {
       // The arguments render inside the unit the call opens, read once where
       // the call is written (see `renderElement`).
       if (comp.opens && !opened) {
@@ -1171,7 +1172,8 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
         if (opened.expr !== expr) captures.push(`<: my ${opened.expr} = ${expr}; :>`)
       }
       if (opened) this.unitChain.push(opened)
-      const body = this.renderChildren(children)
+      const rendered = this.renderChildren(children)
+      const body = declareScope ? declareChildrenScope(rendered, `<: $bf.scope_attr() :>`) : rendered
       if (opened) this.unitChain.pop()
       const macroName = name()
       captures.push(`<: macro ${macroName} -> () { :>${body}<: } :>`)
@@ -1194,7 +1196,7 @@ export class XslateAdapter extends DslTemplateAdapter implements IRNodeEmitter<X
           case 'slot-id':
             return `_bf_slot => '${entry.slotId}'`
           case 'children':
-            return `children => ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`)}`
+            return `children => ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`, entry.declareScope)}`
         }
       },
       spread: (value) => this.convertExpressionToKolon(value.expr),

@@ -197,6 +197,7 @@ import {
   type DestructureSpelling,
   type LoopRefusalSpelling,
   planSpreadAttr,
+  declareChildrenScope,
   planComponentProps,
   spellComponentProps,
   rootPropReadName,
@@ -1063,10 +1064,11 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
     // characters (`data-slot`) that are no valid `{% set %}` target.
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
-    const capture = (children: IRNode[], name: () => string) => {
+    const capture = (children: IRNode[], name: () => string, declareScope?: true) => {
       // The arguments render inside the unit the call opens.
       if (comp.opens) this.enclosingUnits.unshift({ unit: comp.opens, twig: unitTwig(comp.opens, value => this.attrValueTwig(value)) })
-      const body = this.renderChildren(children)
+      const rendered = this.renderChildren(children)
+      const body = declareScope ? declareChildrenScope(rendered, `{{ bf.scope_attr() }}`) : rendered
       if (comp.opens) this.enclosingUnits.shift()
       const captured = name()
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
@@ -1094,7 +1096,7 @@ export class TwigAdapter extends DslTemplateAdapter implements IRNodeEmitter<Twi
           case 'slot-id':
             return `${twigHashKey('_bf_slot')}: '${entry.slotId}'`
           case 'children':
-            return `${twigHashKey('children')}: ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`)}`
+            return `${twigHashKey('children')}: ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`, entry.declareScope)}`
         }
       },
       spread: (value) => `bf.omit(${this.convertExpressionToTwig(value.expr)}, [])`,

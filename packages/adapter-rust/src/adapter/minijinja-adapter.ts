@@ -171,6 +171,7 @@ import {
   type DestructureSpelling,
   type LoopRefusalSpelling,
   planSpreadAttr,
+  declareChildrenScope,
   planComponentProps,
   spellComponentProps,
   rootPropReadName,
@@ -1125,11 +1126,12 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
       opened = { unit: comp.opens, mj: local ?? mj }
       return opened
     }
-    const capture = (children: IRNode[], name: () => string) => {
+    const capture = (children: IRNode[], name: () => string, declareScope?: true) => {
       // The arguments render inside the unit the call opens.
       const unit = openedUnit()
       if (unit) this.enclosingUnits.unshift(unit)
-      const body = this.renderChildren(children)
+      const rendered = this.renderChildren(children)
+      const body = declareScope ? declareChildrenScope(rendered, `{{ bf.scope_attr() }}`) : rendered
       if (unit) this.enclosingUnits.shift()
       const captured = name()
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
@@ -1156,7 +1158,7 @@ export class MinijinjaAdapter extends DslTemplateAdapter implements IRNodeEmitte
             // The slot is part of where the call sits (`placementEntries`).
             return ''
           case 'children':
-            return `${minijinjaHashKey('children')}: ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`)}`
+            return `${minijinjaHashKey('children')}: ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`, entry.declareScope)}`
         }
       },
       spread: (value) => this.convertExpressionToJinja(value.expr),

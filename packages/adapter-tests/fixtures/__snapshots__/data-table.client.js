@@ -1,4 +1,4 @@
-import { $, $c, $t, applyRestAttrs, bfChildren, bfMarkup, childScopeBySlot, childScopesBySlot, createComponent, createDisposableEffect, createEffect, createMemo, createSignal, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, forwardProps, hydrate, initChild, insert, lazySlots, mapArray, markupOrEmpty as __bfMarkupOrEmpty, qsa, renderChild, spreadAttrs, textOrNode } from '@barefootjs/client/runtime'
+import { $, $c, $t, applyRestAttrs, bfChildren, bfMarkup, childListHost, childScopeBySlot, childScopesBySlot, createComponent, createDisposableEffect, createEffect, createMemo, createSignal, escapeAttr, escapeText, escapeTextOrMarkup, escapeTextOrNode, forwardProps, getLoopChildren, hydrate, initChild, insert, lazySlots, mapArray, markupOrEmpty as __bfMarkupOrEmpty, qsa, renderChild, scopedChildren, spreadAttrs, textOrNode } from '@barefootjs/client/runtime'
 
 export function initTable(__scope, _p = {}) {
   if (!__scope) return
@@ -2961,7 +2961,8 @@ export function initDataTablePreviewDemo(__scope, _p = {}) {
   initChild('TableHead', _s5, { className: "text-right" })
   initChild('DataTableColumnHeader', _s4, { title: "Amount", get sorted() { return sortKey() === 'amount' ? sortDir() : false }, onSort: () => handleSort('amount') })
   initChild('TableBody', _s17, {})
-  mapArray(() => sortedData(), _s17, (payment) => String(payment.id), (payment, __idx, __existing) => {
+  const __list_l0 = childListHost(_s17, `l0|${__scopeId}`)
+  mapArray(() => sortedData(), __list_l0, (payment) => String(payment.id), (payment, __idx, __existing) => {
     if (__existing) {
       initChild('TableRow', __existing, { get children() { return [createComponent('TableCell', Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s8-->"), payment().id, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's9' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().status } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s10-->"), payment().status, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's11' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s12-->"), payment().email, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's13' }), createComponent('TableCell', { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }, undefined, { parent: __scopeId, mount: 's15' })] } })
       { const __c = qsa(__existing, `[bf-h="${__scopeId}"][bf-m="s9"], [bf-s$="_s9"]`); if (__c) { initChild('TableCell', __c, Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s8-->"), payment().id, bfMarkup("\u003c!--/-->")] })); { const [__ct0] = $t(__c, '^s8'); createEffect(() => { if (__ct0) __ct0.data = String(payment().id ?? '') }) } } }
@@ -2976,11 +2977,11 @@ export function initDataTablePreviewDemo(__scope, _p = {}) {
     { const __c = qsa(__csrEl, `[bf-h="${__scopeId}"][bf-m="s13"], [bf-s$="_s13"]`); if (__c) { initChild('TableCell', __c, Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s12-->"), payment().email, bfMarkup("\u003c!--/-->")] })); { const [__ct0] = $t(__c, '^s12'); createEffect(() => { if (__ct0) __ct0.data = String(payment().email ?? '') }) } } }
     { const __c = qsa(__csrEl, `[bf-h="${__scopeId}"][bf-m="s15"], [bf-s$="_s15"]`); if (__c) { initChild('TableCell', __c, { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }); { const [__ct0] = $t(__c, '^s14'); createEffect(() => { if (__ct0) __ct0.data = String(payment().amount.toFixed(2) ?? '') }) } } }
     return __csrEl
-  }, 'l0')
+  }, `l0|${__scopeId}`)
 
 }
 
-hydrate('DataTablePreviewDemo', { init: initDataTablePreviewDemo, template: (_p) => `${((__bf_const_payments) => `<div class="w-full">${renderChild('Table', {children: bfChildren(`${renderChild('TableHeader', {children: bfChildren(`${renderChild('TableRow', {children: bfChildren(`${renderChild('TableHead', {className: "w-[100px]", children: "ID"}, undefined, 's0')}${renderChild('TableHead', {children: bfChildren(`${renderChild('DataTableColumnHeader', {title: "Status", sorted: (null) === 'status' ? ('asc') : false}, undefined, 's1')}`)}, undefined, 's2')}${renderChild('TableHead', {children: "Email"}, undefined, 's3')}${renderChild('TableHead', {className: "text-right", children: bfChildren(`${renderChild('DataTableColumnHeader', {title: "Amount", sorted: (null) === 'amount' ? ('asc') : false}, undefined, 's4')}`)}, undefined, 's5')}`)}, undefined, 's6')}`)}, undefined, 's7')}${renderChild('TableBody', {children: bfChildren(`<!--bf-loop:l0-->${((() => {
+hydrate('DataTablePreviewDemo', { init: initDataTablePreviewDemo, template: (_p) => `${((__bf_const_payments) => `<div class="w-full">${renderChild('Table', {children: bfChildren(`${renderChild('TableHeader', {children: bfChildren(`${renderChild('TableRow', {children: bfChildren(`${renderChild('TableHead', {className: "w-[100px]", children: "ID"}, undefined, 's0')}${renderChild('TableHead', {children: bfChildren(`${renderChild('DataTableColumnHeader', {title: "Status", sorted: (null) === 'status' ? ('asc') : false}, undefined, 's1')}`)}, undefined, 's2')}${renderChild('TableHead', {children: "Email"}, undefined, 's3')}${renderChild('TableHead', {className: "text-right", children: bfChildren(`${renderChild('DataTableColumnHeader', {title: "Amount", sorted: (null) === 'amount' ? ('asc') : false}, undefined, 's4')}`)}, undefined, 's5')}`)}, undefined, 's6')}`)}, undefined, 's7')}${renderChild('TableBody', {children: scopedChildren(`<!--bf-loop:l0-->${((() => {
     const key = (null)
     if (!key) return (__bf_const_payments)
 
@@ -3111,7 +3112,8 @@ export function initDataTableUsageDemo(__scope, _p = {}) {
   initChild('DataTableColumnHeader', _s4, { title: "Amount", get sorted() { return sortKey() === 'amount' ? sortDir() : false }, onSort: () => handleSort('amount') })
   initChild('TableBody', _s17, {})
   initChild('DataTablePagination', _s21, { get canPrev() { return page() > 0 }, get canNext() { return page() < pageCount() - 1 }, onPrev: () => setPage(p => p - 1), onNext: () => setPage(p => p + 1) })
-  mapArray(() => paginatedData(), _s17, (payment) => String(payment.id), (payment, __idx, __existing) => {
+  const __list_l0 = childListHost(_s17, `l0|${__scopeId}`)
+  mapArray(() => paginatedData(), __list_l0, (payment) => String(payment.id), (payment, __idx, __existing) => {
     if (__existing) {
       initChild('TableRow', __existing, { get children() { return [createComponent('TableCell', Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s8-->"), payment().id, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's9' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().status } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s10-->"), payment().status, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's11' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s12-->"), payment().email, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's13' }), createComponent('TableCell', { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }, undefined, { parent: __scopeId, mount: 's15' })] } })
       { const __c = qsa(__existing, `[bf-h="${__scopeId}"][bf-m="s9"], [bf-s$="_s9"]`); if (__c) { initChild('TableCell', __c, Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s8-->"), payment().id, bfMarkup("\u003c!--/-->")] })); { const [__ct0] = $t(__c, '^s8'); createEffect(() => { if (__ct0) __ct0.data = String(payment().id ?? '') }) } } }
@@ -3126,11 +3128,11 @@ export function initDataTableUsageDemo(__scope, _p = {}) {
     { const __c = qsa(__csrEl, `[bf-h="${__scopeId}"][bf-m="s13"], [bf-s$="_s13"]`); if (__c) { initChild('TableCell', __c, Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s12-->"), payment().email, bfMarkup("\u003c!--/-->")] })); { const [__ct0] = $t(__c, '^s12'); createEffect(() => { if (__ct0) __ct0.data = String(payment().email ?? '') }) } } }
     { const __c = qsa(__csrEl, `[bf-h="${__scopeId}"][bf-m="s15"], [bf-s$="_s15"]`); if (__c) { initChild('TableCell', __c, { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }); { const [__ct0] = $t(__c, '^s14'); createEffect(() => { if (__ct0) __ct0.data = String(payment().amount.toFixed(2) ?? '') }) } } }
     return __csrEl
-  }, 'l0')
+  }, `l0|${__scopeId}`)
 
 }
 
-hydrate('DataTableUsageDemo', { init: initDataTableUsageDemo, template: (_p) => `${((__bf_const_payments) => `<div class="w-full space-y-4">${renderChild('Table', {children: bfChildren(`${renderChild('TableHeader', {children: bfChildren(`${renderChild('TableRow', {children: bfChildren(`${renderChild('TableHead', {className: "w-[100px]", children: "ID"}, undefined, 's0')}${renderChild('TableHead', {children: bfChildren(`${renderChild('DataTableColumnHeader', {title: "Status", sorted: (null) === 'status' ? ('asc') : false}, undefined, 's1')}`)}, undefined, 's2')}${renderChild('TableHead', {children: "Email"}, undefined, 's3')}${renderChild('TableHead', {className: "text-right", children: bfChildren(`${renderChild('DataTableColumnHeader', {title: "Amount", sorted: (null) === 'amount' ? ('asc') : false}, undefined, 's4')}`)}, undefined, 's5')}`)}, undefined, 's6')}`)}, undefined, 's7')}${renderChild('TableBody', {children: bfChildren(`<!--bf-loop:l0-->${(((() => {
+hydrate('DataTableUsageDemo', { init: initDataTableUsageDemo, template: (_p) => `${((__bf_const_payments) => `<div class="w-full space-y-4">${renderChild('Table', {children: bfChildren(`${renderChild('TableHeader', {children: bfChildren(`${renderChild('TableRow', {children: bfChildren(`${renderChild('TableHead', {className: "w-[100px]", children: "ID"}, undefined, 's0')}${renderChild('TableHead', {children: bfChildren(`${renderChild('DataTableColumnHeader', {title: "Status", sorted: (null) === 'status' ? ('asc') : false}, undefined, 's1')}`)}, undefined, 's2')}${renderChild('TableHead', {children: "Email"}, undefined, 's3')}${renderChild('TableHead', {className: "text-right", children: bfChildren(`${renderChild('DataTableColumnHeader', {title: "Amount", sorted: (null) === 'amount' ? ('asc') : false}, undefined, 's4')}`)}, undefined, 's5')}`)}, undefined, 's6')}`)}, undefined, 's7')}${renderChild('TableBody', {children: scopedChildren(`<!--bf-loop:l0-->${(((() => {
     const key = (null)
     if (!key) return (__bf_const_payments)
 
@@ -3278,7 +3280,8 @@ export function initDataTableFilteringDemo(__scope, _p = {}) {
   initChild('TableHead', _s4, { className: "text-right" })
   initChild('TableBody', _s16, {})
   initChild('DataTablePagination', _s20, { get canPrev() { return page() > 0 }, get canNext() { return page() < pageCount() - 1 }, onPrev: () => setPage(p => p - 1), onNext: () => setPage(p => p + 1) })
-  mapArray(() => paginatedData(), _s16, (payment) => String(payment.id), (payment, __idx, __existing) => {
+  const __list_l0 = childListHost(_s16, `l0|${__scopeId}`)
+  mapArray(() => paginatedData(), __list_l0, (payment) => String(payment.id), (payment, __idx, __existing) => {
     if (__existing) {
       initChild('TableRow', __existing, { get children() { return [createComponent('TableCell', Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s7-->"), payment().id, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's8' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().status } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s9-->"), payment().status, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's10' }), createComponent('TableCell', Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s11-->"), payment().email, bfMarkup("\u003c!--/-->")] }), undefined, { parent: __scopeId, mount: 's12' }), createComponent('TableCell', { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }, undefined, { parent: __scopeId, mount: 's14' })] } })
       { const __c = qsa(__existing, `[bf-h="${__scopeId}"][bf-m="s8"], [bf-s$="_s8"]`); if (__c) { initChild('TableCell', __c, Object.defineProperty({ get className() { return "font-medium" }, get children() { return payment().id } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s7-->"), payment().id, bfMarkup("\u003c!--/-->")] })); { const [__ct0] = $t(__c, '^s7'); createEffect(() => { if (__ct0) __ct0.data = String(payment().id ?? '') }) } } }
@@ -3293,11 +3296,11 @@ export function initDataTableFilteringDemo(__scope, _p = {}) {
     { const __c = qsa(__csrEl, `[bf-h="${__scopeId}"][bf-m="s12"], [bf-s$="_s12"]`); if (__c) { initChild('TableCell', __c, Object.defineProperty({ get children() { return payment().email } }, Symbol.for("bf.mountChildren"), { get: () => [bfMarkup("\u003c!--bf:^s11-->"), payment().email, bfMarkup("\u003c!--/-->")] })); { const [__ct0] = $t(__c, '^s11'); createEffect(() => { if (__ct0) __ct0.data = String(payment().email ?? '') }) } } }
     { const __c = qsa(__csrEl, `[bf-h="${__scopeId}"][bf-m="s14"], [bf-s$="_s14"]`); if (__c) { initChild('TableCell', __c, { get className() { return "text-right" }, get children() { return ["$", payment().amount.toFixed(2)] } }); { const [__ct0] = $t(__c, '^s13'); createEffect(() => { if (__ct0) __ct0.data = String(payment().amount.toFixed(2) ?? '') }) } } }
     return __csrEl
-  }, 'l0')
+  }, `l0|${__scopeId}`)
 
 }
 
-hydrate('DataTableFilteringDemo', { init: initDataTableFilteringDemo, template: (_p) => `<div class="w-full space-y-4"><input type="text" placeholder="Filter emails..." class="flex h-9 w-full max-w-sm rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" ${(('')) != null ? 'value="' + escapeAttr(('')) + '"' : ''} bf="s0" />${renderChild('Table', {children: bfChildren(`${renderChild('TableHeader', {children: bfChildren(`${renderChild('TableRow', {children: bfChildren(`${renderChild('TableHead', {className: "w-[100px]", children: "ID"}, undefined, 's1')}${renderChild('TableHead', {children: "Status"}, undefined, 's2')}${renderChild('TableHead', {children: "Email"}, undefined, 's3')}${renderChild('TableHead', {className: "text-right", children: "Amount"}, undefined, 's4')}`)}, undefined, 's5')}`)}, undefined, 's6')}${renderChild('TableBody', {children: bfChildren(`<!--bf-loop:l0-->${((([
+hydrate('DataTableFilteringDemo', { init: initDataTableFilteringDemo, template: (_p) => `<div class="w-full space-y-4"><input type="text" placeholder="Filter emails..." class="flex h-9 w-full max-w-sm rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" ${(('')) != null ? 'value="' + escapeAttr(('')) + '"' : ''} bf="s0" />${renderChild('Table', {children: bfChildren(`${renderChild('TableHeader', {children: bfChildren(`${renderChild('TableRow', {children: bfChildren(`${renderChild('TableHead', {className: "w-[100px]", children: "ID"}, undefined, 's1')}${renderChild('TableHead', {children: "Status"}, undefined, 's2')}${renderChild('TableHead', {children: "Email"}, undefined, 's3')}${renderChild('TableHead', {className: "text-right", children: "Amount"}, undefined, 's4')}`)}, undefined, 's5')}`)}, undefined, 's6')}${renderChild('TableBody', {children: scopedChildren(`<!--bf-loop:l0-->${((([
   ...([
   { id: 'PAY001', amount: 316, status: 'success', email: 'ken99@example.com' },
   { id: 'PAY002', amount: 242, status: 'success', email: 'abe45@example.com' },
@@ -3416,10 +3419,11 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   initChild('TableHead', _s4, {})
   initChild('TableHead', _s5, { className: "text-right" })
   initChild('TableBody', _s19, {})
+  const __list_l0 = childListHost(_s19, `l0|${__scopeId}`)
   // Reactive texts in static array children
-  if (_s19) {
+  if (__list_l0) {
     payments.forEach((payment, index) => {
-      let __iterEl = _s19.children[index]
+      let __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[index]
       if (__iterEl) {
         const __bfw_s10 = lazySlots(__iterEl, [{ id: '^s10', kind: 'text', path: [] }, { id: '^s12', kind: 'text', path: [] }, { id: '^s14', kind: 'text', path: [] }, { id: '^s16', kind: 'text', path: [] }])
         createEffect(() => { __bfw_s10('^s10', textOrNode(payment.id)) })
@@ -3431,8 +3435,8 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   }
 
   // Initialize static array children (hydrate skips nested instances)
-  if (_s19) {
-    const __childScopes = childScopesBySlot(_s19, __scopeId, 's18')
+  if (__list_l0) {
+    const __childScopes = childScopesBySlot(__list_l0, __scopeId, 's18')
     __childScopes.forEach((childScope, index) => {
       const payment = payments[index]
       initChild('TableRow', childScope, { get "data-state"() { return selected()[index] ? 'selected' : undefined } })
@@ -3440,9 +3444,9 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   }
 
   // Initialize nested TableCell in static array
-  if (_s19) {
+  if (__list_l0) {
     payments.forEach((payment, index) => {
-      const __iterEl = _s19.children[index]
+      const __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[index]
       if (__iterEl) {
         const __compEl = childScopeBySlot(__iterEl, __scopeId, 's9')
         if (__compEl) initChild('TableCell', __compEl, {})
@@ -3451,9 +3455,9 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   }
 
   // Initialize nested Checkbox in static array
-  if (_s19) {
+  if (__list_l0) {
     payments.forEach((payment, index) => {
-      const __iterEl = _s19.children[index]
+      const __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[index]
       if (__iterEl) {
         const __compEl = childScopeBySlot(__iterEl, __scopeId, 's8')
         if (__compEl) initChild('Checkbox', __compEl, { get checked() { return selected()[index] }, onCheckedChange: () => toggleRow(index), get "aria-label"() { return `Select ${payment.id}` } })
@@ -3462,9 +3466,9 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   }
 
   // Initialize nested TableCell in static array
-  if (_s19) {
+  if (__list_l0) {
     payments.forEach((payment, index) => {
-      const __iterEl = _s19.children[index]
+      const __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[index]
       if (__iterEl) {
         const __compEl = childScopeBySlot(__iterEl, __scopeId, 's11')
         if (__compEl) initChild('TableCell', __compEl, { className: "font-medium" })
@@ -3473,9 +3477,9 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   }
 
   // Initialize nested TableCell in static array
-  if (_s19) {
+  if (__list_l0) {
     payments.forEach((payment, index) => {
-      const __iterEl = _s19.children[index]
+      const __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[index]
       if (__iterEl) {
         const __compEl = childScopeBySlot(__iterEl, __scopeId, 's13')
         if (__compEl) initChild('TableCell', __compEl, {})
@@ -3484,9 +3488,9 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   }
 
   // Initialize nested TableCell in static array
-  if (_s19) {
+  if (__list_l0) {
     payments.forEach((payment, index) => {
-      const __iterEl = _s19.children[index]
+      const __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[index]
       if (__iterEl) {
         const __compEl = childScopeBySlot(__iterEl, __scopeId, 's15')
         if (__compEl) initChild('TableCell', __compEl, {})
@@ -3495,9 +3499,9 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
   }
 
   // Initialize nested TableCell in static array
-  if (_s19) {
+  if (__list_l0) {
     payments.forEach((payment, index) => {
-      const __iterEl = _s19.children[index]
+      const __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[index]
       if (__iterEl) {
         const __compEl = childScopeBySlot(__iterEl, __scopeId, 's17')
         if (__compEl) initChild('TableCell', __compEl, { className: "text-right" })
@@ -3507,7 +3511,7 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
 
 }
 
-hydrate('DataTableSelectionDemo', { init: initDataTableSelectionDemo, template: (_p) => `${((__bf_const_payments) => `<div class="w-full">${renderChild('Table', {children: bfChildren(`${renderChild('TableHeader', {children: bfChildren(`${renderChild('TableRow', {children: bfChildren(`${renderChild('TableHead', {className: "w-[40px]", children: bfChildren(`${renderChild('Checkbox', {checked: ((((__bf_const_payments).map(() => false)).filter(Boolean).length) === (__bf_const_payments).length && (__bf_const_payments).length > 0), "aria-label": "Select all"}, undefined, 's0')}`)}, undefined, 's1')}${renderChild('TableHead', {children: "ID"}, undefined, 's2')}${renderChild('TableHead', {children: "Status"}, undefined, 's3')}${renderChild('TableHead', {children: "Email"}, undefined, 's4')}${renderChild('TableHead', {className: "text-right", children: "Amount"}, undefined, 's5')}`)}, undefined, 's6')}`)}, undefined, 's7')}${renderChild('TableBody', {children: bfChildren(`<!--bf-loop:l0-->${(__bf_const_payments).map((payment, index) => `${renderChild('TableRow', {"data-state": ((__bf_const_payments).map(() => false))[index] ? 'selected' : undefined, children: bfChildren(`${renderChild('TableCell', {children: bfChildren(`${renderChild('Checkbox', {checked: ((__bf_const_payments).map(() => false))[index], "aria-label": `Select ${payment.id}`}, undefined, 's8')}`)}, undefined, 's9')}${renderChild('TableCell', {className: "font-medium", children: bfChildren(`<!--bf:^s10-->${escapeText(payment.id)}<!--/-->`)}, undefined, 's11')}${renderChild('TableCell', {children: bfChildren(`<!--bf:^s12-->${escapeText(payment.status)}<!--/-->`)}, undefined, 's13')}${renderChild('TableCell', {children: bfChildren(`<!--bf:^s14-->${escapeText(payment.email)}<!--/-->`)}, undefined, 's15')}${renderChild('TableCell', {className: "text-right", children: bfChildren(`$<!--bf:^s16-->${escapeText(payment.amount.toFixed(2))}<!--/-->`)}, undefined, 's17')}`)}, payment.id, 's18', true)}`).join('')}<!--bf-/loop:l0-->`)}, undefined, 's19')}`)}, undefined, 's20')}<div class="py-4 text-sm text-muted-foreground" bf="s22"><!--bf:s21-->${escapeTextOrMarkup((((__bf_const_payments).map(() => false)).filter(Boolean).length))}<!--/--> of ${escapeText((__bf_const_payments).length)} row(s) selected.</div></div>`)(([
+hydrate('DataTableSelectionDemo', { init: initDataTableSelectionDemo, template: (_p) => `${((__bf_const_payments) => `<div class="w-full">${renderChild('Table', {children: bfChildren(`${renderChild('TableHeader', {children: bfChildren(`${renderChild('TableRow', {children: bfChildren(`${renderChild('TableHead', {className: "w-[40px]", children: bfChildren(`${renderChild('Checkbox', {checked: ((((__bf_const_payments).map(() => false)).filter(Boolean).length) === (__bf_const_payments).length && (__bf_const_payments).length > 0), "aria-label": "Select all"}, undefined, 's0')}`)}, undefined, 's1')}${renderChild('TableHead', {children: "ID"}, undefined, 's2')}${renderChild('TableHead', {children: "Status"}, undefined, 's3')}${renderChild('TableHead', {children: "Email"}, undefined, 's4')}${renderChild('TableHead', {className: "text-right", children: "Amount"}, undefined, 's5')}`)}, undefined, 's6')}`)}, undefined, 's7')}${renderChild('TableBody', {children: scopedChildren(`<!--bf-loop:l0-->${(__bf_const_payments).map((payment, index) => `${renderChild('TableRow', {"data-state": ((__bf_const_payments).map(() => false))[index] ? 'selected' : undefined, children: bfChildren(`${renderChild('TableCell', {children: bfChildren(`${renderChild('Checkbox', {checked: ((__bf_const_payments).map(() => false))[index], "aria-label": `Select ${payment.id}`}, undefined, 's8')}`)}, undefined, 's9')}${renderChild('TableCell', {className: "font-medium", children: bfChildren(`<!--bf:^s10-->${escapeText(payment.id)}<!--/-->`)}, undefined, 's11')}${renderChild('TableCell', {children: bfChildren(`<!--bf:^s12-->${escapeText(payment.status)}<!--/-->`)}, undefined, 's13')}${renderChild('TableCell', {children: bfChildren(`<!--bf:^s14-->${escapeText(payment.email)}<!--/-->`)}, undefined, 's15')}${renderChild('TableCell', {className: "text-right", children: bfChildren(`$<!--bf:^s16-->${escapeText(payment.amount.toFixed(2))}<!--/-->`)}, undefined, 's17')}`)}, payment.id, 's18', true)}`).join('')}<!--bf-/loop:l0-->`)}, undefined, 's19')}`)}, undefined, 's20')}<div class="py-4 text-sm text-muted-foreground" bf="s22"><!--bf:s21-->${escapeTextOrMarkup((((__bf_const_payments).map(() => false)).filter(Boolean).length))}<!--/--> of ${escapeText((__bf_const_payments).length)} row(s) selected.</div></div>`)(([
   { id: 'PAY001', amount: 316, status: 'success', email: 'ken99@example.com' },
   { id: 'PAY002', amount: 242, status: 'success', email: 'abe45@example.com' },
   { id: 'PAY003', amount: 837, status: 'processing', email: 'monserrat44@example.com' },

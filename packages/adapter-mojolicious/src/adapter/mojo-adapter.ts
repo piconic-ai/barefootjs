@@ -71,6 +71,7 @@ import {
   type LoopRefusalSpelling,
   type LoopPlan,
   planSpreadAttr,
+  declareChildrenScope,
   planComponentProps,
   spellComponentProps,
   rootPropReadName,
@@ -1167,7 +1168,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
     let opened: { unit: IRScopeUnit; expr: string } | undefined
-    const capture = (children: IRNode[], name: () => string) => {
+    const capture = (children: IRNode[], name: () => string, declareScope?: true) => {
       // The arguments render inside the unit the call opens, read once where
       // the call is written (see `renderElement`).
       if (comp.opens && !opened) {
@@ -1176,7 +1177,8 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
         if (opened.expr !== expr) captures.push(`<% my ${opened.expr} = ${expr}; %>`)
       }
       if (opened) this.unitChain.push(opened)
-      const body = this.renderChildren(children)
+      const rendered = this.renderChildren(children)
+      const body = declareScope ? declareChildrenScope(rendered, `<%= bf->scope_attr %>`) : rendered
       if (opened) this.unitChain.pop()
       const varName = name()
       captures.push(`<% my ${varName} = begin %>${body}<% end %>`)
@@ -1199,7 +1201,7 @@ export class MojoAdapter extends DslTemplateAdapter implements IRNodeEmitter<Moj
           case 'slot-id':
             return `_bf_slot => '${entry.slotId}'`
           case 'children':
-            return `children => ${capture(entry.children, () => `$bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`)}`
+            return `children => ${capture(entry.children, () => `$bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`, entry.declareScope)}`
         }
       },
       // A `%{…}` hash dereference flattens a spread into the named-arg list (`emitSpread`).

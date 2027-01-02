@@ -10,7 +10,7 @@
  */
 
 import type { TopLevelLoop, BranchLoop, LoopChildEvent } from '../../types.ts'
-import { buildChainedArrayExpr, varSlotId } from '../../utils.ts'
+import { buildChainedArrayExpr, loopContainerVar, loopRowsExpr } from '../../utils.ts'
 import { renderPreamble, irToHtmlTemplate } from '../../html-template.ts'
 import type {
   EventDelegationPlan,
@@ -25,7 +25,8 @@ export function buildDynamicLoopDelegationPlan(
 ): EventDelegationPlan {
   return {
     kind: 'event-delegation',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
+    ...(elem.passedAsChildren && { rowsExpr: loopRowsExpr(elem) }),
     events: elem.bindings.events,
     profileComponentName,
     ownHandlers,
@@ -111,7 +112,8 @@ export function buildStaticArrayDelegationPlan(
   }
   return {
     kind: 'event-delegation',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
+    ...(elem.passedAsChildren && { rowsExpr: loopRowsExpr(elem) }),
     events: elem.bindings.events,
     profileComponentName,
     ownHandlers,

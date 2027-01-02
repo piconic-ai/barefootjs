@@ -295,6 +295,7 @@ import {
   type DestructureSpelling,
   type LoopRefusalSpelling,
   planSpreadAttr,
+  declareChildrenScope,
   planComponentProps,
   spellComponentProps,
   rootPropReadName,
@@ -1189,10 +1190,11 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
     // are no valid PHP variable name.
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
-    const capture = (children: IRNode[], name: () => string) => {
+    const capture = (children: IRNode[], name: () => string, declareScope?: true) => {
       // The arguments render inside the unit the call opens.
       if (comp.opens) this.enclosingUnits.unshift({ unit: comp.opens, php: unitBlade(comp.opens, value => this.attrValueBlade(value)) })
-      const body = this.renderChildren(children)
+      const rendered = this.renderChildren(children)
+      const body = declareScope ? declareChildrenScope(rendered, `{!! e($bf->scope_attr()) !!}`) : rendered
       if (comp.opens) this.enclosingUnits.shift()
       const captured = bladeVar(name())
       captures.push(
@@ -1218,7 +1220,7 @@ export class BladeAdapter extends DslTemplateAdapter implements IRNodeEmitter<Bl
           case 'slot-id':
             return `${bladeHashKey('_bf_slot')} => '${entry.slotId}'`
           case 'children':
-            return `${bladeHashKey('children')} => ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`)}`
+            return `${bladeHashKey('children')} => ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`, entry.declareScope)}`
         }
       },
       spread: (value) => `$bf->omit(${this.convertExpressionToBlade(value.expr)}, [])`,

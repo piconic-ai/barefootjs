@@ -10,11 +10,7 @@
 
 import type { TopLevelLoop, BranchLoop, LoopChildConditional } from '../../types.ts'
 import type { IRLoopChildComponent } from '../../../types.ts'
-import {
-  buildChainedArrayExpr,
-  varSlotId,
-  wrapLoopParamAsAccessor,
-} from '../../utils.ts'
+import { buildChainedArrayExpr, varSlotId, wrapLoopParamAsAccessor, loopContainerVar, loopMarkerArg } from '../../utils.ts'
 import {
   loopKeyFn,
   destructureLoopParam,
@@ -39,8 +35,9 @@ export function buildTopLevelCompositePlan(elem: TopLevelLoop, profileComponentN
   return {
     kind: 'composite',
     rowConstruction: 'string-template',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
     markerId: elem.markerId,
+    markerArg: loopMarkerArg(elem),
     arrayExpr: buildChainedArrayExpr(elem),
     keyFn: loopKeyFn(elem),
     paramHead,
@@ -103,6 +100,7 @@ export function buildBranchCompositePlan(loop: BranchLoop, cv: string, profileCo
     rowConstruction: 'string-template',
     containerVar: `__loop_${cv}`,
     markerId: loop.markerId,
+    markerArg: loopMarkerArg(loop),
     // Chain `.filter()` / `.toSorted()` onto the source array so the mapArray
     // call emitted inside the branch tracks signals read by the predicate
     // / comparator (#1434).

@@ -631,6 +631,27 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    mount lost its scope id entirely, and every descendant fell back to
    unprefixed random naming instead of matching SSR/hydrate.
 
+   **Loop boundary comments.** A `.map()` renders its rows between
+   `<!--bf-loop:<markerId>-->` and `<!--bf-/loop:<markerId>-->`, so sibling
+   lists under one parent each reconcile their own range (#1087). The id is
+   `IRLoop.markerId`, `l<n>` counted per component.
+
+   A list written directly in a component's `children` (fragments are
+   transparent; `IRLoop.passedAsChildren`) sits wherever that component puts
+   it: below its root, beside its own siblings and lists. A per-component
+   count cannot tell those apart, so this list's id is `l<n>_<hash>`, the
+   hash of the **calling** component's file scope and name (8 lowercase hex
+   digits; safe in a comment and in the identifiers adapters derive from an
+   id). Every adapter prints `markerId` as it is, so the server render and
+   the client JS of one compile agree. The client takes the parent of that
+   start comment as the list's container (`childListHost`, looked up after the
+   child's init) and counts a constant list's rows from the comment, not from
+   the container's first element. With no comment to find (the component does
+   not show its `children` yet) the container is the component's own element.
+   Not covered: a list inside a conditional within `children`; a component
+   that renders `children` twice (one copy is wired) or moves them out of its
+   own subtree.
+
 2. **Client JS**: Minimal JavaScript for reactivity
    - Uses `createEffect` for reactive updates
    - Event delegation for lists

@@ -41,7 +41,7 @@ import { codeSafeStringLiteral } from '../../../js-string-literal.ts'
 export function stringifyCompositeLoop(lines: string[], plan: CompositeLoopPlan): void {
   const {
     containerVar,
-    markerId,
+    markerArg,
     arrayExpr,
     keyFn,
     paramHead,
@@ -91,7 +91,7 @@ export function stringifyCompositeLoop(lines: string[], plan: CompositeLoopPlan)
     // loop body and would otherwise double-mount items when mapArray
     // reconciles.
     const clearFn = bodyIsMultiRoot ? 'getLoopNodes' : 'getLoopChildren'
-    lines.push(`${topIndent}if (${containerVar} && !__bfFirstRun) ${clearFn}(${containerVar}, '${markerId}').forEach(__el => __el.remove())`)
+    lines.push(`${topIndent}if (${containerVar} && !__bfFirstRun) ${clearFn}(${containerVar}, ${markerArg}).forEach(__el => __el.remove())`)
     // Wrap the mapArray call in createDisposableEffect so the inner
     // createEffects (mapArray's own + per-item child effects) are released
     // when the surrounding branch swaps away (observation O-2). The branch
@@ -145,9 +145,9 @@ export function stringifyCompositeLoop(lines: string[], plan: CompositeLoopPlan)
   const loopBfId = profileLoopId ? `, ${codeSafeStringLiteral(profileLoopId)}` : ''
   if (branchClearChildren) {
     // Close inner mapArray + createDisposableEffect wrapper.
-    lines.push(`${mapArrayIndent}}, '${markerId}'${loopBfId})`)
+    lines.push(`${mapArrayIndent}}, ${markerArg}${loopBfId})`)
     lines.push(`${topIndent}}))`)
   } else {
-    lines.push(`${topIndent}}, '${markerId}'${loopBfId})`)
+    lines.push(`${topIndent}}, ${markerArg}${loopBfId})`)
   }
 }

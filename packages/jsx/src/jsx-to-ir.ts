@@ -3297,6 +3297,9 @@ function transformComponentElement(
 
   // Propagate slotId to loop children so they use the parent's marker
   propagateSlotIdToLoops(children, slotId)
+  // `Portal` is a pass-through that renders its children in place.
+  // In a list row a lookup is already bounded by the row.
+  const childrenDeclareScope = name !== 'Portal' && ctx.loopDepth === 0 && markListsPassedAsChildren(children)
 
   return {
     type: 'component',
@@ -3306,6 +3309,7 @@ function transformComponentElement(
     children,
     template: name.toLowerCase(),
     slotId,
+    ...(childrenDeclareScope ? { childrenDeclareScope: true } : {}),
     ...(isDynamicTagLocal(name, ctx) ? { dynamicTag: true } : {}),
     loc: getSourceLocation(node, ctx.sourceFile, ctx.filePath),
   }
@@ -12271,6 +12275,23 @@ function attrValueReactivityProbe(value: AttrValue): string | null {
     case 'jsx-children':
       return null
   }
+}
+
+/**
+ * Flag the lists written directly in a component's `children` (fragments are
+ * transparent). Returns whether there are any.
+ */
+function markListsPassedAsChildren(children: IRNode[]): boolean {
+  let found = false
+  for (const child of children) {
+    if (child.type === 'fragment') {
+      found = markListsPassedAsChildren(child.children) || found
+    } else if (child.type === 'loop') {
+      child.passedAsChildren = true
+      found = true
+    }
+  }
+  return found
 }
 
 /**

@@ -20,10 +20,19 @@
  * plan one key at a time through {@link resolveComponentPropKeys}.
  */
 
-import { resolveJsxChildrenProp } from '@barefootjs/shared'
+import { BF_CHILDREN_END_PREFIX, BF_CHILDREN_START_PREFIX, resolveJsxChildrenProp } from '@barefootjs/shared'
 import type { AttrValue, IRComponent, IRNode, SpreadAttr } from '../types.ts'
 import { spreadsPropsObject } from './attr-plan.ts'
 import { derivesScopeFromSlot } from './child-scope.ts'
+
+/**
+ * Rendered children between the comment pair that says which component wrote
+ * them (`IRComponent.childrenDeclareScope`). `scopeId` is the template source
+ * that prints the scope id of the component whose template this is.
+ */
+export function declareChildrenScope(rendered: string, scopeId: string): string {
+  return `<!--${BF_CHILDREN_START_PREFIX}${scopeId}-->${rendered}<!--${BF_CHILDREN_END_PREFIX}${scopeId}-->`
+}
 
 /** One entry of the props hash. */
 export type ComponentPropEntry =
@@ -35,8 +44,8 @@ export type ComponentPropEntry =
   | { kind: 'props-param'; name: string }
   /** The child's mount slot, for its scope id (`derivesScopeFromSlot`). */
   | { kind: 'slot-id'; slotId: string }
-  /** The forwarded children (nested `<Box>…</Box>`, or `children={<jsx/>}`): captured as HTML. */
-  | { kind: 'children'; children: IRNode[] }
+  /** The forwarded children (nested `<Box>…</Box>`, or `children={<jsx/>}`): captured as HTML, between a scope declaration when `declareScope` ({@link declareChildrenScope}). */
+  | { kind: 'children'; children: IRNode[]; declareScope?: true }
 
 /**
  * A run of entries, a spread folded in at its source position, or one param
@@ -124,7 +133,7 @@ export function componentPropKey(entry: ComponentPropEntry): string {
  * followed by a new one only when an entry comes after it.
  */
 export function planComponentProps(
-  comp: Pick<IRComponent, 'props' | 'children' | 'slotId' | 'loopItemRoot'>,
+  comp: Pick<IRComponent, 'props' | 'children' | 'slotId' | 'loopItemRoot' | 'childrenDeclareScope'>,
   options: ComponentPropsOptions,
 ): ComponentPropSegment[] {
   const segments: ComponentPropSegment[] = [{ kind: 'entries', entries: [] }]
@@ -178,7 +187,7 @@ export function planComponentProps(
   // A loop row root takes a fresh scope id instead (#2444).
   if (derivesScopeFromSlot(comp)) push({ kind: 'slot-id', slotId: comp.slotId! })
   const children = comp.children.length > 0 ? comp.children : resolveJsxChildrenProp(comp.props)
-  if (children.length > 0) push({ kind: 'children', children })
+  if (children.length > 0) push({ kind: 'children', children, ...(comp.childrenDeclareScope && { declareScope: true }) })
   return segments
 }
 

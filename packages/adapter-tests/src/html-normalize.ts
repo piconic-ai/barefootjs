@@ -104,8 +104,9 @@ export function normalizeHTML(html: string): string {
     // (`<!--bf-loop:l7-->`) forms (#1087). The marker id is `l\d+` — kept
     // explicit so unrelated comments matching a looser pattern aren't stripped.
     // Also strips per-item start markers `<!--bf-loop-i-->` emitted for
-    // multi-root Fragment loop bodies (#1212).
-    .replace(/<!--bf-\/?loop(?::l\d+)?-->|<!--bf-loop-i-->/g, '')
+    // multi-root Fragment loop bodies (#1212), and the scope declared around
+    // a list passed as `children` (spec/children-scope.md).
+    .replace(/<!--bf-\/?loop(?::l\d+)?-->|<!--bf-loop-i-->|<!--bf-\/?children:[^>]*-->/g, '')
     // Remove bf-p attribute (Hono uses JSON serialization, Go uses struct
     // fields). Both quote styles: Hono/Go double-quote it, but ERB/Jinja/
     // Perl/Rust deliberately SINGLE-quote it (props_attr's own comment —

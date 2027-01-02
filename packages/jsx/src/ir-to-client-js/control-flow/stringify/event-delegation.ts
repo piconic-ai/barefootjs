@@ -188,7 +188,7 @@ function preambleLineForHandler(
 }
 
 export function stringifyEventDelegation(lines: string[], plan: EventDelegationPlan): void {
-  const { containerVar, events, itemLookup, profileComponentName, ownHandlers, relayRowPortals } = plan
+  const { containerVar, rowsExpr, events, itemLookup, profileComponentName, ownHandlers, relayRowPortals } = plan
   const rows = multiRootRows(plan)
   const eventsByName = new Map<string, LoopChildEvent[]>()
   for (const ev of events) {
@@ -234,9 +234,14 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       lines.push(`    const ${childVar}El = __bfTarget.closest('[bf="${ev.childSlotId}"]')`)
       // A row-portaled element sits outside the container; the registry
       // vouches for it instead (#3318).
-      const inContainer = relayRowPortals
-        ? `(${containerVar}.contains(${childVar}El) || isRowPortalOf(${childVar}El, ${containerVar}))`
+      // Lists of other components share the container of a list passed as
+      // `children`, so the match is bounded by the list's own rows.
+      const inRows = rowsExpr
+        ? `${rowsExpr}.some((row) => row.contains(${childVar}El))`
         : `${containerVar}.contains(${childVar}El)`
+      const inContainer = relayRowPortals
+        ? `(${inRows} || isRowPortalOf(${childVar}El, ${containerVar}))`
+        : inRows
       lines.push(`    if (${childVar}El && ${inContainer}) {`)
       const handlerCall = withTurn(`(${ev.handler.trim()})(__bfEvt)`, profileComponentName, ev.childSlotId, ev.eventName)
       switch (itemLookup.kind) {
@@ -244,10 +249,10 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
           emitKeyedRowLookup(lines, ev, handlerCall, itemLookup, rows)
           break
         case 'dynamic-index':
-          emitDynamicIndexLookup(lines, ev, handlerCall, itemLookup, rows)
+          emitDynamicIndexLookup(lines, ev, handlerCall, itemLookup, rows, rowsExpr)
           break
         case 'static-index':
-          emitStaticIndexLookup(lines, ev, handlerCall, itemLookup, containerVar, rows)
+          emitStaticIndexLookup(lines, ev, handlerCall, itemLookup, containerVar, rows, rowsExpr)
           break
       }
       // Row `stopPropagation()`/`stopImmediatePropagation()` blocks the
@@ -436,12 +441,13 @@ function emitDynamicIndexLookup(
   handlerCall: string,
   lookup: DynamicIndexItemLookup,
   rows: MultiRootRows | null,
+  rowsExpr?: string,
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
   const idxLine = indexBindingLine(ev.handler, indexParam, '__bfIdx')
   const evEl = `${varSlotId(ev.childSlotId)}El`
-  const byElement = 'Array.from(__bfLi.parentElement.children).indexOf(__bfLi)'
+  const byElement = `${rowsExpr ?? 'Array.from(__bfLi.parentElement.children)'}.indexOf(__bfLi)`
   if (rows) {
     ls.push(`      const __bfRow = ${ownRowCall(evEl, rows)}`)
     ls.push(`      const __bfLi = __bfRow ? null : ${evEl}.closest('li, [bf-i]')`)
@@ -480,6 +486,7 @@ function emitStaticIndexLookup(
   lookup: StaticIndexItemLookup,
   containerVar: string,
   rows: MultiRootRows | null,
+  rowsExpr?: string,
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, offset, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
@@ -489,7 +496,7 @@ function emitStaticIndexLookup(
   ls.push(`      if (__el.parentElement === ${containerVar}) {`)
   const idxOffset = buildLoopChildIndexSubtraction(offset ?? undefined)
   // A multi-root row's position is counted in rows, not elements.
-  const byElement = `Array.from(${containerVar}.children).indexOf(__el)${idxOffset}`
+  const byElement = `${rowsExpr ?? `Array.from(${containerVar}.children)`}.indexOf(__el)${idxOffset}`
   const idxExpr = rows ? `${ownRowCall('__el', rows)}?.[1] ?? ${byElement}` : byElement
   ls.push(`        const __idx = ${idxExpr}`)
   ls.push(`        const ${param} = ${arrayExpr}[__idx]`)

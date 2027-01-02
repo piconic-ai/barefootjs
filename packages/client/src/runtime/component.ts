@@ -20,6 +20,8 @@ import {
   BF_KEY,
   BF_HOST,
   BF_AT,
+  BF_CHILDREN_END_PREFIX,
+  BF_CHILDREN_START_PREFIX,
   BF_PARENT_SCOPE_PLACEHOLDER,
   BF_PLACEHOLDER,
   BF_SCOPE_COMMENT_PREFIX,
@@ -28,7 +30,7 @@ import {
 } from '@barefootjs/shared'
 import type { ComponentDef } from './types.ts'
 import { childText } from './child-text.ts'
-import { childMarkup, escapeAttr, isBfMarkup, joinChildren, markupHtml } from './markup.ts'
+import { type BfMarkup, bfMarkup, childMarkup, escapeAttr, isBfMarkup, joinChildren, markupHtml } from './markup.ts'
 import { mintBrowserScopeId } from './browser-scope-id.ts'
 import { escapeRawText, type RawTextTag } from '@barefootjs/shared'
 
@@ -111,6 +113,15 @@ export function withParentScope<T>(id: string | null, fn: () => T): T {
   } finally {
     _parentScopeId = prev
   }
+}
+
+/**
+ * The JSX `children` of a component call, declared to belong to the component
+ * whose template is being evaluated (spec/children-scope.md). The compiler
+ * emits it for children that hold a list.
+ */
+export function scopedChildren(html: string): BfMarkup {
+  return bfMarkup(`<!--${BF_CHILDREN_START_PREFIX}${_parentScopeId}-->${html}<!--${BF_CHILDREN_END_PREFIX}${_parentScopeId}-->`)
 }
 
 /**

@@ -817,6 +817,13 @@ export interface IRLoop {
    * the first into the same DOM range.
    */
   markerId: string
+  /**
+   * The list is written directly in a child component's `children`, so the
+   * element that holds it is decided by that component: the client finds it
+   * by this loop's marker inside the scope the caller declared around its
+   * children (`IRComponent.childrenDeclareScope`).
+   */
+  passedAsChildren?: true
   loc: SourceLocation
 
   /**
@@ -1419,6 +1426,13 @@ export interface IRComponent {
    * Omitted (undefined) for ordinary components to keep IR diffs minimal.
    */
   dynamicTag?: boolean
+  /**
+   * `children` hold a list (`IRLoop.passedAsChildren`), so every backend
+   * writes them between `<!--bf-children:<scope>-->` and its end comment,
+   * where `<scope>` is the scope id of the component making this call
+   * (spec/children-scope.md).
+   */
+  childrenDeclareScope?: true
   /**
    * True when this component is a DIRECT member of an `IRLoop.children`
    * array (the loop's row-root component, e.g. `{rows().map(r => <Row/>)}`).
