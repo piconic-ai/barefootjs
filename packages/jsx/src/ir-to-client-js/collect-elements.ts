@@ -524,7 +524,7 @@ export function collectInnerLoops(
  * branch-loop collector in `collectBranchLoops`. Each call site applies
  * its own final-emission rule over `innerLoops`. Static top-level loops
  * hydrate existing rows; branch-scoped loops materialize rows via mapArray
- * and therefore use composite rendering for static nested loops too.
+ * and therefore use composite rendering for static arrays too.
  */
 function decideLoopRendering(
   loop: IRLoop,
@@ -549,7 +549,7 @@ function decideLoopRendering(
   )
   const hasInnerLoops = (innerLoops?.length ?? 0) > 0
   const useElementReconciliation =
-    !loop.childComponent && (!loop.isStaticArray || (branchScope && hasInnerLoops)) && (hasNestedComps || hasInnerLoops)
+    !loop.childComponent && (!loop.isStaticArray || branchScope) && (hasNestedComps || hasInnerLoops)
   return { useElementReconciliation, innerLoops }
 }
 

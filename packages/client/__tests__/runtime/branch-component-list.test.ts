@@ -21,6 +21,7 @@ beforeAll(() => {
 const runtimePath = join(__dirname, '../../src/runtime/index.ts')
 
 const LIST = 'SRC.map((i) => <Part key={i} label={i}/>)'
+const ROW_LIST = 'SRC.map((i) => <li key={i}><Part label={i}/></li>)'
 const SHAPES: Record<string, string> = {
   and: `<div>{open() && ${LIST}}</div>`,
   ternary: `<div>{open() ? ${LIST} : null}</div>`,
@@ -28,6 +29,10 @@ const SHAPES: Record<string, string> = {
   'wrapper element': `<div>{open() && <section>{${LIST}}</section>}</div>`,
   'fragment in branch': `<div>{open() && <>{${LIST}}</>}</div>`,
   'fragment with sibling': `<div>{open() && <><i/>{${LIST}}</>}</div>`,
+  'inside a row element': `<ul>{open() && ${ROW_LIST}}</ul>`,
+  'inside a row element, ternary': `<ul>{!open() ? null : ${ROW_LIST}}</ul>`,
+  'deep in a row, list element in branch': `<div>{open() && <ul>{${ROW_LIST.replace('<Part', '<b><Part').replace('/></li>', '/></b></li>')}}</ul>}</div>`,
+  'inside a row of two elements': `<ul>{open() && ${ROW_LIST.replace('<li key={i}>', '<><li key={i}/><li>').replace('</li>)', '</li></>)')}}</ul>`,
   'nested condition': `<div>{open() && <section>{SRC.length > 0 && ${LIST}}</section>}</div>`,
 }
 const SOURCES = {
