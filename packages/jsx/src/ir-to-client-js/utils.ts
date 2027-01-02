@@ -804,6 +804,8 @@ function scanForIdentifiers(expr: string, predicate: (token: string) => boolean)
  * yields its value, given the accessor for the loop item.
  *
  * - Fixed bindings → `${base}${path}` (e.g. `__bfItem().foo`).
+ * - A default on the way (`pattern`) → the pattern applied as written,
+ *   `(({ size = 'md' }) => size)(__bfItem())`.
  * - Object rest → an IIFE that destructures the parent and returns the
  *   residual, so `({ id, title, ...rest })` lowers each reference to `rest`
  *   into `(({ id: __bfR0, title: __bfR1, ...__bfRest }) => __bfRest)(__bfItem())`.
@@ -816,6 +818,7 @@ function scanForIdentifiers(expr: string, predicate: (token: string) => boolean)
  *   native array method (no runtime helper required).
  */
 function renderLoopBindingAccess(b: LoopParamBinding, base: string): string {
+  if (b.pattern) return `((${b.pattern}) => ${b.name})(${b.accessor ?? base})`
   const parent = `${b.accessor ?? base}${b.path}`
   if (b.rest?.kind === 'object') {
     if (b.rest.exclude.length === 0) {

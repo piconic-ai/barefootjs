@@ -5173,8 +5173,11 @@ function extractLoopParamBindings(
     p: ts.ArrayBindingPattern | ts.ObjectBindingPattern,
     prefix: string,
     segments: readonly LoopBindingPathSegment[],
+    // A default on the way to a binding: no fixed path yields its value.
+    viaDefault: { pattern?: string },
   ): void => {
     if (unsupported) return
+    const defaulted = (el: ts.BindingElement) => el.initializer ? { pattern: pattern.getText() } : viaDefault
     if (ts.isArrayBindingPattern(p)) {
       const elements = p.elements
       for (let index = 0; index < elements.length; index++) {
@@ -5200,15 +5203,16 @@ function extractLoopParamBindings(
             path: prefix,
             rest: { kind: 'array', from: index },
             segments,
+            ...viaDefault,
           })
           return
         }
         const path = `${prefix}[${index}]`
         const nextSegments = [...segments, { kind: 'index', index } as const]
         if (ts.isIdentifier(el.name)) {
-          bindings.push({ name: el.name.text, path, segments: nextSegments })
+          bindings.push({ name: el.name.text, path, segments: nextSegments, ...defaulted(el) })
         } else {
-          walk(el.name, path, nextSegments)
+          walk(el.name, path, nextSegments, defaulted(el))
         }
       }
       return
@@ -5238,6 +5242,7 @@ function extractLoopParamBindings(
           path: prefix,
           rest: { kind: 'object', exclude: collectedKeys },
           segments,
+          ...viaDefault,
         })
         return
       }
@@ -5259,15 +5264,15 @@ function extractLoopParamBindings(
       const path = appendDotAccess(prefix, keyText)
       const nextSegments = [...segments, { kind: 'field', key: keyText, isIdent: keyIsIdent } as const]
       if (ts.isIdentifier(el.name)) {
-        bindings.push({ name: el.name.text, path, segments: nextSegments, ...ownLengthMark(p, keyText, checker) })
+        bindings.push({ name: el.name.text, path, segments: nextSegments, ...ownLengthMark(p, keyText, checker), ...defaulted(el) })
       } else {
-        walk(el.name, path, nextSegments)
+        walk(el.name, path, nextSegments, defaulted(el))
       }
     }
   }
 
   if (ts.isArrayBindingPattern(pattern) || ts.isObjectBindingPattern(pattern)) {
-    walk(pattern, '', [])
+    walk(pattern, '', [], {})
     if (unsupported) return { unsupported: true }
     return bindings
   }
