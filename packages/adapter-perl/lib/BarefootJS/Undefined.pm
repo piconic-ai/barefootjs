@@ -1,5 +1,5 @@
 package BarefootJS::Undefined;
-our $VERSION = "0.47.0";
+our $VERSION = "0.47.1";
 use strict;
 use warnings;
 

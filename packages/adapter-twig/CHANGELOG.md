@@ -1,5 +1,21 @@
 # @barefootjs/twig
 
+## 0.47.1
+
+### Patch Changes
+
+- a9f3657: A component with two or more early returns closed its `if` chain once per link, which failed at render time. The chain is now closed once.
+- 9c72dd6: An attribute written without a value (`<div data-active>`, `<p draggable>`) now renders `="true"` on every template adapter and in client-side rendering, as the Hono reference does. Names in the reference's boolean attribute set (`disabled`, `hidden`, …) still render as the name alone.
+  
+  This changes browser behaviour to match the reference: a bare `popover` or `alt` now gets the value `"true"`. Write `popover="auto"` or `alt=""` to keep the previous behaviour. Go still renders a bare `<script type>` by name.
+- d1267ed: A loop whose rows are multi-root fragments now writes the per-item `<!--bf-loop-i-->` marker in server output, as Hono and Go do. Without it, hydration took every element for a row of its own and dropped or misplaced rows.
+- 003d54d: `!(...)` around a comparison now negates the whole comparison. `!(a === b)` on Mojolicious and Xslate, and `!(a > b)` on Blade and Twig, negated only the left operand and rendered the wrong output; `!(a > b)` on Pebble failed at render time.
+- 8d64b0a: Server-rendered `toFixed()` now shows the same digits as JavaScript. Some values just below a midpoint were rounded up (`(0.015).toFixed(2)` rendered "0.02", JavaScript says "0.01"), negative midpoints rounded the wrong way (`(-2.5).toFixed(0)` rendered "-2", not "-3"), and a negative value rounding to zero lost its sign.
+- 2eaa140: A unary `+` over a compound expression keeps its parentheses in server templates, so `a * +(a - b)` computes what JavaScript computes.
+- Updated dependencies [9c72dd6]
+- Updated dependencies [e2d2dac]
+  - @barefootjs/shared@0.47.1
+
 ## 0.47.0
 
 ### Patch Changes

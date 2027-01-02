@@ -1,5 +1,13 @@
 # @barefootjs/streaming
 
+## 0.47.1
+
+### Patch Changes
+
+- Updated dependencies [9c72dd6]
+- Updated dependencies [e2d2dac]
+  - @barefootjs/shared@0.47.1
+
 ## 0.47.0
 
 ### Patch Changes

@@ -1,5 +1,43 @@
 # @barefootjs/client
 
+## 0.47.1
+
+### Patch Changes
+
+- df6f49d: Keep the children of a conditional with no wrapper element (`{props.open ? props.children : null}`, `{props.open && props.children}`) on the first client render. Mounting or hydrating such a component emptied it.
+- f098fc0: The client runtime accepts a component that renders nothing, written as a `bf-scope:` comment pair around `<!--bf-empty-->`.
+  
+  The compiler does not emit this shape yet, so current output behaves as before, comment pairs with no content included.
+- 90c0e32: Fix a fragment-root conditional whose branch is a child component (`<>{props.open ? <C /> : null}</>`, or `&&`) being dead when it is mounted open: after hydration or a CSR mount the child's events and prop updates did nothing, including after closing and reopening it.
+- d341f04: Keep an intrinsic element in step with a spread signal or memo (`<iframe {...s()} />`): attributes are now updated, added and removed when it changes, instead of being rendered once. Other spread expressions, spreads inside loops or conditionals, and elements with two spreads are unchanged.
+- 62295c4: Plain text passed as a component's children now updates in a list row added on the client, as it does in a server-rendered row. This applies when the children are only static text and reads declared as a non-nullish `string` or `number` (for example fields of `createSignal<Item[]>(…)` or of a typed prop). All other children are inserted as before.
+- 5203ff3: Update text in a later root of a multi-root list row (`items.map(x => <><dt key={x.id}>{x.name}</dt><dd>{x.value}</dd></>)`). Text, branches and inner lists inside the second and later elements kept the value they were rendered with. A static list of such rows wrote one row's values into another's elements, and initialized a child component in a later element with the wrong row's props.
+  
+  Only rows whose roots are all plain elements change; a row with a component, conditional, expression or loop as a root behaves as before. A child component inside one of those elements is unaffected.
+- 40d9f1b: Fix events from a non-first root of a multi-root list row (`items.map(x => <><li key={x}/><li><button/></li></>)`). A button there did nothing, and in unkeyed and static lists a click could run another row's handler. A row added later that renders a single root now also keeps its own range.
+  
+  A static list with a click handler inside a nested list is not changed.
+- b406197: A client list now removes its rows when its source goes back to `null` or `undefined`. A loop such as `data()?.items.map(...)` or `items()?.filter(Boolean).toSorted().map(...)` kept the previous rows on screen. Rows rendered by the server are still left in place while the source has not yet yielded a list.
+- 38da7fa: Fix keyed list rows whose component renders zero, one or several elements over time, such as `<>{props.open && <li/>}</>`: they now show, toggle, reorder and are removed as one row, on client mount and after hydration.
+- 36451a7: A bound `src`, `srcdoc` or `data` on an `<iframe>`, `<object>` or `<embed>` with no load or error handler, `ref` or spread is no longer assigned the value the element already holds, so hydration or inserting a conditional branch does not navigate it a second time. A spread bag on these elements is treated the same when it carries none of those. Other elements are written as before.
+- 0d0cbc8: `if (c) return null` before a single returned element is now honoured, on the server and reactively on the client, where that cannot make working code throw; it was silently ignored. It applies when nothing but further guards stands before the return, there is no `createEffect`, `onMount` or `@client` code, the condition combines boolean props or signals with `!`, `&&` and `||`, every `{…}` child is typed as a string, number or boolean (optionally nullish), and the element has no child component, JSX spread or `children`. Such a component is scoped by a comment pair and its element carries `bf-c` instead of `bf-s`. Every other shape compiles as before.
+  
+  Also fixes, for fragment-root components: a binding on a conditional's element kept writing to the removed element after the branch came back. A `render()` whose `init` throws is no longer retried without props.
+- df598e4: Write `false` that arrives through a spread as `"false"` on `aria-*`, `data-*`, `spellcheck`, `draggable` and `contenteditable`. The browser removed it, so a spread `aria-expanded={false}` was gone after hydration and `spellcheck={false}` was checked again. Every other attribute is still removed for `false`.
+  
+  On a backend other than Hono whose server drops a spread boolean `false`, these attributes now appear as `"false"` at hydration.
+  
+  An element's own `x || undefined` attribute beside a spread is left off the client-built markup while `x` is falsy.
+- 1e122c7: An object-valued `style` in a spread, and in the browser every `style` object, now applies the same property-name and string-value checks as Hono, leaving out the declarations those checks reject. The other declarations are written as before. This is parity with Hono, not a general guarantee for untrusted CSS values.
+- 2f3616f: Keep what the reader typed or ticked in an uncontrolled `<input>` or `<textarea>` that takes a forwarded `{...props}` spread. A change to another attribute, such as `disabled`, no longer writes an unchanged `value` or `checked` again.
+- 3ce8742: Start the components inside a constant list's element rows when the list's component is itself rendered by another component.
+- e2d2dac: A number in a `style` object now gets `px` in the browser and on every template adapter, as it does on Hono, so `style={{ width: 3 }}` is `width:3px` instead of the invalid `width:3`.
+  
+  Custom properties (`--*`) and properties that take a plain number (`lineHeight`, `zIndex`, `opacity`, their vendor-prefixed spellings, and the others React treats as unitless) get no unit, and a string is written as it is. Zero is written `0px`, as Hono writes it. An object-valued `style` in a spread also renders as CSS on Pebble instead of `[object Object]`.
+- Updated dependencies [9c72dd6]
+- Updated dependencies [e2d2dac]
+  - @barefootjs/shared@0.47.1
+
 ## 0.47.0
 
 ### Minor Changes

@@ -1,5 +1,50 @@
 # @barefootjs/go-template
 
+## 0.47.1
+
+### Patch Changes
+
+- 2d8a085: An untyped signal, memo or const that only starts with an array literal (`['sm', 'md'].includes(size()) ? 'a' : 'b'`, `['y', 'z'].length + 1`, `['a', 'b'].join('-') + '!'`) is typed by what it yields, not as an array. go-template rendered such a memo empty, and refused the signal form with BF101.
+  
+  For such a signal or memo the generated Go field changes from `[]interface{}` to `int`, `float64`, `string` or `bool`; update handwritten Go that sets or reads it.
+- f6b1b9b: Keep `|| undefined` on a child component's prop. `<Input aria-invalid={err() || undefined} />` passed the child `false` (or `''` / `0`) instead of `undefined`, so a child that spreads its props rendered `aria-invalid="false"` on the server and the client. Intrinsic element attributes are unchanged. On Go, a prop that reads a loop row still reads the operand where the row constructor or a child's own default needs it. On Jinja, `children={x || undefined}` with a falsy `x` renders empty instead of raising `UndefinedError`.
+- f027f79: Fix generated Go that failed `go build` when a signal or memo hands over an optional `string` / `number` / `boolean` prop with no default: a literal union (`'sm' | 'md'`, `1 | 2`) or local alias (`Size`) seed, an alias seed with `??` / `||`, a boolean memo, or an explicitly typed memo (`createMemo<string>(() => props.tone)`). The field is now `interface{}`, so an omitted prop renders nothing, as on Hono.
+- c8798c9: An object a parent passes to a child component now reaches it. A child that types the prop as a named type (`user: User`), an array of objects or a nested object takes an object literal or a forwarded value without a Go compile error, an empty render or `BF101`. A field read off a prop typed `any`, `unknown`, `object` or `Record<…>` (`user.name`) renders the value instead of an empty string.
+- 2aa6921: Using a field of a `find()` / `findLast()` result inside a larger expression, such as `items().find(t => t.done)?.title ?? '-'`, string concatenation, a method call, `!`, a ternary branch or an array element, now renders on the Go adapter. The template failed to parse.
+- 0982a5f: A memo that filters or slices objects written as literals, in a module const or a signal (`createMemo(() => todos().filter(...))`), now renders its rows' fields. The constructor built those rows as maps keyed by the source names, which the template's field reads missed, so every row and its `data-key` rendered empty. This applies when each row lists exactly the row type's required string, number and boolean fields, in the type's order and spelled as their JSON names (`id`, not `ID`), and the component only reads those fields off each row in a plain loop (and the list's `.length`). Any other use of the rows, such as `Object.entries(row)`, spreading a row, a child component or another memo over them, leaves them as before.
+- 3defc82: A memo ternary that tests a string or number signal, or a signal seeded by a passed-through prop (`createMemo(() => name() ? 'a' : 'b')`), now builds and takes the arm JavaScript takes. The generated Go put the value straight into `if`, which does not compile for anything but a `bool`.
+- 5338623: A template literal used as an argument now renders on the Go adapter. A style value (`style={{ width: `${pct}%` }}`), a call argument (`Math.round(`${n}`)`, `JSON.stringify(`${n}px`)`), a `.toString()` / `.length` / index receiver, a `Record` lookup key and a loop-item key used to emit a `{{ }}` action inside another action, so the template failed to parse.
+- 3fcc37e: Render a child component per `Object.values(o).map(...)` / `Object.keys(o).map(...)` row. The list was empty. As with `Object.entries`, the `New<Name>Props` constructor now builds the typed rows from the map when `o` is a prop read directly and the values the row reads are strings, numbers or booleans. Rows come in sorted key order, array-index keys first.
+  
+  Hand-written Go that appended these rows after the constructor now gets them twice; remove the append.
+- 9c72dd6: An attribute written without a value (`<div data-active>`, `<p draggable>`) now renders `="true"` on every template adapter and in client-side rendering, as the Hono reference does. Names in the reference's boolean attribute set (`disabled`, `hidden`, …) still render as the name alone.
+  
+  This changes browser behaviour to match the reference: a bare `popover` or `alt` now gets the value `"true"`. Write `popover="auto"` or `alt=""` to keep the previous behaviour. Go still renders a bare `<script type>` by name.
+- 5fb8567: `items.filter(p).entries().map(([k, v]) => …)` now renders `k` as the row's place among the kept elements on Go, Mojolicious and Xslate, not its index before filtering.
+- e8985be: `items.filter(p).keys().map(k => …)` over element rows renders the positions in
+  the filtered array: the predicate reads the element and `k` counts the kept
+  rows. Template adapters listed every source row or the source positions, and the
+  client runtime bound `k` to the element. On Go, `items.filter(p).map((x, i) => …)`
+  over element rows also binds `i` to the position among the kept rows. Component
+  rows, `.flatMap()` and a callback param named `_` are unchanged.
+- 40ef5b7: Template adapters now report a compile error for a zero-argument `toLocaleString()` or other `toLocale*` call, instead of building a template that fails or renders nothing.
+  
+  This covers `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString`, `toLocaleLowerCase` and `toLocaleUpperCase` called with no arguments, unless a lowering plugin claims the call. Format the string in your backend and pass it in as a prop, or add `/* @client */`. The Hono adapter is unchanged, and `toLocaleDateString(locale, options)` on a `Date` prop compiles as before. A call inside a context provider getter (`value={{ f: () => … }}`) is also left as it was, because the server never calls it.
+- 7caf76b: `Math.round` now matches JavaScript on the template adapters. Go rounded a negative half away from zero (`Math.round(-2.5)` rendered `-3`, now `-2`). Every runtime now rounds `0.49999999999999994` down and leaves odd integers above 2^52 unchanged, and the Perl, Ruby, Python, PHP, Java and Rust runtimes keep the sign of a zero result, so `1 / Math.round(-0.4)` renders `-Infinity`.
+- e01801d: An attribute written as a ternary that omits it is now omitted when the value it takes is itself `undefined` or `null` (`href={on ? url : undefined}` with `url` absent, or a nested ternary), where the template adapters rendered `href=""`. On the Go template adapter, a `null` first arm (`href={on ? null : url}`) omits the attribute too.
+- 2b1f828: A `.map()` over a copying array method of an array const (`LIST.slice(0, 2)`, `LIST.toReversed()`, `LIST.slice().reverse()`, `LIST.concat(MORE)`, `LIST.flat()`) rendered no rows on the template adapters and failed to execute on Go. These now render the rows. A source that cannot be folded at compile time behaves as before. Go still does not handle these chains when the loop callback takes an index parameter or is combined with `.filter()`, and does not fill the rows of a loop whose body is a child component.
+- 17224ee: `.replace` and `.replaceAll` with a string pattern now expand `$` patterns in the replacement on the template adapters, as JavaScript and Hono do. `$$` becomes `$`, `$&` the match, `` $` `` the text before it and `$'` the text after it; `$1` and `$<name>` stay literal, since a string pattern has no captures.
+  
+  **Breaking.** These sequences were rendered literally before. To keep a literal `$` before `$`, `&`, a backquote or an apostrophe, write it as `$$` (`'$$&'` renders `$&`).
+- 1e122c7: An object-valued `style` in a spread, and in the browser every `style` object, now applies the same property-name and string-value checks as Hono, leaving out the declarations those checks reject. The other declarations are written as before. This is parity with Hono, not a general guarantee for untrusted CSS values.
+- e2d2dac: A number in a `style` object now gets `px` in the browser and on every template adapter, as it does on Hono, so `style={{ width: 3 }}` is `width:3px` instead of the invalid `width:3`.
+  
+  Custom properties (`--*`) and properties that take a plain number (`lineHeight`, `zIndex`, `opacity`, their vendor-prefixed spellings, and the others React treats as unitless) get no unit, and a string is written as it is. Zero is written `0px`, as Hono writes it. An object-valued `style` in a spread also renders as CSS on Pebble instead of `[object Object]`.
+- 8d64b0a: Server-rendered `toFixed()` now shows the same digits as JavaScript. Some values just below a midpoint were rounded up (`(0.015).toFixed(2)` rendered "0.02", JavaScript says "0.01"), negative midpoints rounded the wrong way (`(-2.5).toFixed(0)` rendered "-2", not "-3"), and a negative value rounding to zero lost its sign.
+- Updated dependencies [9c72dd6]
+- Updated dependencies [e2d2dac]
+  - @barefootjs/shared@0.47.1
+
 ## 0.47.0
 
 ### Minor Changes
