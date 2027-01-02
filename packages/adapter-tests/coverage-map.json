@@ -4817,6 +4817,23 @@
         "text"
       ]
     },
+    "component-prop-or-undefined": {
+      "kinds": [
+        "call",
+        "identifier",
+        "literal",
+        "logical"
+      ],
+      "axes": [
+        "literal:boolean",
+        "literal:string",
+        "logical:||"
+      ],
+      "contexts": [
+        "attribute",
+        "text"
+      ]
+    },
     "component-prop-undefined-literal-positions": {
       "kinds": [
         "identifier",

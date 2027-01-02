@@ -6,28 +6,25 @@
  * a static string for server/template rendering of computed local spreads.
  */
 
-import { bareAttrMarkup, classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
+import { classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
 import { styleToCss } from './style.ts'
 import { escapeAttr } from './markup.ts'
 
 /** An attribute name the HTML parser reads as one name (no space, quote, `<`, `>`, `/` or `=`). */
 export const SAFE_ATTR_NAME = /^[^\s"'<>/=]+$/
 
+/** The attributes whose `"false"` says something that leaving them off does not. */
+const FALSE_IS_TEXT = /^(?:aria-|data-|(?:spellcheck|draggable|contenteditable)$)/
+
 /**
  * Whether a spread value leaves its attribute off. `null` / `undefined` always
- * do. `false` does only where presence is the meaning: a boolean attribute, and
- * `style` / `value` / `checked`. Every other attribute is written as `"false"`,
- * as an attribute written on the element is and as the reference serves it:
- * `aria-expanded="false"` and `spellcheck="false"` differ from no attribute
- * (#4371). `bareAttrMarkup` answers with the name alone for the reference's
- * boolean attributes (`inert`, `download`), which `classifyDOMProp` does not
- * all class as boolean.
+ * do, and so does `false`, except on `aria-*`, `data-*`, `spellcheck`,
+ * `draggable` and `contenteditable`: there it is written as `"false"`, as the
+ * reference serves it (#4371).
  */
 export function omitsAttr(value: unknown, c: DOMPropClassification): boolean {
   if (value !== false) return value == null
-  if (c.kind === 'boolean' || c.kind === 'property' || c.kind === 'style') return true
-  const name = c.attrName.toLowerCase()
-  return bareAttrMarkup(name) === name
+  return !FALSE_IS_TEXT.test(c.attrName)
 }
 
 /**

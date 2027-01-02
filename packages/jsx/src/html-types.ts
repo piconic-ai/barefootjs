@@ -102,8 +102,9 @@ export interface HTMLBaseAttributes extends BaseEventAttributes {
   // `dom-prop.ts`), so a boolean value stringifies instead of toggling the
   // attribute's presence. `popover={false}` would render `popover="false"` —
   // an invalid keyword the spec maps to `manual`, so the element is STILL a
-  // popover, not opted out. `popover={true}` renders `"true"`, also `manual`,
-  // not `auto`.
+  // popover, not opted out — and the client runtime's `applyRestAttrs`
+  // disagrees by removing the attribute outright on `false`, an SSR/CSR
+  // mismatch. `popover={true}` renders `"true"`, also `manual`, not `auto`.
   popover?: '' | 'auto' | 'manual' | 'hint'
 
   // Data attributes

@@ -1,8 +1,9 @@
 /**
- * #4371: `false` that arrives through a spread ends up as one written on the
- * element does, and as the reference serves it: `"false"`, except on a
- * boolean attribute, where it means absent. All three spread paths answer the
- * same: a rest object, a live `{...expr}`, and the template string.
+ * #4371: `false` that arrives through a spread is written as `"false"` on
+ * `aria-*`, `data-*`, `spellcheck`, `draggable` and `contenteditable`, as the
+ * reference serves it and as one written on the element is. Every other
+ * attribute is left off. All three spread paths answer the same: a rest
+ * object, a live `{...expr}`, and the template string.
  */
 import { describe, test, expect, beforeAll, beforeEach } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
@@ -30,10 +31,22 @@ const WRITTEN_AS_TEXT = [
   'draggable',
   'contentEditable',
   'data-open',
-  'title',
 ]
-// `inert` and `download` are boolean to the reference but not to `classifyDOMProp`.
-const OMITTED = ['disabled', 'hidden', 'readOnly', 'autoPlay', 'inert', 'download', 'checked']
+const OMITTED = [
+  'title',
+  'href',
+  'src',
+  'popover',
+  'disabled',
+  'hidden',
+  'readOnly',
+  'autoPlay',
+  'inert',
+  'download',
+  'checked',
+  'value',
+  'style',
+]
 
 const domName = (key: string) => key.toLowerCase()
 
@@ -77,12 +90,6 @@ describe.each(Object.entries(paths))('false through a spread: %s', (_name, apply
   test.each([null, undefined])('%p is left off', value => {
     createRoot(() => {
       expect(apply(() => ({ 'aria-expanded': value })).hasAttribute('aria-expanded')).toBe(false)
-    })
-  })
-
-  test('style={false} is left off', () => {
-    createRoot(() => {
-      expect(apply(() => ({ style: false })).hasAttribute('style')).toBe(false)
     })
   })
 })
