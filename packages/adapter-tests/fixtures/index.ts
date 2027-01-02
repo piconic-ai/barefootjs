@@ -747,6 +747,7 @@ import { fixture as derivedStringConstChildFiles } from './derived-string-const-
 import { fixture as csrConstLiteralMethodCall } from './csr-const-literal-method-call'
 import { fixture as csrConstLiteralMethodCallShadow } from './csr-const-literal-method-call-shadow'
 import { fixture as searchParamsDerivedConst } from './search-params-derived-const'
+import { fixture as childrenListForwarded } from './children-list-forwarded'
 import { fixture as childrenJsxExpression } from './children-jsx-expression'
 import { fixture as fragmentWrappedChildrenJsxExpression } from './fragment-wrapped-children-jsx-expression'
 import { fixture as restDestructureObjectInMap } from './rest-destructure-object-in-map'
@@ -3112,6 +3113,7 @@ export const jsxFixtures: JSXFixture[] = [
   taggedTemplateClassname,
   memberExpressionTag,
   arrowComponent,
+  childrenListForwarded,
   childrenJsxExpression,
   fragmentWrappedChildrenJsxExpression,
   // #1310: rest destructure in .map() — Hono/CSR lowers via #1309,

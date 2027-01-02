@@ -76,7 +76,7 @@ const ROW_OF_SOURCE = [
   `  let depth = 0, index = -1, root = null`,
   `  for (let n = box.firstChild; el && n; n = n.nextSibling) {`,
   `    const v = n.nodeType === 8 ? n.nodeValue : ''`,
-  `    if (!depth) depth = v === '${BF_LOOP_START}:' + id ? 1 : 0`,
+  `    if (!depth) { if (v === '${BF_LOOP_START}:' + id) { depth = 1; index = -1 } }`,
   `    else if (v.startsWith('${BF_LOOP_START}:')) depth++`,
   `    else if (v.startsWith('${BF_LOOP_END}:')) depth--`,
   `    else if (depth === 1 && v === '${BF_LOOP_ITEM}') { index++; root = null }`,
@@ -88,7 +88,7 @@ const ROW_OF_SOURCE = [
 ]
 
 /** How an emitted listener finds the row of a multi-root loop. */
-type MultiRootRows = { containerVar: string; markerId: string }
+type MultiRootRows = { containerVar: string; markerId: string; rowNodesExpr?: string }
 
 /** The local that is true when the loop was server-rendered without item comments. */
 function bareVar(markerId: string): string {
@@ -103,10 +103,14 @@ function bareVar(markerId: string): string {
  */
 function emitBareRows(lines: string[], rows: MultiRootRows | null): void {
   if (!rows) return
-  const { containerVar, markerId } = rows
+  const { containerVar, markerId, rowNodesExpr } = rows
   const start = codeSafeStringLiteral(`${BF_LOOP_START}:${markerId}`)
   const marked = codeSafeStringLiteral(BF_LOOP_ITEM)
   const empty = codeSafeStringLiteral(`${BF_LOOP_END}:${markerId}`)
+  if (rowNodesExpr) {
+    lines.push(`  const ${bareVar(markerId)} = !!${containerVar} && ![${marked}, undefined].includes(${rowNodesExpr}.find((n) => n.nodeType !== 3)?.nodeValue)`)
+    return
+  }
   // Text is skipped: a template may break the line between the two comments.
   lines.push(`  const ${bareVar(markerId)} = !!${containerVar} && Array.from(${containerVar}.childNodes).filter((n) => n.nodeType !== 3).some((n, i, all) => n.nodeValue === ${start} && ![${marked}, ${empty}].includes(all[i + 1]?.nodeValue))`)
 }
@@ -117,8 +121,8 @@ function ownRowCall(el: string, rows: MultiRootRows): string {
 }
 
 function multiRootRows(plan: EventDelegationPlan): MultiRootRows | null {
-  const { containerVar, multiRootMarkerId: markerId } = plan
-  return markerId ? { containerVar, markerId } : null
+  const { containerVar, multiRootMarkerId: markerId, rowNodesExpr } = plan
+  return markerId ? { containerVar, markerId, rowNodesExpr } : null
 }
 
 /** Declare `__bfRowOf` in a listener of a multi-root loop. */
@@ -187,8 +191,29 @@ function preambleLineForHandler(
   return declaredNames.some((name) => free.has(name)) ? mapPreamble : null
 }
 
+/**
+ * Whether a matched element belongs to the loop. Lists of other components
+ * share the container of a list passed as `children`, so that match is bounded
+ * by the list's own rows. A row-portaled element sits outside the container;
+ * the registry vouches for it instead (#3318).
+ */
+function matchIsInRows({ containerVar, rowsExpr, relayRowPortals }: EventDelegationPlan, el: string): string {
+  const inRows = rowsExpr ? `${rowsExpr}.some((row) => row.contains(${el}))` : `${containerVar}.contains(${el})`
+  return relayRowPortals ? `(${inRows} || isRowPortalOf(${el}, ${containerVar}))` : inRows
+}
+
+/** A list passed as `children` gets its listeners once per element it sits in. */
+function openHosts({ containerVar, hostsExpr }: EventDelegationPlan): string[] {
+  return hostsExpr ? [`  for (const ${containerVar} of ${hostsExpr}) {`] : []
+}
+
+function closeHosts({ hostsExpr }: EventDelegationPlan): string[] {
+  return hostsExpr ? ['  }'] : []
+}
+
 export function stringifyEventDelegation(lines: string[], plan: EventDelegationPlan): void {
-  const { containerVar, events, itemLookup, profileComponentName, ownHandlers, relayRowPortals } = plan
+  lines.push(...openHosts(plan))
+  const { containerVar, rowsExpr, events, itemLookup, profileComponentName, ownHandlers, relayRowPortals } = plan
   const rows = multiRootRows(plan)
   const eventsByName = new Map<string, LoopChildEvent[]>()
   for (const ev of events) {
@@ -232,22 +257,17 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
       // the `container.contains(...)` guard rejects the foreign match and the
       // handler falls through to the correct branch.
       lines.push(`    const ${childVar}El = __bfTarget.closest('[bf="${ev.childSlotId}"]')`)
-      // A row-portaled element sits outside the container; the registry
-      // vouches for it instead (#3318).
-      const inContainer = relayRowPortals
-        ? `(${containerVar}.contains(${childVar}El) || isRowPortalOf(${childVar}El, ${containerVar}))`
-        : `${containerVar}.contains(${childVar}El)`
-      lines.push(`    if (${childVar}El && ${inContainer}) {`)
+      lines.push(`    if (${childVar}El && ${matchIsInRows(plan, `${childVar}El`)}) {`)
       const handlerCall = withTurn(`(${ev.handler.trim()})(__bfEvt)`, profileComponentName, ev.childSlotId, ev.eventName)
       switch (itemLookup.kind) {
         case 'keyed':
           emitKeyedRowLookup(lines, ev, handlerCall, itemLookup, rows)
           break
         case 'dynamic-index':
-          emitDynamicIndexLookup(lines, ev, handlerCall, itemLookup, rows)
+          emitDynamicIndexLookup(lines, ev, handlerCall, itemLookup, rows, rowsExpr)
           break
         case 'static-index':
-          emitStaticIndexLookup(lines, ev, handlerCall, itemLookup, containerVar, rows)
+          emitStaticIndexLookup(lines, ev, handlerCall, itemLookup, containerVar, rows, rowsExpr)
           break
       }
       // Row `stopPropagation()`/`stopImmediatePropagation()` blocks the
@@ -292,6 +312,7 @@ export function stringifyEventDelegation(lines: string[], plan: EventDelegationP
     }
     lines.push('')
   }
+  lines.push(...closeHosts(plan))
 }
 
 /**
@@ -436,12 +457,13 @@ function emitDynamicIndexLookup(
   handlerCall: string,
   lookup: DynamicIndexItemLookup,
   rows: MultiRootRows | null,
+  rowsExpr?: string,
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, hasBindings, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
   const idxLine = indexBindingLine(ev.handler, indexParam, '__bfIdx')
   const evEl = `${varSlotId(ev.childSlotId)}El`
-  const byElement = 'Array.from(__bfLi.parentElement.children).indexOf(__bfLi)'
+  const byElement = `${rowsExpr ?? 'Array.from(__bfLi.parentElement.children)'}.indexOf(__bfLi)`
   if (rows) {
     ls.push(`      const __bfRow = ${ownRowCall(evEl, rows)}`)
     ls.push(`      const __bfLi = __bfRow ? null : ${evEl}.closest('li, [bf-i]')`)
@@ -480,6 +502,7 @@ function emitStaticIndexLookup(
   lookup: StaticIndexItemLookup,
   containerVar: string,
   rows: MultiRootRows | null,
+  rowsExpr?: string,
 ): void {
   const { arrayExpr, param, mapPreamble, mapPreambleDeclaredNames, offset, indexParam } = lookup
   const preambleLine = preambleLineForHandler(mapPreamble, mapPreambleDeclaredNames, ev.handler)
@@ -489,7 +512,7 @@ function emitStaticIndexLookup(
   ls.push(`      if (__el.parentElement === ${containerVar}) {`)
   const idxOffset = buildLoopChildIndexSubtraction(offset ?? undefined)
   // A multi-root row's position is counted in rows, not elements.
-  const byElement = `Array.from(${containerVar}.children).indexOf(__el)${idxOffset}`
+  const byElement = `${rowsExpr ?? `Array.from(${containerVar}.children)`}.indexOf(__el)${idxOffset}`
   const idxExpr = rows ? `${ownRowCall('__el', rows)}?.[1] ?? ${byElement}` : byElement
   ls.push(`        const __idx = ${idxExpr}`)
   ls.push(`        const ${param} = ${arrayExpr}[__idx]`)

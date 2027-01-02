@@ -13,12 +13,7 @@
 
 import type { BranchLoop, TopLevelLoop } from '../../types.ts'
 import type { IRNode } from '../../../types.ts'
-import {
-  buildChainedArrayExpr,
-  varSlotId,
-  wrapLoopParamAsAccessor,
-  irChildrenFreeIds,
-} from '../../utils.ts'
+import { buildChainedArrayExpr, varSlotId, wrapLoopParamAsAccessor, irChildrenFreeIds, loopContainerVar, loopMarkerArg } from '../../utils.ts'
 import {
   loopKeyFn,
   destructureLoopParam,
@@ -174,8 +169,9 @@ export function buildComponentLoopPlan(elem: TopLevelLoop | BranchLoop, profileC
     // dispatcher refuses a JSX-bearing preamble on this variant.
     rowConstruction: 'dom-ops',
     mapPreambleWrapped,
-    containerVar: `${elem.kind === 'branch' ? '__loop' : ''}_${varSlotId(slotId)}`,
+    containerVar: elem.kind === 'branch' ? `__loop_${varSlotId(slotId)}` : loopContainerVar(elem),
     markerId: elem.markerId,
+    markerArg: loopMarkerArg(elem),
     arrayExpr: buildChainedArrayExpr(elem),
     keyFn: loopKeyFn(elem),
     paramHead,

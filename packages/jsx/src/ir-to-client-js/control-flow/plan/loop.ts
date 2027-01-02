@@ -65,6 +65,8 @@ interface LoopPlanCommon {
 interface DynamicLoopCommon extends LoopPlanCommon {
   /** Loop marker id — passed to mapArray so sibling loops disambiguate (#1087). */
   markerId: string
+  /** The marker argument of the runtime calls, as source (`loopMarkerArg`). */
+  markerArg: string
   /**
    * Profile mode (#1690, SR4): the loop's binding id
    * (`<Component>#binding:<slotId>`), passed to `mapArray` as the `bfId` so its
@@ -332,6 +334,10 @@ interface CompositeLoopVariant extends DynamicLoopCommon {
  */
 interface StaticLoopVariant extends LoopPlanCommon {
   kind: 'static'
+  /** The row elements, indexed by `childIndexExpr` (`loopRowsExpr`). */
+  rowsExpr: string
+  /** For a list passed as `children`: the comment a materialized row goes before. */
+  endMarker?: string
   /** Loop param name (the forEach callback's first arg). */
   param: string
   /** Children-index offset expression — index when no offset, `${idx} + N` otherwise. */

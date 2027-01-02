@@ -48,7 +48,7 @@ import { codeSafeStringLiteral } from '../../../js-string-literal.ts'
 export function stringifyComponentLoop(lines: string[], plan: ComponentLoopPlan): void {
   const {
     containerVar,
-    markerId,
+    markerArg,
     arrayExpr,
     keyFn,
     paramHead,
@@ -97,7 +97,7 @@ export function stringifyComponentLoop(lines: string[], plan: ComponentLoopPlan)
   if (nestedComps.length === 0 && !reactiveEffects && rowEvents.length === 0 && innerLoops.hydrated.length === 0 && childRefs.length === 0) {
     lines.push(`    if (__existing) { initChild('${scopedComp}', __existing, ${componentPropsExpr}); return __existing }`)
     lines.push(`    return createComponent('${scopedComp}', ${componentPropsExpr}, ${keyExpr})`)
-    lines.push(`  }, '${markerId}'${loopBfId})`)
+    lines.push(`  }, ${markerArg}${loopBfId})`)
     return
   }
 
@@ -128,7 +128,7 @@ export function stringifyComponentLoop(lines: string[], plan: ComponentLoopPlan)
   }
   emitLoopChildRefs(lines, childRefs, { indent: '    ', elVar: '__csrEl', bodyIsMultiRoot: false, containerVar })
   lines.push(`    return __csrEl`)
-  lines.push(`  }, '${markerId}'${loopBfId})`)
+  lines.push(`  }, ${markerArg}${loopBfId})`)
 }
 
 function emitNestedInit(lines: string[], indent: string, parentVar: string, nc: NestedComponentInit): void {

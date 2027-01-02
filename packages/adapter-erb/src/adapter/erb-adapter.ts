@@ -94,6 +94,7 @@ import {
   type LoopRefusalSpelling,
   type LoopPlan,
   planSpreadAttr,
+  declareChildrenScope,
   planComponentProps,
   spellComponentProps,
   attrValueMayBeNullish,
@@ -1260,7 +1261,8 @@ export class ErbAdapter extends DslTemplateAdapter implements IRNodeEmitter<ErbR
           case 'slot-id':
             return `${rubySymbolKey('_bf_slot')} '${entry.slotId}'`
           case 'children': {
-            const childrenBody = this.renderChildren(entry.children)
+            const rendered = this.renderChildren(entry.children)
+            const childrenBody = entry.declareScope ? declareChildrenScope(rendered, `<%= bf.scope_attr %>`) : rendered
             const suffix = comp.slotId ?? `c${this.childrenCaptureCounter++}`
             const capVar = `__bf_children_${suffix}`
             captures.push(`<% __bf_len_${suffix} = _erbout.length %>${childrenBody}<% ${capVar} = bf.backend.mark_raw(_erbout.slice!(__bf_len_${suffix}..)) %>`)

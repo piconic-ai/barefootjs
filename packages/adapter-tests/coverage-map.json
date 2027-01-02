@@ -3464,6 +3464,23 @@
         "text"
       ]
     },
+    "children-list-forwarded": {
+      "kinds": [
+        "array-literal",
+        "call",
+        "identifier",
+        "literal",
+        "member"
+      ],
+      "axes": [
+        "literal:string"
+      ],
+      "contexts": [
+        "attribute",
+        "loop",
+        "text"
+      ]
+    },
     "children-local-binds-other-prop": {
       "kinds": [
         "identifier"

@@ -71,17 +71,23 @@ export function generateElementRefs(ctx: ClientJsContext): string {
     regularSlots.delete(slotId)
   }
 
-  // The component's own `comment: true` root slot needs no `$c` ref at
-  // all — its consumers (provider-and-child-inits.ts, emit-reactive.ts)
-  // reference `__scope` directly instead (#2649, see
-  // `ClientJsContext.commentScopeRootSlotId`'s docstring).
-  if (ctx.commentScopeRootSlotId) {
-    componentSlots.delete(ctx.commentScopeRootSlotId)
+  // The component's own `comment: true` root slot is never looked up with
+  // `$c` — it is `__scope` itself (#2649, see
+  // `ClientJsContext.commentScopeRootSlotId`'s docstring). The child init and
+  // reactive props name `__scope` directly; a list passed as that child's
+  // `children` addresses its container by the slot's var, so the var is
+  // bound to `__scope` when a loop uses it.
+  const refLines: string[] = []
+  const rootSlotId = ctx.commentScopeRootSlotId
+  if (rootSlotId) {
+    componentSlots.delete(rootSlotId)
+    if (ctx.loopElements.some(loop => loop.slotId === rootSlotId)) {
+      refLines.push(`  const _${varSlotId(rootSlotId)} = __scope`)
+    }
   }
 
-  if (regularSlots.size === 0 && componentSlots.size === 0) return ''
+  if (regularSlots.size === 0 && componentSlots.size === 0) return refLines.join('\n')
 
-  const refLines: string[] = []
   emitSlotRefs(refLines, [...regularSlots], '$')
   emitSlotRefs(refLines, [...componentSlots], '$c')
   return refLines.join('\n')

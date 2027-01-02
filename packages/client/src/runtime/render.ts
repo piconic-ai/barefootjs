@@ -120,8 +120,8 @@ export function render(
   // Conditional content (a `return null` guard, or a wrapper of one) is
   // addressed by a stand-in: it can hold no element.
   const def = typeof nameOrDef === 'string' ? getRegisteredDef(name) : nameOrDef
-  const wrapper = def?.comment === true && wrapsConditionalChild(tpl.content)
-  const conditionalOnly = (fragmentRoot || wrapper) && isConditionalContent(tpl.content.firstChild, null)
+  const wrapper = def?.comment === true
+  const conditionalOnly = (fragmentRoot || (wrapper && wrapsConditionalChild(tpl.content))) && isConditionalContent(tpl.content.firstChild, null)
   if (rootElements.length === 0 && !conditionalOnly) {
     throw new Error('[BarefootJS] render(): template returned empty HTML')
   }
@@ -132,7 +132,9 @@ export function render(
   // element: its other top-level nodes (a conditional's `bf-cond-start` /
   // `bf-cond-end` markers for a branch absent at mount) are part of the
   // component and must stay in the DOM, or the branch can never be entered.
-  if (rootElements.length === 1 && !fragmentRoot && !conditionalOnly) {
+  // A component whose root is another component keeps its range too: the one
+  // element is the child's, and only the range names this component's scope.
+  if (rootElements.length === 1 && !fragmentRoot && !wrapper) {
     const element = rootElements[0]
     if (!element.getAttribute(BF_SCOPE)) {
       element.setAttribute(BF_SCOPE, scopeId)

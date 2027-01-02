@@ -129,7 +129,8 @@
 
 import { createEffect, createSignal, untrack } from '@barefootjs/client/reactive'
 import { BF_KEY } from '@barefootjs/shared'
-import { findLoopMarkers, longestIncreasingSubsequenceIndices, loopItems } from './map-array.ts'
+import { findLoopMarkers } from './loop-markers.ts'
+import { longestIncreasingSubsequenceIndices, loopItems } from './map-array.ts'
 import { sameLoopItem } from './loop-item.ts'
 import { backfillRowPortalKeys } from './row-portal.ts'
 

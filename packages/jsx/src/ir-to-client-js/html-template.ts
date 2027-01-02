@@ -4,7 +4,7 @@
 
 import { plainTextLeaves } from './plain-text-slots.ts'
 import { withInsertedChildren } from './child-props-object.ts'
-import type { AttrValue, FlatMapCallback, IRAttribute, IRElement, IRExpression, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
+import type { AttrValue, FlatMapCallback, IRAttribute, IRComponent, IRElement, IRExpression, IRNode, IRProp, IRText, MapCallbackPreamble, JsSourceText, SpreadAttr } from '../types.ts'
 import { bareAttrMarkup, isBooleanAttr } from '../html-constants.ts'
 import { clientPropsAlias } from '../generated-name-spellings.ts'
 import { codeSafeStringLiteral, toHtmlAttrName, attrValueToString, quotePropName, PROPS_PARAM, keyRelayParam, componentPlaceholderMarkup, keyAttrName, loopStartMarker, loopEndMarker, loopItemMarker, BF_LOOP_ITEM, freeIdsFromRefs, setIntersects, wrapExprWithLoopParams, specsInsideRow } from './utils.ts'
@@ -261,10 +261,11 @@ function applyIterationShape(
 }
 
 function childrenPropEntry(
-  children: IRNode[],
+  { children, childrenDeclareScope }: IRComponent,
   recurse: (n: IRNode) => string,
 ): string | null {
   if (children.length === 0) return null
+  if (childrenDeclareScope) return `children: scopedChildren(\`${children.map(recurse).join('')}\`)`
   return `children: ${jsxPropTemplateExpr(children, 'children', recurse)}`
 }
 
@@ -1092,7 +1093,7 @@ export function irToHtmlTemplate(node: IRNode, restSpreadNames?: ReadonlySet<str
           }
         })
         .filter((entry): entry is string => entry !== null)
-      const childrenEntry = childrenPropEntry(node.children, recurse)
+      const childrenEntry = childrenPropEntry(node, recurse)
       if (childrenEntry) propsEntries.push(childrenEntry)
       const propsExpr = propsEntries.length > 0 ? `{${propsEntries.join(', ')}}` : '{}'
       const keyProp = node.props.find(p => p.name === 'key')
@@ -2336,7 +2337,7 @@ function irToComponentTemplateWithOpts(node: IRNode, opts: TemplateOptions): str
           }
         })
         .filter((entry): entry is string => entry !== null)
-      const childrenEntry = childrenPropEntry(node.children, recurse)
+      const childrenEntry = childrenPropEntry(node, recurse)
       if (childrenEntry) propsEntries.push(childrenEntry)
       const propsExpr = propsEntries.length > 0 ? `{${propsEntries.join(', ')}}` : '{}'
       const keyProp = node.props.find(p => p.name === 'key')
@@ -3066,7 +3067,7 @@ function generateCsrTemplateWithOpts(node: IRNode, opts: TemplateOptions): strin
           }
         })
         .filter((entry): entry is string => entry !== null)
-      const childrenEntry = childrenPropEntry(node.children, recurse)
+      const childrenEntry = childrenPropEntry(node, recurse)
       if (childrenEntry) propsEntries.push(childrenEntry)
       const propsExpr = propsEntries.length > 0 ? `{${propsEntries.join(', ')}}` : '{}'
       const keyProp = node.props.find(p => p.name === 'key')

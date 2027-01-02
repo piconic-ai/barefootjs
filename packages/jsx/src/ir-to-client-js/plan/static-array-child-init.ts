@@ -103,6 +103,8 @@ export interface SingleCompInitPlan {
 export interface OuterNestedInitPlan {
   kind: 'outer-nested'
   containerVar: string
+  /** The row elements the offset indexes (`loopRowsExpr`). */
+  rowsExpr: string
   componentName: string
   /** How the component's scope is found in `__iterEl` (#3821). */
   lookup: ChildScopesLookup
@@ -130,6 +132,8 @@ export interface OuterNestedInitPlan {
 export interface InnerLoopNestedInitPlan {
   kind: 'inner-loop-nested'
   containerVar: string
+  /** The row elements the offset indexes (`loopRowsExpr`). */
+  rowsExpr: string
   /** Outer loop's array expression. */
   outerArrayExpr: string
   outerParam: string

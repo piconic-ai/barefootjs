@@ -131,6 +131,16 @@ export const BF_SCOPE_COMMENT_PREFIX = 'bf-scope:'
  */
 export const BF_SCOPE_COMMENT_END_PREFIX = 'bf-/scope:'
 
+/**
+ * Start prefix of the scope declared around content passed to a component:
+ * `<!--bf-children:<scopeId>-->`, where `<scopeId>` is the scope of the
+ * component that wrote the content. See spec/children-scope.md.
+ */
+export const BF_CHILDREN_START_PREFIX = 'bf-children:'
+
+/** End prefix of that declaration: `<!--bf-/children:<scopeId>-->`. */
+export const BF_CHILDREN_END_PREFIX = 'bf-/children:'
+
 /** Loop boundary start prefix: comments are `<!--bf-loop:<markerId>-->`. */
 export const BF_LOOP_START = 'bf-loop'
 

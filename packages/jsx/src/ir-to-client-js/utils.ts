@@ -1171,3 +1171,32 @@ export function withRowAccessor(
  * `innerHTML` write instead of a `setAttribute`.
  */
 export const RAW_TEXT_CONTENT_ATTR = '#raw-text-content'
+
+/** The variable holding the element a top-level loop's rows sit in. */
+export function loopContainerVar(loop: { slotId: string; markerId: string; passedAsChildren?: true }): string {
+  return loop.passedAsChildren ? `__list_${loop.markerId}` : `_${varSlotId(loop.slotId)}`
+}
+
+/**
+ * How a runtime call names a loop, as source: its marker id, plus this
+ * component's scope id for a list passed as `children`, which sits among the
+ * lists of other components (spec/children-scope.md).
+ */
+export function loopMarkerArg(loop: { markerId: string; passedAsChildren?: true }): string {
+  return loop.passedAsChildren ? `\`${loop.markerId}|\${__scopeId}\`` : `'${loop.markerId}'`
+}
+
+/**
+ * The elements a list passed as `children` sits in, as source. A reactive list
+ * the child does not show now keeps the child's own element.
+ */
+export function passedListHostsExpr(loop: { slotId: string; markerId: string; passedAsChildren?: true; isStaticArray: boolean }): string {
+  return `childListHosts(_${varSlotId(loop.slotId)}, ${loopMarkerArg(loop)}${loop.isStaticArray ? '' : ', true'})`
+}
+
+/** The row elements of a top-level loop, as an expression a static loop indexes by position. */
+export function loopRowsExpr(loop: { slotId: string; markerId: string; passedAsChildren?: true }): string {
+  return loop.passedAsChildren
+    ? `getLoopChildren(${loopContainerVar(loop)}, ${loopMarkerArg(loop)})`
+    : `${loopContainerVar(loop)}.children`
+}

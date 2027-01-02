@@ -400,6 +400,12 @@ function __runInit(name, props) {
 // component.ts). Starts at \`__rootScope\` (the fixture root).
 let __parentScope = __rootScope
 
+// Mirrors production's \`scopedChildren\` (spec/children-scope.md): declares
+// children that hold a list as the caller's, whose template is evaluating.
+const scopedChildren = (html) =>
+  bfMarkup('<!--bf-children:' + __parentScope + '-->' + html + '<!--bf-/children:' + __parentScope + '-->')
+const childListHosts = () => []
+
 function renderChild(name, props, key, suffix, loopItemRoot) {
   const template = __templates.get(name)
   // Mirrors production's \`renderChild\` (@barefootjs/client/runtime,

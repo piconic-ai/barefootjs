@@ -1522,7 +1522,10 @@ export class HonoAdapter extends JsxAdapter implements IRNodeEmitter<HonoRenderC
 
   renderComponent(comp: IRComponent, ctx?: { isRootOfClientComponent?: boolean; isLoopItemRoot?: boolean }): string {
     const props = this.renderComponentProps(comp)
-    const children = this.renderChildren(comp.children)
+    const childrenJsx = this.renderChildren(comp.children)
+    const children = comp.childrenDeclareScope
+      ? `{bfComment('children:' + __scopeId)}${childrenJsx}{bfComment('/children:' + __scopeId)}`
+      : childrenJsx
 
     // Determine how to pass scope to child component
     let scopeAttr: string

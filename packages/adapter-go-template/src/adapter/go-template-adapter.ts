@@ -7605,9 +7605,12 @@ export class GoTemplateAdapter extends BaseAdapter implements ParsedExprEmitter,
     const name = `${this.state.componentName}__children_${comp.slotId}`
     if (!this.state.pendingChildrenDefines.some(d => d.name === name)) {
       this.refuseTemplateTimeChildren(comp)
+      const content = this.renderWrapperRowDefine(effectiveChildren)
       this.state.pendingChildrenDefines.push({
         name,
-        content: this.renderWrapperRowDefine(effectiveChildren),
+        content: comp.childrenDeclareScope
+          ? `{{bfComment (print "children:" .ScopeID)}}${content}{{bfComment (print "/children:" .ScopeID)}}`
+          : content,
       })
     }
     return name

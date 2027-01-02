@@ -25,6 +25,15 @@ import type { ContainerOwnHandler } from './event-collision.ts'
 export interface EventDelegationPlan {
   kind: 'event-delegation'
   containerVar: string
+  /**
+   * For a list passed as `children`: every element it sits in. Each gets its
+   * own listeners, with `containerVar` naming that element.
+   */
+  hostsExpr?: string
+  /** Set when the rows are not the container's children (`IRLoop.passedAsChildren`). */
+  rowsExpr?: string
+  /** With `rowsExpr`: every node between the list's markers. */
+  rowNodesExpr?: string
   events: LoopChildEvent[]
   itemLookup: ItemLookup
   /**

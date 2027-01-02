@@ -8,7 +8,7 @@
 import { BF_SCOPE, BF_HOST, BF_PLACEHOLDER } from '@barefootjs/shared'
 import { hydratedScopes } from './hydration-state.ts'
 import { getCurrentScope, setCurrentScope } from './context.ts'
-import { wrappedChildScope } from './scope.ts'
+import { wrappedChildScope, withWrappedChildScope } from './scope.ts'
 import { createComponent } from './component.ts'
 import { findSsrScopeBySlotIn, buildSlotInfo } from './slot-resolver.ts'
 import { runChildInit } from './permanent.ts'
@@ -78,7 +78,8 @@ export function initChild(
 ): void {
   if (!childScope) return
   // The current scope as the child's: a wrapper initializing its root child.
-  if (childScope === getCurrentScope()) childScope = wrappedChildScope(childScope)
+  const wrapper = childScope === getCurrentScope() ? childScope : null
+  if (wrapper) childScope = wrappedChildScope(wrapper)
 
   const init = componentRegistry.get(name)
   if (!init) {
@@ -100,9 +101,11 @@ export function initChild(
     return
   }
 
-  const prevScope = setCurrentScope(childScope)
+  const scope = childScope
+  const run = () => init(scope, props)
+  const prevScope = setCurrentScope(scope)
   try {
-    runChildInit(childScope, () => init(childScope, props))
+    runChildInit(scope, scope === wrapper ? () => withWrappedChildScope(scope, run) : run)
   } finally {
     setCurrentScope(prevScope)
   }

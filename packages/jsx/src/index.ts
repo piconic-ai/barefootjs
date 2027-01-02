@@ -231,7 +231,7 @@ export type {
 } from './adapters/array-method.ts'
 export { derivesScopeFromSlot } from './adapters/child-scope.ts'
 export { decideScopeUnits, resolveCallUnit, crossesUnit, unitOpenedByElement, unitOpenedByCall, type ResolvedUnit, type ScopeUnitsLookup } from './scope-units.ts'
-export { childTemplateName, componentPropKey, isEmptyComponentProps, planComponentProps, propsSpreadParam, resolveComponentPropKeys, spellComponentProps, templatePropValue } from './adapters/component-props.ts'
+export { childTemplateName, componentPropKey, declareChildrenScope, isEmptyComponentProps, planComponentProps, propsSpreadParam, resolveComponentPropKeys, spellComponentProps, templatePropValue } from './adapters/component-props.ts'
 export type { ComponentPropEntry, ComponentPropSegment, ComponentPropSpelling, ComponentPropsOptions, ComponentPropsParam, EarlierComponentProps, ResolvedComponentProp, SpelledComponentPropSegment } from './adapters/component-props.ts'
 export { parseUndefinedAlternateTernary, planAttrExpression, planSpreadAttr, spreadsPropsObject, } from './adapters/attr-plan.ts'
 export { codeSafeStringLiteral, codeSafeStringArray } from './js-string-literal.ts'

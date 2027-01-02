@@ -631,6 +631,17 @@ A scope id is spelled with the unit its instance belongs to (`spec/scope-ids.md`
    mount lost its scope id entirely, and every descendant fell back to
    unprefixed random naming instead of matching SSR/hydrate.
 
+   **Loop boundary comments.** A `.map()` renders its rows between
+   `<!--bf-loop:<markerId>-->` and `<!--bf-/loop:<markerId>-->`, so sibling
+   lists under one parent each reconcile their own range (#1087). The id is
+   `IRLoop.markerId`, `l<n>` counted per component.
+
+   A list written directly in a component's `children` sits wherever that
+   component puts it, among lists with the same ids. Every adapter writes
+   such children between `<!--bf-children:<scopeId>-->` and
+   `<!--bf-/children:<scopeId>-->`, naming the calling component's scope
+   (`spec/children-scope.md`).
+
 2. **Client JS**: Minimal JavaScript for reactivity
    - Uses `createEffect` for reactive updates
    - Event delegation for lists

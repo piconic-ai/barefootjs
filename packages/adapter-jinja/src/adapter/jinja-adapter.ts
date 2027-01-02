@@ -149,6 +149,7 @@ import {
   type DestructureSpelling,
   type LoopRefusalSpelling,
   planSpreadAttr,
+  declareChildrenScope,
   planComponentProps,
   spellComponentProps,
   rootPropReadName,
@@ -991,10 +992,11 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
     // characters (`data-slot`) that are no valid `{% set %}` target.
     const tplName = childTemplateName(comp.name, this.importAliases)
     const captures: string[] = []
-    const capture = (children: IRNode[], name: () => string) => {
+    const capture = (children: IRNode[], name: () => string, declareScope?: true) => {
       // The arguments render inside the unit the call opens.
       if (comp.opens) this.unitChain.push(comp.opens)
-      const body = this.renderChildren(children)
+      const rendered = this.renderChildren(children)
+      const body = declareScope ? declareChildrenScope(rendered, `{{ bf.scope_attr() }}`) : rendered
       if (comp.opens) this.unitChain.pop()
       const captured = name()
       captures.push(`{% set ${captured} %}${body}{% endset %}`)
@@ -1017,7 +1019,7 @@ export class JinjaAdapter extends DslTemplateAdapter implements IRNodeEmitter<Ji
           case 'slot-id':
             return `${jinjaHashKey('_bf_slot')}: '${entry.slotId}'`
           case 'children':
-            return `${jinjaHashKey('children')}: ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`)}`
+            return `${jinjaHashKey('children')}: ${capture(entry.children, () => `bf_children_${comp.slotId ?? 'c' + this.childrenCaptureCounter++}`, entry.declareScope)}`
         }
       },
       spread: (value) => this.convertExpressionToJinja(value.expr),

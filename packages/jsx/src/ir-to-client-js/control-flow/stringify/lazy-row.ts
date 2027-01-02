@@ -84,6 +84,8 @@ export interface StringifyLazyRowOptions {
   /** Wrap the call in `if (<containerVar>) …` — branch-scoped loops do. */
   guardContainer: boolean
   markerId: string
+  /** See `DynamicLoopCommon.markerArg`. */
+  markerArg: string
   arrayExpr: string
   keyFn: string
   paramHead: string
@@ -283,7 +285,7 @@ export function stringifyLazyRowLoop(lines: string[], o: StringifyLazyRowOptions
     lines.push(`${b1}},`)
   }
 
-  lines.push(`${indent}}, '${o.markerId}')`)
+  lines.push(`${indent}}, ${o.markerArg})`)
 }
 
 /**

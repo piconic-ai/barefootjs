@@ -21,18 +21,15 @@
 import { createSignal, createEffect, createRoot, batch } from '@barefootjs/client/reactive'
 import { hydratedScopes } from './hydration-state.ts'
 import { backfillRowPortalKeys } from './row-portal.ts'
+import { findLoopMarkers } from './loop-markers.ts'
 import { sameLoopItem } from './loop-item.ts'
 import { claimRowScope, emptyScopeEnd, markRowKey, rangeRowEnd } from './scope.ts'
 import { setRowMountPoint, type RowMountPoint } from './component.ts'
 import {
   BF_KEY,
-  BF_LOOP_START,
-  BF_LOOP_END,
   BF_LOOP_ITEM,
   BF_SCOPE_COMMENT_PREFIX,
   BF_SCOPE_COMMENT_END_PREFIX,
-  loopStartMarker,
-  loopEndMarker,
   loopItemMarker,
 } from '@barefootjs/shared'
 
@@ -136,56 +133,6 @@ type ItemScope<T> = {
  * `mapArrayAnchored` return different element shapes.
  */
 export type RenderItem<T, E, R> = (item: () => T, index: () => number, existing?: E) => R
-
-/**
- * Find loop boundary comment markers in a container.
- *
- * When `markerId` is given, matches the scoped form `<!--bf-loop:<id>-->` /
- * `<!--bf-/loop:<id>-->` so sibling `.map()` calls under the same parent
- * each see only their own range (#1087).
- *
- * When omitted (e.g. hand-written tests that drop in unscoped markers),
- * falls back to the first start / first end found, matching either the
- * scoped or legacy unscoped form.
- *
- * Exported for `./map-array-lazy.ts` (internal reuse only — not re-exported
- * from the runtime index).
- */
-export function findLoopMarkers(
-  container: HTMLElement,
-  markerId?: string,
-): { start: Comment | null; end: Comment | null } {
-  let start: Comment | null = null
-  let end: Comment | null = null
-  if (markerId) {
-    const startVal = loopStartMarker(markerId)
-    const endVal = loopEndMarker(markerId)
-    // Walk via firstChild/nextSibling rather than Array.from(childNodes) —
-    // this runs on every un-cached lookup (see `resolveMarkers` in
-    // `mapArray`), so avoiding the intermediate array allocation matters
-    // for large sibling counts.
-    for (let node = container.firstChild; node; node = node.nextSibling) {
-      if (node.nodeType !== Node.COMMENT_NODE) continue
-      const value = (node as Comment).nodeValue
-      if (value === startVal) start = node as Comment
-      else if (value === endVal) end = node as Comment
-    }
-  } else {
-    const startPrefix = `${BF_LOOP_START}:`
-    const endPrefix = `${BF_LOOP_END}:`
-    for (let node = container.firstChild; node; node = node.nextSibling) {
-      if (node.nodeType !== Node.COMMENT_NODE) continue
-      const value = (node as Comment).nodeValue ?? ''
-      if (!start && (value === BF_LOOP_START || value.startsWith(startPrefix))) {
-        start = node as Comment
-      } else if (!end && (value === BF_LOOP_END || value.startsWith(endPrefix))) {
-        end = node as Comment
-      }
-    }
-  }
-  if (start && end) return { start, end }
-  return { start: null, end: null }
-}
 
 type PendingPair = { start: Comment; end: Comment | null }
 

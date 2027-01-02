@@ -19,7 +19,7 @@
 
 import type { IRLoopChildComponent, MapCallbackPreamble } from '../../types.ts'
 import type { ClientJsContext, LoopChildReactiveAttr, NestedLoop, TopLevelLoop } from '../types.ts'
-import { applyObjectIterationWrap, varSlotId, attrValueToString, buildLoopChildIndexExpr, buildChainedArrayExpr, isComponentOfInnerLoop } from '../utils.ts'
+import { applyObjectIterationWrap, loopContainerVar, loopRowsExpr, varSlotId, attrValueToString, buildLoopChildIndexExpr, buildChainedArrayExpr, isComponentOfInnerLoop } from '../utils.ts'
 import { childPropsObjectExpr, type ChildPropValue } from '../child-props-object.ts'
 import { irChildrenToJsExpr, renderPreamble, irToHtmlTemplate } from '../html-template.ts'
 
@@ -138,7 +138,7 @@ function buildSingleCompPlan(
 
   return {
     kind: 'single-comp',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
     componentName: name,
     lookup: buildChildScopesLookup(childComponent),
     arrayExpr: elem.array,
@@ -172,7 +172,8 @@ function buildOuterNestedPlan(
   const indexParam = elem.index || '__idx'
   return {
     kind: 'outer-nested',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
+    rowsExpr: loopRowsExpr(elem),
     componentName: comp.name,
     lookup: buildChildScopesLookup(comp),
     arrayExpr: elem.array,
@@ -219,7 +220,8 @@ function buildInnerLoopNestedPlan(
 
   return {
     kind: 'inner-loop-nested',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
+    rowsExpr: loopRowsExpr(elem),
     outerArrayExpr: elem.array,
     outerParam: elem.param,
     outerIndexParam,
@@ -263,7 +265,7 @@ function buildComponentRootedInnerLoopPlan(
 
   return {
     kind: 'component-rooted-inner-loop',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
     outerArrayExpr: elem.array,
     outerParam: elem.param,
     // Declared index names only (#2231) — the zip shape never indexes by

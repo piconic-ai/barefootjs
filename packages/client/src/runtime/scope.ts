@@ -228,6 +228,24 @@ export function wrappedChildScope(scope: Element): Element {
 }
 
 /**
+ * Run a wrapper's root child while the element they share names the child's
+ * own pair, when it has one. The element is registered for the wrapper, and a
+ * child that is a wrapper itself would read that scope as its own.
+ */
+export function withWrappedChildScope(scope: Element, init: () => void): void {
+  const outer = commentScopeRegistry.get(scope)
+  const comment = outer?.commentNode.nextSibling
+  const child = comment?.nodeType === Node.COMMENT_NODE ? parseCommentScope((comment as Comment).data) : null
+  if (!outer || !child || child.host !== outer.scopeId) return init()
+  commentScopeRegistry.set(scope, { commentNode: comment as Comment, scopeId: child.id })
+  try {
+    init()
+  } finally {
+    commentScopeRegistry.set(scope, outer)
+  }
+}
+
+/**
  * The element a comment scope is addressed by: the one claimed for it (a
  * stand-in or a range row's element), else the first element after its start
  * comment, else the comment's parent. A conditional scope gets a stand-in

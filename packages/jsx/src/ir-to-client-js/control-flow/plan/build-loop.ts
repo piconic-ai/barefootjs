@@ -23,12 +23,7 @@ import type {
   TopLevelLoop,
   LoopChildReactiveAttr,
 } from '../../types.ts'
-import {
-  buildChainedArrayExpr,
-  buildLoopChildIndexExpr,
-  setIntersects,
-  varSlotId,
-} from '../../utils.ts'
+import { buildChainedArrayExpr, buildLoopChildIndexExpr, setIntersects, varSlotId, loopContainerVar, loopRowsExpr, loopEndMarker, loopMarkerArg } from '../../utils.ts'
 import {
   loopKeyFn,
   buildChildRefBindings,
@@ -127,8 +122,9 @@ export function buildPlainLoopPlan(
     return {
       kind: 'plain',
       rowConstruction: 'string-template',
-      containerVar: `_${varSlotId(elem.slotId)}`,
+      containerVar: loopContainerVar(elem),
       markerId: elem.markerId,
+      markerArg: loopMarkerArg(elem),
       profileLoopId: profileComponentName ? `${profileComponentName}#binding:${elem.slotId}` : undefined,
       arrayExpr: `(${buildChainedArrayExpr(elem)}).flatMap(${elem.flatMapClient.params} => ${elem.flatMapClient.body})`,
       keyFn: elem.flatMapClient.keyed ? '(__bfD, __bfI) => String(__bfD.k ?? __bfI)' : 'null',
@@ -174,8 +170,9 @@ export function buildPlainLoopPlan(
   return {
     kind: 'plain',
     rowConstruction: 'string-template',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
     markerId: elem.markerId,
+    markerArg: loopMarkerArg(elem),
     profileLoopId: profileComponentName ? `${profileComponentName}#binding:${elem.slotId}` : undefined,
     arrayExpr,
     keyFn: loopKeyFn(elem),
@@ -247,7 +244,9 @@ export function buildStaticLoopPlan(elem: TopLevelLoop, unsafeLocalNames: Set<st
   return {
     kind: 'static',
     rowConstruction: 'string-template',
-    containerVar: `_${varSlotId(elem.slotId)}`,
+    containerVar: loopContainerVar(elem),
+    rowsExpr: loopRowsExpr(elem),
+    ...(elem.passedAsChildren && { endMarker: loopEndMarker(elem.markerId) }),
     arrayExpr: elem.array,
     param: elem.param,
     indexParam,

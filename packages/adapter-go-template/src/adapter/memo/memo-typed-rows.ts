@@ -27,7 +27,7 @@ type Fields = NonNullable<ReturnType<typeof structFieldsFor>>
 /** A loop that only maps each row to markup: nothing filters, sorts, destructures or passes rows on. */
 const PLAIN_LOOP_PROPERTIES: ReadonlySet<string> = new Set([
   'type', 'array', 'arrayParsed', 'templateArray', 'arrayType', 'itemType', 'param', 'index', 'key',
-  'keyReadsIndex', 'children', 'slotId', 'markerId', 'loc', 'isStaticArray', 'isPropDerivedArray',
+  'keyReadsIndex', 'children', 'slotId', 'markerId', 'passedAsChildren', 'loc', 'isStaticArray', 'isPropDerivedArray',
   'callsReactiveGetters', 'hasFunctionCalls', 'nestedComponents', 'depth', 'arrayFreeIdentifiers',
 ])
 

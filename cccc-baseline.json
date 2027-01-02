@@ -276,9 +276,6 @@
       ]
     },
     "packages/client/src/runtime/map-array.ts": {
-      "findLoopMarkers": [
-        27
-      ],
       "mapArray/<anonymous>": [
         141
       ],
@@ -541,7 +538,7 @@
         26
       ],
       "stringifyEventDelegation": [
-        31
+        28
       ]
     },
     "packages/jsx/src/ir-to-client-js/control-flow/stringify/insert.ts": {

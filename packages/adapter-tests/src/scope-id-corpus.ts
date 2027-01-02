@@ -70,12 +70,14 @@ export const SCOPE_ID_CORPUS: readonly ScopeIdInput[] = [
   // the other two markers: a fragment root's comment pair (bf-scope), a portal's owner (bf-po)
   { fixture: 'fragment-root-keyed-loop-row', placement: 'harness' },
   { fixture: 'loop-row-child-own-child-row-prop-portal', placement: 'harness' },
+  // content passed on to another component: who wrote it (bf-children)
+  { fixture: 'children-list-forwarded', placement: 'harness' },
   // roots: host-placed, two of one name (occurrence number)
   { fixture: 'scope-id-two-roots', placement: 'host', calls: 2 },
 ]
 
-/** Where a scope id was written: an attribute, or the open comment of a fragment root (`bf-scope`, and its `h=` host link). */
-export type ScopeIdMarker = 'bf-s' | 'bf-h' | 'bf-po' | 'bf-scope' | 'bf-scope-host'
+/** Where a scope id was written: an attribute, or the open comment of a fragment root (`bf-scope`, and its `h=` host link), or the comment pair around passed children. */
+export type ScopeIdMarker = 'bf-s' | 'bf-h' | 'bf-po' | 'bf-scope' | 'bf-scope-host' | 'bf-children' | 'bf-/children'
 
 /**
  * Every scope id in `html`, in document order, with the marker that carries
@@ -95,6 +97,9 @@ export function scopeRefsOf(html: string): Array<{ marker: ScopeIdMarker; id: st
   const refs: Array<{ marker: ScopeIdMarker; id: string }> = []
   forEachTagAndComment(html, {
     comment: text => {
+      for (const marker of ['bf-children', 'bf-/children'] as const) {
+        if (text.startsWith(`${marker}:`)) refs.push({ marker, id: text.slice(marker.length + 1) })
+      }
       if (!text.startsWith('bf-scope:')) return
       const segments = text.slice('bf-scope:'.length).split('|')
       refs.push({ marker: 'bf-scope', id: segments[0] })

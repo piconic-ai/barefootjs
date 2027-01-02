@@ -123,7 +123,7 @@ describe('the reference is the contract', () => {
       })
       for (const ref of scopeIdsOf(html)) markers.add(ref.slice(0, ref.indexOf('=')))
     }
-    expect([...markers].sort()).toEqual(['bf-h', 'bf-po', 'bf-s', 'bf-scope', 'bf-scope-host'])
+    expect([...markers].sort()).toEqual(['bf-/children', 'bf-children', 'bf-h', 'bf-po', 'bf-s', 'bf-scope', 'bf-scope-host'])
   })
 
   const rootIdsOf = async (fixtureId: string, calls?: number) => {

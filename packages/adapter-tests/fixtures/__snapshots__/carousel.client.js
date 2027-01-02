@@ -1,4 +1,4 @@
-import { $, $c, applyRestAttrs, bfChildren, childScopesBySlot, createComponent, createContext, createEffect, createMemo, createSignal, escapeAttr, escapeText, forwardProps, hydrate, initChild, lazySlots, markupOrEmpty as __bfMarkupOrEmpty, onCleanup, provideContext, renderChild, spreadAttrs, textOrNode, useContext } from '@barefootjs/client/runtime'
+import { $, $c, applyRestAttrs, bfChildren, childListHosts, childScopesBySlot, createComponent, createContext, createEffect, createMemo, createSignal, escapeAttr, escapeText, forwardProps, getLoopChildren, hydrate, initChild, lazySlots, markupOrEmpty as __bfMarkupOrEmpty, onCleanup, provideContext, renderChild, scopedChildren, spreadAttrs, textOrNode, useContext } from '@barefootjs/client/runtime'
 
 export function initCheckIcon(__scope, _p = {}) {
   if (!__scope) return
@@ -2722,10 +2722,11 @@ export function initCarouselPreviewDemo(__scope, _p = {}) {
   initChild('CarouselContent', _s2, {})
   initChild('CarouselPrevious', _s3, {})
   initChild('CarouselNext', _s4, {})
+  const __list_l0 = childListHosts(_s2, `l0|${__scopeId}`)[0]
   // Reactive texts in static array children
-  if (_s2) {
+  if (__list_l0) {
     [1, 2, 3, 4, 5].forEach((n, __idx) => {
-      let __iterEl = _s2.children[__idx]
+      let __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[__idx]
       if (__iterEl) {
         const __bfw_s0 = lazySlots(__iterEl, [{ id: '^s0', kind: 'text', path: [] }])
         createEffect(() => { __bfw_s0('^s0', textOrNode(n)) })
@@ -2734,8 +2735,8 @@ export function initCarouselPreviewDemo(__scope, _p = {}) {
   }
 
   // Initialize static array children (hydrate skips nested instances)
-  if (_s2) {
-    const __childScopes = childScopesBySlot(_s2, __scopeId, 's1')
+  if (__list_l0) {
+    const __childScopes = childScopesBySlot(__list_l0, __scopeId, 's1')
     __childScopes.forEach((childScope, __idx) => {
       const n = [1, 2, 3, 4, 5][__idx]
       initChild('CarouselItem', childScope, {})
@@ -2744,7 +2745,7 @@ export function initCarouselPreviewDemo(__scope, _p = {}) {
 
 }
 
-hydrate('CarouselPreviewDemo', { init: initCarouselPreviewDemo, template: (_p) => `<div class="w-full max-w-xs mx-auto">${renderChild('Carousel', {children: bfChildren(`${renderChild('CarouselContent', {children: bfChildren(`<!--bf-loop:l0-->${[1, 2, 3, 4, 5].map((n) => `${renderChild('CarouselItem', {children: bfChildren(`<div class="p-1"><div class="flex items-center justify-center rounded-lg border bg-card p-6 aspect-square"><span class="text-4xl font-semibold"><!--bf:^s0-->${escapeText(n)}<!--/--></span></div></div>`)}, n, 's1', true)}`).join('')}<!--bf-/loop:l0-->`)}, undefined, 's2')}${renderChild('CarouselPrevious', {}, undefined, 's3')}${renderChild('CarouselNext', {}, undefined, 's4')}`)}, undefined, 's5')}</div>` })
+hydrate('CarouselPreviewDemo', { init: initCarouselPreviewDemo, template: (_p) => `<div class="w-full max-w-xs mx-auto">${renderChild('Carousel', {children: bfChildren(`${renderChild('CarouselContent', {children: scopedChildren(`<!--bf-loop:l0-->${[1, 2, 3, 4, 5].map((n) => `${renderChild('CarouselItem', {children: bfChildren(`<div class="p-1"><div class="flex items-center justify-center rounded-lg border bg-card p-6 aspect-square"><span class="text-4xl font-semibold"><!--bf:^s0-->${escapeText(n)}<!--/--></span></div></div>`)}, n, 's1', true)}`).join('')}<!--bf-/loop:l0-->`)}, undefined, 's2')}${renderChild('CarouselPrevious', {}, undefined, 's3')}${renderChild('CarouselNext', {}, undefined, 's4')}`)}, undefined, 's5')}</div>` })
 export function CarouselPreviewDemo(_p, __bfKey) { return createComponent('CarouselPreviewDemo', _p, __bfKey) }
 export function initCarouselSizesDemo(__scope, _p = {}) {
   if (!__scope) return
@@ -2758,10 +2759,11 @@ export function initCarouselSizesDemo(__scope, _p = {}) {
   initChild('CarouselContent', _s2, { className: "-ml-2" })
   initChild('CarouselPrevious', _s3, {})
   initChild('CarouselNext', _s4, {})
+  const __list_l0 = childListHosts(_s2, `l0|${__scopeId}`)[0]
   // Reactive texts in static array children
-  if (_s2) {
+  if (__list_l0) {
     [1, 2, 3, 4, 5, 6].forEach((n, __idx) => {
-      let __iterEl = _s2.children[__idx]
+      let __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[__idx]
       if (__iterEl) {
         const __bfw_s0 = lazySlots(__iterEl, [{ id: '^s0', kind: 'text', path: [] }])
         createEffect(() => { __bfw_s0('^s0', textOrNode(n)) })
@@ -2770,8 +2772,8 @@ export function initCarouselSizesDemo(__scope, _p = {}) {
   }
 
   // Initialize static array children (hydrate skips nested instances)
-  if (_s2) {
-    const __childScopes = childScopesBySlot(_s2, __scopeId, 's1')
+  if (__list_l0) {
+    const __childScopes = childScopesBySlot(__list_l0, __scopeId, 's1')
     __childScopes.forEach((childScope, __idx) => {
       const n = [1, 2, 3, 4, 5, 6][__idx]
       initChild('CarouselItem', childScope, { className: "pl-2 basis-1/3" })
@@ -2780,7 +2782,7 @@ export function initCarouselSizesDemo(__scope, _p = {}) {
 
 }
 
-hydrate('CarouselSizesDemo', { init: initCarouselSizesDemo, template: (_p) => `<div class="w-full max-w-sm mx-auto">${renderChild('Carousel', {children: bfChildren(`${renderChild('CarouselContent', {className: "-ml-2", children: bfChildren(`<!--bf-loop:l0-->${[1, 2, 3, 4, 5, 6].map((n) => `${renderChild('CarouselItem', {className: "pl-2 basis-1/3", children: bfChildren(`<div class="p-1"><div class="flex items-center justify-center rounded-lg border bg-card p-4 aspect-square"><span class="text-2xl font-semibold"><!--bf:^s0-->${escapeText(n)}<!--/--></span></div></div>`)}, n, 's1', true)}`).join('')}<!--bf-/loop:l0-->`)}, undefined, 's2')}${renderChild('CarouselPrevious', {}, undefined, 's3')}${renderChild('CarouselNext', {}, undefined, 's4')}`)}, undefined, 's5')}</div>` })
+hydrate('CarouselSizesDemo', { init: initCarouselSizesDemo, template: (_p) => `<div class="w-full max-w-sm mx-auto">${renderChild('Carousel', {children: bfChildren(`${renderChild('CarouselContent', {className: "-ml-2", children: scopedChildren(`<!--bf-loop:l0-->${[1, 2, 3, 4, 5, 6].map((n) => `${renderChild('CarouselItem', {className: "pl-2 basis-1/3", children: bfChildren(`<div class="p-1"><div class="flex items-center justify-center rounded-lg border bg-card p-4 aspect-square"><span class="text-2xl font-semibold"><!--bf:^s0-->${escapeText(n)}<!--/--></span></div></div>`)}, n, 's1', true)}`).join('')}<!--bf-/loop:l0-->`)}, undefined, 's2')}${renderChild('CarouselPrevious', {}, undefined, 's3')}${renderChild('CarouselNext', {}, undefined, 's4')}`)}, undefined, 's5')}</div>` })
 export function CarouselSizesDemo(_p, __bfKey) { return createComponent('CarouselSizesDemo', _p, __bfKey) }
 export function initCarouselOrientationDemo(__scope, _p = {}) {
   if (!__scope) return
@@ -2794,10 +2796,11 @@ export function initCarouselOrientationDemo(__scope, _p = {}) {
   initChild('CarouselContent', _s2, { orientation: "vertical", className: "h-[200px]" })
   initChild('CarouselPrevious', _s3, { orientation: "vertical" })
   initChild('CarouselNext', _s4, { orientation: "vertical" })
+  const __list_l0 = childListHosts(_s2, `l0|${__scopeId}`)[0]
   // Reactive texts in static array children
-  if (_s2) {
+  if (__list_l0) {
     [1, 2, 3, 4, 5].forEach((n, __idx) => {
-      let __iterEl = _s2.children[__idx]
+      let __iterEl = getLoopChildren(__list_l0, `l0|${__scopeId}`)[__idx]
       if (__iterEl) {
         const __bfw_s0 = lazySlots(__iterEl, [{ id: '^s0', kind: 'text', path: [] }])
         createEffect(() => { __bfw_s0('^s0', textOrNode(n)) })
@@ -2806,8 +2809,8 @@ export function initCarouselOrientationDemo(__scope, _p = {}) {
   }
 
   // Initialize static array children (hydrate skips nested instances)
-  if (_s2) {
-    const __childScopes = childScopesBySlot(_s2, __scopeId, 's1')
+  if (__list_l0) {
+    const __childScopes = childScopesBySlot(__list_l0, __scopeId, 's1')
     __childScopes.forEach((childScope, __idx) => {
       const n = [1, 2, 3, 4, 5][__idx]
       initChild('CarouselItem', childScope, { orientation: "vertical", className: "basis-1/2" })
@@ -2816,5 +2819,5 @@ export function initCarouselOrientationDemo(__scope, _p = {}) {
 
 }
 
-hydrate('CarouselOrientationDemo', { init: initCarouselOrientationDemo, template: (_p) => `<div class="w-full max-w-xs mx-auto">${renderChild('Carousel', {orientation: "vertical", opts: { align: 'start' }, children: bfChildren(`${renderChild('CarouselContent', {orientation: "vertical", className: "h-[200px]", children: bfChildren(`<!--bf-loop:l0-->${[1, 2, 3, 4, 5].map((n) => `${renderChild('CarouselItem', {orientation: "vertical", className: "basis-1/2", children: bfChildren(`<div class="p-1"><div class="flex items-center justify-center rounded-lg border bg-card p-4"><span class="text-2xl font-semibold"><!--bf:^s0-->${escapeText(n)}<!--/--></span></div></div>`)}, n, 's1', true)}`).join('')}<!--bf-/loop:l0-->`)}, undefined, 's2')}${renderChild('CarouselPrevious', {orientation: "vertical"}, undefined, 's3')}${renderChild('CarouselNext', {orientation: "vertical"}, undefined, 's4')}`)}, undefined, 's5')}</div>` })
+hydrate('CarouselOrientationDemo', { init: initCarouselOrientationDemo, template: (_p) => `<div class="w-full max-w-xs mx-auto">${renderChild('Carousel', {orientation: "vertical", opts: { align: 'start' }, children: bfChildren(`${renderChild('CarouselContent', {orientation: "vertical", className: "h-[200px]", children: scopedChildren(`<!--bf-loop:l0-->${[1, 2, 3, 4, 5].map((n) => `${renderChild('CarouselItem', {orientation: "vertical", className: "basis-1/2", children: bfChildren(`<div class="p-1"><div class="flex items-center justify-center rounded-lg border bg-card p-4"><span class="text-2xl font-semibold"><!--bf:^s0-->${escapeText(n)}<!--/--></span></div></div>`)}, n, 's1', true)}`).join('')}<!--bf-/loop:l0-->`)}, undefined, 's2')}${renderChild('CarouselPrevious', {orientation: "vertical"}, undefined, 's3')}${renderChild('CarouselNext', {orientation: "vertical"}, undefined, 's4')}`)}, undefined, 's5')}</div>` })
 export function CarouselOrientationDemo(_p, __bfKey) { return createComponent('CarouselOrientationDemo', _p, __bfKey) }
