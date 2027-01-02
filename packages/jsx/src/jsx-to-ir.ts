@@ -79,7 +79,7 @@ import { toLocaleDatePlugin, foldedArgToClientJs } from './to-locale-date-loweri
 import { prepareLoweringMatchers, type LoweringMatcher } from './lowering-registry.ts'
 import { unclaimedLocaleCallReason } from './adapters/callback-method.ts'
 import { extractFreeIdentifiersFromNode, initializerShapeContainsJsx, extractMultiReturnJsxBranches, rootIdentifierOf, type MultiReturnJsxBranches } from './analyzer.ts'
-import { extractFreeIdentifiersFromNode, isJsxMarkupName } from './free-identifiers.ts'
+import { isJsxMarkupName } from './free-identifiers.ts'
 import { hasLexicalBinding } from './applied-arrow.ts'
 import { iterateJsTokens } from './scanner/js-scanner.ts'
 import { reconstructAsSegments, reconstructWithoutTypes } from './strip-types.ts'
