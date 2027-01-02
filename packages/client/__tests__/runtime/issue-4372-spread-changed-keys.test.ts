@@ -20,24 +20,35 @@ beforeEach(() => {
   document.body.innerHTML = ''
 })
 
-/** An `<input>` with `bag` spread onto it: as a rest object, or as a live `{...expr}`. */
+/**
+ * An `<input>` with attributes spread onto it: as a rest object whose getters
+ * each read their own signal, as compiled props do, or as a live `{...expr}`.
+ */
 const paths = {
-  'rest object': (el: Element, bag: () => Record<string, unknown>, keys: string[]) => {
+  'rest object': (el: Element, initial: Record<string, unknown>) => {
     const source: Record<string, unknown> = {}
-    for (const key of keys) Object.defineProperty(source, key, { enumerable: true, get: () => bag()[key] })
+    const setters = new Map<string, (value: unknown) => void>()
+    for (const key of Object.keys(initial)) {
+      const [read, write] = createSignal(initial[key])
+      setters.set(key, value => write(() => value))
+      Object.defineProperty(source, key, { enumerable: true, get: read })
+    }
     applyRestAttrs(el, source, [])
+    return (patch: Record<string, unknown>) => {
+      for (const [key, value] of Object.entries(patch)) setters.get(key)!(value)
+    }
   },
-  'live expression': (el: Element, bag: () => Record<string, unknown>) => {
+  'live expression': (el: Element, initial: Record<string, unknown>) => {
+    const [bag, setBag] = createSignal(initial)
     applyRestAttrs(el, () => bag(), [])
+    return (patch: Record<string, unknown>) => setBag({ ...bag(), ...patch })
   },
 }
 
 function spread(path: keyof typeof paths, initial: Record<string, unknown>) {
-  const [bag, setBag] = createSignal(initial)
   const el = document.createElement('input')
   document.body.appendChild(el)
-  paths[path](el, bag, Object.keys(initial))
-  return { el, set: (patch: Record<string, unknown>) => setBag({ ...bag(), ...patch }) }
+  return { el, set: paths[path](el, initial) }
 }
 
 describe.each(Object.keys(paths) as Array<keyof typeof paths>)('%s spread', path => {
@@ -68,6 +79,17 @@ describe.each(Object.keys(paths) as Array<keyof typeof paths>)('%s spread', path
 
     box.set({ checked: true })
     expect(box.el.checked).toBe(true)
+  })
+})
+
+describe('a rest object writes `value` and `checked` again when their own source changes', () => {
+  test('a derived value that comes out the same still replaces what was typed', () => {
+    const [raw, setRaw] = createSignal('12')
+    const el = document.createElement('input')
+    applyRestAttrs(el, { get value() { return raw().replace(/\D/g, '') } }, [])
+    el.value = '12a'
+    setRaw('12a')
+    expect(el.value).toBe('12')
   })
 })
 

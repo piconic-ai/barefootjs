@@ -117,28 +117,25 @@ export function applyRestAttrs(
     ({ c }) => c.kind !== 'ref' && c.kind !== 'event' && c.kind !== 'skip',
   )
 
-  // What `value` / `checked` held when last written to a field the reader can
-  // edit. Writing an unchanged one again would reset what they typed or ticked
-  // (#4372). Every other key is written on every run: a `<select>` takes its
-  // value once the options exist, and writing a `style` or `innerHTML` object
-  // is what reads the signals behind it.
-  // A range input clamps its value to `min`/`max`, so it is written again.
+  // `value` / `checked` of a field the reader can edit get an effect each, so
+  // another key's change does not write them back over what was typed or
+  // ticked (#4372), while their own dependencies still do, as for an attribute
+  // written on the element. Every other key shares one effect: a `<select>`
+  // takes its value once the options exist.
+  // A range input clamps its value to `min`/`max`, so it stays with them.
   const editable =
     (el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range') || el.tagName === 'TEXTAREA'
-  const last = new Map<string, unknown>()
+  const isTyped = ({ c }: { c: DOMPropClassification }) =>
+    editable && c.kind === 'property' && (c.attrName === 'value' || c.attrName === 'checked')
+  const write = ({ key, c }: { key: string; c: DOMPropClassification }) =>
+    writeRestAttr(el, c, source[key], () => keepsSameValue(el, source, excludeKeys, alwaysWrite))
 
   createEffect(() => {
-    for (const { key, c } of attrEntries) {
-      // Read even when the write is skipped, to stay subscribed.
-      const value = source[key]
-      if (editable && c.kind === 'property' && (c.attrName === 'value' || c.attrName === 'checked')) {
-        if (last.has(key) && Object.is(last.get(key), value)) continue
-        last.set(key, value)
-      }
-
-      writeRestAttr(el, c, value, () => keepsSameValue(el, source, excludeKeys, alwaysWrite))
-    }
+    for (const entry of attrEntries) if (!isTyped(entry)) write(entry)
   })
+  for (const entry of attrEntries) {
+    if (isTyped(entry)) createEffect(() => write(entry))
+  }
 }
 
 /** Write one key of a rest object onto the element, or take its attribute away. */
