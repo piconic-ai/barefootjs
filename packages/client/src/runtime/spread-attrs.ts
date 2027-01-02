@@ -6,26 +6,40 @@
  * a static string for server/template rendering of computed local spreads.
  */
 
-import { classifyDOMProp } from '@barefootjs/shared'
+import { classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
 import { styleToCss } from './style.ts'
 import { escapeAttr } from './markup.ts'
 
 /** An attribute name the HTML parser reads as one name (no space, quote, `<`, `>`, `/` or `=`). */
 export const SAFE_ATTR_NAME = /^[^\s"'<>/=]+$/
 
+/** The attributes whose `"false"` says something that leaving them off does not. */
+const FALSE_IS_TEXT = /^(?:aria-|data-|(?:spellcheck|draggable|contenteditable)$)/
+
+/**
+ * Whether a spread value leaves its attribute off. `null` / `undefined` always
+ * do, and so does `false`, except on `aria-*`, `data-*`, `spellcheck`,
+ * `draggable` and `contenteditable`: there it is written as `"false"`, as the
+ * reference serves it (#4371).
+ */
+export function omitsAttr(value: unknown, c: DOMPropClassification): boolean {
+  if (value !== false) return value == null
+  return !FALSE_IS_TEXT.test(c.attrName)
+}
+
 /**
  * Convert an object to an HTML attribute string.
  * Uses the shared classifyDOMProp classifier to determine how each prop
- * maps to the DOM. Skips null/undefined/false, event handlers, ref, and
- * children. The `style` prop is routed through `styleToCss` so object
+ * maps to the DOM. Skips what `omitsAttr` leaves off, event handlers, ref,
+ * and children. The `style` prop is routed through `styleToCss` so object
  * literals serialize to a real CSS string.
  */
 export function spreadAttrs(obj: Record<string, unknown>): string {
   if (!obj || typeof obj !== 'object') return ''
   const parts: string[] = []
   for (const [key, value] of Object.entries(obj)) {
-    if (value == null || value === false) continue
     const c = classifyDOMProp(key)
+    if (omitsAttr(value, c)) continue
     if (c.kind === 'event' || c.kind === 'skip' || c.kind === 'ref') continue
     // `dangerouslySetInnerHTML` is not an attribute — its `{ __html }` is the
     // element's content, which this attribute-string builder can't emit. Skip

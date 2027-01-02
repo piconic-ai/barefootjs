@@ -670,9 +670,14 @@ function buildSpreadAttrsMergeCall(args: {
       case 'literal':
         objMembers.push(`${memberKey}: ${codeSafeStringLiteral(v.value)}`)
         break
-      case 'expression':
-        objMembers.push(`${memberKey}: ${expressionExprFor(v)}`)
+      case 'expression': {
+        // `x || undefined` reaches the IR as `x` flagged
+        // `presenceOrUndefined`; restore it, or a `false` `x` is written as
+        // `"false"` where the server omits the attribute.
+        const expr = expressionExprFor(v)
+        objMembers.push(`${memberKey}: ${v.presenceOrUndefined ? `(${expr}) || void 0` : expr}`)
         break
+      }
       case 'template':
         objMembers.push(`${memberKey}: ${templateExprFor(v)}`)
         break

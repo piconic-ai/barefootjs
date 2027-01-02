@@ -8,7 +8,7 @@
 import { beginTurn, createEffect, endTurn } from '@barefootjs/client/reactive'
 import { classifyDOMProp, type DOMPropClassification } from '@barefootjs/shared'
 import { styleToCss } from './style.ts'
-import { SAFE_ATTR_NAME } from './spread-attrs.ts'
+import { SAFE_ATTR_NAME, omitsAttr } from './spread-attrs.ts'
 
 /**
  * Convert a JSX event prop name to a DOM event name for addEventListener.
@@ -125,7 +125,7 @@ export function applyRestAttrs(
         // attribute. Reactive: re-runs when `source` changes.
         const html = value as { __html?: unknown } | null | undefined
         el.innerHTML = html != null && html.__html != null ? String(html.__html) : ''
-      } else if (value != null && value !== false) {
+      } else if (!omitsAttr(value, c)) {
         if (c.kind === 'property' && c.attrName === 'value' && 'value' in el) {
           const strVal = String(value)
           if ((el as HTMLInputElement).value !== strVal) (el as HTMLInputElement).value = strVal
@@ -161,8 +161,8 @@ type LiveAttrs = Map<string, { value: string; c: DOMPropClassification }>
 const liveNameOf = (key: string) => classifyDOMProp(key).attrName.toLowerCase()
 
 /**
- * The attributes a bag asks for, and the names it holds only as nullish /
- * `false`. The first key wins a name, as the parser keeps the first of two
+ * The attributes a bag asks for, and the names it holds only as values that
+ * leave the attribute off (`omitsAttr`). The first key wins a name, as the parser keeps the first of two
  * attributes the template rendered.
  */
 function readLiveBag(bag: unknown, excluded: Set<string>): { next: LiveAttrs; absent: Set<string> } {
@@ -173,7 +173,7 @@ function readLiveBag(bag: unknown, excluded: Set<string>): { next: LiveAttrs; ab
     const c = classifyDOMProp(key)
     if (c.kind === 'event' || c.kind === 'ref' || c.kind === 'skip' || c.kind === 'innerHTML') continue
     if (!SAFE_ATTR_NAME.test(c.attrName) || excluded.has(liveNameOf(key))) continue
-    const css = raw == null || raw === false ? null : c.kind === 'style' ? styleToCss(raw) : String(raw)
+    const css = omitsAttr(raw, c) ? null : c.kind === 'style' ? styleToCss(raw) : String(raw)
     if (css == null) absent.add(c.attrName)
     else if (!next.has(c.attrName)) next.set(c.attrName, { value: css, c })
   }
@@ -191,7 +191,7 @@ function removeLiveAttr(el: Element, c: DOMPropClassification): void {
  * and values may both change. The template already rendered the first bag, so
  * only attributes are synced, under the same key rules as `spreadAttrs`:
  * handlers, `ref`, `children` and `dangerouslySetInnerHTML` stay unapplied.
- * A key that leaves the bag (or turns nullish / `false`) is removed, and an
+ * A key that leaves the bag (or turns to a value `omitsAttr` leaves off) is removed, and an
  * unchanged value is not written again. `excludeKeys` are the element's
  * explicit attributes, which the bag never touches.
  */
