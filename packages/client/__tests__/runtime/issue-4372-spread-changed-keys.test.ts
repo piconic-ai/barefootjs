@@ -1,7 +1,7 @@
 /**
- * When one attribute of a spread changes, only that one is written, as for
- * attributes on the element. Rewriting the others reset what the reader had
- * typed or ticked in a field nothing controls (#4372).
+ * A change to one attribute of a spread does not write an unchanged `value` or
+ * `checked` again, which reset what the reader had typed or ticked in a field
+ * nothing controls (#4372).
  */
 import { describe, test, expect, beforeAll, beforeEach } from 'bun:test'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
@@ -71,13 +71,27 @@ describe.each(Object.keys(paths) as Array<keyof typeof paths>)('%s spread', path
   })
 })
 
-describe('two keys of a rest object naming one attribute', () => {
-  test('the later key still wins when only the earlier one changes', () => {
-    const [first, setFirst] = createSignal('a')
+describe('a rest object writes every other key on every change', () => {
+  test('a `<select>` takes its value once the options exist', () => {
+    const [disabled, setDisabled] = createSignal(false)
+    const el = document.createElement('select')
+    applyRestAttrs(el, { value: 'b', get disabled() { return disabled() } }, [])
+    for (const value of ['a', 'b']) el.appendChild(Object.assign(document.createElement('option'), { value }))
+    setDisabled(true)
+    expect(el.value).toBe('b')
+  })
+
+  test('a `style` or `innerHTML` object with getters stays followed', () => {
+    const [disabled, setDisabled] = createSignal(false)
+    const [text, setText] = createSignal('red')
+    const style = { get color() { return text() } }
+    const html = { get __html() { return text() } }
     const el = document.createElement('div')
-    applyRestAttrs(el, { get class() { return first() }, className: 'late' }, [])
-    setFirst('b')
-    expect(el.getAttribute('class')).toBe('late')
+    applyRestAttrs(el, { style, dangerouslySetInnerHTML: html, get title() { return String(disabled()) } }, [])
+    setDisabled(true)
+    setText('blue')
+    expect(el.getAttribute('style')).toContain('blue')
+    expect(el.innerHTML).toBe('blue')
   })
 })
 

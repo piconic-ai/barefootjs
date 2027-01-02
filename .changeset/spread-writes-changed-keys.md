@@ -2,4 +2,4 @@
 "@barefootjs/client": patch
 ---
 
-Write only the changed attributes of a forwarded `{...props}` spread, as for attributes written on the element. A change to one of them, such as `disabled`, no longer resets what the reader typed into an uncontrolled field, ticks an unticked box again, or reloads an `<iframe>`.
+Keep what the reader typed or ticked in an uncontrolled `<input>` or `<textarea>` that takes a forwarded `{...props}` spread. A change to another attribute, such as `disabled`, no longer writes an unchanged `value` or `checked` again.

@@ -46,7 +46,8 @@ function setStringAttr(el: Element, name: string, value: string, keepSame: boole
 /**
  * Reactively apply rest attributes from a props source onto an HTML element.
  * Runs inside a createEffect so attribute values update when props change.
- * Only a key whose value changed is written.
+ * An unchanged `value` / `checked` of an `<input>` or `<textarea>` is not
+ * written again.
  *
  * @param el - The target DOM element
  * @param source - The props/rest object to read attributes from, or a thunk
@@ -116,20 +117,22 @@ export function applyRestAttrs(
     ({ c }) => c.kind !== 'ref' && c.kind !== 'event' && c.kind !== 'skip',
   )
 
-  // What each key held when it was last written. A key that still holds it is
-  // left alone, as an attribute on the element is (#4372): writing it again
-  // would reset what the reader typed or ticked in an uncontrolled field.
+  // What `value` / `checked` held when last written to a field the reader can
+  // edit. Writing an unchanged one again would reset what they typed or ticked
+  // (#4372). Every other key is written on every run: a `<select>` takes its
+  // value once the options exist, and writing a `style` or `innerHTML` object
+  // is what reads the signals behind it.
+  const editable = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'
   const last = new Map<string, unknown>()
 
   createEffect(() => {
-    // Attributes written in this run: a later key naming one of them (`class`
-    // and `className`) is written again, so it still wins.
-    const rewritten = new Set<string>()
     for (const { key, c } of attrEntries) {
+      // Read even when the write is skipped, to stay subscribed.
       const value = source[key]
-      if (!rewritten.has(c.attrName) && last.has(key) && Object.is(last.get(key), value)) continue
-      last.set(key, value)
-      rewritten.add(c.attrName)
+      if (editable && c.kind === 'property' && (c.attrName === 'value' || c.attrName === 'checked')) {
+        if (last.has(key) && Object.is(last.get(key), value)) continue
+        last.set(key, value)
+      }
 
       writeRestAttr(el, c, value, () => keepsSameValue(el, source, excludeKeys, alwaysWrite))
     }
