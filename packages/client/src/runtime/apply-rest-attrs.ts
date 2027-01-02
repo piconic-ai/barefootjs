@@ -122,20 +122,25 @@ export function applyRestAttrs(
   // ticked (#4372), while their own dependencies still do, as for an attribute
   // written on the element. Every other key shares one effect: a `<select>`
   // takes its value once the options exist.
-  // A range input clamps its value to `min`/`max`, so it stays with them.
-  const editable =
-    (el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range') || el.tagName === 'TEXTAREA'
-  const isTyped = ({ c }: { c: DOMPropClassification }) =>
-    editable && c.kind === 'property' && (c.attrName === 'value' || c.attrName === 'checked')
   const write = ({ key, c }: { key: string; c: DOMPropClassification }) =>
     writeRestAttr(el, c, source[key], () => keepsSameValue(el, source, excludeKeys, alwaysWrite))
 
   createEffect(() => {
-    for (const entry of attrEntries) if (!isTyped(entry)) write(entry)
+    for (const entry of attrEntries) if (!holdsReaderInput(el, entry.c)) write(entry)
   })
   for (const entry of attrEntries) {
-    if (isTyped(entry)) createEffect(() => write(entry))
+    if (holdsReaderInput(el, entry.c)) createEffect(() => write(entry))
   }
+}
+
+/**
+ * Whether `c` is the `value` or `checked` of a field the reader can edit. A
+ * range input clamps its value to `min`/`max`, so it is written with them.
+ */
+function holdsReaderInput(el: Element, c: DOMPropClassification): boolean {
+  const editable =
+    (el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range') || el.tagName === 'TEXTAREA'
+  return editable && c.kind === 'property' && (c.attrName === 'value' || c.attrName === 'checked')
 }
 
 /** Write one key of a rest object onto the element, or take its attribute away. */
