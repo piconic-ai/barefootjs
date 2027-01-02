@@ -197,7 +197,7 @@ export function initTabsBasicDemo(__scope, _p = {}) {
   // Reactive prop bindings
   createEffect(() => {
     if (__scope) {
-      if ('value' in __scope) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+      if ('value' in __scope && !((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
     }
     if (_s0) {
       _s0.setAttribute('aria-selected', String(isAccountSelected()))
@@ -226,12 +226,17 @@ export function initTabsBasicDemo(__scope, _p = {}) {
       }
     }
   })
+  createEffect(() => {
+    if (__scope) {
+      if ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA') { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+    }
+  })
 
   // Reactive child component props
   { const __l = []; const __m = []
   createEffect(() => {
     if (__scope) {
-      if ('value' in __scope) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+      if ('value' in __scope && !((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
     }
     const [__TabsTrigger_s0El] = $c(__scope, 's0')
     if (__TabsTrigger_s0El) {
@@ -265,7 +270,13 @@ export function initTabsBasicDemo(__scope, _p = {}) {
       }
       __l[3] = __x }
     }
-  }) }
+  })
+  createEffect(() => {
+    if (__scope) {
+      if ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA') { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+    }
+  })
+  }
 
   // Initialize child components with props
   initChild('Tabs', __scope, { get value() { return activeTab() }, onValueChange: setActiveTab })
@@ -294,7 +305,7 @@ export function initTabsMultipleDemo(__scope, _p = {}) {
   // Reactive prop bindings
   createEffect(() => {
     if (__scope) {
-      if ('value' in __scope) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+      if ('value' in __scope && !((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
     }
     if (_s0) {
       _s0.setAttribute('aria-selected', String(isOverviewSelected()))
@@ -349,12 +360,17 @@ export function initTabsMultipleDemo(__scope, _p = {}) {
       }
     }
   })
+  createEffect(() => {
+    if (__scope) {
+      if ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA') { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+    }
+  })
 
   // Reactive child component props
   { const __l = []; const __m = []
   createEffect(() => {
     if (__scope) {
-      if ('value' in __scope) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+      if ('value' in __scope && !((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
     }
     const [__TabsTrigger_s0El] = $c(__scope, 's0')
     if (__TabsTrigger_s0El) {
@@ -420,7 +436,13 @@ export function initTabsMultipleDemo(__scope, _p = {}) {
       }
       __l[7] = __x }
     }
-  }) }
+  })
+  createEffect(() => {
+    if (__scope) {
+      if ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA') { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+    }
+  })
+  }
 
   // Initialize child components with props
   initChild('Tabs', __scope, { get value() { return activeTab() }, onValueChange: setActiveTab })
@@ -451,7 +473,7 @@ export function initTabsDisabledDemo(__scope, _p = {}) {
   // Reactive prop bindings
   createEffect(() => {
     if (__scope) {
-      if ('value' in __scope) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+      if ('value' in __scope && !((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
     }
     if (_s0) {
       _s0.setAttribute('aria-selected', String(isActiveSelected()))
@@ -480,12 +502,17 @@ export function initTabsDisabledDemo(__scope, _p = {}) {
       }
     }
   })
+  createEffect(() => {
+    if (__scope) {
+      if ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA') { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+    }
+  })
 
   // Reactive child component props
   { const __l = []; const __m = []
   createEffect(() => {
     if (__scope) {
-      if ('value' in __scope) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+      if ('value' in __scope && !((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA')) { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
     }
     const [__TabsTrigger_s0El] = $c(__scope, 's0')
     if (__TabsTrigger_s0El) {
@@ -519,7 +546,13 @@ export function initTabsDisabledDemo(__scope, _p = {}) {
       }
       __l[3] = __x }
     }
-  }) }
+  })
+  createEffect(() => {
+    if (__scope) {
+      if ((__scope.tagName === 'INPUT' && __scope.type !== 'range') || __scope.tagName === 'TEXTAREA') { const __val = String(activeTab()); if (__scope.value !== __val) __scope.value = __val }
+    }
+  })
+  }
 
   // Initialize child components with props
   initChild('Tabs', __scope, { get value() { return activeTab() } })

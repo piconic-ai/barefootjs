@@ -81,7 +81,12 @@ export function initDestructuredPropsLive(__scope, _p = {}) {
   // Reactive prop bindings
   createEffect(() => {
     if (_s6) {
-      if ('value' in _s6) { const __val = String(count()); if (_s6.value !== __val) _s6.value = __val }
+      if ('value' in _s6 && !((_s6.tagName === 'INPUT' && _s6.type !== 'range') || _s6.tagName === 'TEXTAREA')) { const __val = String(count()); if (_s6.value !== __val) _s6.value = __val }
+    }
+  })
+  createEffect(() => {
+    if (_s6) {
+      if ((_s6.tagName === 'INPUT' && _s6.type !== 'range') || _s6.tagName === 'TEXTAREA') { const __val = String(count()); if (_s6.value !== __val) _s6.value = __val }
     }
   })
 
@@ -90,14 +95,21 @@ export function initDestructuredPropsLive(__scope, _p = {}) {
   createEffect(() => {
     const [__LiveChild_s6El] = $c(__scope, 's6')
     if (__LiveChild_s6El) {
-      if ('value' in __LiveChild_s6El) { const __val = String(count()); if (__LiveChild_s6El.value !== __val) __LiveChild_s6El.value = __val }
+      if ('value' in __LiveChild_s6El && !((__LiveChild_s6El.tagName === 'INPUT' && __LiveChild_s6El.type !== 'range') || __LiveChild_s6El.tagName === 'TEXTAREA')) { const __val = String(count()); if (__LiveChild_s6El.value !== __val) __LiveChild_s6El.value = __val }
       { const __x = named() ? 'named' : undefined
       if (!(0 in __l) || !Object.is(__l[0], __x)) {
         if (__m[0] ??= __LiveChild_s6El.hasAttribute('label')) { const __v = __x; if (__v != null) __LiveChild_s6El.setAttribute('label', String(__v)); else __LiveChild_s6El.removeAttribute('label') }
       }
       __l[0] = __x }
     }
-  }) }
+  })
+  createEffect(() => {
+    const [__LiveChild_s6El] = $c(__scope, 's6')
+    if (__LiveChild_s6El) {
+      if ((__LiveChild_s6El.tagName === 'INPUT' && __LiveChild_s6El.type !== 'range') || __LiveChild_s6El.tagName === 'TEXTAREA') { const __val = String(count()); if (__LiveChild_s6El.value !== __val) __LiveChild_s6El.value = __val }
+    }
+  })
+  }
 
   // Initialize child components with props
   initChild('LiveChild__ee1733f8', _s6, { get value() { return count() }, get label() { return named() ? 'named' : undefined }, onPick: setPicked })

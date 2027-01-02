@@ -577,10 +577,10 @@
         27
       ],
       "emitReactiveChildProps": [
-        39
+        32
       ],
       "emitReactivePropBindings": [
-        40
+        38
       ]
     },
     "packages/jsx/src/ir-to-client-js/html-template.ts": {

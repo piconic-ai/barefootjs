@@ -3385,10 +3385,14 @@ export function initDataTableSelectionDemo(__scope, _p = {}) {
 
 
   // Reactive prop bindings
-  { const __m = []
+  { const __m = []; const __l = []
   createEffect(() => {
     if (_s0) {
-      if (__m[0] ??= _s0.hasAttribute('checked')) _s0.checked = !!(isAllSelected())
+      { const __x = isAllSelected()
+      if (!(0 in __l) || !Object.is(__l[0], __x)) {
+        if (__m[0] ??= _s0.hasAttribute('checked')) _s0.checked = !!(__x)
+      }
+      __l[0] = __x }
     }
   }) }
 

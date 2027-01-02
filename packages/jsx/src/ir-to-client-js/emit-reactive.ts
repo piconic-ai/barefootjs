@@ -96,11 +96,100 @@ function emitValueUpdateStatements(target: string, expression: string): string[]
  * already exposes `.value` (`'value' in target`, same duck-type gate as
  * the direct-attribute case) still gets the live controlled-value
  * property.
+ *
+ * On a field the reader can edit, the write has an effect of its own
+ * (`childValueMirrorEffect`), so another prop's change does not write the
+ * value back over what was typed, while its own dependencies still do
+ * (#4372). Any other root (a `<select>` whose options may arrive later, a
+ * range input clamped to `min` / `max`) is written from the effect the props
+ * share. `editable` says which of the two this statement is.
  */
-function emitChildValueMirrorStatements(target: string, expression: string): string[] {
+function emitChildValueMirrorStatements(target: string, expression: string, editable: boolean): string[] {
+  const isField = `(${target}.tagName === 'INPUT' && ${target}.type !== 'range') || ${target}.tagName === 'TEXTAREA'`
+  const guard = editable ? isField : `'value' in ${target} && !(${isField})`
   return [
-    `if ('value' in ${target}) { const __val = String(${expression}); if (${target}.value !== __val) ${target}.value = __val }`,
+    `if (${guard}) { const __val = String(${expression}); if (${target}.value !== __val) ${target}.value = __val }`,
   ]
+}
+
+/** The effect that writes one mirrored `value` onto a child's editable root; `lookup` declares `target`. */
+function childValueMirrorEffect(lookup: string[], target: string, expression: string, idArg: string): string[] {
+  return [
+    `  createEffect(() => {`,
+    ...lookup.map(line => `    ${line}`),
+    `    if (${target}) {`,
+    ...emitChildValueMirrorStatements(target, expression, true).map(stmt => `      ${stmt}`),
+    `    }`,
+    `  }${idArg})`,
+  ]
+}
+
+/**
+ * Both halves of one child-root `value` mirror: the statements for the shared
+ * effect, and the effect of its own for an editable root.
+ */
+function childValueMirror(lookup: string[], target: string, expression: string, idArg: string): { shared: string[]; own: string[] } {
+  return {
+    shared: emitChildValueMirrorStatements(target, expression, false),
+    own: childValueMirrorEffect(lookup, target, expression, idArg),
+  }
+}
+
+/**
+ * Any other named-prop mirror of `emitReactivePropBindings`. `checked` is
+ * written only when it changes, so a sibling prop sharing the effect does not
+ * tick a box again (#4372).
+ */
+function emitNamedPropMirror(target: string, propName: string, expression: string, index: number): string[] {
+  const seed: MirrorSeed = { store: '__m', index }
+  return propName === 'checked'
+    ? emitDedupedAttrUpdate(target, propName, expression, {}, index, dedupGuard(index), seed)
+    : emitAttrUpdate(target, propName, expression, {}, seed)
+}
+
+/**
+ * One prop of `emitReactiveChildProps`. `value` is the CHILD-ROOT MIRROR case,
+ * not a developer-authored attribute — route it through the no-SSR-fallback
+ * helper instead of `emitAttrUpdate`'s generic (attribute-fallback) dispatch;
+ * see `emitChildValueMirrorStatements`'s docstring (#2716). It has its own
+ * DOM-compare and consumes no dedup ordinal (#2869), and an editable root is
+ * written from an effect of its own (#4372).
+ * `mirrorSeed` (child-prop-mirror-attr-ssr) — every other prop is the
+ * CHILD-ROOT MIRROR too, not an element's own attribute binding; see
+ * `emitAttrUpdate`'s docstring for why only the generic/presence branches gate
+ * on the child's rendered attribute, seeded once. The dedup ordinal doubles as
+ * the seed slot: unique per prop here.
+ */
+function emitChildPropMirror(
+  lookup: string[],
+  target: string,
+  prop: ClientJsContext['reactiveChildProps'][number],
+  idArg: string,
+  ordinal: number,
+): { shared: string[]; own: string[]; nextOrdinal: number } {
+  if (toHtmlAttrName(prop.attrName) === 'value') {
+    return { ...childValueMirror(lookup, target, prop.expression, idArg), nextOrdinal: ordinal }
+  }
+  const seed: MirrorSeed = { store: '__m', index: ordinal }
+  const shared = emitDedupedAttrUpdate(target, prop.attrName, prop.expression, prop, ordinal, dedupGuard(ordinal), seed)
+  return { shared, own: [], nextOrdinal: ordinal + 1 }
+}
+
+/** Close a mirror's shared effect, add the `value` effects, then close the store block if one is open. */
+function closeMirrorBlock(lines: string[], close: string, valueEffects: string[], braced: boolean): void {
+  if (valueEffects.length === 0) {
+    lines.push(braced ? `${close} }` : close)
+    return
+  }
+  lines.push(close, ...valueEffects)
+  if (braced) lines.push(`  }`)
+}
+
+/** The stores `emitReactivePropBindings` declares around its effect. */
+function propBindingStores(props: ClientJsContext['reactiveProps']): string[] {
+  const seeded = props.some(prop => prop.propName !== 'selected' && prop.propName !== 'value')
+  const deduped = props.some(prop => prop.propName === 'checked')
+  return [...(seeded ? [MIRROR_SEED_STORE_DECL] : []), ...(deduped ? [DEDUP_STORE_DECL] : [])]
 }
 
 /**
@@ -732,10 +821,9 @@ export function emitReactivePropBindings(lines: string[], ctx: ClientJsContext):
     // SSR never rendered (`child-prop-mirror-attr-ssr`). The store is
     // declared only when some prop takes one of those two paths, so
     // effects made of `selected` / `value` mirrors alone keep their shape.
-    const usesMirrorSeed = (prop: ClientJsContext['reactiveProps'][number]): boolean =>
-      prop.propName !== 'selected' && prop.propName !== 'value'
-    const needsSeedStore = ctx.reactiveProps.some(usesMirrorSeed)
-    if (needsSeedStore) lines.push(`  { ${MIRROR_SEED_STORE_DECL}`)
+    const stores = propBindingStores(ctx.reactiveProps)
+    if (stores.length > 0) lines.push(`  { ${stores.join('; ')}`)
+    const valueEffects: string[] = []
     lines.push(`  createEffect(() => {`)
     let seedIndex = 0
 
@@ -780,7 +868,9 @@ export function emitReactivePropBindings(lines: string[], ctx: ClientJsContext):
         // Boolean attrs (disabled, checked, etc.) treat any attribute presence as
         // truthy, so setAttribute('disabled', 'false') still disables the element.
         } else if (prop.propName === 'value') {
-          for (const stmt of emitChildValueMirrorStatements(ref, value)) lines.push(`      ${stmt}`)
+          const mirror = childValueMirror([], ref, value, bindingIdArg(ctx, prop.slotId))
+          for (const stmt of mirror.shared) lines.push(`      ${stmt}`)
+          valueEffects.push(...mirror.own)
         } else {
           // Generic AND boolean-IDL named-prop mirror alike
           // (child-prop-mirror-attr-ssr): `mirrorSeed` restricts the write
@@ -794,14 +884,13 @@ export function emitReactivePropBindings(lines: string[], ctx: ClientJsContext):
           // implementation of the gate — a second hand-rolled boolean
           // write here previously bypassed it entirely
           // (child-prop-mirror-attr-ssr reopened via this parallel path).
-          const seed: MirrorSeed = { store: '__m', index: seedIndex++ }
-          for (const stmt of emitAttrUpdate(ref, prop.propName, value, {}, seed)) lines.push(`      ${stmt}`)
+          for (const stmt of emitNamedPropMirror(ref, prop.propName, value, seedIndex++)) lines.push(`      ${stmt}`)
         }
       }
       lines.push(`    }`)
     }
 
-    lines.push(`  }${bindingIdArg(ctx, ctx.reactiveProps[0]?.slotId)})${needsSeedStore ? ' }' : ''}`)
+    closeMirrorBlock(lines, `  }${bindingIdArg(ctx, ctx.reactiveProps[0]?.slotId)})`, valueEffects, stores.length > 0)
   }
 }
 
@@ -823,6 +912,7 @@ export function emitReactiveChildProps(lines: string[], ctx: ClientJsContext): v
     }
 
     let ordinal = 0
+    const valueEffects: string[] = []
     for (const [, props] of propsByComponent) {
       const first = props[0]
       // The component's own `comment: true` root child IS `__scope` — query
@@ -832,34 +922,19 @@ export function emitReactiveChildProps(lines: string[], ctx: ClientJsContext): v
       const isCommentRoot = first.slotId !== null && first.slotId === ctx.commentScopeRootSlotId
       const varSuffix = first.slotId ? varSlotId(first.slotId).replace(/-/g, '_') : first.componentName
       const varName = isCommentRoot ? '__scope' : `__${first.componentName}_${varSuffix}El`
-      if (!isCommentRoot) {
-        const selectorArg = first.slotId ? first.slotId : first.componentName
-        lines.push(`    const [${varName}] = $c(__scope, '${selectorArg}')`)
-      }
+      const lookup = isCommentRoot ? [] : [`const [${varName}] = $c(__scope, '${first.slotId ?? first.componentName}')`]
+      for (const line of lookup) lines.push(`    ${line}`)
       lines.push(`    if (${varName}) {`)
       for (const prop of props) {
-        // `value` is the CHILD-ROOT MIRROR case, not a developer-authored
-        // attribute — route it through the no-SSR-fallback helper instead
-        // of `emitAttrUpdate`'s generic (attribute-fallback) dispatch;
-        // see `emitChildValueMirrorStatements`'s docstring (#2716). It has
-        // its own DOM-compare and consumes no dedup ordinal (#2869).
-        // `mirrorSeed` (child-prop-mirror-attr-ssr) — this is the
-        // CHILD-ROOT MIRROR, not an element's own attribute binding; see
-        // `emitAttrUpdate`'s docstring for why only the generic/presence
-        // branches gate on the child's rendered attribute, seeded once.
-        // The dedup ordinal doubles as the seed slot: unique per prop here.
-        const isValueMirror = toHtmlAttrName(prop.attrName) === 'value'
-        const stmts = isValueMirror
-          ? emitChildValueMirrorStatements(varName, prop.expression)
-          : emitDedupedAttrUpdate(varName, prop.attrName, prop.expression, prop, ordinal, dedupGuard(ordinal), { store: '__m', index: ordinal })
-        if (!isValueMirror) ordinal++
-        for (const stmt of stmts) {
-          lines.push(`      ${stmt}`)
-        }
+        const idArg = bindingIdArg(ctx, first.slotId ?? undefined)
+        const mirror = emitChildPropMirror(lookup, varName, prop, idArg, ordinal)
+        ordinal = mirror.nextOrdinal
+        for (const stmt of mirror.shared) lines.push(`      ${stmt}`)
+        valueEffects.push(...mirror.own)
       }
       lines.push(`    }`)
     }
 
-    lines.push(`  }${bindingIdArg(ctx, ctx.reactiveChildProps[0]?.slotId ?? undefined)}) }`)
+    closeMirrorBlock(lines, `  }${bindingIdArg(ctx, ctx.reactiveChildProps[0]?.slotId ?? undefined)})`, valueEffects, true)
   }
 }
