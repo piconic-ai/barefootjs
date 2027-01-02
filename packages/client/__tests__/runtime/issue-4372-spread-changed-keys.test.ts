@@ -12,6 +12,7 @@ import { join } from 'path'
 import { tmpdir } from 'os'
 import { createSignal } from '../../src/reactive'
 import { applyRestAttrs } from '../../src/runtime/apply-rest-attrs'
+import { useRuntimeSource } from './use-runtime-source'
 
 beforeAll(() => {
   if (typeof window === 'undefined') GlobalRegistrator.register()
@@ -117,6 +118,17 @@ describe('a rest object writes every other key on every change', () => {
   })
 })
 
+describe('a rest object with a range `type`', () => {
+  test.each([
+    ['value first', { value: '12', type: 'range' }],
+    ['type first', { type: 'range', value: '12' }],
+  ])('%s: the value is applied', (_name, source) => {
+    const el = document.createElement('input')
+    applyRestAttrs(el, { ...source }, [])
+    expect(el.value).toBe('12')
+  })
+})
+
 describe('a component that spreads its props, compiled', () => {
   test('a changed `disabled` leaves the field and the box alone', async () => {
     const result = compileJSX(`'use client'
@@ -137,13 +149,11 @@ export function SpreadForm() {
   )
 }`, 'SpreadForm.tsx', { adapter: new TestAdapter() })
     expect(result.errors.filter(e => e.severity === 'error')).toEqual([])
-    const runtimePath = join(__dirname, '../../src/runtime/index.ts')
-    const clientJs = result.files.find(f => f.type === 'clientJs')!.content
-      .replace(/from\s+['"]@barefootjs\/client\/runtime['"]/g, `from '${runtimePath}'`)
+    const clientJs = useRuntimeSource(result.files.find(f => f.type === 'clientJs')!.content)
     const file = join(mkdtempSync(join(tmpdir(), 'bf-spread-keys-')), 'SpreadForm.mjs')
     writeFileSync(file, clientJs)
     await import(file)
-    const { createComponent } = await import(runtimePath)
+    const { createComponent } = await import('../../src/runtime')
     const root = createComponent('SpreadForm', {}) as HTMLElement
     document.body.appendChild(root)
     const [field, box] = Array.from(root.querySelectorAll('input'))

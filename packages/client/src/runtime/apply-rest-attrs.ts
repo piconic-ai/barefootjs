@@ -125,12 +125,15 @@ export function applyRestAttrs(
   const write = ({ key, c }: { key: string; c: DOMPropClassification }) =>
     writeRestAttr(el, c, source[key], () => keepsSameValue(el, source, excludeKeys, alwaysWrite))
 
+  // Decided once, before anything is written: `type` can be one of the keys.
+  const typed = new Set(
+    source.type === 'range' ? [] : attrEntries.filter(({ c }) => holdsReaderInput(el, c)),
+  )
+
   createEffect(() => {
-    for (const entry of attrEntries) if (!holdsReaderInput(el, entry.c)) write(entry)
+    for (const entry of attrEntries) if (!typed.has(entry)) write(entry)
   })
-  for (const entry of attrEntries) {
-    if (holdsReaderInput(el, entry.c)) createEffect(() => write(entry))
-  }
+  for (const entry of typed) createEffect(() => write(entry))
 }
 
 /**
